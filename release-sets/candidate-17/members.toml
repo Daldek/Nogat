@@ -1,0 +1,19 @@
+# Release set candidate-17 (REL-6.4): the commit of each member.
+# Moved by `uv run scripts/ecosystem.py set bump <Project>`; README.md is
+# generated from this file (`set readme`). `runs` lists the passing runs
+# of verify-candidate at these commits (REL-6.5); a bump drops them.
+
+[Kartograf]
+commit = "4cd96785b926ed199b9878a9d3b691b2dc403cc5"
+
+[Obserwator]
+commit = "78a065309f222a8107d02c1a68c7792e7cd884bd"
+
+[Hydrolog]
+commit = "6e61a61662bde51eff9ae1a19a29fbab3911842c"
+
+[Hydrograf]
+commit = "e78d9b99b7e6b103f7bac7b87f0074ab38d30092"
+
+[Archiwista]
+commit = "d72e4b00eda1d2218e4947dfc32e21d9b7d399d5"
