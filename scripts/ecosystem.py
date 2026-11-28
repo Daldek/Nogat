@@ -1323,6 +1323,25 @@ def _pinned_text(
     return text
 
 
+def _overridden_text(
+    path: Path, text: str, project: dict[str, Any], commit: str
+) -> str:
+    """Return a pyproject's text with the member's `git+` overrides at `commit`.
+
+    Each `[tool.uv] override-dependencies` entry naming the member has the
+    ref of its URL replaced or added; extras, markers and layout are kept.
+    """
+    uv = _toml(path).get("tool", {}).get("uv", {})
+    for line in uv.get("override-dependencies") or []:
+        try:
+            req = Requirement(line)
+        except InvalidRequirement:
+            continue
+        if req.url and req.url.startswith("git+") and _matches(req, [], project):
+            text = text.replace(line, _with_ref(line, req.url, commit))
+    return text
+
+
 def apply_set(
     registry: dict[str, Any], commits: dict[str, str], name: str, directory: Path
 ) -> list[Path]:
@@ -1402,6 +1421,7 @@ def bump(registry: dict[str, Any], directory: Path, name: str, rev: str | None) 
     if pyproject.is_file() and project["distribution"]["import_name"]:
         text = _read(pyproject)
         pinned = _pinned_text(pyproject, text, [project], commits)
+        pinned = _overridden_text(pyproject, pinned, project, commit)
         if pinned != text:
             pyproject.write_text(pinned, encoding="utf-8")
             print(

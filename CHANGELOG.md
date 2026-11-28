@@ -13,6 +13,13 @@ the standard are listed in [standards/README.md](standards/README.md).
   which missed Hydrograf's `/api/v1/admin/` (DEV-15.13, ECO-098; standard
   1.5, unpublished).
 
+### Fixed
+
+- `set bump P` also moves the commit of each of P's `git+` entries in the
+  candidate's `[tool.uv] override-dependencies`, extras kept; it moved only
+  the `rev` of `[tool.uv.sources]`, and candidate-17's Obserwator override
+  kept candidate-16's commit until fixed by hand (fffb4ee).
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
