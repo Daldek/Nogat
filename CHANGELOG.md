@@ -6,6 +6,29 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
+### Added
+
+- Release set `v0.5.0` (`release-sets/v0.5.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-28: candidate-17, verified by the
+  workflow `verify-candidate` (run 46176893883, Python 3.12 on Linux, macOS
+  and Windows; it passed on its second attempt of the ubuntu-latest 3.12
+  job, the first failing one Obserwator test that aborted at exit after
+  printing its output, Obserwator#3), with each member's commit replaced by
+  its annotated release tag, Kartograf `v0.9.0`, Obserwator `v3.3.1`,
+  Hydrolog `v0.10.1`, Hydrograf `v0.7.2` (an app on its own lock, not
+  installed by the set) and Archiwista `v0.4.3`. It carries Obserwator 3.3.1
+  with the source classes of state services and other sources (ECO-096) and
+  the pin-only patches of its consumers, Hydrolog 0.10.1, Hydrograf 0.7.2
+  and Archiwista 0.4.3. Kartograf 0.9.0 is unchanged. Each tag is the commit
+  candidate-17 pinned. As before, the set is installed as an environment,
+  `uv sync --locked --no-dev --python 3.12` in `release-sets/v0.5.0/`, not
+  with `uv tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.4 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.4` (HUB-6.1); its changes (ECO-096 and
+  ECO-097; the kit stays `1.3.0`) are listed in `standards/README.md`.
+
 ### Changed
 
 - The source classes are state services and other sources (ECO-096, plan
@@ -1371,7 +1394,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Daldek/Nogat/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Daldek/Nogat/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Daldek/Nogat/compare/v0.1.1...v0.2.0
