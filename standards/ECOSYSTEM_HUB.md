@@ -194,9 +194,11 @@ the set's commit; it runs before every merge that changes a pin, not in the
 gate. `set apply --project <P> [--path <dir>]` rewrites P's pins, the `rev`
 of `[tool.uv.sources]` and the ref of a `git+` URL, to the full commits and
 changes nothing else. `set bump <P> [--rev <ref>]` records the commit `ref`
-resolves to in P's fetched checkout (default `origin/<branch>`), moves P's
-`rev` in the candidate's `pyproject.toml`, drops the recorded runs and
-regenerates the README; then `uv lock --project <candidate>`. `set readme
+resolves to in P's fetched checkout (default `origin/<branch>`) in
+`members.toml`, moves P's `rev` of `[tool.uv.sources]` and the ref of P's
+`git+` entries of `[tool.uv] override-dependencies` in the candidate's
+`pyproject.toml`, drops the recorded runs and regenerates the README; then
+`uv lock --project <candidate>`. `set readme
 --check`, in the gate, fails when the README is stale or the `pyproject.toml`
 installs other commits than `members.toml` or an app. `set verify --workdir
 <dir> [--member <P>]` runs the suites of REL-6.5 on the machine it runs on.
