@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.3 · published with Nogat `v0.4.0`, tagged `std-1.3` (HUB-6.1)
+Standard 1.4 · published with Nogat `v0.5.0`, tagged `std-1.4` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik and Nogat. AI agents are their primary
@@ -88,7 +88,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.4 (on `develop`, unpublished):
+- 1.4 (published with Nogat `v0.5.0` on 2026-11-28, tag `std-1.4`):
   - The source classes of a provider are `state`, a state service set up
     by statute (IMGW-PIB, ČHMÚ, PIG-PIB), and `other`, every other operator;
     `nmhs`, defined by WMO membership, is gone, and PIG-PIB moves to `state`
