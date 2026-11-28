@@ -600,7 +600,6 @@ def test_set_bump_moves_the_overrides_of_the_member(
     ) == _overridden_pyproject(second)
 
 
-
 @pytest.mark.parametrize(
     ("pyproject", "lock", "problems"),
     [

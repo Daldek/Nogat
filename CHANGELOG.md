@@ -33,9 +33,6 @@ the standard are listed in [standards/README.md](standards/README.md).
   box wider than its estimate no longer runs past the right edge of a narrow
   chart, as Obserwator found in its copy of the code: at 330 px a box of
   307 px stood at x = 50 and ended at 357 (ECO-099, kit `1.4.0`).
-
-### Fixed
-
 - `set bump P` also moves the commit of each of P's `git+` entries in the
   candidate's `[tool.uv] override-dependencies`, extras kept; it moved only
   the `rev` of `[tool.uv.sources]`, and candidate-17's Obserwator override
