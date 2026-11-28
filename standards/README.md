@@ -88,6 +88,11 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.5 (on `develop`, unpublished):
+  - A deployment protects `/admin`, `/admin/*` and `/api*/admin/*`, one
+    pattern for the unprefixed admin API and every versioned one
+    (`/api/v1/admin/`), instead of `/api/admin/*` (DEV-15.13, ECO-067,
+    ECO-098).
 - 1.4 (published with Nogat `v0.5.0` on 2026-11-28, tag `std-1.4`):
   - The source classes of a provider are `state`, a state service set up
     by statute (IMGW-PIB, ČHMÚ, PIG-PIB), and `other`, every other operator;

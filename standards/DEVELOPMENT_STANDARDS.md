@@ -673,7 +673,8 @@ deletes each once handled.
 `/api/admin/`, an app whose API has a prefix of its own keeping it
 (`/api/v1/admin/`); `/admin` answers `308` to `/admin/`, and no other admin
 path exists, so a deployment protects exactly `/admin`, `/admin/*` and
-`/api/admin/*`. Every admin route checks the header `X-Admin-Key` in
+`/api*/admin/*`, one pattern for the unprefixed admin API and every
+versioned one (`/api/v1/admin/`, `/api/v2/admin/`). Every admin route checks the header `X-Admin-Key` in
 constant time against the credential `admin_api_key`, read per request from
 the environment variable `<PREFIX>ADMIN_API_KEY` or the file named by
 `<PREFIX>ADMIN_API_KEY_FILE` (DEV-18.4), `<PREFIX>` being the prefix of the
@@ -709,7 +710,8 @@ map draws without the switcher, the first allowed raster entry of
 DEV-15.15 (none without one); its requests stay under the rate limit
 (DEV-15.9).
 *Why:* the operator handles every GUI in one place and one way, and a
-deployment protects three paths (ECO-067); an admin map, such as a box
+deployment protects three paths (ECO-067), the third covering every API
+version so that a new prefix needs no new rule (ECO-098); an admin map, such as a box
 drawn over the base map, asks one provider only (ECO-089).
 
 **DEV-15.14** An info text, behind „(i)”, in a help popover or in a
