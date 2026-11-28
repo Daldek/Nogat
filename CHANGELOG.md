@@ -6,6 +6,55 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
+### Added
+
+- Release set `v0.5.0` (`release-sets/v0.5.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-28: candidate-17, verified by the
+  workflow `verify-candidate` (run 46176893883, Python 3.12 on Linux, macOS
+  and Windows; it passed on its second attempt of the ubuntu-latest 3.12
+  job, the first failing one Obserwator test that aborted at exit after
+  printing its output, Obserwator#3), with each member's commit replaced by
+  its annotated release tag, Kartograf `v0.9.0`, Obserwator `v3.3.1`,
+  Hydrolog `v0.10.1`, Hydrograf `v0.7.2` (an app on its own lock, not
+  installed by the set) and Archiwista `v0.4.3`. It carries Obserwator 3.3.1
+  with the source classes of state services and other sources (ECO-096) and
+  the pin-only patches of its consumers, Hydrolog 0.10.1, Hydrograf 0.7.2
+  and Archiwista 0.4.3. Kartograf 0.9.0 is unchanged. Each tag is the commit
+  candidate-17 pinned. As before, the set is installed as an environment,
+  `uv sync --locked --no-dev --python 3.12` in `release-sets/v0.5.0/`, not
+  with `uv tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.4 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.4` (HUB-6.1); its changes (ECO-096 and
+  ECO-097; the kit stays `1.3.0`) are listed in `standards/README.md`.
+
+### Changed
+
+- The source classes are state services and other sources (ECO-096, plan
+  `docs/plans/2026-11-27-state-services-class.md`, approved 2026-11-27):
+  `state` (IMGW-PIB, ČHMÚ, PIG-PIB) and `other` replace `nmhs` and `other`,
+  PIG-PIB moving to „Służby państwowe” after the author's report on the
+  deployed Obserwator `v3.3.0`; ECO-092, P11 to P13 of the providers plan
+  and W2 of the PIG-PIB plan are amended.
+- Windows is not blocking in any repository (ECO-097, the author's decision
+  of 2026-11-28): the Windows jobs of `standards/ci/ci.yml` and of
+  `verify-candidate` run and are reported, but a failure fails neither the
+  workflow nor a merge, a release or a release set; the rulesets require the
+  Linux and macOS `gate` jobs only (DEV-3.6). Linux is the priority platform,
+  macOS stays blocking and Windows support is best effort (DEV-7.7, REL-6.5,
+  REL-7.1); ECO-035 is amended. The members adopt it by copying
+  `standards/ci/ci.yml` again.
+
+### Fixed
+
+- The kit's `<nogat-command-form>` keeps „Opcje dodatkowe” open and the
+  focus in the field typed into when a keystroke draws the form again before
+  the `toggle` event of the opening click: the element learnt the section's
+  state from that event, a task later, so the form came back with the section
+  closed and the focus on the page (a failure of the gate's full browser
+  run). It reads the state when it draws.
+
 ## [0.4.0] - 2026-11-25
 
 ### Added
@@ -1345,7 +1394,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Daldek/Nogat/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Daldek/Nogat/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Daldek/Nogat/compare/v0.1.1...v0.2.0
