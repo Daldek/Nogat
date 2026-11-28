@@ -12,6 +12,27 @@ the standard are listed in [standards/README.md](standards/README.md).
   pattern for the admin API of every version, instead of `/api/admin/*`,
   which missed Hydrograf's `/api/v1/admin/` (DEV-15.13, ECO-098; standard
   1.5, unpublished).
+- The readout of the kit's chart module steps over the x values of all the
+  series it reads together, not of the first line alone (ECO-099; standard
+  1.5, unpublished): a series after another one, as Obserwator's live tail
+  after its stored hours, is read by the pointer, the arrows, Home and End,
+  and a zoom in stops at four x values of them all; at an x a series without
+  a point there shows its value as drawn, and no row beyond its first and
+  last point. A chart naming `readout.series` steps over that series alone,
+  as before. `onReadout(index, x)` also gives x; its index, and that of
+  `readout.show` and `readout.index()`, stays the point's in the data of
+  `readout.series` or of the one series read, and over several series is
+  that of x among their distinct x values. The kit becomes `1.4.0`, with the
+  author's consent of 2026-11-29 (REL-1.4), carrying also the fix of the
+  readout's box below and the K1 fix of `nogat-command-form.js`.
+
+### Fixed
+
+- The readout's box of the kit's chart module takes its side of the cursor
+  again by its texts' measured width, not only by their estimated one, so a
+  box wider than its estimate no longer runs past the right edge of a narrow
+  chart, as Obserwator found in its copy of the code: at 330 px a box of
+  307 px stood at x = 50 and ended at 357 (ECO-099, kit `1.4.0`).
 
 ## [0.5.0] - 2026-11-28
 

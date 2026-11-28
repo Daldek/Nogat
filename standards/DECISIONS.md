@@ -99,7 +99,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-087](#eco-087-provider-lines-in-one-table-a-gui-declares-a-line-the-kit-does-not-know) | Provider lines in one table; a GUI declares a line the kit does not know | accepted | 2026-11-23 |
 | [ECO-088](#eco-088-camels-pls-data-from-imgw-pib-carry-rd-its-licence-is-its-zenodo-records) | CAMELS-PL's data from IMGW-PIB carry RD; its licence is its Zenodo record's | accepted | 2026-11-24 |
 | [ECO-089](#eco-089-one-set-of-base-maps-in-the-kit-shared-by-every-gui) | One set of base maps in the kit, shared by every GUI | accepted | 2026-11-24 |
-| [ECO-090](#eco-090-one-chart-module-in-the-kit-zoom-pan-and-reset-alike-in-every-gui) | One chart module in the kit: zoom, pan and reset alike in every GUI | accepted | 2026-11-24 |
+| [ECO-090](#eco-090-one-chart-module-in-the-kit-zoom-pan-and-reset-alike-in-every-gui) | One chart module in the kit: zoom, pan and reset alike in every GUI | amended by ECO-099 | 2026-11-24 |
 | [ECO-091](#eco-091-intervals-beside-point-estimates-computed-by-hydrolog-shown-by-obserwator) | Intervals beside point estimates: computed by Hydrolog, shown by Obserwator | accepted | 2026-11-25 |
 | [ECO-092](#eco-092-pig-pibs-groundwater-monitoring-as-a-source-cc-by-40-its-terms-linked) | PIG-PIB's groundwater monitoring as a source: CC BY 4.0, its terms linked | amended by ECO-096 | 2026-11-24 |
 | [ECO-093](#eco-093-one-command-builder-in-the-kit-generated-from-the-commands-1-entry) | One command builder in the kit, generated from the commands-1 entry | accepted | 2026-11-25 |
@@ -108,6 +108,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-096](#eco-096-the-source-classes-are-state-services-and-other-sources) | The source classes are state services and other sources | accepted | 2026-11-27 |
 | [ECO-097](#eco-097-windows-ci-jobs-are-reported-not-blocking-linux-is-the-priority-platform) | Windows CI jobs are reported, not blocking; Linux is the priority platform | accepted | 2026-11-28 |
 | [ECO-098](#eco-098-one-protected-pattern-for-the-admin-api-of-every-version) | One protected pattern for the admin API of every version | accepted | 2026-11-28 |
+| [ECO-099](#eco-099-the-charts-readout-steps-over-every-series-kit-140) | The chart's readout steps over every series; kit 1.4.0 | accepted | 2026-11-29 |
 
 ---
 
@@ -2550,6 +2551,11 @@ map or switcher feature goes into the kit first.
 
 ## ECO-090 One chart module in the kit: zoom, pan and reset alike in every GUI
 
+**Amended by ECO-099 (2026-11-29):** without `readout.series` the readout
+steps over the x values of every series it reads, not of the first line
+alone, and a zoom in stops at four of them in the range; the kit becomes
+`1.4.0`.
+
 **Decision.** Every GUI draws its charts over axes with the kit's chart
 module, `nogat-chart.js` and `nogat-chart.css`, built from Obserwator's SVG
 engine (its `src/charts/` at `b5a1c1a`) with Hydrolog's short time axis in
@@ -3074,3 +3080,60 @@ would sit behind the sign-in.
 names the new pattern. The author changed the Cloudflare Access rules of
 obserwator-test, hydrolog-test and hydrograf-test from `api/admin/*` to
 `api*/admin/*` on 2026-11-28.
+
+## ECO-099 The chart's readout steps over every series; kit 1.4.0
+
+**Decision.** Without `readout.series` the readout of the kit's chart
+module steps over the x values of all the series it reads together, each
+but a rug and a series with `readout: false`: the pointer, the arrows,
+Home and End, the limit of a zoom in (four x values of their points with a
+value in the range) and the point „+” and „−” zoom around reach the points
+of every series, not of the first line alone. At an x each series shows its
+point there, else its value as drawn: a line, an area or a band
+interpolated between its points, a step the value of its point before,
+bars the bar over x, points one within 6 units of the viewBox; beyond its
+first or last point and in a gap it has no row. With `readout.series` the
+readout steps over that series alone, as before. `onReadout` gains x as its
+second argument; its index, which `readout.show` and `readout.index()` take
+and give, stays that of the point in the data of `readout.series` or of the
+one series read, and over several series is that of x among their distinct
+x values, in their order along the axis. The readout's box takes its side
+of the cursor again by its texts' measured width, not only by their
+estimated one: right of the cursor where it fits, else left of it, never
+past the chart's left edge. The kit becomes `1.4.0` (REL-1.4) with these
+changes and the K1 fix of `nogat-command-form.js` (2026-11-28), which the
+members' copies of `1.3.0` lack.
+
+**Why.** Obserwator's hourly chart draws the stored hours and the live tail
+after them as two series, and its readout, like the kit's, which was built
+from its engine, stepped over the first line's points only: the cursor
+stopped at the last stored hour, and the tail's H and Q could not be read
+(found on 2026-11-28). Every GUI copying the kit had the same limit wherever
+its series cover different ranges of x. A value as drawn is what the
+readout already showed for every series but the one it stepped over, so its
+dot stays on the line. An index among the x values of several series is the
+chart's own count, so `onReadout` gives the x a GUI can look up. Obserwator
+found in its copy of the code, which the kit's shares, that the box's side,
+chosen by the estimated width and kept after the texts were measured, let a
+box wider than its estimate run past a narrow chart's right edge: at 330 px
+a box of 307 px stood at x = 50 and ended at 357. The author approved the
+kit change and the version `1.4.0` on 2026-11-29 (REL-1.4), with a new
+release set of Nogat.
+
+**Rejected.** A list of series in `readout.series` (every GUI would name
+its series, and a chart whose series it does not know in advance, such as
+Obserwator's tiers of an hourly series, would still stop at one). Stepping
+over the longest series (a tail after it stays unread). A line's value only
+where it has a point (the readout would show no value between the points of
+a sparser series, where its line is drawn). The index among the distinct x
+values for one series too (a GUI's `data[index]`, Hydrograf's profile, would
+break where its data are unsorted or hold two points at one x).
+
+**Consequence.** ECO-090 is amended; DEV-15.16 does not change.
+`nogat-chart.js`, `nogat-kit.json` (`1.4.0`, the hashes) and
+`design/README.md` change. A chart that names `readout.series` keeps its
+readout, and one whose series cover the same x values steps as before; one
+whose series cover different ranges of x reads them all, and no readout's
+box runs past a narrow chart's right edge. Hydrograf and Kartograf, which
+carry copies of the kit, take `1.4.0` by copying its files again
+(DEV-15.6), and `drift` names their copies until then.
