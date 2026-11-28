@@ -76,7 +76,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092 | 2026-11-13 |
 | [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | accepted | 2026-11-13 |
 | [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | accepted | 2026-11-13 |
-| [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | accepted | 2026-11-13 |
+| [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098 | 2026-11-13 |
 | [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
 | [ECO-069](#eco-069-info-texts-of-a-gui) | Info texts of a GUI | accepted | 2026-11-14 |
 | [ECO-070](#eco-070-the-regulamin-link-in-the-menu-the-rail-and-the-welcome-window) | The regulamin link in the menu, the rail and the welcome window | accepted | 2026-11-14 |
@@ -107,6 +107,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-095](#eco-095-latarnik-the-access-point-and-gui-hub-every-tools-server-by-one-set-of-rules) | Latarnik, the access point and GUI hub; every tool's server by one set of rules | accepted | 2026-11-25 |
 | [ECO-096](#eco-096-the-source-classes-are-state-services-and-other-sources) | The source classes are state services and other sources | accepted | 2026-11-27 |
 | [ECO-097](#eco-097-windows-ci-jobs-are-reported-not-blocking-linux-is-the-priority-platform) | Windows CI jobs are reported, not blocking; Linux is the priority platform | accepted | 2026-11-28 |
+| [ECO-098](#eco-098-one-protected-pattern-for-the-admin-api-of-every-version) | One protected pattern for the admin API of every version | accepted | 2026-11-28 |
 
 ---
 
@@ -1632,6 +1633,9 @@ says.
 
 ## ECO-067 One admin panel for every GUI
 
+**Amended by ECO-098 (2026-11-28):** a deployment protects `/api*/admin/*`
+instead of `/api/admin/*`, one pattern for the admin API of every version.
+
 **Decision.** A GUI that stores reports or statistics serves its admin panel
 at `/admin/` and its admin API under `/api/admin/`, an app's own API prefix
 kept (Archiwista's `/api/v1/admin/`), and no other admin path, so a
@@ -3040,3 +3044,33 @@ change. `standards/ci/ci.yml`, its README and
 Each member adopts it in its own session by copying `standards/ci/ci.yml`
 again and removing its Windows `gate` job from the required checks of its
 rulesets.
+
+## ECO-098 One protected pattern for the admin API of every version
+
+**Decision.** A deployment protects exactly `/admin`, `/admin/*` and
+`/api*/admin/*` (DEV-15.13): the third pattern covers the unprefixed admin
+API `/api/admin/` and every versioned one, `/api/v1/admin/` now and
+`/api/vN/admin/` later, without a rule per version. In Cloudflare Access a
+`*` in the middle of a path matches any number of segments, the empty string
+included (`example.com/foo*/bar` covers `foo/bar`, `food/bar` and
+`food/stuff/bar`), at most one `*` stands between two slashes, and `/alpha/*`
+does not cover `/alpha`, so `/admin` stays a pattern of its own
+(<https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/>).
+The admin paths of the apps do not change.
+
+**Why.** Hydrograf 0.7.x moved its admin API to `/api/v1/admin/`, which
+DEV-15.13 allows (an app's own API prefix is kept), but the deployment's
+`/api/admin/*` did not cover it: the admin API of hydrograf-test stood
+outside Cloudflare Access, behind the key alone. It was found at the
+deployment of 2026-11-28. The author's approval of 2026-11-28: one pattern
+protects the admin paths of every API version.
+
+**Rejected.** One rule per version (`/api/admin/*`, `/api/v1/admin/*`, ...):
+each new version would need a new rule, and a forgotten one leaves an admin
+API open, as here. Protecting all of `/api/*`: the public API of every GUI
+would sit behind the sign-in.
+
+**Consequence.** ECO-067 is amended and DEV-15.13 changes; `design/README.md`
+names the new pattern. The author changed the Cloudflare Access rules of
+obserwator-test, hydrolog-test and hydrograf-test from `api/admin/*` to
+`api*/admin/*` on 2026-11-28.

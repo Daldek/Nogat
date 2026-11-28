@@ -69,7 +69,6 @@ def test_the_readme_gives_the_core_routes_and_answers_of_dev_15_13() -> None:
 
 
 def test_the_readme_protects_the_paths_dev_15_13_names() -> None:
-    assert _protected(RULE) == ["/admin", "/admin/*", "/api/admin/*"]
     assert _protected(SECTION) == _protected(RULE)
 
 

@@ -6,6 +6,13 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Changed
+
+- A deployment protects `/admin`, `/admin/*` and `/api*/admin/*`, one
+  pattern for the admin API of every version, instead of `/api/admin/*`,
+  which missed Hydrograf's `/api/v1/admin/` (DEV-15.13, ECO-098; standard
+  1.5, unpublished).
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
