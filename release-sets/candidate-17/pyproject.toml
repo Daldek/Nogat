@@ -72,7 +72,7 @@ environments = [
 # decides the commit installed.
 override-dependencies = [
     "kartograf[mcp] @ git+https://github.com/Daldek/Kartograf@4cd96785b926ed199b9878a9d3b691b2dc403cc5",
-    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@2637350d009896d4554b3b252a725c7613897f5d",
+    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@78a065309f222a8107d02c1a68c7792e7cd884bd",
 ]
 
 [tool.uv.sources]
