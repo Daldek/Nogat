@@ -217,6 +217,26 @@ const SPECS = {
     fit: { ratio: 0.4, minHeight: 180 },
     legend: true,
   }),
+  // A series of ten points with no value at x = 4 and 5, read where a second series has points
+  gap: ({ kind = "line", at = [4, 5] } = {}) => ({
+    title: "Luka w serii",
+    x: { label: "x" },
+    y: { label: "y" },
+    series: [
+      {
+        id: "gappy",
+        kind,
+        label: "A",
+        data: range(10, (x) =>
+          kind === "band"
+            ? { x, lo: x === 4 || x === 5 ? null : 1, hi: x === 4 || x === 5 ? null : 10 + x }
+            : [x, x === 4 || x === 5 ? null : 10 + x],
+        ),
+      },
+      { id: "probe", kind: "points", label: "B", data: at.map((x) => [x, 1]) },
+    ],
+    readout: true,
+  }),
 };
 
 /** Draw a chart of SPECS into #chart, the callbacks recorded and every render counted. */

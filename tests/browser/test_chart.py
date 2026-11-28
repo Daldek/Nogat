@@ -693,6 +693,28 @@ def test_on_readout_gives_the_index_of_the_readout_series_and_the_x(
     assert tab.js("t.readouts") == days
 
 
+@pytest.mark.parametrize("kind", ["line", "area", "step", "band"])
+def test_the_readout_shows_no_row_of_a_series_in_its_gap(
+    tabs: Callable[..., Tab], kind: str
+) -> None:
+    tab = tabs()
+    # The second series' points at, beside and between the first's empty points
+    probes = [3.5, 4, 4.5, 5, 5.5, 6.5]
+    tab.draw("gap", kind=kind, at=probes)
+    rows: dict[float, bool] = {}
+    # Ten points of the first series and four x of the second between them
+    for index in range(14):
+        tab.js("t.chart.readout.show(arg)", index)
+        live: str = tab.state()["live"]
+        x = float(live.split(" · ")[0].removeprefix("x = ").replace(",", "."))
+        rows[x] = "A:" in live
+    tab.js("t.chart.readout.hide()")
+    # A line, area and band end at x = 3 and start at x = 6; a step holds 3 until 4
+    assert rows[3.5] == (kind == "step")
+    assert not rows[4] and not rows[4.5] and not rows[5] and not rows[5.5]
+    assert rows[3] and rows[6] and rows[6.5]
+
+
 def test_spec_texts_replace_every_word_of_the_module(tabs: Callable[..., Tab]) -> None:
     tab = tabs()
     keys: list[str] = tab.js("Object.keys(t.kit.CHART_TEXTS)")
