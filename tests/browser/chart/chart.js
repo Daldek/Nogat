@@ -57,6 +57,8 @@ const hydrograph = (at) => [at, 5 + 40 * Math.exp(-(((at - 200) / 90) ** 2))];
 const rain = (at) => [at * 10, 2 + (at % 4)];
 /** An hourly water level from 2020-01-01 [cm]. */
 const hourly = (at) => [FIRST + at / 24, 150 + 20 * Math.sin(at / 12)];
+/** The live tail after 48 stored hours of that level: twelve readings ten minutes apart. */
+const tail = (at) => hourly(47 + (at + 1) / 6);
 
 const SPECS = {
   daily: ({ days = 3000, zoom, fit = true, fixedY = false } = {}) => ({
@@ -132,6 +134,33 @@ const SPECS = {
     series: [{ id: "h", data: range(240, hourly) }],
     readout: true,
   }),
+  // Obserwator's hourly chart: the stored hours and the live tail after them, two series
+  tail: ({ series } = {}) => ({
+    title: "Stan wody: godziny zapisane i bieżące",
+    x: { scale: "datetime" },
+    y: { label: "H [cm]", unit: "cm" },
+    series: [
+      { id: "stored", label: "H", data: range(48, hourly) },
+      { id: "live", label: "H bieżący", cls: "s3", data: range(12, tail) },
+    ],
+    readout: series ? { series } : true,
+    legend: true,
+  }),
+  // A chart 330 units wide, a GUI's narrow column, whose readout's row is long and in capitals
+  narrow: () => ({
+    title: "Stan wody w wąskiej kolumnie",
+    size: { width: 330, height: 200 },
+    x: { scale: "date" },
+    y: { label: "H [cm]", unit: "cm" },
+    series: [
+      {
+        id: "h",
+        label: "WODOWSKAZ WARSZAWA-BULWAR",
+        data: range(30, (at) => [FIRST + at, 150 + at]),
+      },
+    ],
+    readout: true,
+  }),
   duration: () => ({
     title: "Krzywa czasu trwania",
     x: { scale: "log", label: "czas trwania [%]" },
@@ -188,6 +217,26 @@ const SPECS = {
     fit: { ratio: 0.4, minHeight: 180 },
     legend: true,
   }),
+  // A series of ten points with no value at x = 4 and 5, read where a second series has points
+  gap: ({ kind = "line", at = [4, 5] } = {}) => ({
+    title: "Luka w serii",
+    x: { label: "x" },
+    y: { label: "y" },
+    series: [
+      {
+        id: "gappy",
+        kind,
+        label: "A",
+        data: range(10, (x) =>
+          kind === "band"
+            ? { x, lo: x === 4 || x === 5 ? null : 1, hi: x === 4 || x === 5 ? null : 10 + x }
+            : [x, x === 4 || x === 5 ? null : 10 + x],
+        ),
+      },
+      { id: "probe", kind: "points", label: "B", data: at.map((x) => [x, 1]) },
+    ],
+    readout: true,
+  }),
 };
 
 /** Draw a chart of SPECS into #chart, the callbacks recorded and every render counted. */
@@ -204,7 +253,7 @@ test.draw = (name, options = {}) => {
     ...(locale ? { locale } : {}),
     ...(dateFormat ? { dateFormat } : {}),
     onRange: (shown) => test.ranges.push(shown),
-    onReadout: (index) => test.readouts.push(index),
+    onReadout: (index, x) => test.readouts.push(index === null ? null : [index, x]),
   };
   test.spec = spec;
   test.chart = kit.drawChart(document.getElementById("chart"), spec);

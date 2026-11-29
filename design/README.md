@@ -187,7 +187,7 @@ A chart whose x is `date`, `datetime`, `time`, `linear` or `log` shows a range o
 | Read the values | the pointer | one finger along the plot | arrows, Shift or Page Up and Page Down ten steps, Home, End; Esc hides the readout |
 | Scroll the page | the wheel alone | one finger up or down | |
 
-The y axis fits the values in the range shown; on a chart of points it is the person's. Every zoom in stops at four points of the readout's series in the range, on a chart without a readout at a thousandth of the whole, and a burst of wheel, pinch or pan events draws once an animation frame.
+The y axis fits the values in the range shown; on a chart of points it is the person's. Every zoom in stops at four x values of the readout's points with a value in the range, on a chart without a readout at a thousandth of the whole, and a burst of wheel, pinch or pan events draws once an animation frame.
 Under a zoomable chart the bar: a lone „+” before a zoom; then „−”, „+”, „Cały zakres” and the range shown in the axis's format, `x` and `y` both on a chart of points, which a reset folds back to „+”. It is one line at 390 px, the range cut with an ellipsis and whole in its tooltip; its buttons are the GUI's `.btn.sm`, at least 24 × 24 px (WCAG 2.2 SC 2.5.8).
 A zoomable chart keeps one finger's vertical move for the page's scroll (`touch-action: pan-y`) and up to 860 px is drawn at its container's width; a chart that does not zoom leaves the touch to the browser and keeps its 560 px minimum, scrolling sideways.
 The live region says the readout and, after each zoom, the range shown; the SVG has `role="img"`, the chart's title and an `aria-description` of its keys and gestures.
@@ -305,7 +305,7 @@ A new project gets a mark and a `--tool-<name>` pair in both themes; the contrac
 
 Plain files in [kit/](kit/), copied byte for byte into each GUI and never edited there (DEV-15.6); `uv run scripts/ecosystem.py drift` names every copy that is behind or modified.
 `nogat-kit.json` holds the kit version and the SHA-256 of each file; `tests/contract/test_kit_manifest.py` fails when they disagree.
-The version, `1.3.0` since ECO-089 and ECO-090, moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, never the version, and a copy is compared with Nogat's by the hashes.
+The version, `1.4.0` since ECO-099, moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, never the version, and a copy is compared with Nogat's by the hashes.
 
 App menu (DEV-15.4): link `nogat-app-menu.css`, load `nogat-app-menu.js` as a module, and put the element in the top bar left of the theme switch.
 
@@ -370,19 +370,19 @@ const chart = drawChart(element, {
 | `series` | `[{id, kind, data, axis, cls, label, unit, digits, width, align, shape, readout, legend}]`; `kind`: `line` (the default), `step`, `area`, `band` (`[x, lo, hi]`, a min–max envelope), `bars`, `points` or `rug` (x values); `data`: `[x, y]` pairs or `{x, y, cls, shape}`, a point without a value breaking a line, each `data` a new array when its values change; `shape` of points: `dot`, `hollow` or `diamond`; `cls`: `s1` to `s6`, `bar-p`, `bar-pe` or a GUI's own class |
 | `marks` | `{kind: "peak", x, y, label, cls, guides}`, `{kind: "hline", y, label}`, `{kind: "vline", x, from, to, extend, label}`, `{kind: "note", x, y, label, dx, dy, anchor}`, `{kind: "span", from, to, cls}` (a grey band over a range of x: a gap); `axis: "y2"` on the second axis |
 | `legend` | `true`, the labelled series, or items `{label, kind, cls, shape}` (`kind: "text"` a note, `"stroke"` a line drawn as the curves are, `"break"` a new line) |
-| `readout` | `true` or `{series, x: (x) => text, value: (value, series) => text}` |
+| `readout` | `true` or `{series, x: (x) => text, value: (value, series) => text}`; the readout steps over the x values of all the series it reads together, each but a rug and a series with `readout: false` (Obserwator's stored hours and the live tail after them), or over those of `series` alone; at an x a series shows its point there, else its value as drawn: a line, an area or a band interpolated between its points, a step the value of its point before, bars the bar over x, points one within 6 units; no row beyond its first and last point or in a gap |
 | `zoom` | by the x's scale as above; `false` none; `"xy"` x and y alike, by a rectangle, Ctrl with the wheel, a pinch and the keys (Obserwator's rating curve, PMAXTP) |
 | `size`, `fit` | `"wide"` (760 × 432, the default), `"small"` (360 × 178) or `{width, height}`; `fit: {ratio, minHeight}` draws the chart at its container's width, again when it changes |
 | `title`, `labelledBy` | the chart's name, or the id of the element naming it |
 | `texts`, `locale`, `dateFormat` | words over `CHART_TEXTS`; the language of the numbers and dates of the ticks, the readout and the bar, `pl-PL` by default (`en-GB`: a decimal point, `01/11/1950`, `Jan 2020`); a day as the GUI writes it where it differs from its language's, a pattern of `YYYY`, `MM` and `DD` (Archiwista's `YYYY.MM.DD`: the readout `2020.03.02`, ticks `2020.03.02`, `03.05` and months `2020.01`) |
-| `onReadout(index)` | the readout moved to that index of its series' `data`, `null` when it hid (Hydrograf's profile moves its map marker) |
+| `onReadout(index, x)` | the readout moved to `x`, `onReadout(null)` when it hid (Hydrograf's profile moves its map marker); `index` is that of the point in the `data` of `readout.series` or of the one series read, else that of `x` among the distinct x values of the series read, in their order along the axis |
 | `onRange(range)` | a person settled a range: at the end of a drag, a pinch or a key, the wheel idle 200 ms; `{min, max, width}` with `y` on a chart of points, `width` the plot's width in CSS px (Archiwista's `max_points`), `null` the whole |
 
 | Member of the handle | Use |
 | --- | --- |
 | `update(spec)` | Redraws in place, the GUI's language switch too (new `texts`, `locale`); the range shown outlives a spec of the same data (every series' `data` the same array, the same x) and is reset by new data |
 | `zoom.set(min, max, y)`, `zoom.reset()`, `zoom.range()` | Shows a range, as an address's `from` and `to` give it back, or the whole, never calling `onRange`; the range shown, `null` the whole |
-| `readout.show(index)`, `readout.hide()`, `readout.index()` | The readout at an index of its series' `data` |
+| `readout.show(index)`, `readout.hide()`, `readout.index()` | The readout at an index as `onReadout` gives it |
 | `plotWidth()` | The plot's width in CSS px |
 | `svg`, `destroy()` | The chart's SVG, for `toPng`; empties the element |
 
@@ -727,7 +727,7 @@ Every GUI answers the core API of DEV-15.13, each answer JSON with `Cache-Contro
 | `GET /api/admin/stats?from=&to=` | `{days, totals}`: the lines of `stats.jsonl` (DEV-15.11) between the two UTC days, default the last 30, plus the current day as counted so far; `totals` sums every key but `visitors` |
 | `GET /api/admin/status` | `{app, version, started_at, uptime_s, data_dir, disk: {free_bytes, total_bytes}, checks: [{name, status, detail}]}`, `status` one of `ok`, `warning`, `failed`; each GUI names its checks in its README |
 
-A deployment protects exactly `/admin`, `/admin/*` and `/api/admin/*` (Cloudflare Access on the test deployment); the rest of the GUI stays public.
+A deployment protects exactly `/admin`, `/admin/*` and `/api*/admin/*`, the last covering every API version (Cloudflare Access on the test deployment, DEV-15.13, ECO-098); the rest of the GUI stays public.
 The key the prompt asks for lives in one place per deployment, `~/.config/nogat/keys/<project>-admin.key` (mode `0600`, or `0640` with a group a container's user belongs to); the app gets only its path in `<PREFIX>ADMIN_API_KEY_FILE`, never the value in `.env`, a unit file or compose (DEV-15.13).
 The elements load nothing but their requests to the API and need no inline script or style, so they run under CSP `'self'`; every text of a report is a text node.
 [specimen-admin.html](specimen-admin.html) runs the shell on a fake API inside the page, [specimen-admin.js](specimen-admin.js), which is not a kit file; the key is `nogat`.

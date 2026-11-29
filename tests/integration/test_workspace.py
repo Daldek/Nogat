@@ -567,6 +567,39 @@ def test_set_bump_moves_the_commit_and_the_rev_and_drops_the_runs(
     assert caught.value.code == "conflict"
 
 
+def _overridden_pyproject(commit: str) -> str:
+    return _candidate_pyproject(commit) + (
+        "[tool.uv]\noverride-dependencies = [\n"
+        "    # the member at the set's commit\n"
+        '    "producer[extra] @ git+https://github.com/Daldek/Producer@'
+        f'{commit}",\n'
+        '    "pytest>=8",\n]\n'
+    )
+
+
+def test_set_bump_moves_the_overrides_of_the_member(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed = _published(workspace, "Producer", {"a.txt": "1\n"})
+    first = _git(seed, "rev-parse", "HEAD")
+    registry = {"projects": [_project("Producer")]}
+    directory = workspace / "release-sets" / "candidate-1"
+    directory.mkdir(parents=True)
+    monkeypatch.setattr(ecosystem, "RELEASE_SETS", workspace / "release-sets")
+    _write(
+        directory / "members.toml",
+        ecosystem.render_members(directory, {"Producer": first}),
+    )
+    _write(directory / "pyproject.toml", _overridden_pyproject(first))
+
+    second = _commit(seed, {"a.txt": "2\n"}, "develop")
+    ecosystem.bump(registry, directory, "Producer", None)
+
+    assert (directory / "pyproject.toml").read_text(
+        encoding="utf-8"
+    ) == _overridden_pyproject(second)
+
+
 @pytest.mark.parametrize(
     ("pyproject", "lock", "problems"),
     [

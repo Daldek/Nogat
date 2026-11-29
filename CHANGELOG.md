@@ -6,6 +6,66 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
+### Added
+
+- Release set `v0.6.0` (`release-sets/v0.6.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-29: candidate-18, verified by the
+  workflow `verify-candidate` (run 46218271202, Python 3.12 on Linux and
+  macOS, Windows reported and not blocking, ECO-097), with each member's
+  commit replaced by its annotated release tag, Kartograf `v0.9.0`,
+  Obserwator `v3.3.2`, Hydrolog `v0.10.2`, Hydrograf `v0.7.3` (an app on its
+  own lock, not installed by the set) and Archiwista `v0.4.4`. It carries
+  the members' patches of the round: the GUI kit 1.4.0 (ECO-099), the admin
+  paths of every API version (ECO-098), the CI templates with `setup-uv`
+  v10.4.0 and the copies of standard 1.4; Obserwator 3.3.2 also no longer
+  aborts at exit after `series read` (Obserwator#3), and Hydrograf 0.7.3
+  pins Obserwator `v3.3.2` and Hydrolog `v0.10.2`. Kartograf 0.9.0 is
+  unchanged. Each tag is the commit candidate-18 pinned. As before, the set
+  is installed as an environment, `uv sync --locked --no-dev --python 3.12`
+  in `release-sets/v0.6.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.5 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.5` (HUB-6.1); its changes (ECO-098 and
+  ECO-099, the kit `1.4.0`) are listed in `standards/README.md`.
+
+### Changed
+
+- A deployment protects `/admin`, `/admin/*` and `/api*/admin/*`, one
+  pattern for the admin API of every version, instead of `/api/admin/*`,
+  which missed Hydrograf's `/api/v1/admin/` (DEV-15.13, ECO-098; standard
+  1.5).
+- The readout of the kit's chart module steps over the x values of all the
+  series it reads together, not of the first line alone (ECO-099; standard
+  1.5): a series after another one, as Obserwator's live tail
+  after its stored hours, is read by the pointer, the arrows, Home and End,
+  and a zoom in stops at four x values of them all; at an x a series without
+  a point there shows its value as drawn, and no row beyond its first and
+  last point. A chart naming `readout.series` steps over that series alone,
+  as before. `onReadout(index, x)` also gives x; its index, and that of
+  `readout.show` and `readout.index()`, stays the point's in the data of
+  `readout.series` or of the one series read, and over several series is
+  that of x among their distinct x values. The kit becomes `1.4.0`, with the
+  author's consent of 2026-11-29 (REL-1.4), carrying also the fix of the
+  readout's box below and the K1 fix of `nogat-command-form.js`.
+
+### Fixed
+
+- The readout's box of the kit's chart module takes its side of the cursor
+  again by its texts' measured width, not only by their estimated one, so a
+  box wider than its estimate no longer runs past the right edge of a narrow
+  chart, as Obserwator found in its copy of the code: at 330 px a box of
+  307 px stood at x = 50 and ended at 357 (ECO-099, kit `1.4.0`).
+- The readout of the kit's chart module shows no row of a line, area or band
+  between a point and a point without a value, as Hydrolog's own chart does;
+  it read a value drawn toward zero there, as if across the gap (ECO-099,
+  kit `1.4.0`).
+- `set bump P` also moves the commit of each of P's `git+` entries in the
+  candidate's `[tool.uv] override-dependencies`, extras kept; it moved only
+  the `rev` of `[tool.uv.sources]`, and candidate-17's Obserwator override
+  kept candidate-16's commit until fixed by hand (fffb4ee).
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
@@ -1394,7 +1454,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Daldek/Nogat/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Daldek/Nogat/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Daldek/Nogat/compare/v0.2.0...v0.3.0

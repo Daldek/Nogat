@@ -437,6 +437,71 @@ def test_keys_zoom_around_the_readout_and_move_the_range_past_its_edge(
     assert tab.state()["range"] is None
 
 
+# --- the readout: several series, its box --------------------------------------------
+
+
+def test_the_readout_steps_over_every_series_into_a_tail_after_the_first(
+    tabs: Callable[..., Tab],
+) -> None:
+    tab = tabs()
+    tab.draw("tail")
+    stored, live = tab.js("t.spec.series.map((series) => series.data)")
+    value = tab.js("t.kit.chartFormat().number(arg, 1)", live[-1][1])
+    # End reaches the tail's last reading, the 60th x of 48 stored hours and 12 readings
+    tab.press("End")
+    reading = tab.state()
+    assert reading["index"] == 59
+    assert reading["live"].endswith(f" · H bieżący: {value}\u00a0cm")
+    assert " · H: " not in reading["live"]  # past the last stored hour: no row
+    assert tab.js("t.readouts") == [[59, live[-1][0]]]
+    # The arrows step back over the tail to the last stored hour, before the tail
+    tab.press(*["ArrowLeft"] * 12)
+    reading = tab.state()
+    assert reading["index"] == 47
+    assert " · H: " in reading["live"] and "H bieżący" not in reading["live"]
+    assert tab.js("t.readouts").pop() == [47, stored[-1][0]]
+    # The handle takes the same index, and the pointer reads the tail too
+    tab.js("t.chart.readout.show(50)")
+    assert tab.js("t.readouts").pop() == [50, live[2][0]]
+    tab.page.mouse.move(*tab.at(1))
+    assert tab.state()["index"] == 59
+
+
+@pytest.mark.parametrize("series", ["stored", "live"])
+def test_readout_series_steps_over_that_series_alone(
+    tabs: Callable[..., Tab], series: str
+) -> None:
+    tab = tabs()
+    tab.draw("tail", series=series)
+    data = tab.js("t.spec.series.find((one) => one.id === arg).data", series)
+    tab.press("Home", "End")
+    # The index is the series' own, its first point's and its last's; the other's none
+    assert tab.js("t.readouts") == [[0, data[0][0]], [len(data) - 1, data[-1][0]]]
+    tab.page.mouse.move(*tab.at(0))
+    assert tab.state()["index"] == 0
+    tab.page.mouse.move(*tab.at(1))
+    assert tab.state()["index"] == len(data) - 1
+
+
+def test_the_readout_box_stays_within_a_narrow_chart_at_every_step(
+    tabs: Callable[..., Tab],
+) -> None:
+    tab = tabs()
+    tab.draw("narrow")
+    width = tab.js("t.chart.svg.viewBox.baseVal.width")
+    box = "[...t.chart.svg.querySelector('.readout-box').attributes]"
+    boxes = []
+    tab.press("Home")
+    for _ in range(30):
+        drawn = tab.js(f"Object.fromEntries({box}.map((a) => [a.name, a.value]))")
+        boxes.append((float(drawn["x"]), float(drawn["width"])))
+        tab.press("ArrowRight")
+    # The side of the cursor is chosen again by the texts' measured width, in capitals
+    # wider than the estimate: the box never runs past the chart's right edge
+    assert width == 330
+    assert all(x >= 0 and x + wide <= width for x, wide in boxes), boxes
+
+
 # --- phone ---------------------------------------------------------------------------
 
 
@@ -615,7 +680,7 @@ def test_on_range_tells_a_settled_range_and_zoom_set_takes_one_back_silently(
     ]
 
 
-def test_on_readout_gives_the_index_of_the_readout_series(
+def test_on_readout_gives_the_index_of_the_readout_series_and_the_x(
     tabs: Callable[..., Tab],
 ) -> None:
     tab = tabs()
@@ -624,7 +689,30 @@ def test_on_readout_gives_the_index_of_the_readout_series(
     tab.js("t.chart.readout.show(10)")
     assert tab.state()["index"] == 10
     tab.js("t.chart.readout.hide()")
-    assert tab.js("t.readouts") == [0, 1, None, 10, None]
+    days = [[0, FIRST], [1, FIRST + 1], None, [10, FIRST + 10], None]
+    assert tab.js("t.readouts") == days
+
+
+@pytest.mark.parametrize("kind", ["line", "area", "step", "band"])
+def test_the_readout_shows_no_row_of_a_series_in_its_gap(
+    tabs: Callable[..., Tab], kind: str
+) -> None:
+    tab = tabs()
+    # The second series' points at, beside and between the first's empty points
+    probes = [3.5, 4, 4.5, 5, 5.5, 6.5]
+    tab.draw("gap", kind=kind, at=probes)
+    rows: dict[float, bool] = {}
+    # Ten points of the first series and four x of the second between them
+    for index in range(14):
+        tab.js("t.chart.readout.show(arg)", index)
+        live: str = tab.state()["live"]
+        x = float(live.split(" · ")[0].removeprefix("x = ").replace(",", "."))
+        rows[x] = "A:" in live
+    tab.js("t.chart.readout.hide()")
+    # A line, area and band end at x = 3 and start at x = 6; a step holds 3 until 4
+    assert rows[3.5] == (kind == "step")
+    assert not rows[4] and not rows[4.5] and not rows[5] and not rows[5.5]
+    assert rows[3] and rows[6] and rows[6.5]
 
 
 def test_spec_texts_replace_every_word_of_the_module(tabs: Callable[..., Tab]) -> None:
@@ -799,6 +887,23 @@ def test_every_zoom_in_stops_at_four_points_of_the_readout_series(
         day for day in range(FIRST, FIRST + 100) if shown["min"] <= day <= shown["max"]
     ]
     assert len(within) == 4, shown
+    tab.press("+")
+    assert tab.state()["range"] == shown
+
+
+def test_a_zoom_in_on_a_tail_after_the_first_series_stops_at_four_of_its_readings(
+    tabs: Callable[..., Tab],
+) -> None:
+    tab = tabs()
+    tab.draw("tail")
+    stored, live = tab.js("t.spec.series.map((series) => series.data)")
+    # „+” around the readout on the tail's ninth reading, until the range holds four x
+    # values of the readout: the tail's alone, none of the stored hours
+    tab.press("End", "ArrowLeft", "ArrowLeft", "ArrowLeft", *["+"] * 12)
+    shown = tab.state()["range"]
+    within = [x for x, _ in stored + live if shown["min"] <= x <= shown["max"]]
+    assert within == [x for x, _ in live[5:9]], shown
+    assert tab.js("t.readouts").pop() == [56, live[8][0]]
     tab.press("+")
     assert tab.state()["range"] == shown
 

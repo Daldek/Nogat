@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.4 · published with Nogat `v0.5.0`, tagged `std-1.4` (HUB-6.1)
+Standard 1.5 · published with Nogat `v0.6.0`, tagged `std-1.5` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik and Nogat. AI agents are their primary
@@ -88,6 +88,20 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.5 (published with Nogat `v0.6.0` on 2026-11-29, tag `std-1.5`):
+  - A deployment protects `/admin`, `/admin/*` and `/api*/admin/*`, one
+    pattern for the unprefixed admin API and every versioned one
+    (`/api/v1/admin/`), instead of `/api/admin/*` (DEV-15.13, ECO-067,
+    ECO-098).
+  - The readout of the kit's chart module steps over the x values of all
+    the series it reads together, unless `readout.series` names one: at an
+    x each series shows its point there, else its value as drawn, and no
+    row beyond its first and last point or in a gap; a zoom in stops at four
+    of those x values; `onReadout` also gives x, and over several series its
+    index is that of x among their distinct x values. The GUI kit becomes
+    version 1.4.0, with this change, the readout's box placed by its
+    measured width, never past a narrow chart's right edge, and the K1 fix
+    of `nogat-command-form.js` (DEV-15.16, ECO-090, ECO-099).
 - 1.4 (published with Nogat `v0.5.0` on 2026-11-28, tag `std-1.4`):
   - The source classes of a provider are `state`, a state service set up
     by statute (IMGW-PIB, ČHMÚ, PIG-PIB), and `other`, every other operator;

@@ -1,6 +1,6 @@
 # Documentation standards
 
-Part of standard 1.4 · IDs `DOC-…`
+Part of standard 1.5 · IDs `DOC-…`
 
 Documentation has three audiences, and each file serves one of them:
 
