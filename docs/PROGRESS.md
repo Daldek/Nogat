@@ -191,7 +191,9 @@ called Obserwator from v3.0.0 (ECO-057); its local checkout may still be the dir
     (items 12 and 14); its next release takes `mwp_auto`'s table 1 and the author's requests of 2026-11-29
     [#5](https://github.com/Daldek/Obserwator/issues/5) (turn the chosen gauge's catchment off on the map) and
     [#6](https://github.com/Daldek/Obserwator/issues/6) (show only the chosen gauge and the hydro gauges upstream
-    of it), with the regulamin dialog's unfilled CAMELS-PL line (Deployment and storage); Obserwator's analyses
+    of it), [#7](https://github.com/Daldek/Obserwator/issues/7) (nested catchments drawn with one shared boundary:
+    the map outlines simplified together, `coverage_simplify`, then one `catchments build` on production), with the
+    regulamin dialog's unfilled CAMELS-PL line (Deployment and storage); Obserwator's analyses
     still run Hydrolog `0.10.0` (`hydrolog-0100`), whose computations
     0.10.1 and 0.10.2 leave unchanged. Hydraulik's `feature/sfincs-swmm` carries Nogat's copies of before
     standard 1.4 and the CI templates of before ECO-097 (its own session). Obserwator's `nogat-kit.json` is the
