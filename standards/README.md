@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.4 · published with Nogat `v0.5.0`, tagged `std-1.4` (HUB-6.1)
+Standard 1.5 · published with Nogat `v0.6.0`, tagged `std-1.5` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik and Nogat. AI agents are their primary
@@ -88,7 +88,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.5 (on `develop`, unpublished):
+- 1.5 (published with Nogat `v0.6.0` on 2026-11-29, tag `std-1.5`):
   - A deployment protects `/admin`, `/admin/*` and `/api*/admin/*`, one
     pattern for the unprefixed admin API and every versioned one
     (`/api/v1/admin/`), instead of `/api/admin/*` (DEV-15.13, ECO-067,

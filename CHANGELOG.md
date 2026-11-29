@@ -6,15 +6,39 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
+### Added
+
+- Release set `v0.6.0` (`release-sets/v0.6.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-29: candidate-18, verified by the
+  workflow `verify-candidate` (run 46218271202, Python 3.12 on Linux and
+  macOS, Windows reported and not blocking, ECO-097), with each member's
+  commit replaced by its annotated release tag, Kartograf `v0.9.0`,
+  Obserwator `v3.3.2`, Hydrolog `v0.10.2`, Hydrograf `v0.7.3` (an app on its
+  own lock, not installed by the set) and Archiwista `v0.4.4`. It carries
+  the members' patches of the round: the GUI kit 1.4.0 (ECO-099), the admin
+  paths of every API version (ECO-098), the CI templates with `setup-uv`
+  v10.4.0 and the copies of standard 1.4; Obserwator 3.3.2 also no longer
+  aborts at exit after `series read` (Obserwator#3), and Hydrograf 0.7.3
+  pins Obserwator `v3.3.2` and Hydrolog `v0.10.2`. Kartograf 0.9.0 is
+  unchanged. Each tag is the commit candidate-18 pinned. As before, the set
+  is installed as an environment, `uv sync --locked --no-dev --python 3.12`
+  in `release-sets/v0.6.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.5 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.5` (HUB-6.1); its changes (ECO-098 and
+  ECO-099, the kit `1.4.0`) are listed in `standards/README.md`.
+
 ### Changed
 
 - A deployment protects `/admin`, `/admin/*` and `/api*/admin/*`, one
   pattern for the admin API of every version, instead of `/api/admin/*`,
   which missed Hydrograf's `/api/v1/admin/` (DEV-15.13, ECO-098; standard
-  1.5, unpublished).
+  1.5).
 - The readout of the kit's chart module steps over the x values of all the
   series it reads together, not of the first line alone (ECO-099; standard
-  1.5, unpublished): a series after another one, as Obserwator's live tail
+  1.5): a series after another one, as Obserwator's live tail
   after its stored hours, is read by the pointer, the arrows, Home and End,
   and a zoom in stops at four x values of them all; at an x a series without
   a point there shows its value as drawn, and no row beyond its first and
@@ -1430,7 +1454,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Daldek/Nogat/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Daldek/Nogat/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Daldek/Nogat/compare/v0.2.0...v0.3.0
