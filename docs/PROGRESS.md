@@ -157,7 +157,7 @@ called Obserwator from v3.0.0 (ECO-057); its local checkout may still be the dir
     kit). GUI platform stage 2 is Latarnik: plan `docs/plans/2026-11-24-latarnik.md`,
     approved 2026-11-24; N1 (`f5f6e67`, ECO-095) in standard 1.3; HG1 in Hydrograf `v0.7.0` (ADR-091) and N2's
     part for it merged (`ff18ee8`): the registry's Hydrograf on `/api/v1`, Hydrolog's REST planned, no `nogat.gui`;
-    next H1; its repository is the author's to create.
+    H1 on Hydrolog's `feature/hydrolog-server` (item 17, not merged); its repository is the author's to create.
 9. Retman's evaluation rows of the operations added for Kartograf,
     Obserwator and Hydrolog are unmeasured: no model server on this machine.
 10. Hydrograf without IMGW-PIB, a to-do that the first joint release
@@ -194,6 +194,25 @@ called Obserwator from v3.0.0 (ECO-057); its local checkout may still be the dir
     and `/data` 86 % full; Docker's unused images (about 10 GB: the Hydrograf rollback images of 2026-11-16, -18
     and -22 and older ones) and the stopped Hydroni's volume are the author's to delete;
     `hydrograf-api:rollback-2026-11-28` and `-29` and Obserwator's `app-331` are the current rollbacks.
+17. Topic branches of 2026-11-29 (after `v0.6.0`), each gate green, none merged into `develop` or pushed: merging
+    waits for the author's approval (DEV-3.3).
+    - Obserwator `integration/camels-intervals-4` (`c08f865`, gate 4765 passed): [#4](https://github.com/Daldek/Obserwator/issues/4)
+      (the hourly PIG-PIB build tells points missing from the points layers); the intervals' O1 (ADR-038:
+      `confidence_level` `[0.95, 0.68]`, bands and „[dolna–górna]”, D1's rebuild the author's); CAMELS-PL's step 3
+      (ADR-036: provider `CAMELS`, `pl.camels.release` kept whole, the series `forcing_eobs_daily`,
+      `forcing_g2dc_daily`, `simulations_daily` and the catalog `pl.camels.attributes` joined to IMGW-PIB's gauges,
+      `--release`, E-OBS's series off in the GUI and REST unless `e_obs = on` (decision 8); ADR-037: catchments
+      from Kartograf's store, `catchments build|list|export`, the card „Zlewnia” with the upstream gauges faint).
+      Smoke on CAMELS-PL 2.1.0: 869 catchments, 3 repaired, 11,597 upstream pairs. `simulations_daily` stays off
+      with E-OBS: HBV was calibrated with E-OBS-based Hargreaves PET and both models run to 2025-10-31, past
+      G2DC-PL+'s end; open models need step 6's rerun on E-OBS_EU or G2DC-PL+.
+    - Hydrolog `feature/hydrolog-server` (`a575aff`, gate 19,294 passed): H1 of the Latarnik plan (ADR-0075 with
+      amendments G4 and G8): `hydrolog server` on `/api/v1` from the catalog, `nogat-server/1`, `nogat-job/1`,
+      OpenAPI 3.1, the key of `commands batch` and `config show`; the GUI as its client without sessions or uploads;
+      `view attribution`; `route network --include-schematic`; the entry point `nogat.gui` removed. N2 (the
+      registry's `interfaces.rest`) with its release.
+    - Kartograf `docs/gui-k6-k7` (`10871d2a`, gate 9530 passed): its GUI plan's K6 and K7's offline tests
+      (`tests/contract/test_parity_rest.py`); K7's live runs of (b) and (c) and the review are the author's.
 
 Ports of the local GUIs: 8060 Obserwator, 8070 Hydrolog
 (`hydrolog gui serve`), 8080 Hydrograf, 8090 Archiwista; 127.0.0.1:8001 Obserwator's REST API (`obserwator-api.service`, read-only, since 2026-11-27; on 192.168.88.9:8001 until the same evening, when ufw blocked the LAN anyway), reached from the LAN through an SSH tunnel (`ssh -N -L 8001:127.0.0.1:8001`); 8000, the old IMGWTools API container `imgwtools-api`, stopped on 2026-11-27 (the author: „Nie będzie już nigdy potrzebna”) and removed the same evening with its volume `docker_api_keys`, image `docker-app` and network `docker_default`; the
