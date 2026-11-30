@@ -207,9 +207,10 @@ called Obserwator from v3.0.0 (ECO-057); its local checkout may still be the dir
     approval („Zrób wdrożenie v3.4.1”; Deployment and storage): `app-341`, whose shapely 2.2.0 and GEOS 3.14.1
     `app-340` already had, and one `catchments build` after the switch, which published `2026-10-07_8943cec7`
     (method 2) in 257 s at a peak of 1.45 GB. Still open for Obserwator's next release:
-    `mwp_auto`'s table 1, [#5](https://github.com/Daldek/Obserwator/issues/5) (turn the chosen gauge's catchment
-    off on the map) and [#6](https://github.com/Daldek/Obserwator/issues/6) (show only the chosen gauge and the
-    hydro gauges upstream of it). Obserwator's analyses
+    `mwp_auto`'s table 1 (plan `docs/plans/2026-11-30-pig-logger-table.md`),
+    [#5](https://github.com/Daldek/Obserwator/issues/5) (turn the chosen gauge's catchment off on the map) and
+    [#6](https://github.com/Daldek/Obserwator/issues/6) (show only the chosen gauge and the hydro gauges upstream
+    of it). Obserwator's analyses
     still run Hydrolog `0.10.0` (`hydrolog-0100`), whose computations
     0.10.1 and 0.10.2 leave unchanged. Hydraulik's `feature/sfincs-swmm` carries Nogat's copies of before
     standard 1.4 and the CI templates of before ECO-097 (its own session). Obserwator's `nogat-kit.json` is the
