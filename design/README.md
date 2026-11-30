@@ -305,7 +305,7 @@ A new project gets a mark and a `--tool-<name>` pair in both themes; the contrac
 
 Plain files in [kit/](kit/), copied byte for byte into each GUI and never edited there (DEV-15.6); `uv run scripts/ecosystem.py drift` names every copy that is behind or modified.
 `nogat-kit.json` holds the kit version and the SHA-256 of each file; `tests/contract/test_kit_manifest.py` fails when they disagree.
-The version, `1.4.0` since ECO-099, moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, never the version, and a copy is compared with Nogat's by the hashes.
+The version, `1.4.1` since the fix of the base maps' first-tile watch (`1.4.0`, of ECO-099, is released with `v0.6.0`), moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, and the version too once that number is released, so that a released number never names two sets of files (ECO-081); a copy is compared with Nogat's by the hashes.
 
 App menu (DEV-15.4): link `nogat-app-menu.css`, load `nogat-app-menu.js` as a module, and put the element in the top bar left of the theme switch.
 
@@ -470,7 +470,7 @@ The element fires `change` (bubbling) with `detail.id` when a person picks a bas
 
 | Export | Use |
 | --- | --- |
-| `maplibreBasemap(entry, {map, glyphs, locale, colors, before, onFailure})` | MapLibre GL JS: draws the entry on `map` under the layer `before`, the GUI's lowest overlay, in place of the kit's base map drawn before, and resolves to `{sources, layers}`; without `map` it only builds them. A vector entry asks its TileJSON first and checks that its tiles stay on the entry's origin; a failure calls `onFailure(id)` and rejects before any tile is asked. First tiles that fail take the base map off and call `onFailure(id)`; the overlays stay and nothing switches by itself. A call that a later one or a removal overtakes rejects with an `AbortError` and draws nothing |
+| `maplibreBasemap(entry, {map, glyphs, locale, colors, before, onFailure})` | MapLibre GL JS: draws the entry on `map` under the layer `before`, the GUI's lowest overlay, in place of the kit's base map drawn before, and resolves to `{sources, layers}`; without `map` it only builds them. A vector entry asks its TileJSON first and checks that its tiles stay on the entry's origin; a failure calls `onFailure(id)` and rejects before any tile is asked. Tiles that fail with none loaded once every tile asked has answered (a 404 is a tile without data) take the base map off and call `onFailure(id)`; a failed tile while others load keeps it. The overlays stay and nothing switches by itself. A call that a later one or a removal overtakes rejects with an `AbortError` and draws nothing |
 | `removeMaplibreBasemap(map)` | „bez podkładu” |
 | `repaintMaplibreBasemap(map, colors)` | Repaints the vector base map after the GUI switches its theme |
 | `leafletBasemap(L, entry, {glyphs, locale, colors, onFailure, texts})` | Leaflet: resolves to a layer the GUI adds and removes, `L.tileLayer` under the other tile layers or, for a vector entry, `L.maplibreGL` of maplibre-gl-leaflet in the kit's grey style; it fails as above and takes itself off the map, and a vector layer's theme is repainted through `repaintMaplibreBasemap(layer.getMaplibreMap())` |
