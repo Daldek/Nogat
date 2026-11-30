@@ -6,6 +6,20 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Changed
+
+- CAMELS-PL's line L is the citation its authors ask for in the data
+  description of each release („When using the data please cite”), its
+  authors, year and title filled per release like its version and DOI,
+  in full in files, `ATTRIBUTION.txt`, `attribution`, GeoPackage layer
+  descriptions, the sources dialog and guides; only a GUI's strip shows it
+  short, as the new short form LK „Źródło: CAMELS-PL `<version>`, CC BY
+  4.0” with its DOI and licence linked, and the L of standards 1.2 to 1.5
+  reads as L of its release (DEV §20, DEV-20.4, DEV-20.5, DEV-20.12,
+  ECO-100; the author's decision of 2026-11-29; standard 1.6,
+  unpublished). The GUI kit stays 1.4.0 and the regulamin 1.1; Kartograf
+  and Obserwator take the line in their next releases.
+
 ## [0.6.0] - 2026-11-29
 
 ### Added

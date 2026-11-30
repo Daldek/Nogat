@@ -48,6 +48,7 @@ called Obserwator from v3.0.0 (ECO-057); its local checkout may still be the dir
 | Standard 1.3 | done, in 0.4.0 | `std-1.3`, 2026-11-25; the changelog of `standards/README.md` lists its changes |
 | Standard 1.4 | done, in 0.5.0 | published to `main` with `v0.5.0` on 2026-11-28, its merge commit tagged `std-1.4` (HUB-6.1): the source classes `state` (IMGW-PIB, ČHMÚ, PIG-PIB) and `other`, `nmhs` gone (ECO-092 amended, ECO-096); Windows not blocking in any repository (DEV-3.6, DEV-7.7, REL-6.5, REL-7.1, ECO-035, ECO-097); the changelog of `standards/README.md` lists them. With it the K1 fix of the kit's `nogat-command-form.js` (Hub gate and CI), within kit 1.3.0, whose version stays |
 | Standard 1.5 | done, in 0.6.0 | published to `main` with `v0.6.0` on 2026-11-29, its merge commit tagged `std-1.5` (HUB-6.1): one Access pattern `/admin`, `/admin/*` and `/api*/admin/*` for the admin API of every version (DEV-15.13, ECO-098); kit 1.4.0, whose chart readout steps over every series it reads, takes its box's side by its measured width and shows no value in a gap, with the K1 fix (DEV-15.16, ECO-090, ECO-099); the changelog of `standards/README.md` lists them |
+| Standard 1.6 | on `feat/std-1.6-camels-citation`, unpublished | ECO-100: CAMELS-PL's L is the citation its data description asks for, LK on the strip (DEV §20, DEV-20.4, DEV-20.5, DEV-20.12); kit 1.4.0 and regulamin 1.1 unchanged; awaits the author's merge into `develop` and `std-1.6` with Nogat's next release |
 | Registry and schema | done | `ecosystem.yaml`, `schemas/ecosystem.schema.json` (profiles `tool`, `app`, `hub` and `plugin`); `routes` name the commands of every tool's integration branch (HUB-2.9) |
 | `validate`, `map`, `agents`, `deps`, `drift`, `standard`, `set` | done | `scripts/ecosystem.py`, errors by the registry (HUB-4.8); `drift` also reports the projects' copies of the schemas, the error registry, `nogat_logging.py`, `nogat_formulas.py`, the tokens, the marks and the kit (HUB-4.1, DEV-15.6) |
 | Hub gate and CI | done | `scripts/gate.sh` on `uv.lock`, tests in `tests/` (unit, integration, contract, browser). K1, a gate test of the kit's `nogat-command-form.js` failing under load (2026-11-27), was a defect of the form, fixed 2026-11-28 with a regression test and released in kit 1.4.0; Hydrolog 0.10.2, Hydrograf 0.7.3 and Archiwista 0.4.4 copy it, Obserwator carries no command form |
@@ -225,19 +226,20 @@ called Obserwator from v3.0.0 (ECO-057); its local checkout may still be the dir
       registry's `interfaces.rest`) with its release.
     - Kartograf `docs/gui-k6-k7` (`10871d2a`, gate 9530 passed): its GUI plan's K6 and K7's offline tests
       (`tests/contract/test_parity_rest.py`); K7's live runs of (b) and (c) and the review are the author's.
-18. The next standard minor (1.6): CAMELS-PL's full citation (the author's decision of 2026-11-29, after checking
-    L against CAMELS-PL's data description §2, „When using the data please cite: Brzezińska, W., Marcinkowski, P.,
-    Dolich, A., Perz, A. E., Maharjan, A., Piniewski, M., Kardel, I., Loritz, R., & Wrzesiński, D. (2026).
-    CAMELS-PL: hydro-meteorological time series and landscape attributes for 869 catchments in Poland (Version
-    2.1.0) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.23275336”). L of DEV §20 (`Brzezińska i in.,
-    <year>`) names the exact release and its DOI as asked and meets CC BY 4.0 §3(a)(2) through the DOI, but is not
-    the citation the authors request: an ECO decision for L in its full form wherever a product has room (files and
-    their `ATTRIBUTION.txt`, document `attribution`, GeoPackage layer descriptions, the sources dialog, guides),
-    with the release's authors and title as fields filled per release like `<version>` and `<doi>`, and the short
-    form with its links only in a screen line (the strip); then Kartograf's sidecar and plain writes and
-    Obserwator copy it in their next releases (the stored versions keep their lines until rebuilt). Watch: the
-    description calls the data supplementary to Brzezińska et al.'s manuscript („submitted”); once published,
-    whether L cites it too.
+18. Standard 1.6, CAMELS-PL's full citation (the author's decision of 2026-11-29, after checking L against
+    CAMELS-PL's data description §2, „When using the data please cite: Brzezińska, W., Marcinkowski, P., Dolich,
+    A., Perz, A. E., Maharjan, A., Piniewski, M., Kardel, I., Loritz, R., & Wrzesiński, D. (2026). CAMELS-PL:
+    hydro-meteorological time series and landscape attributes for 869 catchments in Poland (Version 2.1.0)
+    [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.23275336”): ECO-100 on `feat/std-1.6-camels-citation`
+    (pushed, not merged), awaiting the author's merge and `std-1.6`. L is „Źródło danych: `<authors>`
+    (`<year>`). `<title>` (Version `<version>`) [Dataset]. Zenodo. https://doi.org/`<doi>`, licencja CC BY 4.0
+    (…)”, authors, year and title filled per release from its description (whose authors' order differs from the
+    record's), in full in files, `ATTRIBUTION.txt`, `attribution`, GeoPackage layer descriptions, the dialog and
+    guides; the strip shows LK „Źródło: CAMELS-PL `<version>`, CC BY 4.0” through `screen-lines`; the L of 1.2–1.5
+    reads as L of its release. Kit and regulamin unchanged. Then Kartograf's sidecar and plain writes and
+    Obserwator (lines, guide, its strip's short) copy it in their next releases (stored versions keep their lines
+    until rebuilt). Watch: the description calls the data supplementary to Brzezińska et al.'s manuscript
+    („submitted”); once published, whether L cites it too.
 19. The first night on Obserwator `v3.4.0` (2026-11-30 02:30–07:18, exit 0, 5.4 GB peak as the night before):
     PIG-PIB 21 requests, IMGW-PIB `hydro_operational` 910 stations and 1,728 requests, ČHMÚ `hydro_recent` 547 and
     548, none failed; six current datasets of IMGW-PIB sealed; hourly series PIG-PIB 823 stations (41 months from
