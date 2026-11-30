@@ -6,6 +6,24 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- The kit's base maps no longer give up an entry for its first tile that
+  fails while its other tiles load (DEV-15.15, ECO-089). The watch of the
+  first tiles behind `maplibreBasemap` and the vector layer of
+  `leafletBasemap` read MapLibre's `isSourceLoaded`, which says a source is
+  loaded from a tile's error until the map asks a new tile, its other tiles
+  still loading (MapLibre GL JS 6.14.0 and 4.7.1); so when that error came
+  first, `onFailure` ran and the base map came off with its tiles on their
+  way. The watch now reads the tiles' own states (`areTilesLoaded`) at each
+  failure and when the map is idle: an entry fails once every tile asked
+  has answered and none loaded, as Obserwator's base map did since its
+  3.3.0. Obserwator's e2e found it in its copy of kit `1.4.0`; a browser test
+  holds the other tiles until the page has taken the first one's 503, with
+  both adapters. The kit becomes `1.4.1`: `1.4.0` is released with
+  `v0.6.0`, and a released number never names two sets of files (REL-1.4,
+  ECO-081).
+
 ## [0.6.0] - 2026-11-29
 
 ### Added

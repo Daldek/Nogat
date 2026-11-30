@@ -5,7 +5,17 @@ import {
   removeMaplibreBasemap,
   repaintMaplibreBasemap,
 } from "./kit/nogat-basemaps.js";
-import { GLYPHS, OVERLAY, failure, params, rejected, served, switcher, test } from "./common.js";
+import {
+  GLYPHS,
+  OVERLAY,
+  failure,
+  params,
+  rejected,
+  served,
+  switcher,
+  test,
+  tileError,
+} from "./common.js";
 
 const maplibregl = await import("./vendor/maplibre-gl-6.14.0/maplibre-gl.mjs");
 
@@ -26,6 +36,7 @@ const map = new maplibregl.Map({
 });
 map.on("error", (event) => {
   if (!event.sourceId) test.problems.push(String(event.error?.message ?? event.error));
+  tileError(event);
 });
 await new Promise((resolve) => map.once("load", resolve));
 map.addSource("overlay", { type: "geojson", data: OVERLAY });
