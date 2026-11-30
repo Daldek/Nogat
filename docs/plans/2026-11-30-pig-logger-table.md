@@ -1,8 +1,8 @@
 # Plan: PIG-PIB's logger table (`mwp_auto` table 1) in Obserwator, the groundwater temperature as an hourly series
 
-Approved: pending
+Approved: 2026-11-30, the author (in session: „akceptuję wg rekomendacji”)
 
-Status: draft, 2026-11-30. Facts checked on 2026-11-30 against S0's staging (`/mnt/magazyn/agent-tmp/obserwator-staging/pig/`, the table-1 answers of the runs `2026-11-27T204702Z`, `2026-11-28T061601Z`, `2026-11-29T061500Z` and `2026-11-30T061501Z`: 1,851 pages, 1,848,282 rows), against three live requests the same day (`~/data/tmp/pig-logger-probe-2026-11-30/`: the table's statistics and description, and its rows stored from 15:00 UTC that day, with `manifest.jsonl`), and against Obserwator `develop` `f893785` (3.4.1, whose release is under way). It follows `2026-11-24-pig-groundwater.md` (the PIG plan): its open question 6 as amended on 2026-11-27 leaves Obserwator's harvest, dataset and import of this table to „the next patch's or a small plan's”. This is that plan. No code before the `Approved:` line (DEV-17.4).
+Status: approved 2026-11-30 (the author), every open question as recommended; O1 to O4 for Obserwator `v3.5.0`, on its `integration/3.5.0` and topic branches; N1, A1, S1 and D1 open. Facts checked on 2026-11-30 against S0's staging (`/mnt/magazyn/agent-tmp/obserwator-staging/pig/`, the table-1 answers of the runs `2026-11-27T204702Z`, `2026-11-28T061601Z`, `2026-11-29T061500Z` and `2026-11-30T061501Z`: 1,851 pages, 1,848,282 rows), against three live requests the same day (`~/data/tmp/pig-logger-probe-2026-11-30/`: the table's statistics and description, and its rows stored from 15:00 UTC that day, with `manifest.jsonl`), and against Obserwator `develop` `f893785` (3.4.1, whose release is under way). It follows `2026-11-24-pig-groundwater.md` (the PIG plan): its open question 6 as amended on 2026-11-27 leaves Obserwator's harvest, dataset and import of this table to „the next patch's or a small plan's”. This is that plan. No code before the `Approved:` line (DEV-17.4).
 
 Requirements: HUB-5.2, DEV-17.4, DEV-17.5 and DEV-3.4 (each project in its own session and branch), DEV-17.2, DEV-17.6 and ECO-073, DEV-18.5, DEV §19 (DEV-19.21), DEV §20 (DEV-20.5, DEV-20.7, DEV-20.8, DEV-20.13), DEV-15.14, ECO-084, ECO-085, ECO-092, REL-1.1. Also Obserwator ADR-030, ADR-031 and ADR-035 (W3, W8 to W11, W15, D4, D7, D8, D11 to D13 and its erratum of 2026-11-30 for issue #9), and the PIG plan's S0.
 
@@ -237,36 +237,44 @@ On fixtures cut from S0's staging (a few points: 6495, an off-the-hour logger su
   - Mitigation: a block is `source_unavailable`, and the next night continues from the watermark.
   - Only a block longer than the window loses data (R2).
 
-## Open questions
+## Open questions (answered by the author, 2026-11-30)
 
 1. **Which quantities become series: the water temperature only, or the pressures too?**
+   - Answered 2026-11-30: as recommended.
    - *Recommended:* the water temperature only (L1). Both pressures are captured and kept raw.
    - They are table 2's inputs: its depth is `a − k·ΔP` with `k` about 10.21 m/bar and |r| > 0.99 at 535 of 691 points, and that depth is already a series.
    - `Pressure1`'s meaning differs between loggers.
    - A later plan may add them as variables of the same series (L2's name allows it) if a consumer needs them.
 2. **Dataset ids and tier?**
+   - Answered 2026-11-30: as recommended.
    - *Recommended:* `pl.pig.groundwater_logger` (capture) and `pl.pig.groundwater_logger_subdaily` (series, `T` [degC]), both `operational` and `public` by default (L2, L3).
    - `T` is the variable name ČHMÚ's groundwater datasets and IMGW-PIB's and ČHMÚ's hydro datasets already use for water temperature.
    - Not `T` added to `pl.pig.groundwater_subdaily`, nor table 1 inside `pl.pig.groundwater_operational`.
 3. **Does the GUI show the water temperature now (the PIG-PIB point card, threshold analyses), or the store and REST only at first?**
+   - Answered 2026-11-30: as recommended.
    - *Recommended:* store, CLI, library and REST only at first, with the GUI's session leaving the series out (L8).
    - A GUI step comes after a few months of data: „Dane”'s switch with `T`, and a mention on the point card.
    - Threshold analyses of groundwater temperature need a new analysis kind for groundwater and at least a year of data, so they belong in a later plan.
 4. **Which Obserwator release?**
+   - Answered 2026-11-30: as recommended.
    - *Recommended:* the next minor, `v3.5.0` (Release), not a 3.4.x patch.
    - S0 keeps the data safe until then. Only 2027-03-28 sets a deadline, which S1 covers.
 5. **Import S0's staging?**
+   - Answered 2026-11-30: as recommended.
    - *Recommended:* yes, by `store import --staging` extended as L6, at D1, before the first night harvests the table.
    - The night then continues from S0's last watermark. Without the import, the release's first harvest would start at 0 and could not recover the days the window has already dropped (168,155 rows by 2026-11-30).
 6. **Retention, given the one-month window?**
+   - Answered 2026-11-30: as recommended.
    - *Recommended:* keep every answer, pressures included, in the raw root for good (ADR-030; about 0.33 GB a year).
    - Keep S0's part running until L10 retires it, and the staging until the author removes it.
    - The series is rebuilt from the raw root, so it needs no retention of its own.
    - Do not prune the pressures: they are the only raw form of table 2's depth.
 7. **S0's stored-hour-02 page for table 1 (S1)?**
+   - Answered 2026-11-30: as recommended.
    - *Recommended:* only if D1 has not run by 2027-03-01. The operator adds it to S0 then.
    - Otherwise the release's harvest asks for it (L4).
 8. **Filter implausible temperatures (a logger out of the water, the sentinel)?**
+   - Answered 2026-11-30: as recommended.
    - *Recommended:* leave out only `999999999` (`value_sentinel`) and keep every other value as stored. The info text and the intake note name the dry and flat loggers.
    - A validation, against the logger's water column for instance, is PIG-PIB's „walidacja” that the table explicitly lacks. If wanted, it belongs to a later plan.
 
