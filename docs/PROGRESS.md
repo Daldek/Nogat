@@ -187,18 +187,27 @@ called Obserwator from v3.0.0 (ECO-057); its local checkout may still be the dir
 14. Interval estimation beside point estimation (Obserwator feedback #13): plan `docs/plans/2026-11-24-interval-estimation.md`, approved by the author on 2026-11-24 with the answers to its questions 1 to 6, reviewed by Fable on 2026-11-24 (`~/workspace/wt/logs/fable-interval-estimation.md`): Hydrolog computes the intervals of the flood, precipitation and low-flow quantiles (a parametric bootstrap of the L-moments fits, KZGW 2017's delta method of the maximum-likelihood fits) at 95 % and 68 %, Obserwator stores both and shows them, selectable, as bands and „[dolna–górna]”; N1 first, then Hydrolog `0.10.0`, then Obserwator (`v3.4.0` or `v3.5.0`, whichever first runs Hydrolog `0.10.0`), one `analyses build` after both. N1 (2026-11-25: CMP-2.3, CMP-6.11, an exact coverage within three Monte Carlo standard errors with the seed fixed once, the plan amended that day; ECO-091 and `assert_coverage` in the reference module) is in standard 1.3 and H1 in Hydrolog `v0.10.0`; O1 released in Obserwator `v3.4.0` and D1 done on 2026-11-29 (Deployment and storage), so the plan's steps are all done; the labels of the 68 % level are an open question below.
 15. Approved by the author on 2026-11-24 after Fable's reviews (`~/workspace/wt/logs/fable-{unified-charts,qgis-plugin,latarnik,shared-base-maps,hydrograf-maplibre}.md`), merged into `develop`: `docs/plans/2026-11-24-unified-charts.md` (one chart module in the kit, Obserwator feedback #9; step 1, `nogat-chart.js` and `.css` with DEV-15.16 and ECO-090 in kit `1.3.0`, released; step 5 in Hydrograf `v0.7.0`), `2026-11-24-qgis-plugin.md` (Goniec, feedback #11; Obserwator `v3.6.0`; step N1 of 2026-11-25 in standard 1.3: ECO-094, the profile `plugin`, `nogat-server/1`, Goniec `research` in the registry, regulamin 1.1's API and Goniec; next O1, Obserwator's `/ogcapi/`, public `/api/v1`, caching and `series hec`), `2026-11-24-latarnik.md` (item 8), `2026-11-24-shared-base-maps.md` (answers 1–9, amended; step 1, `nogat-basemaps.json`, `.js` and `.css` with DEV-15.15 and ECO-089 in kit `1.3.0`, released; step 4 in Hydrograf `v0.7.0`) and `2026-11-24-hydrograf-maplibre.md` (step 1 in Hydrograf `v0.7.0`; step 2 on Hydrograf's `feat/maplibre` (`385a36c`, its ADR-092, e2e 87 passed), not merged, for Hydrograf `0.8.0`; its tile timing on the deployment's `hydro_db` within the plan's budget: the streams' first level p95 0.94–1.01× the level above (at most 2,155 ms), at 1:10 000 1.43–2.45× (at most 23.6 ms), the land cover 0.88× and 1.59×, the sewer without data; the guide's map pictures to be retaken on the live service); Kartograf's GUI is its own plan (Kartograf `plan/kartograf-gui`). Not released, on Kartograf's `develop`: its GUI plan's K1 to K5 (ADR-063: the form's catalog fields, where a plan's files come from and the detached plan, `script generate`, `kartograf server` at `/api/v1`, `kartograf gui serve` on the kit's base maps and command builder), K6 (its documents) and K7's offline tests (merged 2026-11-29, `f98c2c3b`; K7's live runs of (b) and (c) on the author's machine and his review open), the Polish texts of its catalog with their letters, folded to ASCII at the terminal (ADR-053 amendment 1), and Nogat's lines G, SG and Z in its files, plans and reports (ADR-064, E2-04).
 16. Left by the round of 2026-11-29 (Nogat `v0.6.0`, every member deployed the same day):
-    Obserwator `v3.4.0` took [#4](https://github.com/Daldek/Obserwator/issues/4), CAMELS-PL and the intervals' O1
-    (items 12 and 14); its next release takes `mwp_auto`'s table 1 and the author's requests of 2026-11-29
-    [#5](https://github.com/Daldek/Obserwator/issues/5) (turn the chosen gauge's catchment off on the map) and
-    [#6](https://github.com/Daldek/Obserwator/issues/6) (show only the chosen gauge and the hydro gauges upstream
-    of it), [#7](https://github.com/Daldek/Obserwator/issues/7) (nested catchments drawn with one shared boundary:
-    the map outlines simplified together, `coverage_simplify`, then one `catchments build` on production),
-    [#8](https://github.com/Daldek/Obserwator/issues/8) (LP on the catchments, which Obserwator reprojects, repairs
-    and simplifies; no unfilled L in the sources dialog, nor a provider listed without data) and
-    [#9](https://github.com/Daldek/Obserwator/issues/9) (PIG-PIB's rows without a point id, item 19), with the
-    race of `tests/e2e/test_catchments.py::test_a_station_without_a_catchment_says_so_and_nothing_is_drawn`
-    (its helper `drawn()` reads the map before it exists; failed once in v3.4.0's release gate, passed alone and in
-    the whole e2e suite); Obserwator's analyses
+    Obserwator `v3.4.0` took [#4](https://github.com/Daldek/Obserwator/issues/4) (closed: fixed in `v3.4.0` by
+    `77d7491`), CAMELS-PL and the intervals' O1 (items 12 and 14). Obserwator `v3.4.1`, released 2026-11-30
+    outside a release set with the author's approval („Przejdź do scalenia i wydania przygotowanych poprawek.”),
+    takes the fixes of `integration/fixes-2026-11-30` (`e015160`, merged `--no-ff` into `develop` at `f893785`;
+    release commit `83d6356` on `chore/release-3.4.1`, `main` `bf16d89` tagged `v3.4.1`; gate on the release
+    branch 4784 passed, 47 skipped, coverage 92.8 %, 36 min 46 s; `tests/e2e` 183 passed, 45 skipped on the
+    integration branch): [#9](https://github.com/Daldek/Obserwator/issues/9) (PIG-PIB's rows without a point id,
+    item 19), the 68 % labels of the intervals (the author's approval of 2026-11-30: „68 % (górna granica 84 %)”
+    on the switch, „górna granica jednostronna 84 %” at „PU” and in the tables, the method's caveat in the info
+    text), [#8](https://github.com/Daldek/Obserwator/issues/8) (LP on the catchments, which Obserwator reprojects,
+    repairs and simplifies; no unfilled L in the sources dialog, nor a provider listed without data),
+    [#7](https://github.com/Daldek/Obserwator/issues/7) (nested catchments drawn with one shared boundary: the
+    pieces of each group cleaned into one coverage whose shared edges are simplified once per level, method 2) and
+    the race of `tests/e2e/test_catchments.py::test_a_station_without_a_catchment_says_so_and_nothing_is_drawn`
+    (its helper `drawn()` now waits for the map); #7, #8 and #9 closed. Not yet deployed, the author's call:
+    production needs shapely>=2.2 with GEOS>=3.14 in the app venv and, after the switch, one `catchments build`
+    (`check_catchments` says `newer`; a new version `2026-10-07_8943cec7`, about 400 s at a peak of 1.3–1.5 GB;
+    a copy of production's version rebuilt here in 396 s at 1.3 GB). Still open for Obserwator's next release:
+    `mwp_auto`'s table 1, [#5](https://github.com/Daldek/Obserwator/issues/5) (turn the chosen gauge's catchment
+    off on the map) and [#6](https://github.com/Daldek/Obserwator/issues/6) (show only the chosen gauge and the
+    hydro gauges upstream of it). Obserwator's analyses
     still run Hydrolog `0.10.0` (`hydrolog-0100`), whose computations
     0.10.1 and 0.10.2 leave unchanged. Hydraulik's `feature/sfincs-swmm` carries Nogat's copies of before
     standard 1.4 and the CI templates of before ECO-097 (its own session). Obserwator's `nogat-kit.json` is the
@@ -242,13 +251,15 @@ called Obserwator from v3.0.0 (ECO-057); its local checkout may still be the dir
     PIG-PIB 21 requests, IMGW-PIB `hydro_operational` 910 stations and 1,728 requests, ČHMÚ `hydro_recent` 547 and
     548, none failed; six current datasets of IMGW-PIB sealed; hourly series PIG-PIB 823 stations (41 months from
     2023-07, 47 min, as the night before), IMGW-PIB 889, ČHMÚ 548; telemetry 06:45–06:48 and `current` hourly
-    succeeded. #4's warning now names the points missing from PIG-PIB's points layers: 9553, 9554 and the new
-    10930 („II.1958.1 Mala Wies”, 38 rows 2026-11-24…26, in neither `mwp/0`'s 3,505 points nor `mwp_auto/0`'s
-    626: PIG-PIB's, not reported, as decided for #4), and „0”: PIG-PIB publishes 9,469 rows of `mwp_auto/2` with
+    succeeded. #4's warning (#4 closed, fixed in `v3.4.0`) now names the points missing from PIG-PIB's points
+    layers: 9553, 9554 and the new 10930 („II.1958.1 Mala Wies”, 38 rows 2026-11-24…26, in neither `mwp/0`'s
+    3,505 points nor `mwp_auto/0`'s 626: PIG-PIB's, not reported, as decided for #4), and „0”: PIG-PIB publishes
+    9,469 rows of `mwp_auto/2` with
     `PSH_MONITORING_ID` 0 under 23 wells' names (21 of them also under a real id; times 2017, 2025, 2026 and
-    four in 2136), which Obserwator takes as one point „0”, drops unstored and counts in its warnings:
-    [#9](https://github.com/Daldek/Obserwator/issues/9) for its next release, recovering such rows by their
-    name the author's decision (conservative: told, not recovered).
+    four in 2136), which Obserwator `v3.4.0` takes as one point „0”, drops unstored and counts in its warnings:
+    [#9](https://github.com/Daldek/Obserwator/issues/9), fixed in `v3.4.1` (item 16; closed, not yet deployed):
+    such rows stay in the captures, out of the series and those counts, told per month by `point_without_id`, not
+    recovered by their name (the author's conservative default).
 
 Ports of the local GUIs: 8060 Obserwator, 8070 Hydrolog
 (`hydrolog gui serve`), 8080 Hydrograf, 8090 Archiwista; 127.0.0.1:8001 Obserwator's REST API (`obserwator-api.service`, read-only, since 2026-11-27; on 192.168.88.9:8001 until the same evening, when ufw blocked the LAN anyway), reached from the LAN through an SSH tunnel (`ssh -N -L 8001:127.0.0.1:8001`); 8000, the old IMGWTools API container `imgwtools-api`, stopped on 2026-11-27 (the author: „Nie będzie już nigdy potrzebna”) and removed the same evening with its volume `docker_api_keys`, image `docker-app` and network `docker_default`; the
@@ -267,14 +278,6 @@ Hydrograf's other instance, Hydroni 8081, stopped on 2026-11-28 (Deployment and 
   author's GitHub setting; GitHub's API reported it off on 2026-11-09.
 - No record of approval, so no `Approved:` line (DEV-17.4):
   `2026-10-20-unified-gui.md` (an idea); `2026-11-27-obserwator-on-mikrus.md`, Obserwator's public GUI on a Mikrus VPS with its data built at home, dropped by the author on 2026-11-27 because Mikrus would be a processor of the visitors' data, kept for a later decision with its measurements and the steps before resuming.
-- The labels of the intervals' 68 % level in Obserwator (the author asked on 2026-11-29 „skąd 68 %? nie
-  powinno być 84 %?”): c = 0.68 two-sided is the 16th–84th percentile, so its upper bound is the one-sided 84 %
-  bound of the regulation and KZGW (c = 2β − 1, u_0.84 = 0.994), as the plan, Hydrolog's ADR-0074 and the GUI's
-  info text say; but the switch reads „95 % / 68 %”, and the stored L-moments fits take the bound from the
-  bootstrap's 84th percentile, not KZGW's delta method for a maximum-likelihood fit, so it is not KZGW's number.
-  Proposed, not yet answered: „68 % (górna granica 84 %)” on the switch, the note „górna granica jednostronna
-  84 %” at „PU” and in the tables, and the method's caveat in the info text, as a request for Obserwator's next
-  release.
 - Watch: Hydrograf keeps `affine<3` until pyflwdir 0.5.13 (ADR-062); until
   then Hydrograf and Archiwista run in separate environments.
 - Hydrograf's network method (ADR-080), recorded with proposals in its
