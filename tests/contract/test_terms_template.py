@@ -74,9 +74,12 @@ def test_the_gugik_block_names_gugik_as_g_does() -> None:
     assert f"<!-- block: gugik -->\n### GUGiK\n\n> {name}\n" in SOURCE
 
 
-def test_the_camels_pl_block_names_camels_pl_as_l_does_then_lp() -> None:
-    name = LINES["L"].split(" `<version>`")[0]
-    block = f"<!-- block: camels-pl -->\n### CAMELS-PL\n\n> {name}\n> {LINES['LP']}\n"
+def test_the_camels_pl_block_names_camels_pl_as_l_and_lk_do_then_lp() -> None:
+    lead = LINES["L"].split("`<authors>`")[0]
+    name = LINES["LK"].split(" `<version>`")[0].removeprefix("Źródło: ")
+    block = (
+        f"<!-- block: camels-pl -->\n### CAMELS-PL\n\n> {lead}{name}\n> {LINES['LP']}\n"
+    )
     assert block in SOURCE
 
 
