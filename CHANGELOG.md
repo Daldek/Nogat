@@ -19,6 +19,25 @@ the standard are listed in [standards/README.md](standards/README.md).
   ECO-100; the author's decision of 2026-11-29; standard 1.6,
   unpublished). It changes no file of the GUI kit and keeps the regulamin
   1.1; Kartograf and Obserwator take the line in their next releases.
+- The registry records what the round of `v0.7.0` releases (the full set,
+  the author's decision of 2026-11-30): `hydrolog server` and `kartograf
+  server` are Hydrolog's and Kartograf's REST interfaces at `/api/v1`, no
+  longer `planned` (the Latarnik plan's N2 for its H1 and Kartograf's K4,
+  ECO-093, ECO-095), with the new service `hydrolog-server` (Hydrolog
+  0.11.0: the catalog's routes, `nogat-server/1`, jobs, the key of its
+  keyed commands, `precip pmaxtp` cached a day) and Kartograf's GUI
+  (`kartograf gui serve`, the service `kartograf-gui`, and routes for
+  planning a download on a map and for `script generate`; Kartograf
+  0.10.0); their command lists carry each command's `rest`, Kartograf's
+  plans their files' sources and addresses and its reports the lines G, SG
+  and Z; Hydrolog's GUI is a client of its server. Obserwator 3.5.0's
+  logger table of PIG-PIB (the PIG logger plan's N1): the capture
+  `pl.pig.groundwater_logger` in `obserwator-store/1`, the hourly water
+  temperature `pl.pig.groundwater_logger_subdaily` in `obserwator-data/1`,
+  and the source `pig` names the loggers' temperature and pressures.
+  CAMELS-PL in Obserwator is recorded as released in `v3.4.0`, and its
+  edge to Kartograf's store is `active`. `docs/ECOSYSTEM_MAP.md` and
+  `AGENTS.md` regenerated.
 
 ### Fixed
 
