@@ -568,8 +568,9 @@ missing or refused.
 *Why:* three implementations differed in file name, text and clipboard
 (ECO-058).
 
-**DEV-15.6** Files of Nogat's kit, tokens, marks, schemas and reference module
-(DEV-12.9) are copied byte for byte and never edited in the project (a token
+**DEV-15.6** Files of Nogat's kit, tokens, marks, social image (DEV-15.18),
+schemas and reference module (DEV-12.9) are copied byte for byte and never
+edited in the project (a token
 copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1).
@@ -805,6 +806,24 @@ each through the GUI's server or the GUI's own binding, and a message of
 the tool stands under the field its `details.option` names.
 *Why:* a new option of a command reaches every GUI without GUI work, and a
 person meets one editor in every GUI that builds commands (ECO-093).
+
+**DEV-15.18** A public GUI's start page carries a `description` and the
+Open Graph tags: `og:type` `website`, `og:site_name` and `og:title` (the
+project's name), `og:description` (its tagline), `og:url`, `og:image` with
+`og:image:type` `image/png`, `og:image:width` `1200`, `og:image:height`
+`630` and `og:image:alt`, and `twitter:card` `summary_large_image`; their
+text is the image's own, in English, and the guide and the regulamin carry
+none. The image is the project's `og-image.png` from Nogat `design/social/`,
+copied as `nogat/og-image.png` into the GUI's copy of Nogat's files
+(DEV-15.6) and listed in its `nogat/nogat.json` with `from` and `sha256`.
+When it serves the page, the server fills `og:image`, the GUI's own address
+in `[nogat.gui]` (DEV-15.4) joined with the copy's path, and `og:url`, that
+address joined with the request's path and query; without that address it
+leaves out both and the image's sub-properties. A repository's social
+preview is its `github-social-preview.png` from the same folder, uploaded by
+hand. The tags' block is in [design/](../design/README.md#social-preview).
+*Why:* a link to a tool on LinkedIn or GitHub shows the tool, not a bare
+address (ECO-102).
 
 ---
 

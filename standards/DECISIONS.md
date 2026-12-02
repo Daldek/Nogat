@@ -111,6 +111,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-099](#eco-099-the-charts-readout-steps-over-every-series-kit-140) | The chart's readout steps over every series; kit 1.4.0 | accepted | 2026-11-29 |
 | [ECO-100](#eco-100-camels-pls-line-is-the-citation-its-authors-ask-for-lk-on-the-strip) | CAMELS-PL's line is the citation its authors ask for; LK on the strip | accepted | 2026-11-30 |
 | [ECO-101](#eco-101-english-identifiers-in-addresses-written-names-and-public-names-published-addresses-stay-valid) | English identifiers in addresses, written names and public names; published addresses stay valid | accepted | 2026-12-02 |
+| [ECO-102](#eco-102-social-preview-images-from-one-design-a-guis-tags-filled-from-its-own-address) | Social preview images from one design; a GUI's tags filled from its own address | accepted | 2026-12-02 |
 
 ---
 
@@ -3329,3 +3330,67 @@ Archiwista 0.5.1; once they are tagged, the registry and the examples of
 standard 1.7 and kit `1.4.2`. Hydrolog 0.12.0 and Hydrograf
 0.9.0 remove the deprecated aliases. After the patches a new id is English
 from its first commit, and no alias table gains a key.
+
+## ECO-102 Social preview images from one design; a GUI's tags filled from its own address
+
+**Decision.** Every project's social preview images come from one
+template in Nogat, `design/social/social-image.html`, which `uv run
+scripts/ecosystem.py social` fills per project and renders with
+Playwright's Chromium into `design/social/<project>/`: `og-image.png`
+(1200 × 630) for a page's `og:image` and `github-social-preview.png`
+(1280 × 640) for the repository's settings, each under 1 MB and never
+edited by hand. The card is dark (`--bg` of the dark theme), with the
+project's `--tool-<name>` accent and mark, „Nogat ecosystem” beside
+Nogat's mark, contour lines and waves, the project's name and an English
+tagline of at most two lines, inside a centred 1040 × 500 box that both
+platforms' crops keep; Lato 2.015 is vendored unmodified in
+`design/fonts/` under the OFL and inlined, so a render fetches nothing.
+A public GUI's start page carries the tags of DEV-15.18, their text the
+image's name and tagline in English. The GUI copies its own
+`og-image.png` into its copy of Nogat's files beside its marks, and its
+server fills `og:image` and `og:url` from the GUI's own address in
+`[nogat.gui]` (DEV-15.4), `og:url` with the request's path and query, so
+a shared deep link stays itself; without that address both are left out.
+`ecosystem.py drift` compares a member's `og-image.png` with its own
+project's image only. `github-social-preview.png` stays in Nogat; the
+author uploads it in each repository's Settings, since no API sets it.
+Plan: `docs/plans/2026-12-02-social-preview-images.md`.
+
+**Why.** The author's request of 2026-12-02, a priority: no page served
+`og:image` and no repository had a preview, so a link to a tool on
+LinkedIn or GitHub showed a bare address. LinkedIn asks for `og:title`,
+`og:image`, `og:description` and `og:url`, an image of at least
+1200 × 627, and a page and image that a crawler reaches without a login;
+GitHub takes an image under 1 MB, 1280 × 640 for best display, set only
+by hand. The author approved the design and the taglines the same day
+(„Sztos. Jest super.”), the English text, Nogat as the only home of the
+GitHub images and the patches of `v0.7.1`; archiwista-test stays behind
+Cloudflare Access, so Archiwista's repository card is the one to share,
+and Archiwista's favicon becomes its kit mark in `0.5.1`, as DEV-15.3
+asks.
+
+**Rejected.** A hand-made image per project (eight files drifting apart,
+fonts that depend on the machine). A light card (the marks' dark frame
+would sit on white as a black tile). The images in the kit's
+`nogat-kit.json` (it holds the modules every GUI copies whole; an image
+is per project, as a mark is). A copy of `github-social-preview.png` in
+every repository (no code reads it, and it drifts from the upload).
+`og:image` from the request's `Host` (a local server answers
+`127.0.0.1`, and a header the client sends is no address to publish), an
+address written into the HTML (wrong for any other deployment, ECO-079),
+a relative `og:image` (the protocol and LinkedIn take an absolute URL) or
+a new setting (`[nogat.gui]` holds the address already). Tags on every
+page (the guide and the regulamin are not what one shares). Polish text
+beside the English image. An Access bypass for archiwista-test's start
+page and image (it opens the start page to everyone; the author kept
+Access). Archiwista's favicon in its next minor (the author chose the
+patch).
+
+**Consequence.** DEV-15.18; standard 1.7. Nogat holds `design/social/`,
+`design/fonts/` and `ecosystem.py social`, and `drift` reports each GUI's
+copy of its image. No kit file changes: kit `1.4.2` stays. Kartograf
+0.10.1, Obserwator 3.5.1, Hydrolog 0.11.1, Hydrograf 0.8.1 and Archiwista
+0.5.1 serve the tags and copy their image in the patches of the English
+identifiers round (ECO-101), Hydrograf and Archiwista starting a
+`nogat/nogat.json` for it, and Archiwista 0.5.1 shows its kit mark as
+favicon. The author uploads the eight GitHub images by hand.

@@ -8,6 +8,30 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Social preview images of every project, by the author's request of
+  2026-12-02 and the plan `docs/plans/2026-12-02-social-preview-images.md`,
+  approved that day („Sztos. Jest super.”):
+  `uv run scripts/ecosystem.py social` renders `design/social/social-image.html`
+  per project in Playwright's Chromium into `design/social/<project>/`:
+  `og-image.png` (1200×630, a page's `og:image`) and
+  `github-social-preview.png` (1280×640, a repository's social preview),
+  each under 1 MB, from the dark tokens, the project's accent and mark,
+  and Lato 2.015 vendored unmodified in `design/fonts/` with its OFL. It
+  refuses a tagline over two lines and a file of 1 MB or more, and writes
+  a contact sheet and mocks of LinkedIn's feed and small thumbnails into
+  `design/social/review/` (not committed).
+- DEV-15.18 and ECO-102, a public GUI's start page carries a
+  `description`, the Open Graph tags and `twitter:card`
+  `summary_large_image`, in English, the image's name and tagline: its
+  image is the project's `og-image.png`, copied beside its marks, and the
+  server fills `og:image` and `og:url` from the GUI's own address in
+  `[nogat.gui]`, `og:url` with the request's path and query, leaving both
+  out without it; `github-social-preview.png` stays in Nogat and is
+  uploaded by hand. The tags' block is in `design/README.md` („Social
+  preview”). The author's answers of 2026-12-02: archiwista-test stays
+  behind Cloudflare Access, and Archiwista's favicon becomes its kit mark
+  in `0.5.1` (DEV-15.3). Standard 1.7, unpublished; no kit file changes,
+  so the kit stays `1.4.2`.
 - DEV-2.6 and ECO-101, English identifiers in addresses, written names and
   public names, by the author's decision of 2026-12-02 („Ujednolicamy do
   angielskiego … Wydajemy to jako fixy.”) and the plan
@@ -41,6 +65,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   comments of `nogat-sources.js` and `nogat-app-menu.js` name `terms.html`;
   nothing else changes. A GUI that styles the old class (Hydrograf's
   `frontend/css/app.css`) renames its selector when it copies the kit.
+- `ecosystem.py drift` reports each member's copy of its own project's
+  `og-image.png` from `design/social/` (DEV-15.18), and compares it with no
+  other project's image.
 
 ## [0.7.0] - 2026-12-02
 

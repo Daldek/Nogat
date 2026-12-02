@@ -106,6 +106,15 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     ECO-085 (ECO-085 amended); public names renamed in this round's patches
     keep their old names as deprecated aliases until each member's next
     minor, a bounded exception to principle 12 (ECO-101).
+  - A public GUI's start page carries a `description`, the Open Graph tags
+    and `twitter:card` `summary_large_image`, in English, its image the
+    project's `og-image.png` from Nogat `design/social/` copied beside its
+    marks; the server fills `og:image` and `og:url` from the GUI's own
+    address in `[nogat.gui]`, `og:url` with the request's path and query,
+    and leaves both out without it. A repository's social preview is its
+    `github-social-preview.png`, uploaded by hand; both images come from one
+    template, `uv run scripts/ecosystem.py social` (DEV-15.18, ECO-102). No
+    kit file changes.
 - 1.6 (published with Nogat `v0.7.0` on 2026-12-02, tag `std-1.6`):
   - CAMELS-PL's line L is the citation that the data description of the
     release asks for, „Źródło danych: `<authors>` (`<year>`). `<title>`
