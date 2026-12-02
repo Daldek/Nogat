@@ -4,6 +4,8 @@ Approved: pending
 
 Status: a draft of 2026-12-02 from the author's decision of the same day. It is not approved, so nothing starts (DEV-17.4). Facts were checked on 2026-12-02 in the code of each member's `develop`: Kartograf `8e35b0fa`, Obserwator `9d1f60e`, Hydrolog `1f386a3`, Hydrograf `3f047f9` (in `~/workspace/wt/hydrograf-develop`), Archiwista `004132b` and Nogat `dd53a90`. They were also checked in the user units of this host and, read only, in Archiwista's production settings and the listing of its project tree. Lines are those of these commits. This draft's own proposals are marked „[proposed]”.
 
+Amended the same day with the author's decisions on the round („The author's decisions on the round”): the patches are cut from each member's tag plus its `develop`'s fixes and released as hotfixes; the four deployments D1 to D4 are part of the round, each on the author's go; Obserwator's feedback #14 is out.
+
 Requirements: HUB-5.2 (the order, producers first), DEV-17.4, DEV-17.5 and DEV-3.4 (each project in its own session and branch), DEV-17.2 (decisions as ADRs), DEV-2.1, DEV-2.4, DEV-2.5, DEV-15.2 and AGI-1.6 (English identifiers), DEV-15.6 and DEV-15.7 (the kit, the regulamin), DEV-15.14 (the guide), DEV-19.5, DEV-19.10 and DEV-19.21 (written files, `--check`), AGI-4.1 and ECO-085 (versions of documents and layouts), REL-1.1, REL-1.4, REL-2.1, REL-6.4, REL-6.5 and REL-6.6 (versions, consent, releases, the set), HUB-6.1 and HUB-7.4 (the standard's and Nogat's numbers), ECO-005, ECO-061, ECO-083.
 
 ## The author's decision (2026-12-02)
@@ -11,6 +13,16 @@ Requirements: HUB-5.2 (the order, producers first), DEV-17.4, DEV-17.5 and DEV-3
 > „Ujednolicamy do angielskiego, przygotuj plan, który obejmie też Archiwistę. Wydajemy to jako fixy.”
 
 Unify to English, Archiwista included, and ship it as fixes, that is as patch releases. The decision followed a read-only review of the same day; this plan checks its findings in the code (Facts).
+
+### The author's decisions on the round (2026-12-02, later the same day)
+
+1. **Hydrolog's fixes ship.** Hydrolog `0.11.1` also carries the macOS test-race fixes already on its `develop`: `2451af8` and `bf7d76e`, merged in `2fd721b` and `1f386a3`. Its step H1 and its CHANGELOG name them.
+2. **Deployment is part of this round.**
+   - Hydrolog and Archiwista are deployed with their language patches. Production runs Hydrolog's GUI at `0.10.2` and Archiwista at `0.4.4` (`~/data/archiwista-public/app`, with Kartograf `0.9.0` and Obserwator `3.3.2` in its environment). So D1 goes `0.10.2` → `0.11.1` and D4 `0.4.4` → `0.5.1`. Each covers what `0.11.0` and `0.5.0` need, read from their CHANGELOGs, and D4 also migrates the Hydroni projects.
+   - Obserwator `3.5.1` (D2) and Hydrograf `0.8.1` (D3) are deployed too.
+   - Each deployment still needs the author's go when it is reached. That is not a blocker for writing or approving this plan.
+3. **Obserwator's feedback #14 is closed** (a user error). It is not in this round.
+4. **The next minor round, `v0.8.0`, starts in parallel** on integration branches. The patches are therefore cut from each member's `main` (its release tag) plus the fixes already on its `develop`. The next minor's work rebases onto the renamed identifiers („Release”, „The patches and the next minor”).
 
 ## Goal
 
@@ -48,9 +60,9 @@ Unify to English, Archiwista included, and ship it as fixes, that is as patch re
 |---|---|---|---|
 | Kartograf | `8e35b0fa` | `8e35b0fa`, a PROGRESS entry | no GUI on this host: no user unit; Nogat's PROGRESS lists the ports 8060, 8070, 8080 and 8090 only |
 | Obserwator | `9d1f60e` | none (the back-merge of `v3.5.0`) | `obserwator-public.service`, `app-350` (`v3.5.0`), :8060, obserwator-test |
-| Hydrolog | `1f386a3` | `2451af8` and `bf7d76e`: the macOS races of three browser tests | `hydrolog-gui.service`, `~/workspace/Hydrolog-gui` at `v0.10.2`, :8070, hydrolog-test |
+| Hydrolog | `1f386a3` | `2451af8` and `bf7d76e` (merged in `2fd721b` and `1f386a3`): the macOS races of three browser tests | `hydrolog-gui.service`, `~/workspace/Hydrolog-gui` at `v0.10.2`, :8070, hydrolog-test |
 | Hydrograf | `3f047f9` | none (the back-merge of `v0.8.0`) | `hydro_api` and `hydro_nginx` at `v0.8.0`, :8080, hydrograf-test |
-| Archiwista | `004132b` | `9e04bcf`: the Obserwator tiers tests left out without the extra | `archiwista-public.service` at `v0.4.4`, :8090, archiwista-test |
+| Archiwista | `004132b` | `9e04bcf`: the Obserwator tiers tests left out without the extra | `archiwista-public.service`, `~/data/archiwista-public/app` at `v0.4.4` with Kartograf `0.9.0` and Obserwator `3.3.2`, :8090, archiwista-test |
 
 - **Pins (the tags of `v0.7.0`).** Obserwator pins Kartograf. Hydrolog pins Obserwator. Hydrograf pins all three. Archiwista pins Kartograf and Obserwator.
 - **An edge the registry lacks.** Hydrograf's bootstrap reads Archiwista's project file:
@@ -335,7 +347,7 @@ All 16 are defined in `adapter/kartograf/adapter.py:83-113` and are visible as t
 |---|---|---|---|
 | Kartograf | `0.10.1` (open question 1) | `terms.html`; the copies of kit `1.4.2` and `server-1.schema.json`; `8e35b0fa` | — |
 | Obserwator | `3.5.1` | its renames; the kit's copy | Kartograf `v0.10.1` |
-| Hydrolog | `0.11.1` | its renames; the copies of the kit and `server-1.schema.json`; `2451af8`, `bf7d76e` | Obserwator `v3.5.1` |
+| Hydrolog | `0.11.1` | its renames; the copies of the kit and `server-1.schema.json`; `2451af8` and `bf7d76e` (merged in `2fd721b` and `1f386a3`) | Obserwator `v3.5.1` |
 | Hydrograf | `0.8.1` | its renames; `archiwista-project/2`; the copies of the kit and `server-1.schema.json` | Kartograf `v0.10.1`, Obserwator `v3.5.1`, Hydrolog `v0.11.1` |
 | Archiwista | `0.5.1` | its renames; `/2` and `project-migrate`; the kit's copy; `9e04bcf` | Kartograf `v0.10.1`, Obserwator `v3.5.1` |
 | Nogat | `v0.7.1` | standard 1.7, kit `1.4.2`, the release set `v0.7.1` from candidate-20, the registry | — |
@@ -353,6 +365,18 @@ All 16 are defined in `adapter/kartograf/adapter.py:83-113` and are visible as t
 - **Kit `1.4.2`,** with the author's consent (REL-1.4): one class and three comments, no change of behaviour. Every GUI copies it in its patch (DEV-15.6).
 - **The order of release** (REL-6.6, HUB-5.2): N1 merged into Nogat's `develop`, then Kartograf, Obserwator, Hydrolog, Hydrograf and Archiwista, then Nogat `v0.7.1`. Hydrograf before Archiwista is also ECO-085's order for `archiwista-project/2`.
 
+### The patches and the next minor
+
+- **Where a patch is cut.** Each patch branch `fix/english-identifiers` starts at its member's release tag on `main` and merges the fixes already on `develop` after that tag. Those are `develop`'s only commits so far: Hydrolog's `2fd721b` and `1f386a3` (with `2451af8` and `bf7d76e`), Archiwista's `9e04bcf`, Kartograf's `8e35b0fa`. So no work of the next minor enters a patch.
+- **How a patch is released.** As a hotfix (REL-2.4): the patch's pull request goes into `main`, the author tags the merge, and `main` is merged back into `develop`. First it is verified with the others in candidate-20 (REL-6.5), whose `set bump` names the patch branches' commits.
+- **The next minor.** `v0.8.0`'s integration branches start in parallel. Each takes the renames when its member's `main` is merged back into `develop`: it merges or rebases onto that `develop` before its own merge. From then on:
+  - new code uses only the English ids;
+  - an alias table never gains a key, since a new id was never released under a Polish name;
+  - a new message key, module, storage key or guide anchor follows E3;
+  - a conflict in a renamed file is resolved toward the new names.
+- **Obserwator `3.6.0`.** Its GUI step of the PIG-PIB logger table (the hourly water temperature `T` in a station's section; plan `2026-11-30-pig-logger-table.md`, Follow-ups) is built on `3.5.1`'s names. The card is `section=data` (`sections/data.js`, keys `station.data.*`), not `dane`, and any new card id, anchor or key is English from its first commit.
+- **Nogat.** Standard 1.8 starts on `develop` after the tag `std-1.7` (HUB-6.1).
+
 ## Steps
 
 Each step runs in its own session and branch under the project's `CLAUDE.md` (DEV-3.4, DEV-17.5), records its decisions as ADRs (DEV-17.2) and runs long jobs as user units (DEV-17.6). Nothing starts before this plan's `Approved:` line. K1 to A1 run in parallel once N1 is merged, each copying N1's kit from Nogat's `develop`.
@@ -362,15 +386,15 @@ Each step runs in its own session and branch under the project's `CLAUDE.md` (DE
 | N1 | Nogat, `feat/english-identifiers` | Standard 1.7: the ECO decision, the new rule of DEV §2, DEV-15.7, DEV-15.14, ECO-061's amendment line, the changelog of 1.7, the version lines (HUB-6.1). Kit `1.4.2`: `nogat-sources.js`, `nogat-sources.css`, the comments, `nogat-kit.json`, `design/README.md`. The examples of `server-1.schema.json`. `ecosystem.yaml`: `archiwista-project/2` (open question 2) and the edge Hydrograf → Archiwista (`data`, `active`, the bootstrap's `--set`); map and agents regenerated. CHANGELOG, PROGRESS. | `Approved:` | the gate (`standard`, `validate`, `map --check`, `agents --check`); Test 14 |
 | K1 | Kartograf `0.10.1`, `fix/english-identifiers`; only with open question 1 | `terms.html` and the `308` of `regulamin.html`; the copies of the kit and the schema; an erratum to its GUI's ADR; CHANGELOG, PROGRESS | N1 | Test 10; its gate |
 | O1 | Obserwator `3.5.1`, `fix/english-identifiers` | its table: the alias table, the redirects, the guide's alias script and texts, the internal renames, the kit's copy; an ADR „English identifiers” | N1 | Tests 1–4; the full gate with e2e |
-| H1 | Hydrolog `0.11.1`, `fix/english-identifiers` | its table: the section aliases, `porownanie-tc`, the storage moves, the redirects, the examples, the internal renames, the copies of the kit and the schema; an ADR on its routes, guide and examples | N1 | Tests 4–7; the full gate, `-m nightly` included |
+| H1 | Hydrolog `0.11.1`, `fix/english-identifiers` | its table: the section aliases, `porownanie-tc`, the storage moves, the redirects, the examples, the internal renames, the copies of the kit and the schema; an ADR on its routes, guide and examples. Its CHANGELOG `[0.11.1]` also names the macOS race fixes `2451af8` and `bf7d76e` (merged in `2fd721b` and `1f386a3`) | N1 | Tests 4–7; the full gate, `-m nightly` included |
 | HG1 | Hydrograf `0.8.1`, `fix/english-identifiers` | its table: nginx's and `site.py`'s redirects, the guide's alias script (`frontend/js/guide.js`), the reader of `archiwista-project/2`, the copies of the kit and the schema, `bump_asset_versions.py`; an ADR | N1 | Tests 4, 8 and 9; its gate |
 | A1 | Archiwista `0.5.1`, `fix/english-identifiers` | E7–E11: the layout's pairs, the readers of both names, `/2`, `project-migrate` and its route, `doctor`, the export categories, `/guide` and the pictures, the texts, the kit's copy; an ADR amending A-ADR-049 (decisions 1, 4 and 13, errata 2, 3 and 8) and SPEC 4.7.1 | N1 | Tests 11–13; the full gate, about 55 min as a user unit |
-| C1 | Nogat, `chore/candidate-20` | `release-sets/candidate-20/` copied from candidate-19; `set bump` of each member at its merged patch; `uv lock --project` without upgrades; `set readme`; the members apply the pins (`set apply`); `verify-candidate` | K1–A1 merged into their `develop` | the run's URL in `members.toml`; `set check` |
-| R1 | each member, then Nogat, with the author's approval of each merge and tag (REL-2.1) | `chore/release-X.Y.Z` per member, producers first: Kartograf, Obserwator, Hydrolog, Hydrograf, Archiwista. Then Nogat `v0.7.1` with `release-sets/v0.7.1/`, its merge into `main` tagged `v0.7.1` and `std-1.7` | C1 | the tags; `set readme --check`; the set's README |
-| D1 | hydrolog-test, with the author's approval | `~/workspace/Hydrolog-gui` from `v0.10.2` to `v0.11.1`, the first 0.11 there; rollback to `v0.10.2` | R1 | Acceptance 1 for Hydrolog, through the tunnel |
-| D2 | obserwator-test, with the author's approval | a parallel install `app-351`, the units switched; rollback to `app-350` | D1 | Acceptance 1, the addresses of the LinkedIn post among them |
-| D3 | hydrograf-test, with the author's approval | the image `hydrograf-api:0.8.1` and nginx's configuration; rollback to the images and configuration of `0.8.0` | R1 | Acceptance 1 |
-| D4 | archiwista-test, with the author's approval | a backup of `hydroni/projekty`'s project files and of Archiwista's index and state; `v0.4.4` → `v0.5.1` as 0.5.0's upgrade notes say; `doctor`; `project-migrate h07 --check` and `kaczawa --check`; the two runs; `ROLLBACK.md` | D3, R1 | Acceptance 3 |
+| C1 | Nogat, `chore/candidate-20` | `release-sets/candidate-20/` copied from candidate-19; `set bump` of each member at the head of its patch branch (`--rev`); `uv lock --project` without upgrades; `set readme`; the members apply the pins (`set apply`); `verify-candidate` | K1–A1 ready on their patch branches with green gates | the run's URL in `members.toml`; `set check` |
+| R1 | each member, then Nogat, with the author's approval of each merge and tag (REL-2.1, REL-2.4) | Producers first (Kartograf, Obserwator, Hydrolog, Hydrograf, Archiwista): each patch's pull request into `main` with its version, CHANGELOG and pins (commit → tag); the tag; `main` merged back into `develop`. Then Nogat `v0.7.1` with `release-sets/v0.7.1/`, its merge into `main` tagged `v0.7.1` and `std-1.7` | C1 | the tags; `set readme --check`; the set's README |
+| D1 | hydrolog-test; the author's go when reached | `~/workspace/Hydrolog-gui` from `v0.10.2` to `v0.11.1`, the first 0.11 on that host, with what `0.11.0`'s CHANGELOG needs:<br>• `hydrolog gui serve` is now `hydrolog server` with the page: one process and `/api/v1`, its jobs on worker processes, an ended job kept an hour;<br>• the GUI's private API and its sessions are gone;<br>• the environment is synced from the lock with the extra `gui`, which brings Obserwator `v3.5.1`;<br>• the key `HYDROLOG_API_KEY_FILE` in the unit, else the keyed commands (`commands batch`, `config show`) answer `401`;<br>• the unit's `gui serve` options checked against `0.11.1`'s `--help`.<br>Rollback: the checkout and environment of `v0.10.2` (`ROLLBACK.md`) | R1 | Acceptance 1 for Hydrolog, through the tunnel; the charts' zoom; `GET /api/v1/server` |
+| D2 | obserwator-test; the author's go when reached | a parallel install `app-351` from `v3.5.1`, the units switched; rollback to `app-350` | D1 | Acceptance 1, the addresses of the LinkedIn post among them |
+| D3 | hydrograf-test; the author's go when reached | the image `hydrograf-api:0.8.1` and nginx's configuration (the redirects); rollback to the images and configuration of `0.8.0` | R1 | Acceptance 1 |
+| D4 | archiwista-test; the author's go when reached | A backup first: `hydroni/projekty`'s project files (manifests and `obszary/`) and Archiwista's index, state and settings.<br>Then `v0.4.4` → `v0.5.1` as `0.5.0`'s CHANGELOG says:<br>• `uv sync --locked --all-extras` installs Kartograf `v0.10.1` and Obserwator `v3.5.1`; the adapter reads only Kartograf 0.10, so the environment's `0.9.0` must go (`source_incompatible` otherwise);<br>• the settings' `[[basemaps]]` tables, exactly the two built-ins, are read as `basemaps = ["openfreemap", "gugik-osm"]`; `doctor` warns until the next save writes the new form;<br>• `doctor` and `GET /sources` must be clean.<br>Then the Hydroni projects: `project-migrate h07 --check` and `kaczawa --check`, the two runs, `doctor`; `ROLLBACK.md` | D3, R1 | Acceptance 3 |
 
 ## Tests
 
@@ -438,7 +462,7 @@ On each member's fixtures, unless marked otherwise:
 - **R3. Links into renamed folders,** such as QGIS projects pointing into `dane/` or `eksport/`.
   - Mitigation: the migration is explicit, `--check` names every folder, and `own_data_dirs` keeps a data folder's name.
 - **R4. A rollback after a migration** restores D4's backup, and changes made in between are lost. So D4 migrates only after the deployment has been checked.
-- **R5. Hydrolog-test jumps from `v0.10.2` to `v0.11.1`:** the whole 0.11 line, its server and jobs, reaches that host with this patch. D1 has its own approval and its own rollback.
+- **R5. Hydrolog-test and archiwista-test jump a minor.** Hydrolog goes `v0.10.2` → `v0.11.1`, bringing the whole 0.11 line, its server and jobs. Archiwista goes `v0.4.4` → `v0.5.1`, bringing Kartograf 0.10, Obserwator 3.5 and the base maps' new settings. D1 and D4 follow those CHANGELOGs, each needs the author's go, and each has its own rollback.
 - **R6. Caches.** Browsers keep a `308` for good, which suits a permanent alias. The redirect refreshes Cloudflare's cache of the old guide's page. Hydrograf's assets carry `?v=` hashes (`bump_asset_versions.py`).
 - **R7. The candidate's run.** `v0.7.0`'s macOS failures were the members' test races. Hydrolog's are fixed on its `develop`; Obserwator's known flake of the sources strip is not, and may fail macOS again. A failure is fixed in the member and gives a new candidate (REL-6.5).
 - **R8. History keeps the old ids:** stored feedback contexts (`addressParameters`, `state.js:70-72`), access logs and statistics. The admin panel shows them as stored.
