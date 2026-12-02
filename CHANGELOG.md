@@ -6,6 +6,32 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
+### Added
+
+- Release set `v0.7.0` (`release-sets/v0.7.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-12-01, the full set (the author's
+  decisions of 2026-11-30 and 2026-12-01): candidate-19, verified by the
+  workflow `verify-candidate` (run 46766136632, Python 3.12 and 3.15 on Linux, its ubuntu 3.12 job on a second attempt after an Archiwista teardown flake; macOS failed only on Hydrolog's browser-test races fixed on its `develop` and Obserwator's known sources-strip flake, Windows reported and not blocking, ECO-097; each failure in the set's README), with each member's commit
+  replaced by its annotated release tag, Kartograf `v0.10.0`, Obserwator
+  `v3.5.0`, Hydrolog `v0.11.0`, Hydrograf `v0.8.0` (an app on its own lock,
+  not installed by the set) and Archiwista `v0.5.0`. It carries every
+  member's next minor: `kartograf server` and Kartograf's GUI, `hydrolog
+  server` with jobs and Hydrolog's GUI as its client (ECO-093, ECO-095), the
+  kit's chart module and shared base maps in the GUIs, Hydrograf's map on
+  MapLibre GL JS, PIG-PIB's logger table in Obserwator, the GUI kit 1.4.1 and
+  CAMELS-PL's full citation (ECO-100) in Kartograf and Obserwator; Hydrograf
+  pins Kartograf, Obserwator and Hydrolog at their new tags, Archiwista
+  Kartograf and Obserwator. The set installs Kartograf with its new extras
+  `server` and `gui` beside `mcp`. Each tag is the commit candidate-19
+  pinned. As before, the set is installed as an environment, `uv sync
+  --locked --no-dev --python 3.12` in `release-sets/v0.7.0/`, not with `uv
+  tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.6 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.6` (HUB-6.1); its change (ECO-100) is listed
+  in `standards/README.md`. The GUI kit 1.4.1 is released with it.
+
 ### Changed
 
 - CAMELS-PL's line L is the citation its authors ask for in the data
@@ -16,9 +42,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   short, as the new short form LK „Źródło: CAMELS-PL `<version>`, CC BY
   4.0” with its DOI and licence linked, and the L of standards 1.2 to 1.5
   reads as L of its release (DEV §20, DEV-20.4, DEV-20.5, DEV-20.12,
-  ECO-100; the author's decision of 2026-11-29; standard 1.6,
-  unpublished). It changes no file of the GUI kit and keeps the regulamin
-  1.1; Kartograf and Obserwator take the line in their next releases.
+  ECO-100; the author's decision of 2026-11-29; standard 1.6). It
+  changes no file of the GUI kit and keeps the regulamin 1.1; Kartograf
+  0.10.0 and Obserwator 3.5.0 take the line.
 - The registry records what the round of `v0.7.0` releases (the full set,
   the author's decision of 2026-11-30): `hydrolog server` and `kartograf
   server` are Hydrolog's and Kartograf's REST interfaces at `/api/v1`, no
@@ -1505,7 +1531,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Daldek/Nogat/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Daldek/Nogat/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Daldek/Nogat/compare/v0.3.0...v0.4.0
