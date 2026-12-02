@@ -24,6 +24,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   member's next minor (to principle 12). Standard 1.7, unpublished; the
   version lines of `standards/`, `ecosystem.yaml` and
   `error_registry.json` read 1.7 (HUB-6.1).
+- The registry's edge Hydrograf → Archiwista (`data`, `active`, `via:
+  [file]`, `archiwista-project/1`): Hydrograf's bootstrap `--set` reads
+  Archiwista's project file, which the registry did not show;
+  `docs/ECOSYSTEM_MAP.md` regenerated.
 
 ### Changed
 

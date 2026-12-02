@@ -408,6 +408,12 @@ projects:
         via: [library]
         exchange: [obserwator-pmaxtp]
         uses: [fetch_pmaxtp]
+      - project: Archiwista
+        kind: data
+        status: active
+        via: [file]
+        exchange: [archiwista-project/1]
+        note: No package dependency; the bootstrap's --set reads a closed set of an Archiwista project from its archiwista-project.json, the project's area and the pins of the set, and checks every pinned file (Hydrograf ADR-067), and the script that writes instance.json reads the area again. It never writes a project, ignores the members it does not read and refuses a schema above 1.
       - project: Hydraulik
         kind: runtime
         status: planned
