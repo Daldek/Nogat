@@ -6,6 +6,42 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Added
+
+- DEV-2.6 and ECO-101, English identifiers in addresses, written names and
+  public names, by the author's decision of 2026-12-02 („Ujednolicamy do
+  angielskiego … Wydajemy to jako fixy.”) and the plan
+  `docs/plans/2026-12-02-english-identifiers.md`, approved that day: a
+  GUI's address, its guide's anchors and the folders and files a tool
+  writes or hands to a person are English, Polish proper names excepted;
+  an address a release served stays valid, an old id as a permanent alias
+  rewritten with `history.replaceState`, an old path by a `308`, and a
+  folder renamed in a released layout is read under both names and moved
+  only by a command that `--check` plans. ECO-101 records two bounded
+  exceptions: Archiwista's project folders take English names within
+  `archiwista-project/1` (to ECO-085, amended), and the public names this
+  round renames keep their old names as deprecated aliases until each
+  member's next minor (to principle 12). Standard 1.7, unpublished; the
+  version lines of `standards/`, `ecosystem.yaml` and
+  `error_registry.json` read 1.7 (HUB-6.1).
+- The registry's edge Hydrograf → Archiwista (`data`, `active`, `via:
+  [file]`, `archiwista-project/1`): Hydrograf's bootstrap `--set` reads
+  Archiwista's project file, which the registry did not show;
+  `docs/ECOSYSTEM_MAP.md` regenerated.
+
+### Changed
+
+- A public GUI serves its terms at `terms.html`, its former path
+  `regulamin.html` answering `308` to it (DEV-15.7, ECO-061 amended), and
+  its guide at `guide/` (DEV-15.14). The examples of `nogat-server/1`
+  name `/terms.html`, and `design/README.md` names `terms.html` throughout.
+- The GUI kit becomes `1.4.2` (`1.4.1` is released with `v0.7.0`; REL-1.4,
+  ECO-081): the class of the regulamin's line in the dialog and the welcome
+  window is `nogat-sources-terms`, not `nogat-sources-regulamin`, and the
+  comments of `nogat-sources.js` and `nogat-app-menu.js` name `terms.html`;
+  nothing else changes. A GUI that styles the old class (Hydrograf's
+  `frontend/css/app.css`) renames its selector when it copies the kit.
+
 ## [0.7.0] - 2026-12-02
 
 ### Added

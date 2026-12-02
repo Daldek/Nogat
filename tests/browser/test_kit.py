@@ -65,7 +65,7 @@ SOURCES_PAGE = """<!doctype html>
 <script type="module" src="kit/nogat-sources.js"></script>
 </head>
 <body>
-<main><nogat-sources terms="regulamin.html"></nogat-sources>
+<main><nogat-sources terms="terms.html"></nogat-sources>
 <section id="welcome"></section></main>
 </body>
 </html>
@@ -116,7 +116,7 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
     def end_headers(self) -> None:
-        if self.path.startswith(("/regulamin.html", "/sources.html")):
+        if self.path.startswith(("/terms.html", "/sources.html")):
             self.send_header("Content-Security-Policy", "default-src 'self'")
         super().end_headers()
 
@@ -133,7 +133,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     template = (ROOT / "design" / "kit" / "nogat-terms.html").read_text(
         encoding="utf-8"
     )
-    (directory / "regulamin.html").write_text(
+    (directory / "terms.html").write_text(
         terms.fill(template, TERMS_VALUES, list(terms.BLOCKS)), encoding="utf-8"
     )
     handler = functools.partial(_Quiet, directory=str(directory))
@@ -292,11 +292,11 @@ def test_menu_ends_with_the_terms_link_when_given(page: Page, site: str) -> None
     assert page.locator(".nogat-app-menu-terms").count() == 0
     page.evaluate(
         "() => document.querySelector('nogat-app-menu')"
-        ".setAttribute('terms', 'regulamin.html')"
+        ".setAttribute('terms', 'terms.html')"
     )
     page.get_by_role("button", name="Aplikacje").click()
     link = page.get_by_role("link", name="Regulamin")
-    _opens_in_a_new_tab(page, link, f"http://{site}/regulamin.html")
+    _opens_in_a_new_tab(page, link, f"http://{site}/terms.html")
     page.evaluate(
         "() => document.querySelector('nogat-app-menu')"
         ".setAttribute('terms', 'javascript:alert(1)')"
@@ -328,7 +328,7 @@ def terms_page(browser: Browser, site: str) -> Iterator[tuple[Page, list[str]]]:
     page.on("request", lambda r: requested.append(r.url))
     page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: problems.append(str(e)))
-    page.goto(f"http://{site}/regulamin.html")
+    page.goto(f"http://{site}/terms.html")
     yield page, requested
     context.close()
     assert problems == []
@@ -353,7 +353,7 @@ def test_terms_page_shows_twelve_sections_with_every_field_filled(
     assert {url.split("/")[2] for url in requested} == {site}
     assert sorted(url.rsplit("/", 1)[1] for url in requested) == [
         "nogat-terms.css",
-        "regulamin.html",
+        "terms.html",
         "tokens.css",
     ]
 
@@ -511,8 +511,8 @@ def test_dialog_shows_every_line_and_the_terms_and_traps_focus(
     dialog = page.get_by_role("dialog", name="Źródła danych i warunki korzystania")
     assert dialog.is_visible()
     assert dialog.locator("li").all_text_contents() == [*full, *NOTICE]
-    regulamin = dialog.get_by_role("link", name="Regulamin serwisu")
-    assert regulamin.evaluate("a => a.href") == f"http://{site}/regulamin.html"
+    terms_link = dialog.get_by_role("link", name="Regulamin serwisu")
+    assert terms_link.evaluate("a => a.href") == f"http://{site}/terms.html"
     inside = "() => !!document.activeElement.closest('dialog')"
     for _ in range(dialog.locator("a, button").count() + 2):
         page.keyboard.press("Tab")
@@ -531,7 +531,7 @@ def test_dialog_shows_every_line_and_the_terms_and_traps_focus(
     assert dialog.is_hidden()
     assert page.evaluate("seen") == ["nogat-sources-open", "nogat-sources-close"] * 3
     button.click()
-    _opens_in_a_new_tab(page, regulamin, f"http://{site}/regulamin.html")
+    _opens_in_a_new_tab(page, terms_link, f"http://{site}/terms.html")
     assert dialog.is_visible()
 
 
@@ -568,7 +568,7 @@ def test_welcome_window_gets_the_dialogs_content(
     )
     welcome = page.locator("#welcome")
     assert welcome.locator("li").all_text_contents() == [*full, *NOTICE]
-    assert welcome.locator(".nogat-sources-regulamin").count() == 0
+    assert welcome.locator(".nogat-sources-terms").count() == 0
     page.get_by_role("button", name="Źródła i warunki").click()
     body = page.locator("dialog .nogat-sources-content")
     assert body.locator("li").all_text_contents() == [*full, *NOTICE]
@@ -583,11 +583,11 @@ def test_welcome_window_links_the_regulamin_only_when_given(
         " m.fillSources(document.getElementById('welcome'),"
         " {attribution: a, termsNotice: [], terms}); }"
     )
-    page.evaluate(fill, [IMGW, "regulamin.html"])
+    page.evaluate(fill, [IMGW, "terms.html"])
     welcome = page.locator("#welcome")
     link = welcome.get_by_role("link", name="Regulamin serwisu")
     assert link.count() == 1
-    _opens_in_a_new_tab(page, link, f"http://{site}/regulamin.html")
+    _opens_in_a_new_tab(page, link, f"http://{site}/terms.html")
     page.evaluate(fill, [IMGW, None])
     assert welcome.get_by_role("link", name="Regulamin serwisu").count() == 0
 
@@ -666,7 +666,7 @@ def test_dialog_fits_a_phone(sources: tuple[Page, list[str]]) -> None:
     assert box["x"] + box["width"] <= 390
     assert box["y"] >= 0
     assert box["y"] + box["height"] <= 800
-    last = page.locator("dialog .nogat-sources-regulamin a")
+    last = page.locator("dialog .nogat-sources-terms a")
     last.scroll_into_view_if_needed()
     assert last.is_visible()
 

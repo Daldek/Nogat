@@ -65,8 +65,8 @@ def test_a_service_without_what_a_client_needs_is_refused(key: str) -> None:
         _service(api={"0": "/api/v0"}),
         _service(tool="Obserwator"),
         _service(capabilities=["series", "series"]),
-        _service(terms={"url": "/regulamin.html"}),
-        _service(terms={"url": "/regulamin.html", "version": "1"}),
+        _service(terms={"url": "/terms.html"}),
+        _service(terms={"url": "/terms.html", "version": "1"}),
         _service(state="down"),
     ],
     ids=[
