@@ -875,3 +875,49 @@ def test_copies_of_nogat_files_are_current_behind_or_modified(
         ("Plain", "—", "—", "no checkout"),
         ("Absent", "—", "—", "no checkout"),
     ]
+
+
+def test_a_social_image_is_compared_with_its_own_projects_only(
+    workspace: Path,
+) -> None:
+    nogat = workspace / "_nogat"
+    alpha, beta = "design/social/alpha/og-image.png", "design/social/beta/og-image.png"
+    first = _repository(
+        nogat,
+        {
+            alpha: "alpha 1\n",
+            beta: "beta 1\n",
+            "design/social/alpha/github-social-preview.png": "preview\n",
+        },
+    )
+    _repository(nogat, {alpha: "alpha 2\n"})
+    _repository(
+        workspace / "Alpha",
+        {
+            "web/nogat/og-image.png": "alpha 2\n",
+            "github-social-preview.png": "preview\n",
+        },
+    )
+    # Beta's copy of Alpha's old image is modified, not behind Alpha's.
+    _repository(workspace / "Beta", {"nogat/og-image.png": "alpha 1\n"})
+    # Gamma has no image in Nogat: its file of that name is no copy.
+    _repository(workspace / "Gamma", {"nogat/og-image.png": "beta 1\n"})
+    registry = {
+        "projects": [
+            _project("Nogat", profiles=["hub"]),
+            _project("Alpha"),
+            _project("Beta"),
+            _project("Gamma"),
+        ]
+    }
+    assert ecosystem.copy_rows(registry, nogat) == [
+        ("Alpha", "web/nogat/og-image.png", alpha, "current"),
+        ("Beta", "nogat/og-image.png", beta, "modified"),
+    ]
+    _repository(workspace / "Alpha", {"web/nogat/og-image.png": "alpha 1\n"})
+    assert ecosystem.copy_rows(registry, nogat)[0] == (
+        "Alpha",
+        "web/nogat/og-image.png",
+        alpha,
+        f"behind {first[:7]}",
+    )

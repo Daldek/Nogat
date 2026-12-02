@@ -68,7 +68,8 @@ VERSIONLESS = {"README.md", "DECISIONS.md"}
 INCLUDE = re.compile(r"^(-r|--requirement)(\s+|=)(?P<path>\S+)")
 OPTION = re.compile(r"\s+--?[A-Za-z]")
 # What projects copy of Nogat (DEV-15.6): files, and directories filtered by
-# `nogat_sources`.
+# `nogat_sources`. Of design/social/, each GUI copies only its own project's
+# og-image.png (DEV-15.18).
 COPIED_PATHS = (
     "schemas/agent",
     "schemas/exchange",
@@ -80,8 +81,10 @@ COPIED_PATHS = (
     "design/tokens.css",
     "design/marks",
     "design/kit",
+    "design/social",
 )
 COPIED_SCHEMAS = ("schemas/agent", "schemas/exchange", "schemas/formula", "schemas/log")
+SOCIAL_IMAGE = "og-image.png"
 COPY_HEADER = re.compile(rb"\A/\*.*?\*/(\r?\n)?", re.DOTALL)
 
 
@@ -812,25 +815,33 @@ def nogat_sources(root: Path) -> list[str]:
 
     Agent, exchange, formula-card and log schemas, the error registry, the
     reference modules of logs and formulas (DEV-12.9, CMP-8.1), the tokens, the
-    marks and every file of the kit; paths relative to `root`, sorted.
+    marks, every file of the kit and each project's social `og-image.png`
+    (DEV-15.18); paths relative to `root`, sorted.
     """
     listed = _git(
         root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *COPIED_PATHS
     )
     sources = []
     for path in listed.split("\0"):
-        parent, suffix = (
-            PurePosixPath(path).parent.as_posix(),
-            PurePosixPath(path).suffix,
-        )
+        pure = PurePosixPath(path)
+        parent, suffix = pure.parent.as_posix(), pure.suffix
         if (
             path in COPIED_PATHS
             or path.startswith("design/kit/")
             or (parent in COPIED_SCHEMAS and suffix == ".json")
             or (parent == "design/marks" and suffix == ".svg")
+            or _social_owner(path) is not None
         ):
             sources.append(path)
     return sorted(sources)
+
+
+def _social_owner(source: str) -> str | None:
+    """Return the project, in lower case, whose `og-image.png` the source is."""
+    pure = PurePosixPath(source)
+    if pure.name == SOCIAL_IMAGE and pure.parent.parent.as_posix() == "design/social":
+        return pure.parent.name
+    return None
 
 
 def _blob_hashes(root: Path, names: list[str]) -> dict[str, str]:
@@ -895,7 +906,8 @@ def _sha256(path: Path) -> str | None:
 def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
     """(project, copy, source, state) of each project's copy of a Nogat file (D9).
 
-    A copy is a file tracked in the project's checkout named like a source;
+    A copy is a file tracked in the project's checkout named like a source,
+    an `og-image.png` only like its own project's in design/social/;
     its working-tree bytes, without a leading `Copied from Nogat` comment,
     are `current` when they equal Nogat's working tree, `behind <commit>`
     when they equal an older version on Nogat's HEAD, else `modified`.
@@ -922,6 +934,9 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
                 continue  # tracked but deleted or unreadable in the working tree
             digest = hashlib.sha256(data).hexdigest()
             for source in by_name[PurePosixPath(path).name]:
+                owner = _social_owner(source)
+                if owner is not None and owner != project["name"].lower():
+                    continue  # a GUI copies its own project's image only
                 if digest == current[source]:
                     state = "current"
                 elif digest in versions[source]:
