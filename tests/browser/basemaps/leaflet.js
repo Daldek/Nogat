@@ -1,7 +1,17 @@
 // A GUI on Leaflet 1.9.4 with maplibre-gl-leaflet 0.0.22 over MapLibre GL JS 4.7.1
 // (Hydrograf's): its own overlays, the kit's switcher and `leafletBasemap`'s layer under them.
 import { leafletBasemap, repaintMaplibreBasemap } from "./kit/nogat-basemaps.js";
-import { GLYPHS, OVERLAY, failure, params, rejected, served, switcher, test } from "./common.js";
+import {
+  GLYPHS,
+  OVERLAY,
+  failure,
+  params,
+  rejected,
+  served,
+  switcher,
+  test,
+  tileError,
+} from "./common.js";
 
 const L = window.L;
 const entries = await served();
@@ -30,6 +40,7 @@ async function show(id) {
     const made = await leafletBasemap(L, entry, options);
     if (wanted !== id) return;
     layer = made.addTo(map);
+    layer.getMaplibreMap?.().on("error", tileError);
   } catch (error) {
     rejected(id, error);
   }

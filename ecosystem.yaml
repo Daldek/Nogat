@@ -4,7 +4,7 @@
 # Validate and regenerate docs/ECOSYSTEM_MAP.md: `uv run scripts/ecosystem.py map`.
 
 schema: nogat-ecosystem/1
-standard_version: "1.5"
+standard_version: "1.6"
 
 data_sources:
   - id: gugik
@@ -43,7 +43,7 @@ data_sources:
     url: https://doi.org/10.5281/zenodo.20133182
     licence: CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education)
   - id: pig
-    name: "PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements)"
+    name: "PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)"
     country: PL
     url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer
     licence: CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse
@@ -78,8 +78,9 @@ projects:
     interfaces:
       cli: kartograf
       mcp: kartograf-mcp
-      rest: kartograf server (/api/v1), planned
+      rest: kartograf server (/api/v1)
       python: kartograf
+      gui: kartograf gui serve
     routes:
       - task: Download elevation models (NMT, NMPT), LAZ point clouds or contours of an area
         command: kartograf elevation download
@@ -95,6 +96,10 @@ projects:
         command: kartograf commands list
       - task: Read what a Kartograf store already holds
         command: kartograf store overview
+      - task: Plan a download of an area on a map in the browser, then copy its command or a script
+        command: kartograf gui serve
+      - task: Write a bash or PowerShell script that downloads an area's data on another machine
+        command: kartograf script generate
     data_sources: [gugik, cuzk, clms, soilgrids, camels-pl]
     provides:
       - id: kartograf-files
@@ -108,19 +113,19 @@ projects:
         summary: Versioned store (versions/<label>_<sha8>/, hard-linked current path) with root marker kartograf-store.json (schema kartograf-store/1, DEV-19.12), default root <data_dir>/kartograf, kartograf store init, and read API list_segments, iter_store, read_sidecar, file_footprint, command_for_file (keyword root).
       - id: kartograf-download/1
         kind: document
-        summary: "Download report: files[] {path, size_bytes, sha256, status}, failed[], skipped[], notices, mode plain or store; also for land cover, soil, HSG and collections."
+        summary: "Download report: files[] {path, size_bytes, sha256, status}, failed[], skipped[], notices, mode plain or store; also for land cover, soil, HSG and collections. Since v0.10.0 (ADR-064), attribution and terms_notice with GUGiK's, SoilGrids' and ČÚZK's lines G, SG and Z, and ATTRIBUTION.txt in every plain write (DEV-20.5)."
       - id: kartograf-plan/1
         kind: document
-        summary: Plan without effects (--check) per file; current, newer, missing or unverifiable in the store, write, replace or conflict in plain mode.
+        summary: Plan without effects (--check) per file; current, newer, missing or unverifiable in the store, write, replace or conflict in plain mode. Since v0.10.0 (ADR-063, ADR-064), each item's source and fetch {url, size_bytes, sha256} or fetch_reason, the plan's sources, attribution and terms_notice, and the detached plan of a request for another machine.
       - id: kartograf-availability/1
         kind: document
         summary: Years, systems, resolutions and completeness of DEM coverage for an area.
       - id: kartograf-command-list/1
         kind: catalog
-        summary: Summary of every command (name, operation_id, effects, check twin) from list_commands and kartograf commands list; the first step of discovery.
+        summary: Summary of every command (name, operation_id, effects, check twin; since v0.10.0 its server route rest {method, path, key} or null) from list_commands and kartograf commands list; the first step of discovery.
       - id: kartograf-commands/1
         kind: catalog
-        summary: One command with options, rules, errors and examples (command_schema, kartograf commands schema) behind CLI and MCP, with validate_command, run_command, check_command, format_command.
+        summary: One command with options, rules, errors and examples (command_schema, kartograf commands schema) behind CLI, MCP and, since v0.10.0, kartograf server, with validate_command, run_command, check_command, format_command; since v0.10.0 its rest, the rules as a form's fields and commands schema --form.
       - id: kartograf-result/1
         kind: document
         summary: Result envelope of every command (status ok, partial or failed, domain result, items, notices); exit codes 0, 10 and 11.
@@ -135,7 +140,10 @@ projects:
         summary: Since v0.9.0 (ECO-086), the catchment boundaries and the gauges of CAMELS-PL, a product of the group hydro (`hydro download --product camels`); the two GeoPackages of a release as published (EPSG:2180), read from its ZIP, a store version only when their bytes change, the sidecar naming every release with these bytes, the lines L, S and P and the terms line RD (DEV-20.12, ECO-088).
       - id: kartograf-server
         kind: service
-        summary: "Planned for the minor after v0.9.0 (ECO-093, plan 2026-11-24-kartograf-gui steps K4 and K5): kartograf server (extra server), read only — the catalog, the queries without paths, the plans of the data commands (POST /api/v1/<group>/download?check=true) and script generate, a run or a path from a client refused as forbidden — with nogat-server/1 at GET /api/v1/server (capabilities catalog, plan and script), plans limited per client, no key taken and no data byte passing through it; kartograf gui serve starts it with the GUI on 127.0.0.1, and behind Latarnik its /api/v1/… is /kartograf/v1/…."
+        summary: "Since v0.10.0 (ECO-093, Kartograf ADR-063, plan 2026-11-24-kartograf-gui step K4): kartograf server (extra server), 127.0.0.1:8065 by default, read only — the catalog, the queries without paths, the plans of the data commands (POST /api/v1/<group>/download?check=true, the detached plan) and script generate, each route its catalog entry's rest, a run or a path from a client refused as forbidden — with nogat-server/1 at GET /api/v1/server (capabilities catalog, plan and script), OpenAPI 3.1 at /api/v1/openapi.json, plans limited per client, the client's address from a trusted proxy's X-Forwarded-For, no key taken and no data byte passing through it; behind Latarnik its /api/v1/… is /kartograf/v1/…."
+      - id: kartograf-gui
+        kind: service
+        summary: Since v0.10.0 (ECO-093, ADR-063, step K5), the browser GUI of plans and scripts (extra gui), served with kartograf server's /api/v1 by kartograf gui serve, 127.0.0.1:8065 by default; a data command's form, an area on a map over the kit's shared base maps, its checked plan, then the line or a script to copy.
     depends_on: []
 
   - name: Obserwator
@@ -172,7 +180,7 @@ projects:
     provides:
       - id: obserwator-store/1
         kind: store
-        summary: Versioned raw root (archives with sidecars, station sources, PMAXTP cells; ADR-017) with root marker obserwator-store.json (tool, created_at, producer_version, DEV-19.12), default root <data_dir>/obserwator-raw (OBSERWATOR_RAW_ROOT), obserwator store init --kind raw, and read API store_info, iter_store, read_meta, read_series, command_for_version. Since v3.2.0 (ECO-084), the captures — every answer a provider adapter receives, kept as it came, per source and UTC day as an archive version of a dataset of the tier operational or telemetry, public or private by the operator's [obserwator.capture]. Since v3.3.0 (ECO-092), the provider PIG's pl.pig.* captures of PIG-PIB's Monitoring Wód Podziemnych, every answer as it came — the points, the month of readings the service holds (verified) and the nightly harvest of the automatic hourly measurements (operational).
+        summary: Versioned raw root (archives with sidecars, station sources, PMAXTP cells; ADR-017) with root marker obserwator-store.json (tool, created_at, producer_version, DEV-19.12), default root <data_dir>/obserwator-raw (OBSERWATOR_RAW_ROOT), obserwator store init --kind raw, and read API store_info, iter_store, read_meta, read_series, command_for_version. Since v3.2.0 (ECO-084), the captures — every answer a provider adapter receives, kept as it came, per source and UTC day as an archive version of a dataset of the tier operational or telemetry, public or private by the operator's [obserwator.capture]. Since v3.3.0 (ECO-092), the provider PIG's pl.pig.* captures of PIG-PIB's Monitoring Wód Podziemnych, every answer as it came — the points, the month of readings the service holds (verified) and the nightly harvest of the automatic hourly measurements (operational). Since v3.5.0 (plan 2026-11-30-pig-logger-table, Obserwator ADR-041), pl.pig.groundwater_logger, the nightly capture of mwp_auto's logger table (water temperature, air pressure and sensor pressure as stored, every row after the last OBJECTID; operational, public by default).
       - id: obserwator-meta/1
         kind: sidecar
         summary: Archive sidecar with dataset, provider, licence, HTTP signals, SHA-256 and content_sha256.
@@ -214,7 +222,7 @@ projects:
         summary: obserwator.testing builds an offline store (archives, series, catalog) with the real writers and the marker, for the contract tests and probes of consumers (DEV-10.6).
       - id: obserwator-data/1
         kind: store
-        summary: Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root <data_dir>/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Planned for v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational.
+        summary: Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root <data_dir>/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI.
       - id: obserwator-analyses/1
         kind: dataset
         summary: Results of the station analyses computed by Hydrolog (ADR-016), one version per provider under analyses/versions/ of the data root, each result Hydrolog's answer with the series and Hydrolog versions it came from (analyses build, list, read, export).
@@ -236,10 +244,10 @@ projects:
         note: No import; refuses a store nested in another, and a plain output directory inside one, by marker file name (DEV-19.11, DEV-19.12, DEV-19.14), as Kartograf does with obserwator-store.json. Hard-link publication model follows Kartograf ADR-036.
       - project: Kartograf
         kind: optional
-        status: planned
+        status: active
         via: [library, store]
         exchange: [kartograf-camels-pl, kartograf-store/1, kartograf-meta/1]
-        note: Planned for v3.4.0 (ECO-086, plan 2026-11-22-camels-pl step 3), an optional dependency; reads the catchments and gauges of CAMELS-PL from Kartograf's store and builds each gauge's catchment, its area and the gauges upstream of it in the data root.
+        note: Since v3.4.0 (ECO-086, plan 2026-11-22-camels-pl step 3, Obserwator ADR-037), an optional dependency (extra catchments); catchments build reads the catchments and gauges of CAMELS-PL from Kartograf's store and builds each gauge's catchment, its area and the gauges upstream of it in the data root.
       - project: Archiwista
         kind: data
         status: planned
@@ -265,7 +273,7 @@ projects:
     interfaces:
       cli: hydrolog
       mcp: hydrolog mcp
-      rest: hydrolog server (/api/v1), planned
+      rest: hydrolog server (/api/v1)
       python: hydrolog
       gui: hydrolog gui serve
     routes:
@@ -309,16 +317,19 @@ projects:
         summary: Error envelope with registry code, details and hint.
       - id: hydrolog-command-list/1
         kind: catalog
-        summary: Summary of every command from list_commands and hydrolog commands list (paged); the first step of discovery.
+        summary: Summary of every command from list_commands and hydrolog commands list (paged), since 0.11.0 with each one's check twin and server route rest {method, path, key}; the first step of discovery.
       - id: hydrolog-commands/1
         kind: catalog
-        summary: One command with options, effects, errors and examples (command_schema, hydrolog commands schema) behind CLI, MCP and hydrolog.operations, with validate_command, check_command, run_command.
+        summary: One command with options, effects, errors and examples (command_schema, hydrolog commands schema) behind CLI, MCP, hydrolog.operations and, since 0.11.0, hydrolog server, with validate_command, check_command, run_command; since 0.11.0 its rest and long.
       - id: hydrolog-python-api
         kind: library
         summary: Calculation classes (ConcentrationTime, HydrographGenerator, NashIUH, the four hietograms) and routing (Hydrograph, the reach classes, RoutingNetwork).
+      - id: hydrolog-server
+        kind: service
+        summary: "Since 0.11.0 (Hydrolog ADR-0075, ECO-095, plan 2026-11-24-latarnik step H1): hydrolog server (extra server), 127.0.0.1:8070 by default — each catalog command with a route at its rest, /api/v1/<group>/<verb>, answering hydrolog-result/1 or a problem document, no file path taken (403 forbidden); nogat-server/1 at GET /api/v1/server, OpenAPI 3.1 at /api/v1/openapi.json; commands batch and route network also as nogat-job/1 jobs at POST /api/v1/jobs; X-API-Key for commands batch and config show; precip pmaxtp answered from a cache of a day; the client's address from a trusted proxy's X-Forwarded-For."
       - id: hydrolog-gui
         kind: service
-        summary: Browser GUI over the catalog (extra gui), served by hydrolog gui serve, 127.0.0.1:8070 by default.
+        summary: Browser GUI over the catalog (extra gui), served by hydrolog gui serve, 127.0.0.1:8070 by default; since 0.11.0 a client of hydrolog server's /api/v1 in the same process, keeping no session, cookie or upload on the server.
       - id: hydrolog-series/1
         kind: document
         summary: A station's series for the statistics (daily values with dates, or an annual extreme of each year), the payload of a nogat-handoff/1 that the GUI's Statystyka przepływów opens (Hydrolog ADR-0020).
@@ -589,7 +600,7 @@ projects:
         status: planned
         via: [rest]
         exchange: [hydrolog-command-list/1, hydrolog-result/1, watershed-parameters]
-        note: Planned with hydrolog server (ECO-095, plan 2026-11-24-latarnik step H1); no package dependency. Passes /hydrolog/v1/… to its /api/v1/… and its GUI's host whole, reads nogat-server/1 and the command list as for Obserwator; point-design-hydrograph passes the watershed of Hydrograf's hand-off to hydrograph generate.
+        note: Planned for Latarnik 0.1 (ECO-095, plan 2026-11-24-latarnik steps L1 and L2) over hydrolog server, released in Hydrolog 0.11.0 (step H1, Hydrolog ADR-0075); no package dependency. Passes /hydrolog/v1/… to its /api/v1/… and its GUI's host whole, reads nogat-server/1 and the command list as for Obserwator; point-design-hydrograph passes the watershed of Hydrograf's hand-off to hydrograph generate.
       - project: Hydrograf
         kind: runtime
         status: planned
@@ -601,7 +612,7 @@ projects:
         status: planned
         via: [rest]
         exchange: [kartograf-command-list/1, kartograf-result/1]
-        note: Planned with kartograf server (ECO-093, ECO-095, Kartograf's plan 2026-11-24-kartograf-gui step K4); no package dependency. Passes /kartograf/v1/… to its read-only /api/v1/…, plans and scripts only, and hosts its GUI's page; reads nogat-server/1 as for Obserwator.
+        note: Planned for Latarnik 0.1 (ECO-095) over kartograf server, released in Kartograf v0.10.0 (ECO-093, Kartograf's plan 2026-11-24-kartograf-gui step K4, its ADR-063); no package dependency. Passes /kartograf/v1/… to its read-only /api/v1/…, plans and scripts only, and hosts its GUI's page; reads nogat-server/1 as for Obserwator.
       - project: Archiwista
         kind: runtime
         status: planned

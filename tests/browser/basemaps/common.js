@@ -39,18 +39,24 @@ export const GLYPHS = new URL("vendor/glyphs/{fontstack}/{range}.pbf", location.
   .replace(/%7B/gi, "{")
   .replace(/%7D/gi, "}");
 
-/** What the tests read: failures, rejections, faults of the page and CSP violations. */
+/** What the tests read: failures, rejections, faults of the page, CSP violations, failed tiles. */
 export const test = (window.basemapTest = {
   failures: [],
   rejections: [],
   problems: [],
   cspViolations: [],
+  tileErrors: 0,
   ready: false,
 });
 
 document.addEventListener("securitypolicyviolation", (event) => {
   test.cspViolations.push(`${event.violatedDirective} ${event.blockedURI}`);
 });
+
+/** Count a tile of the kit's base map that failed, from a MapLibre map's `error`. */
+export function tileError(event) {
+  if (event.sourceId === "nogat-basemap") test.tileErrors += 1;
+}
 
 /** The entries the page receives, as from its server. */
 export async function served() {

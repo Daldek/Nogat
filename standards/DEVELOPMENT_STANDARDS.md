@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.5 · IDs `DEV-…`
+Part of standard 1.6 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -1132,7 +1132,7 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | PS, PP | Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne | Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne zostały przetworzone | 2 |
 | M | „Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa 2022 | — | 3 |
 | C, CP | Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane ČHMÚ zostały przetworzone | 4 |
-| L, LP | Źródło danych: CAMELS-PL `<version>` (Brzezińska i in., `<year>`), https://doi.org/`<doi>`, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane CAMELS-PL zostały przetworzone | 5 |
+| L, LP | Źródło danych: `<authors>` (`<year>`). `<title>` (Version `<version>`) [Dataset]. Zenodo. https://doi.org/`<doi>`, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane CAMELS-PL zostały przetworzone | 5 |
 | E | We acknowledge the E-OBS dataset and the data providers in the ECA&D project (https://www.ecad.eu). Cornes, R., G. van der Schrier, E.J.M. van den Besselaar, and P.D. Jones. 2018: An Ensemble Version of the E-OBS Temperature and Precipitation Datasets, J. Geophys. Res. Atmos., 123. doi:10.1029/2017JD028200 | — | 6 |
 | D | Źródło danych: G2DC-PL+ (Piniewski i in., 2020), https://doi.org/10.4121/uuid:a3bed3b8-e22a-4b68-8d75-7b87109c9feb, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | — | 7 |
 | W, WP | Źródło danych: Państwowy Instytut Geologiczny – Państwowy Instytut Badawczy (PIG-PIB), Monitoring Wód Podziemnych państwowej służby geologicznej (wytworzono `<period>`, pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane PIG-PIB zostały przetworzone | 8 |
@@ -1154,9 +1154,20 @@ capture); `<date>` the day of the capture the product's data come from,
 `YYYY-MM-DD`, or the first and the last joined by a spaced en dash; both
 from the captures the product read.
 
-In L, `<version>` is the CAMELS-PL release the data come from (`2.1.0`),
-`<year>` the year of its record and `<doi>` that release's DOI
-(`10.5281/zenodo.23275336`), never the concept DOI, which names no release.
+In L, the fields are those of the citation that the data description of
+the release the data come from asks for („When using the data please
+cite”), each as it gives it: `<authors>` the authors in its order and form,
+`<year>` its year, `<title>` the data set's title, `<version>` the release
+(`2.1.0`) and `<doi>` that release's DOI (`10.5281/zenodo.23275336`), never
+the concept DOI, which names no release. For release 2.1.0, L reads:
+„Źródło danych: Brzezińska, W., Marcinkowski, P., Dolich, A., Perz, A. E.,
+Maharjan, A., Piniewski, M., Kardel, I., Loritz, R., & Wrzesiński, D.
+(2026). CAMELS-PL: hydro-meteorological time series and landscape
+attributes for 869 catchments in Poland (Version 2.1.0) [Dataset]. Zenodo.
+https://doi.org/10.5281/zenodo.23275336, licencja CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/)”, one line, each break here
+a space; its authors keep the description's order, not that of the
+record's creators, which puts Maharjan before Perz.
 E is the acknowledgement of E-OBS that the data policy RE links prescribes,
 quoted in its own English words. D cites G2DC-PL+, which its record
 dedicates to the public domain (CC0 1.0): no licence asks for the line, and
@@ -1164,7 +1175,9 @@ it is kept as the citation of the data set.
 
 The short forms are for the strip of a GUI view only (DEV-20.5) and are
 never written into a product: CK with „ČHMÚ” linked to
-https://opendata.chmi.cz and „CC BY 4.0” to the licence, WK with „PIG-PIB”
+https://opendata.chmi.cz and „CC BY 4.0” to the licence, LK with
+„CAMELS-PL `<version>`” linked to https://doi.org/`<doi>` and „CC BY 4.0” to
+the licence, `<version>` and `<doi>` those of its L, WK with „PIG-PIB”
 linked to https://www.pgi.gov.pl/psh and „CC BY 4.0” to the licence, SK and
 ZK with „CC BY 4.0” linked to the licence, and one GK naming the products
 of every G of the view, each once.
@@ -1172,6 +1185,7 @@ of every G of the view, each once.
 | Code | Short form | Of |
 |---|---|---|
 | CK | Źródło: ČHMÚ, CC BY 4.0 | C |
+| LK | Źródło: CAMELS-PL `<version>`, CC BY 4.0 | L |
 | WK | Źródło: PIG-PIB, CC BY 4.0 | W |
 | GK | Źródło: GUGiK (`<products>`) | G |
 | SK | Źródło: ISRIC SoilGrids, CC BY 4.0 | SG |
@@ -1219,10 +1233,16 @@ deployment declares for its own network (an operator's instance), follows
 them, in the order the deployment declares, its text before its processed
 text. When reading an old product, any line „Dane ČHMÚ zostały przetworzone
 (…)” is CP for recognition and deduplication, and new products use the
-canonical CP without parentheses. A project keeps the lines in one place in
+canonical CP without parentheses. Likewise any line „Źródło danych:
+CAMELS-PL `<version>` (Brzezińska i in., `<year>`), https://doi.org/`<doi>`,
+licencja CC BY 4.0 (…)” of standards 1.2 to 1.5 is L of the release its DOI
+names, a product holding both forms of one release carries L once, in full,
+and new products use the full L. A project keeps the lines in one place in
 its code, and every surface takes them from there.
 *Why:* lines equal byte for byte merge across tools without duplicates; a
-new provider takes a row of the table and its order, not a rule (ECO-087).
+new provider takes a row of the table and its order, not a rule (ECO-087);
+a line whose wording changes still merges with the products that carry its
+old form (ECO-100).
 
 **DEV-20.5** The lines are visible and legible, never in a tooltip only, on
 every surface with the data or results derived from them:
@@ -1257,9 +1277,10 @@ on-screen lines S, P, PS, PP, CK, WK, GK, SK and ZK, those the view's data
 need, each once in the order of DEV-20.4, a short form in the place of its
 full line; then the lines the GUI declares for it (the kit's
 `screen-lines`), each once in the order declared: another line of the
-view's data in full, or the line of a provider the table does not hold
-that the deployment declares (an operator's own network), in full or in the
-short form the deployment gives it. It ends with „Źródła i warunki”, which
+view's data in full or in its short form of the table (L as LK), or the
+line of a provider the table does not hold that the deployment declares (an
+operator's own network), in full or in the short form the deployment gives
+it. It ends with „Źródła i warunki”, which
 opens a dialog with every line of the view's data and the terms lines of
 DEV-20.7, and with „Regulamin” where the GUI serves one (DEV-15.7). A GUI
 with a welcome window shows the same full content there on the first
@@ -1272,8 +1293,9 @@ IMGW-PIB and PMAXTP terms require their sentences on the product, while CC
 BY 4.0 lets a link carry ČHMÚ's details (ECO-064) and PIG-PIB's (ECO-092);
 GUGiK, ISRIC and ČÚZK are named the same way, their full lines one click
 away (ECO-068); a line the kit does not know reaches the strip only as the
-GUI declares it (ECO-087); a paste target such as HEC-RAS's table takes
-values only, so the lines of a copy stay beside its button (ECO-094).
+GUI declares it (ECO-087), CAMELS-PL's citation as LK, its DOI and licence
+linked (ECO-100); a paste target such as HEC-RAS's table takes values only,
+so the lines of a copy stay beside its button (ECO-094).
 
 **DEV-20.6** A JSON document, result or hand-off (DEV-15.5) with such data has
 `attribution`, an array of the lines as strings. A consumer shows the lines it
@@ -1352,14 +1374,20 @@ what is derived from E-OBS carries E and RE, and its catchment time series,
 which CAMELS-PL's licence leaves out, follow the E-OBS data policy instead
 of CC BY 4.0, so a GUI or a REST API serves them only where its deployment
 turns them on; what is derived from G2DC-PL+ carries D. The licence is that
-of the release's Zenodo record.
+of the release's Zenodo record. L stands in full, the citation its
+release's data description asks for, wherever a product carries its lines:
+in files and their `ATTRIBUTION.txt`, the fields `attribution`, a
+GeoPackage layer's description, the dialog behind the strip and a guide
+that cites the data; only the strip of a GUI view shows it as LK (DEV-20.5).
 *Why:* CC BY 4.0, §3(a)(1); the record names IMGW-PIB as the source of these
 data and leaves the E-OBS series to the E-OBS policy, which allows
 non-commercial research and education only (ECO-086); the record governs,
 not the data description's „1 License”, which also lists CC BY-NC 4.0, and
 CAMELS-PL's CC BY 4.0 cannot lift IMGW-PIB's terms, which the same series
 taken straight from IMGW-PIB carry as RD (the author's decisions of
-2026-11-24, ECO-088).
+2026-11-24, ECO-088); the data description's „2 Citation” asks for its
+citation of the exact release, which the author took for L wherever a
+product has room (2026-11-29, ECO-100).
 
 **DEV-20.13** A product with PIG-PIB data (the points, readings and
 automatic measurements of its Monitoring Wód Podziemnych) or results

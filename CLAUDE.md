@@ -37,14 +37,27 @@ uv run scripts/ecosystem.py deps|drift   # read sibling checkouts (HUB §3)
 uv run scripts/ecosystem.py standard     # IDs, links, budgets; --write regenerates
 uv run scripts/ecosystem.py set check    # consumers' pins against the release set
 uv run scripts/ecosystem.py set apply --project P [--path DIR]   # pin P to the set
-uv run scripts/ecosystem.py set bump P [--rev REF]   # move P, regenerate the README
+uv run scripts/ecosystem.py set bump P [--rev REF]   # move P's commit, rev and override; the README
 uv run scripts/ecosystem.py set readme [--check]     # release-sets/candidate-<N>/README.md
 uv run scripts/ecosystem.py set verify --workdir DIR [--member P]   # suites of REL-6.5
 ```
 
 Checkouts of the other projects are siblings of Nogat or under
 `NOGAT_WORKSPACE`; `deps`, `drift` and `set check` only read them (`set check`
-and `set bump` fetch first); `set apply` writes one consumer's manifests.
+and `set bump` fetch first); `set apply` writes one consumer's manifests. A new
+candidate is a copy of the last one (`release-sets/candidate-<N+1>/`), then
+`set bump` per member, `uv lock --project` it, `set readme`; a release set
+(`release-sets/vX.Y.Z/`) is written by hand at the members' tags, as `v0.6.0`.
+
+On this host: `systemctl --user` needs `XDG_RUNTIME_DIR=/run/user/$(id -u)`,
+Docker `DOCKER_HOST=unix:///var/run/docker.sock`; there is no `gh`, so the
+GitHub API (issues, `verify-candidate`'s `workflow_dispatch` on the
+candidate's branch) is called with the token of `git credential fill`. A
+member's full gate runs as a user unit (`systemd-run --user`) with `TMPDIR` on
+the local disk, one at a time (Archiwista about 55 min, Hydrolog 25 plus 27
+for `-m nightly`); delete its temporary data after it (`chmod -R u+w` first):
+tests that check free space fail when `/` drops under 15 %. A commit of
+Dependabot fails `check-commits.sh` (DEV-4.2): apply its change as our own.
 
 ## Code map
 

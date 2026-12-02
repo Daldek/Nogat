@@ -69,11 +69,11 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-057](#eco-057-imgwtools-becomes-obserwator) | IMGWTools becomes Obserwator | accepted | 2026-11-03 |
 | [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095 | 2026-11-12 |
 | [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095 | 2026-11-13 |
-| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094 | 2026-11-13 |
+| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100 | 2026-11-13 |
 | [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079 | 2026-11-13 |
 | [ECO-062](#eco-062-public-guis-no-sign-in-no-stored-ip-addresses-regulamin-10) | Public GUIs: no sign-in, no stored IP addresses, regulamin 1.0 | amended by ECO-063, ECO-066, ECO-070, ECO-079 | 2026-11-13 |
 | [ECO-063](#eco-063-regulamin-10-after-its-review-no-ip-address-in-any-log) | Regulamin 1.0 after its review: no IP address in any log | amended by ECO-066 | 2026-11-13 |
-| [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092 | 2026-11-13 |
+| [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100 | 2026-11-13 |
 | [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | accepted | 2026-11-13 |
 | [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | accepted | 2026-11-13 |
 | [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098 | 2026-11-13 |
@@ -95,7 +95,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-083](#eco-083-one-pattern-for-the-files-a-tool-names-for-a-user) | One pattern for the files a tool names for a user | accepted | 2026-11-21 |
 | [ECO-084](#eco-084-operational-data-are-kept-as-captures-of-an-unverified-tier-serving-them-is-the-operators-decision) | Operational data are kept as captures of an unverified tier; serving them is the operator's decision | amended by ECO-092 | 2026-11-23 |
 | [ECO-085](#eco-085-additions-within-version-1-of-a-released-document) | Additions within version 1 of a released document | accepted | 2026-11-23 |
-| [ECO-086](#eco-086-camels-pl-as-a-source-geometry-by-kartograf-the-rest-by-obserwator) | CAMELS-PL as a source: geometry by Kartograf, the rest by Obserwator | accepted | 2026-11-23 |
+| [ECO-086](#eco-086-camels-pl-as-a-source-geometry-by-kartograf-the-rest-by-obserwator) | CAMELS-PL as a source: geometry by Kartograf, the rest by Obserwator | amended by ECO-088, ECO-100 | 2026-11-23 |
 | [ECO-087](#eco-087-provider-lines-in-one-table-a-gui-declares-a-line-the-kit-does-not-know) | Provider lines in one table; a GUI declares a line the kit does not know | accepted | 2026-11-23 |
 | [ECO-088](#eco-088-camels-pls-data-from-imgw-pib-carry-rd-its-licence-is-its-zenodo-records) | CAMELS-PL's data from IMGW-PIB carry RD; its licence is its Zenodo record's | accepted | 2026-11-24 |
 | [ECO-089](#eco-089-one-set-of-base-maps-in-the-kit-shared-by-every-gui) | One set of base maps in the kit, shared by every GUI | accepted | 2026-11-24 |
@@ -109,6 +109,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-097](#eco-097-windows-ci-jobs-are-reported-not-blocking-linux-is-the-priority-platform) | Windows CI jobs are reported, not blocking; Linux is the priority platform | accepted | 2026-11-28 |
 | [ECO-098](#eco-098-one-protected-pattern-for-the-admin-api-of-every-version) | One protected pattern for the admin API of every version | accepted | 2026-11-28 |
 | [ECO-099](#eco-099-the-charts-readout-steps-over-every-series-kit-140) | The chart's readout steps over every series; kit 1.4.0 | accepted | 2026-11-29 |
+| [ECO-100](#eco-100-camels-pls-line-is-the-citation-its-authors-ask-for-lk-on-the-strip) | CAMELS-PL's line is the citation its authors ask for; LK on the strip | accepted | 2026-11-30 |
 
 ---
 
@@ -1291,6 +1292,10 @@ WP once processed, and the terms line RW (DEV-20.7, DEV-20.13).
 the lines beside its button, and a desktop GIS layer carries them in its
 metadata (DEV-20.5).
 
+**Amended by ECO-100 (2026-11-30):** L is the citation CAMELS-PL's data
+description asks for, its authors and title filled per release, in full on
+every surface but the strip (DEV §20, DEV-20.12).
+
 **Decision.** Every product made with data of IMGW-PIB or ČHMÚ carries the
 lines their terms prescribe, verbatim, on every surface (DEV §20): S and P
 for data of danepubliczne.imgw.pl and hydro.imgw.pl, with H naming the
@@ -1490,6 +1495,9 @@ of an operator's own network.
 
 **Amended by ECO-092 (2026-11-24):** the strip also holds WK, the short
 form of W, between CK and GK.
+
+**Amended by ECO-100 (2026-11-30):** the strip shows CAMELS-PL's L, which a
+GUI declares in `screen-lines`, as its short form LK.
 
 **Decision.** A GUI view shows the providers' lines once, in one compact
 strip of 12 px muted text, not under every panel, card, chart or popup
@@ -2324,6 +2332,10 @@ what is derived from it carry the terms line RD as well as S and P; the
 licence is that of the release's Zenodo record, and the data description's
 CC BY-NC 4.0 is disregarded.
 
+**Amended by ECO-100 (2026-11-30):** L is the citation the data description
+of the release asks for, not „Brzezińska i in.”, in full wherever a product
+carries its lines, and short as LK on the strip only.
+
 **Decision.** CAMELS-PL (Brzezińska, Marcinkowski, Dolich, Maharjan, Perz,
 Piniewski, Kardel, Loritz, Wrzesiński; release 2.1.0, Zenodo record
 23275336, DOI 10.5281/zenodo.23275336, 2026-10-11; concept DOI
@@ -3137,3 +3149,66 @@ whose series cover different ranges of x reads them all, and no readout's
 box runs past a narrow chart's right edge. Hydrograf and Kartograf, which
 carry copies of the kit, take `1.4.0` by copying its files again
 (DEV-15.6), and `drift` names their copies until then.
+
+## ECO-100 CAMELS-PL's line is the citation its authors ask for; LK on the strip
+
+**Decision.** L, CAMELS-PL's line, is the citation that the data
+description of the release asks for („When using the data please cite”),
+after „Źródło danych: ” and before the licence and its link: „Źródło danych:
+`<authors>` (`<year>`). `<title>` (Version `<version>`) [Dataset]. Zenodo.
+https://doi.org/`<doi>`, licencja CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/)”, its authors, year and title
+filled per release as its version and DOI are, each as that description
+gives it. L stands in full wherever a product carries its lines: files and
+their `ATTRIBUTION.txt`, the fields `attribution`, a GeoPackage layer's
+description, the dialog behind the strip and a guide that cites the data.
+Only the strip of a GUI view shows it short, as the new short form LK
+„Źródło: CAMELS-PL `<version>`, CC BY 4.0”, „CAMELS-PL `<version>`” linked to
+the release's DOI and „CC BY 4.0” to the licence, which a GUI declares for
+the strip in the kit's `screen-lines`. When an old product is read, the L of
+standards 1.2 to 1.5 („Źródło danych: CAMELS-PL `<version>` (Brzezińska i
+in., `<year>`), …”) is L of the release its DOI names, so both forms merge
+into the full one. LP, L's order and every other line stay.
+
+**Why.** The author's decision of 2026-11-29, after checking L against the
+data description of CAMELS-PL 2.1.0, whose „2 Citation” reads „When using
+the data please cite: Brzezińska, W., Marcinkowski, P., Dolich, A., Perz, A.
+E., Maharjan, A., Piniewski, M., Kardel, I., Loritz, R., & Wrzesiński, D.
+(2026). CAMELS-PL: hydro-meteorological time series and landscape
+attributes for 869 catchments in Poland (Version 2.1.0) [Dataset]. Zenodo.
+https://doi.org/10.5281/zenodo.23275336” (checked again on 2026-11-30 in
+the copy kept on the NAS). L named the exact release and its DOI and met CC
+BY 4.0 §3(a)(2) through the DOI, but it was not the citation the authors
+request, and a product's lines are where its reader takes the citation
+from. The description lists the authors in another order than the record's
+creators (Perz before Maharjan), so the fields follow the description. It
+calls its DOI a placeholder until the final record; for 2.1.0 it is the
+record's own DOI, so `<doi>` stays the DOI of the release's record. A line
+of about 390 characters does not fit a strip of at most three lines, and
+Obserwator 3.4.0 already shows L there as „CAMELS-PL 2.1.0, CC BY 4.0” with
+the DOI and the licence linked, a short form the table did not hold (ECO-087
+rejects a short form a GUI invents), so the table gains it in the form of
+CK and WK.
+
+**Rejected.** „Brzezińska i in., `<year>`” in L (not the citation asked for;
+ECO-086 left the nine authors to the DOI's page, which the author no longer
+takes). The citation after „Źródło danych: CAMELS-PL `<version>`” (the data
+set and its release named twice). The full L on the strip as well (it would
+push the other lines out of a strip of three lines). The record's order of
+the authors (the description asks for its own). The kit's
+`nogat-sources.js` recognising L and showing LK by itself (a change of the
+kit and its version for a line that only a GUI with CAMELS-PL shows, which
+`screen-lines` already carries, ECO-087). A regulamin block quoting L (the
+regulamin names the provider, not a release).
+
+**Consequence.** DEV §20 (the row L, its fields and the short form LK),
+DEV-20.4, DEV-20.5 and DEV-20.12 read as above, and ECO-060, ECO-064 and
+ECO-086 are amended; standard 1.6. The kit does not change: the
+regulamin's block `camels-pl` names CAMELS-PL without a release and keeps
+LP, so the kit stays `1.4.0` and the regulamin 1.1. Kartograf's CAMELS-PL
+sidecar and the `ATTRIBUTION.txt` of its plain writes, and Obserwator's
+lines, guide and strip declaration, take the full L and LK in their next
+releases; stored versions keep their lines until rebuilt, and readers take
+the old L as L. Watch: the description calls the data supplementary to
+Brzezińska et al.'s manuscript („submitted”); once it is published,
+whether L cites it too is the author's decision.

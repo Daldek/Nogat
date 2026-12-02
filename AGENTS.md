@@ -23,6 +23,8 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Classify hydrologic soil groups (HSG) of an area from SoilGrids texture it downloads itself | [Kartograf][kartograf] | `kartograf soil hsg` |
 | Download boundaries, cadastre, 3D models, names, maps or geodetic data (find the group first) | [Kartograf][kartograf] | `kartograf commands list` |
 | Read what a Kartograf store already holds | [Kartograf][kartograf] | `kartograf store overview` |
+| Plan a download of an area on a map in the browser, then copy its command or a script | [Kartograf][kartograf] | `kartograf gui serve` |
+| Write a bash or PowerShell script that downloads an area's data on another machine | [Kartograf][kartograf] | `kartograf script generate` |
 | Find IMGW-PIB or ČHMÚ stations by name, river or code | [Obserwator][obserwator] | `obserwator stations find` |
 | Download archive data of stations into a versioned store | [Obserwator][obserwator] | `obserwator store sync` |
 | Download archive files as published, as plain files | [Obserwator][obserwator] | `obserwator datasets download` |
@@ -71,9 +73,9 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 
 | Tool | Status | Interfaces | What it is |
 |---|---|---|---|
-| Kartograf | active | CLI `kartograf`, MCP `kartograf-mcp`, REST `kartograf server (/api/v1), planned`, Python `kartograf` | Downloads Polish and Czech geodata (DEM, imagery, land cover, soil) as plain files or a store. |
+| Kartograf | active | CLI `kartograf`, MCP `kartograf-mcp`, REST `kartograf server (/api/v1)`, Python `kartograf`, GUI `kartograf gui serve` | Downloads Polish and Czech geodata (DEM, imagery, land cover, soil) as plain files or a store. |
 | Obserwator | active | CLI `obserwator`, MCP `obserwator mcp`, REST `obserwator server (/api/v1)`, Python `obserwator`, GUI `obserwator gui serve` | IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series. |
-| Hydrolog | active | CLI `hydrolog`, MCP `hydrolog mcp`, REST `hydrolog server (/api/v1), planned`, Python `hydrolog`, GUI `hydrolog gui serve` | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
+| Hydrolog | active | CLI `hydrolog`, MCP `hydrolog mcp`, REST `hydrolog server (/api/v1)`, Python `hydrolog`, GUI `hydrolog gui serve` | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
 | Hydrograf | active | REST `/api/v1` | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
 | Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Builds and runs SFINCS flood models from terrain and design rain; optional EPA SWMM sewer coupling. |
 | Retman | active | CLI `retman`, Python `retman` | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |

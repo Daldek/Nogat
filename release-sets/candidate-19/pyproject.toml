@@ -1,0 +1,85 @@
+# Release set candidate-19 (REL-6.4): what `nogat` would install, verified by
+# the workflow verify-candidate (REL-6.5). Each installable member at its
+# commit of members.toml (`set bump` moves the `rev` below), with the extras its
+# gate installs (`--all-extras`); the `dev` group is the union of the members'
+# `dev` groups, verbatim. Hydrograf, an app without a package, is not installed
+# (REL-6.1, ECO-074): verify-candidate runs it on its own lock, which pins the
+# set's commits of its producers.
+[project]
+name = "nogat"
+version = "0.1.0.dev0"
+requires-python = ">=3.12"
+dependencies = [
+    "kartograf[gui,mcp,server]",
+    "obserwator[full]",
+    "hydrolog[all]",
+    "archiwista[obserwator]",
+]
+
+[dependency-groups]
+dev = [
+    # Kartograf
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "jsonschema>=4.18",
+    "httpx2>=2.16,<3",
+    "playwright>=1.64,<2",
+    # Obserwator
+    "jsonschema>=4.18",
+    "mypy>=1.19",
+    "pandas-stubs>=2.0",
+    "playwright>=1.64,<2",
+    "pytest>=8",
+    "pytest-asyncio>=0.21",
+    "pytest-cov>=6",
+    "respx>=0.20",
+    "ruff>=0.15",
+    # Hydrolog
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "jsonschema>=4.18",
+    "httpx2>=2.16,<3",
+    "playwright>=1.64,<2",
+    "hypothesis>=6.170.15",
+    "mutmut>=3.8.1",
+    "mpmath>=1.4.1",
+    # Archiwista
+    "pytest>=8,<10",
+    "pytest-cov>=5,<8",
+    "ruff>=0.8,<1",
+    "mypy>=1.13,<2",
+    "httpx>=0.27,<1",
+    "playwright>=1.50,<2",
+    "jsonschema>=4.18,<5",
+    "trustme>=1.2,<2",
+]
+
+[tool.uv]
+# No `nogat` package yet (HUB §7): the set is installed, not built.
+package = false
+environments = [
+    "sys_platform == 'linux'",
+    "sys_platform == 'darwin'",
+    "sys_platform == 'win32'",
+]
+# Hydrolog pins Obserwator as `tag = "v3.5.0"` on `Obserwator.git`, Archiwista
+# as `git+…/Obserwator@v3.5.0`, and uv refuses the two forms of one ref as
+# conflicting URLs; Archiwista pins Kartograf as `git+…/Kartograf@v0.10.0` and
+# Obserwator's extra `catchments` requires Kartograf, which uv would otherwise
+# lock from those. The overrides name each shared producer once, with the
+# extras of `dependencies` (as in release set v0.1.0), so that its `rev` below
+# decides the commit installed.
+override-dependencies = [
+    "kartograf[gui,mcp,server] @ git+https://github.com/Daldek/Kartograf@8a343f4656f43feb3135073d1505462e6a08013b",
+    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@9495553485e8f1c4d8530bb1525344f1a811a9d6",
+]
+
+[tool.uv.sources]
+kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "8a343f4656f43feb3135073d1505462e6a08013b" }
+obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "9495553485e8f1c4d8530bb1525344f1a811a9d6" }
+hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "fd52b3715bb7f1b08593e97d909a410e4c358c27" }
+archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "b830e25baf793525e4abc068454f5115ed3a8029" }

@@ -312,6 +312,11 @@ SETTLED = {
     }""",
 }
 
+# How a provider answers a kind of request: "ok" (the recorded answer), "abort",
+# "escape", "hold" (kept until `Tab.release`), a status, or a function of the request's
+# index among those of its kind that gives one of these.
+Answer = str | int | Callable[[int], str | int]
+
 
 @dataclass
 class Tab:
@@ -321,8 +326,9 @@ class Tab:
     adapter: str
     url: str
     allowed: list[str]
-    answers: dict[str, str | int] = field(default_factory=dict)
+    answers: dict[str, Answer] = field(default_factory=dict)
     asked: list[tuple[str, str]] = field(default_factory=list)
+    held: list[Route] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
 
     def answer(self, route: Route) -> None:
@@ -341,8 +347,12 @@ class Tab:
             self.problems.append(f"a tile outside the bounds of {entry}: {url}")
         self.asked.append((kind, url))
         answer = self.answers.get(kind, "ok")
+        if callable(answer):
+            answer = answer(sum(asked == kind for asked, _ in self.asked) - 1)
         headers = {"Access-Control-Allow-Origin": "*"}
-        if answer == "abort":
+        if answer == "hold":
+            self.held.append(route)
+        elif answer == "abort":
             route.abort()
         elif answer == "escape":
             route.fulfill(
@@ -352,6 +362,14 @@ class Tab:
             route.fulfill(status=answer, body=b"", headers=headers)
         else:
             content_type, body = RECORDED[kind]
+            route.fulfill(body=body, content_type=content_type, headers=headers)
+
+    def release(self) -> None:
+        """Answer the held requests from the recorded tiles."""
+        held, self.held = self.held, []
+        headers = {"Access-Control-Allow-Origin": "*"}
+        for route in held:
+            content_type, body = RECORDED[_classify(route.request.url)[0]]
             route.fulfill(body=body, content_type=content_type, headers=headers)
 
     def run(self, script: str, arg: Any = None) -> Any:
@@ -398,7 +416,7 @@ def tabs(browser: Browser, site: str) -> Iterator[Callable[..., Tab]]:
         allowed: list[str] | None = None,
         own: bool = False,
         lang: str = "pl",
-        answers: dict[str, str | int] | None = None,
+        answers: dict[str, Answer] | None = None,
         touch: bool = False,
         kept: str | None = None,
     ) -> Tab:
@@ -594,6 +612,7 @@ def test_no_base_map_asks_nothing_outside_the_page(
     ("failing", "answer", "entry"),
     [
         ("tilejson", 503, "openfreemap"),
+        ("vector", 503, "openfreemap"),
         ("ortho", "abort", "gugik-ortho"),
     ],
 )
@@ -632,6 +651,33 @@ def test_a_failing_provider_is_marked_and_the_map_stays_usable(
     tab.choose(entry)
     expect(row).not_to_contain_text("Podkład nie odpowiada")
     _drawn_under_overlays(tab, entry)
+
+
+@pytest.mark.parametrize("adapter", ["maplibre", "leaflet"])
+def test_a_failed_first_tile_keeps_the_entry_while_its_other_tiles_load(
+    tabs: Callable[..., Tab], adapter: str
+) -> None:
+    """The first tile fails and the page takes it before any other tile answers.
+
+    MapLibre then reads the source as loaded (`isSourceLoaded`) while its other tiles
+    are still asked: the entry stays, as Obserwator's base map has since its 3.3.0.
+    """
+    tab = tabs(adapter, kept="none")
+    tab.answers["vector"] = lambda index: 503 if index == 0 else "hold"
+    tab.page.locator('nogat-basemaps input[value="openfreemap"]').check()
+    tab.wait("t => t.tileErrors > 0")
+    # The watch answers a failed tile at once or on the page's next task: wait for it
+    tab.page.evaluate("() => new Promise((resolve) => setTimeout(resolve, 0))")
+    assert tab.held, "no other tile asked"
+    tab.answers.clear()
+    tab.release()
+    tab.settle()
+    assert tab.run("t => t.failures") == []
+    _drawn_under_overlays(tab, "openfreemap")
+    row = tab.page.locator("nogat-basemaps label").filter(
+        has=tab.page.locator('input[value="openfreemap"]')
+    )
+    expect(row).not_to_contain_text("Podkład nie odpowiada")
 
 
 def test_maplibre_keeps_no_stale_credit_after_a_failure_or_none(

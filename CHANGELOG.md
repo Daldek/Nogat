@@ -6,6 +6,83 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
+### Added
+
+- Release set `v0.7.0` (`release-sets/v0.7.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-12-01, the full set (the author's
+  decisions of 2026-11-30 and 2026-12-01): candidate-19, verified by the
+  workflow `verify-candidate` (run 46766136632, Python 3.12 and 3.15 on Linux, its ubuntu 3.12 job on a second attempt after an Archiwista teardown flake; macOS failed only on Hydrolog's browser-test races fixed on its `develop` and Obserwator's known sources-strip flake, Windows reported and not blocking, ECO-097; each failure in the set's README), with each member's commit
+  replaced by its annotated release tag, Kartograf `v0.10.0`, Obserwator
+  `v3.5.0`, Hydrolog `v0.11.0`, Hydrograf `v0.8.0` (an app on its own lock,
+  not installed by the set) and Archiwista `v0.5.0`. It carries every
+  member's next minor: `kartograf server` and Kartograf's GUI, `hydrolog
+  server` with jobs and Hydrolog's GUI as its client (ECO-093, ECO-095), the
+  kit's chart module and shared base maps in the GUIs, Hydrograf's map on
+  MapLibre GL JS, PIG-PIB's logger table in Obserwator, the GUI kit 1.4.1 and
+  CAMELS-PL's full citation (ECO-100) in Kartograf and Obserwator; Hydrograf
+  pins Kartograf, Obserwator and Hydrolog at their new tags, Archiwista
+  Kartograf and Obserwator. The set installs Kartograf with its new extras
+  `server` and `gui` beside `mcp`. Each tag is the commit candidate-19
+  pinned. As before, the set is installed as an environment, `uv sync
+  --locked --no-dev --python 3.12` in `release-sets/v0.7.0/`, not with `uv
+  tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.6 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.6` (HUB-6.1); its change (ECO-100) is listed
+  in `standards/README.md`. The GUI kit 1.4.1 is released with it.
+
+### Changed
+
+- CAMELS-PL's line L is the citation its authors ask for in the data
+  description of each release („When using the data please cite”), its
+  authors, year and title filled per release like its version and DOI,
+  in full in files, `ATTRIBUTION.txt`, `attribution`, GeoPackage layer
+  descriptions, the sources dialog and guides; only a GUI's strip shows it
+  short, as the new short form LK „Źródło: CAMELS-PL `<version>`, CC BY
+  4.0” with its DOI and licence linked, and the L of standards 1.2 to 1.5
+  reads as L of its release (DEV §20, DEV-20.4, DEV-20.5, DEV-20.12,
+  ECO-100; the author's decision of 2026-11-29; standard 1.6). It
+  changes no file of the GUI kit and keeps the regulamin 1.1; Kartograf
+  0.10.0 and Obserwator 3.5.0 take the line.
+- The registry records what the round of `v0.7.0` releases (the full set,
+  the author's decision of 2026-11-30): `hydrolog server` and `kartograf
+  server` are Hydrolog's and Kartograf's REST interfaces at `/api/v1`, no
+  longer `planned` (the Latarnik plan's N2 for its H1 and Kartograf's K4,
+  ECO-093, ECO-095), with the new service `hydrolog-server` (Hydrolog
+  0.11.0: the catalog's routes, `nogat-server/1`, jobs, the key of its
+  keyed commands, `precip pmaxtp` cached a day) and Kartograf's GUI
+  (`kartograf gui serve`, the service `kartograf-gui`, and routes for
+  planning a download on a map and for `script generate`; Kartograf
+  0.10.0); their command lists carry each command's `rest`, Kartograf's
+  plans their files' sources and addresses and its reports the lines G, SG
+  and Z; Hydrolog's GUI is a client of its server. Obserwator 3.5.0's
+  logger table of PIG-PIB (the PIG logger plan's N1): the capture
+  `pl.pig.groundwater_logger` in `obserwator-store/1`, the hourly water
+  temperature `pl.pig.groundwater_logger_subdaily` in `obserwator-data/1`,
+  and the source `pig` names the loggers' temperature and pressures.
+  CAMELS-PL in Obserwator is recorded as released in `v3.4.0`, and its
+  edge to Kartograf's store is `active`. `docs/ECOSYSTEM_MAP.md` and
+  `AGENTS.md` regenerated.
+
+### Fixed
+
+- The kit's base maps no longer give up an entry for its first tile that
+  fails while its other tiles load (DEV-15.15, ECO-089). The watch of the
+  first tiles behind `maplibreBasemap` and the vector layer of
+  `leafletBasemap` read MapLibre's `isSourceLoaded`, which says a source is
+  loaded from a tile's error until the map asks a new tile, its other tiles
+  still loading (MapLibre GL JS 6.14.0 and 4.7.1); so when that error came
+  first, `onFailure` ran and the base map came off with its tiles on their
+  way. The watch now reads the tiles' own states (`areTilesLoaded`) at each
+  failure and when the map is idle: an entry fails once every tile asked
+  has answered and none loaded, as Obserwator's base map did since its
+  3.3.0. Obserwator's e2e found it in its copy of kit `1.4.0`; a browser test
+  holds the other tiles until the page has taken the first one's 503, with
+  both adapters. The kit becomes `1.4.1`: `1.4.0` is released with
+  `v0.6.0`, and a released number never names two sets of files (REL-1.4,
+  ECO-081).
+
 ## [0.6.0] - 2026-11-29
 
 ### Added
@@ -1454,7 +1531,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Daldek/Nogat/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Daldek/Nogat/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Daldek/Nogat/compare/v0.3.0...v0.4.0
