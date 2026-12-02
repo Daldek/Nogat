@@ -1,6 +1,6 @@
 """Social preview images of the ecosystem's projects.
 
-Plan: docs/plans/2026-12-03-social-preview-images.md.
+Plan: docs/plans/2026-12-02-social-preview-images.md (ECO-102).
 
 One design, `design/social/social-image.html`, filled per project and rendered
 by Playwright's Chromium into two files: `og-image.png` (1200 x 630, a page's
