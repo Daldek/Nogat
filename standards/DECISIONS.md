@@ -70,7 +70,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095 | 2026-11-12 |
 | [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095 | 2026-11-13 |
 | [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100 | 2026-11-13 |
-| [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079 | 2026-11-13 |
+| [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079, ECO-101 | 2026-11-13 |
 | [ECO-062](#eco-062-public-guis-no-sign-in-no-stored-ip-addresses-regulamin-10) | Public GUIs: no sign-in, no stored IP addresses, regulamin 1.0 | amended by ECO-063, ECO-066, ECO-070, ECO-079 | 2026-11-13 |
 | [ECO-063](#eco-063-regulamin-10-after-its-review-no-ip-address-in-any-log) | Regulamin 1.0 after its review: no IP address in any log | amended by ECO-066 | 2026-11-13 |
 | [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100 | 2026-11-13 |
@@ -94,7 +94,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-082](#eco-082-providers-named-by-their-national-acronyms-two-attribution-columns-in-a-csv) | Providers named by their national acronyms; two attribution columns in a CSV | accepted | 2026-11-21 |
 | [ECO-083](#eco-083-one-pattern-for-the-files-a-tool-names-for-a-user) | One pattern for the files a tool names for a user | accepted | 2026-11-21 |
 | [ECO-084](#eco-084-operational-data-are-kept-as-captures-of-an-unverified-tier-serving-them-is-the-operators-decision) | Operational data are kept as captures of an unverified tier; serving them is the operator's decision | amended by ECO-092 | 2026-11-23 |
-| [ECO-085](#eco-085-additions-within-version-1-of-a-released-document) | Additions within version 1 of a released document | accepted | 2026-11-23 |
+| [ECO-085](#eco-085-additions-within-version-1-of-a-released-document) | Additions within version 1 of a released document | amended by ECO-101 | 2026-11-23 |
 | [ECO-086](#eco-086-camels-pl-as-a-source-geometry-by-kartograf-the-rest-by-obserwator) | CAMELS-PL as a source: geometry by Kartograf, the rest by Obserwator | amended by ECO-088, ECO-100 | 2026-11-23 |
 | [ECO-087](#eco-087-provider-lines-in-one-table-a-gui-declares-a-line-the-kit-does-not-know) | Provider lines in one table; a GUI declares a line the kit does not know | accepted | 2026-11-23 |
 | [ECO-088](#eco-088-camels-pls-data-from-imgw-pib-carry-rd-its-licence-is-its-zenodo-records) | CAMELS-PL's data from IMGW-PIB carry RD; its licence is its Zenodo record's | accepted | 2026-11-24 |
@@ -110,6 +110,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-098](#eco-098-one-protected-pattern-for-the-admin-api-of-every-version) | One protected pattern for the admin API of every version | accepted | 2026-11-28 |
 | [ECO-099](#eco-099-the-charts-readout-steps-over-every-series-kit-140) | The chart's readout steps over every series; kit 1.4.0 | accepted | 2026-11-29 |
 | [ECO-100](#eco-100-camels-pls-line-is-the-citation-its-authors-ask-for-lk-on-the-strip) | CAMELS-PL's line is the citation its authors ask for; LK on the strip | accepted | 2026-11-30 |
+| [ECO-101](#eco-101-english-identifiers-in-addresses-written-names-and-public-names-published-addresses-stay-valid) | English identifiers in addresses, written names and public names; published addresses stay valid | accepted | 2026-12-02 |
 
 ---
 
@@ -1342,6 +1343,9 @@ menu, the foot of the left rail and the welcome window, not from a footer.
 the author runs serves the operator's own regulamin, drafted from the kit's
 `nogat-terms-operator.md`, in place of regulamin 1.0.
 
+**Amended by ECO-101 (2026-12-02):** the terms are served at `terms.html`;
+the former path `regulamin.html` answers `308` to it (DEV-15.7).
+
 **Decision.** A GUI open to other people serves its terms at
 `regulamin.html`, filled from the kit's template `nogat-terms.md` and the
 `nogat-terms.html` generated from it, and links „Regulamin” from every view
@@ -2290,6 +2294,10 @@ superseded versions and Archiwista's pins wait for the plan of `store prune`
 
 ## ECO-085 Additions within version 1 of a released document
 
+**Amended by ECO-101 (2026-12-02):** Archiwista's folder names change within
+`archiwista-project/1` by the author's decision of 2026-12-02, an exception
+ECO-101 bounds; the rule stands for every other change.
+
 **Decision.** A released document, store layout or identifier grammar stays
 at its `/N` when a change only adds an optional field (AGI-4.1), a new value
 of an existing field, or a new form of an identifier (a slot, a directory
@@ -3212,3 +3220,112 @@ releases; stored versions keep their lines until rebuilt, and readers take
 the old L as L. Watch: the description calls the data supplementary to
 Brzezińska et al.'s manuscript („submitted”); once it is published,
 whether L cites it too is the author's decision.
+
+## ECO-101 English identifiers in addresses, written names and public names; published addresses stay valid
+
+**Decision.** What a person meets of a tool is English, beside the
+identifiers DEV-2.1 already makes English (DEV-2.6): a GUI's address (the
+path of a page or file it serves, its hash route and each part of it the
+GUI names, a query parameter's name and value), every `id` of a guide's
+page, since any id can be a fragment, and the static files under a guide;
+the name of a folder or file that a tool writes or hands to a person; and
+every public name with a Polish common word (a command, an MCP tool, a
+route, an option, a field of a request, a result or a document, a code, a
+Python module, class or function). Internal identifiers that carry the same
+words change with them: module files and folders, constants, message keys,
+storage keys (moved once), `data-*` values, element ids, CSS classes and
+test files. A name is English and lower case, its words joined by `-` in an
+address or an anchor; a folder is one word. What stays: text for people,
+Polish proper names (DEV-2.4), the national registers' own unit types that
+Kartograf's `--level` takes, a provider's own names (DEV-19.5), the names a
+person gives, and history (changelogs, ADRs, stored contexts, logs). A
+published address stays valid for good: each GUI keeps one alias table per
+part of its address, beside the code that reads that part, maps an old id to
+its new one and writes the new one with `history.replaceState`, without a
+new history entry; an alias is never written, never offered in a link and
+never removed. An old path of a page or file answers `308` to the new one
+with a relative `Location`, so a mount prefix and the fragment stay. The
+guide is at `guide/` in every GUI, `instrukcja/…` answering `308` to
+`guide/…` (DEV-15.14), and the regulamin at `terms.html`, `regulamin.html`
+answering `308` to it (DEV-15.7); `nogat-server/1`'s `terms.url` names it,
+and the kit names its class `nogat-sources-terms` (kit `1.4.2`). Archiwista's
+project layout takes English names within `archiwista-project/1`: `obszary/`
+→ `areas/`, `eksport/` → `exports/`, the default data folder `dane/` →
+`data/`, `.wersje/` → `.versions/`, `migawka.json` → `snapshot.json`, with
+the manifest's `area.path` and the calls' area options under `areas/`, and
+an optional member of the manifest marking a project in the new names. A
+project is read under both names, written in its own, and moved only by a
+command that `--check` plans; Archiwista's ADR names the command and the
+marker (proposed: `project-migrate`, `layout: "en"`). Hydrolog's and
+Hydrograf's `hietogram` becomes `hyetograph`, the word their code already
+uses, in each name's own form (`precip hyetograph`, `hyetograph_type`,
+`BetaHyetograph`). Plan: `docs/plans/2026-12-02-english-identifiers.md`.
+
+**Two bounded exceptions.** First, to ECO-085: a renamed area path is a
+change that an older reader cannot skip, so ECO-085 would increment
+`archiwista-project/1`; the author declined the increment, and the layout's
+new names stay at `/1`. The exception holds only while the consumers read
+the new names first (Hydrograf 0.8.1 before a project in the new names
+reaches it, and every Archiwista that reads a project folder at 0.5.1
+before a project there is migrated), no older Archiwista runs against a
+migrated project (a rollback restores the project files first), and the
+marker tells the layouts apart. It covers these five names of Archiwista's
+layout and the paths that name them, nothing else. Second, to principle 12
+(„leave no shim behind”): a public name renamed in a patch keeps its old
+name as a deprecated alias through the patch line only (Hydrolog 0.11.x,
+Hydrograf 0.8.x). The old command, MCP tool or route answers as the new one
+with the notice `{"level": "warning", "code": "deprecated"}`, naming the
+replacement and the minor that removes it, and `commands list`, MCP's tool
+list and OpenAPI show only the new name; an old option, keyword or field is
+accepted, and given beside the new one both must agree; an output field
+that another member reads carries both names, any other the new one only;
+an old Python name resolves to the new object with a `DeprecationWarning`.
+The exception expires with each member's next minor of the `v0.8.0` round
+(Hydrolog 0.12.0, Hydrograf 0.9.0), which removes the aliases. The aliases
+of addresses are no exception: a published link has no expiry.
+
+**Why.** The author's decision of 2026-12-02 („Ujednolicamy do
+angielskiego, przygotuj plan, który obejmie też Archiwistę. Wydajemy to
+jako fixy.”), after a review whose findings the plan checked in code: two
+GUIs mixing Polish and English ids in one address, Polish paths in all five
+(`instrukcja`, `regulamin.html`, which DEV-15.7 itself asked for), a Polish
+project layout in Archiwista, and 30 public names of Hydrolog and Hydrograf
+with the Polish `hietogram`, against DEV-2.1 and DEV-2.4. No rule named an
+address or a written folder, so each project chose its own. Addresses are
+linked from outside (Obserwator's in a published post), unlike the
+downloads ECO-083 renamed without their old names. The author's answers of
+the same day kept `/1` („zostajmy przy /1”) and put the public names into
+the patches („niech wejdą do fixów, bo to był jawny błąd”); the
+coordinator's decision of the same day keeps the patches within SemVer by
+deprecated aliases until the next minor.
+
+**Rejected.** Polish everywhere (identifiers are English, DEV-2.1, and four
+of the five GUIs are mostly English already). Card ids prefixed by kind
+(`air-temperature`: one card type would get two names). Addresses only,
+their internal names left (one card would have two names). No aliases, as
+ECO-083 did for files (a published link would land on the first view
+without a word), or aliases for one release (a post has no expiry). Serving
+both paths of a page (two addresses for one page and two entries in the
+statistics). Keeping `regulamin.html` (a written exception to the new
+rule). `archiwista-project/2` (the author answered no), a number such as
+`layout: 2` (a second version beside the schema's), or no marker (a project
+without folders would give no sign of its names). Migrating a project on
+its next write (it renames a person's folders unasked, and an older
+Archiwista on the same share would no longer read it). Public names without
+aliases in a patch, as principle 12 asks (every caller of the old names
+would break in a patch, against SemVer), and aliases kept for good (a public
+name is not a published link, and REL-1.1 lets a `0.y` minor break).
+ECO-083's „No old name is kept beside a new one” applied to addresses.
+
+**Consequence.** DEV-2.6; DEV-15.7 serves the terms at `terms.html` and
+DEV-15.14 names the guide at `guide/`; ECO-061 and ECO-085 are amended;
+standard 1.7. Kit `1.4.2` (the class `nogat-sources-terms` and three
+comments, no change of behaviour) and the examples of `nogat-server/1` name
+`terms.html`; the registry gains Hydrograf's edge to Archiwista over
+`archiwista-project/1`. The members rename in patches, not minors:
+Kartograf 0.10.1, Obserwator 3.5.1, Hydrolog 0.11.1, Hydrograf 0.8.1 and
+Archiwista 0.5.1; once they are tagged, the registry and the examples of
+`nogat-handoff/1` take the released names, and Nogat `v0.7.1` publishes
+standard 1.7 and kit `1.4.2`. Hydrolog 0.12.0 and Hydrograf
+0.9.0 remove the deprecated aliases. After the patches a new id is English
+from its first commit, and no alias table gains a key.

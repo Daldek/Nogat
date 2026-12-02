@@ -215,7 +215,7 @@ The app shell comes from Archiwista; use it for every tool with a map or a works
 - Top bar spans both columns: `--surface`, bottom border `--line`. Left to right: mark at 24 px and the tool name in `--tool-<name>`, then the context (project, area, selection), then actions on the right.
 - Operator's mark (DEV-15.3, ECO-079): on an instance an operator other than the author runs, the top bar may show the operator's logo, at most 24 px high, and name right of the tool name, after a 1 px `--line` divider, the name in `--text-2` at `--weight-medium`. The project's mark and name stay first and the favicon stays the project's mark; the logo is a file of the deployment served from the GUI's own origin (no other server, no new CSP origin), as `<img>` with the operator's name as `alt`, never inlined.
 - Navigation rail: dark column of `.rail-item`s, 54 px wide, icon over a short label, `--radius-md`. Background `--rail-bg`, items `--rail-ink`, hover `--rail-hover`, active `--rail-active` with `--rail-ink-active`.
-- Regulamin (DEV-15.7, ECO-070): a public GUI ends its rail, or its left navigation where it has no rail, with a small, quiet link „Regulamin” to its `regulamin.html`, opened in a new tab (`target="_blank"`, `rel="noopener"`): `.rail-terms` at the foot, `--text-xs` in `--rail-ink`, no icon, hover `--rail-ink-active` and underlined. No footer or status bar carries the link or a statement (DEV-15.8).
+- Regulamin (DEV-15.7, ECO-070): a public GUI ends its rail, or its left navigation where it has no rail, with a small, quiet link „Regulamin” to its `terms.html`, opened in a new tab (`target="_blank"`, `rel="noopener"`): `.rail-terms` at the foot, `--text-xs` in `--rail-ink`, no icon, hover `--rail-ink-active` and underlined. No footer or status bar carries the link or a statement (DEV-15.8).
 - Content: `.view-layout` grid of left panel, centre, right panel. Left panel 260-560 px (default 300), right panel 340-720 px (default 400), centre at least 480 px.
 - Resizer: 10 px hit area on the panel edge with a 2 px line; on hover or drag a 36 px thumb in `--accent`. Focusable: arrow keys move 16 px, Shift+arrow 64 px, double-click resets the default width.
 - Centre: a 46 px `.map-bar` (segmented control for the view plus a short hint) over the map.
@@ -305,12 +305,12 @@ A new project gets a mark and a `--tool-<name>` pair in both themes; the contrac
 
 Plain files in [kit/](kit/), copied byte for byte into each GUI and never edited there (DEV-15.6); `uv run scripts/ecosystem.py drift` names every copy that is behind or modified.
 `nogat-kit.json` holds the kit version and the SHA-256 of each file; `tests/contract/test_kit_manifest.py` fails when they disagree.
-The version, `1.4.1` since the fix of the base maps' first-tile watch (`1.4.0`, of ECO-099, is released with `v0.6.0`), moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, and the version too once that number is released, so that a released number never names two sets of files (ECO-081); a copy is compared with Nogat's by the hashes.
+The version, `1.4.2` since the English names of the regulamin's path and of its class in the dialog (ECO-101; `1.4.1`, of the base maps' first-tile watch, is released with `v0.7.0`), moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, and the version too once that number is released, so that a released number never names two sets of files (ECO-081); a copy is compared with Nogat's by the hashes.
 
 App menu (DEV-15.4): link `nogat-app-menu.css`, load `nogat-app-menu.js` as a module, and put the element in the top bar left of the theme switch.
 
 ```html
-<nogat-app-menu current="hydrolog" marks="nogat/marks/" terms="regulamin.html"></nogat-app-menu>
+<nogat-app-menu current="hydrolog" marks="nogat/marks/" terms="terms.html"></nogat-app-menu>
 ```
 
 The app sets `element.apps` (or the `apps` attribute, as JSON) to the deployment's `[nogat.gui]` table of `nogat.toml`, e.g. `{"hydrograf": "https://hydrograf.example/", "archiwista": "/archiwista/"}`.
@@ -321,14 +321,14 @@ The `terms` attribute, the address of the GUI's filled terms (DEV-15.7), ends th
 Sources (DEV-20.5, DEV-20.7, ECO-064): link `nogat-sources.css`, load `nogat-sources.js` as a module, and put one element per view where its data end, e.g. under the map or at the foot of the panel; never one per card or popup.
 
 ```html
-<nogat-sources attribution='["Źródłem pochodzenia danych jest …"]' terms-notice='["Regulamin danych IMGW-PIB: …"]' terms="regulamin.html"></nogat-sources>
+<nogat-sources attribution='["Źródłem pochodzenia danych jest …"]' terms-notice='["Regulamin danych IMGW-PIB: …"]' terms="terms.html"></nogat-sources>
 ```
 
 | Attribute or property | Value |
 | --- | --- |
 | `attribution` (attribute, JSON) or `element.attribution` (array) | The full lines the view's data carry, the API's `attribution`: the union over the data shown |
 | `terms-notice` (attribute, JSON) or `element.termsNotice` (array) | The API's `terms_notice`, the links to the providers' terms (RD, RH, RK) |
-| `terms` | The address of the GUI's `regulamin.html` (DEV-15.7); omitted where the GUI serves none |
+| `terms` | The address of the GUI's `terms.html` (DEV-15.7); omitted where the GUI serves none |
 | `screen-lines` (attribute, JSON) or `element.screenLines` (array) | The lines the GUI declares for the strip beyond the element's own (DEV-20.5, ECO-087): `[{"text": "…", "short": "…", "links": [["…", "https://…"]]}]`, `short` and `links` optional; below |
 
 The strip is 12 px in `--text-3`: of the full lines it shows S, P, PS and PP, recognised byte for byte, and the short forms of C, W, G, SG and Z (DEV §20), each once in the order of DEV-20.4, then the button „Źródła i warunki”.
@@ -591,7 +591,7 @@ The element's own words are `COMMAND_FORM_TEXTS`, in Polish; a GUI in another la
 
 `nogat-command-form.css` scopes every rule by the element or by a class of its prefix, `nogat-command-form-`, and every token has its light value as fallback; its fields are the inputs and selects of Components, 16 px on a coarse pointer, and its buttons are the GUI's `.btn.sm`, at least 24 × 24 px. The element loads nothing, writes no style attribute and needs no inline script, so it runs under CSP `'self'`, as `tests/browser/test_command_form.py` runs it on the catalogs of Kartograf, Hydrolog and Obserwator at 1440 and 390 px in both themes.
 
-Terms (DEV-15.7, ECO-061 to ECO-063, ECO-065, ECO-066, ECO-068, ECO-070, ECO-071): [nogat-terms.md](kit/nogat-terms.md) is the regulamin in Polish, the source; `nogat-terms.html` is generated from it by `uv run scripts/ecosystem.py standard --write` and is never edited. A GUI copies both with `nogat-terms.css` into its kit directory, fills the HTML for its deployment and serves the result at `regulamin.html` beside its start page; no script, no remote resource, one stylesheet of the kit plus `tokens.css`. It links the page in exactly three places: the app menu's `terms`, the rail's `.rail-terms` (Layout) and, where it has one, the welcome window through `fillSources()`; the dialog of `<nogat-sources>` links it too.
+Terms (DEV-15.7, ECO-061 to ECO-063, ECO-065, ECO-066, ECO-068, ECO-070, ECO-071, ECO-101): [nogat-terms.md](kit/nogat-terms.md) is the regulamin in Polish, the source; `nogat-terms.html` is generated from it by `uv run scripts/ecosystem.py standard --write` and is never edited. A GUI copies both with `nogat-terms.css` into its kit directory, fills the HTML for its deployment and serves the result at `terms.html` beside its start page, its former path `regulamin.html` answering `308` to it; no script, no remote resource, one stylesheet of the kit plus `tokens.css`. It links the page in exactly three places: the app menu's `terms`, the rail's `.rail-terms` (Layout) and, where it has one, the welcome window through `fillSources()`; the dialog of `<nogat-sources>` links it too.
 The regulamin carries its own version („Wersja 1.1”, one for every GUI) and ends with „Historia zmian”, linked to the history of `nogat-terms.md` on Nogat's `develop`, where the published text lives; `main` is released only on the author's word. Version 1.0 was published on 2026-11-13 and republished on 2026-11-14; its corrections (ECO-068, ECO-071) are made in place. Version 1.1 names the base map among the settings the browser keeps (§ 8 ust. 7, ECO-089), with the author's consent of 2026-11-24. Only the author raises the version; an agent never does. A GUI publishes a corrected text with the kit that carries it, and the operator sets a new `terms_effective` only when the author asks for it.
 Its § 3 opens with the author's statement of what the services are (DEV-15.8), which no view repeats in a footer or status bar; the template's fixed text describes the rate limit, the logs, the statistics and „Zgłoś uwagę” of DEV-15.9 to DEV-15.12, the logs as DEV-12.4 to DEV-12.9 keep them (§ 8 ust. 3), so a GUI serves the page only once it follows them.
 Its § 5 says once that use of data taken from the service is governed by the providers' terms, and each data-source block holds only the provider's name, the lines it requires and the link to its terms or licence, never a summary of them (DEV-20.7, ECO-065). Its § 8 ust. 5 names the basemap and the map layers of the providers in § 5 as the only resources the visitor's browser fetches from other servers, which holds only while the GUI loads no script, style or font from elsewhere (DEV-15.7).
