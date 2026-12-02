@@ -40,6 +40,7 @@ uv run scripts/ecosystem.py set apply --project P [--path DIR]   # pin P to the 
 uv run scripts/ecosystem.py set bump P [--rev REF]   # move P's commit, rev and override; the README
 uv run scripts/ecosystem.py set readme [--check]     # release-sets/candidate-<N>/README.md
 uv run scripts/ecosystem.py set verify --workdir DIR [--member P]   # suites of REL-6.5
+uv run scripts/ecosystem.py social [--project P]   # design/social/: og-image.png, github-social-preview.png
 ```
 
 Checkouts of the other projects are siblings of Nogat or under
@@ -66,6 +67,7 @@ scripts/ecosystem.py   registry: validate, map, agents, deps, drift, standard, s
 scripts/guide.py       AGENTS.md: the routing table, from the registry's routes
 scripts/standard.py    checks of the standard: IDs, links, budgets, copies
 scripts/terms.py       the regulamin of the GUI kit: HTML from its Markdown, the reference filling
+scripts/social.py      the social preview images of design/social/, rendered in Playwright's Chromium
 scripts/gate.sh        quality gate (standards/ci/gate.sh plus hub steps)
 schemas/               JSON Schema of ecosystem.yaml
 schemas/agent/         result, error (generated) and catalog schemas (AGI-4.1)

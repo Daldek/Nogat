@@ -8,6 +8,17 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Social preview images of every project (draft, plan
+  `docs/plans/2026-12-03-social-preview-images.md`, not approved):
+  `uv run scripts/ecosystem.py social` renders `design/social/social-image.html`
+  per project in Playwright's Chromium into `design/social/<project>/`:
+  `og-image.png` (1200×630, a page's `og:image`) and
+  `github-social-preview.png` (1280×640, a repository's social preview),
+  each under 1 MB, from the dark tokens, the project's accent and mark,
+  and Lato 2.015 vendored unmodified in `design/fonts/` with its OFL. It
+  refuses a tagline over two lines and a file of 1 MB or more, and writes
+  a contact sheet and mocks of LinkedIn's feed and small thumbnails into
+  `design/social/review/` (not committed).
 - DEV-2.6 and ECO-101, English identifiers in addresses, written names and
   public names, by the author's decision of 2026-12-02 („Ujednolicamy do
   angielskiego … Wydajemy to jako fixy.”) and the plan

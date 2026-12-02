@@ -16,3 +16,6 @@ __pycache__/
 # Editors and IDEs
 .vscode/
 .idea/
+
+# Review sheets of the social images, written by `ecosystem.py social`
+design/social/review/
