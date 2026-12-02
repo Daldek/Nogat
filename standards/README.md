@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.5 · published with Nogat `v0.6.0`, tagged `std-1.5` (HUB-6.1)
+Standard 1.6 · published with Nogat `v0.7.0`, tagged `std-1.6` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik and Nogat. AI agents are their primary
@@ -88,7 +88,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.6 (on `develop`, unpublished):
+- 1.6 (published with Nogat `v0.7.0` on 2026-12-02, tag `std-1.6`):
   - CAMELS-PL's line L is the citation that the data description of the
     release asks for, „Źródło danych: `<authors>` (`<year>`). `<title>`
     (Version `<version>`) [Dataset]. Zenodo. https://doi.org/`<doi>`,
