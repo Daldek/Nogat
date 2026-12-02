@@ -2,6 +2,9 @@
 # Moved by `uv run scripts/ecosystem.py set bump <Project>`; README.md is
 # generated from this file (`set readme`). `runs` lists the passing runs
 # of verify-candidate at these commits (REL-6.5); a bump drops them.
+runs = [
+    "https://github.com/Daldek/Nogat/actions/runs/46766136632",
+]
 
 [Kartograf]
 commit = "8a343f4656f43feb3135073d1505462e6a08013b"
