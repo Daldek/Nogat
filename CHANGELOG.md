@@ -6,6 +6,114 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-03
+
+### Added
+
+- Release set `v0.7.1` (`release-sets/v0.7.1/`, REL-6.6, HUB-7.2), the
+  patches of the English identifiers round (plan
+  `docs/plans/2026-12-02-english-identifiers.md`, approved by the author on
+  2026-12-02; the merges, tags and deployments approved on 2026-12-03):
+  candidate-20, verified by the workflow `verify-candidate` (run
+  47047224108, Linux green on Python 3.12 and 3.15 and macOS 3.15, its
+  macOS 3.12 job on a second attempt after a Hydrolog browser-test race;
+  Windows reported and not blocking, ECO-097; each failure in the set's
+  README), with each member's commit moved by `set bump --rev` to its
+  annotated release tag, Kartograf `v0.10.1`, Obserwator `v3.5.1`, Hydrolog
+  `v0.11.1`, Hydrograf `v0.8.1` (an app on its own lock, not installed by
+  the set) and Archiwista `v0.5.1`. Each tag is the merge of its patch into
+  the member's `main`, adding to the commit candidate-20 verified only the
+  version, the CHANGELOG and docs, and the pins of the other members' new
+  tags. The patches carry the English addresses and written names (DEV-2.6,
+  ECO-101), `terms.html` (DEV-15.7), `guide/` (DEV-15.14) and kit 1.4.2,
+  the Open Graph tags of standard 1.7 (DEV-15.18, ECO-102), Hydrolog's and
+  Hydrograf's public names with their deprecated aliases (E17), Archiwista's
+  English project folders with `layout` and `project-migrate` within
+  `archiwista-project/1`, and Hydrolog's macOS test-race fixes. The lock
+  keeps v0.7.0's 137 packages and third-party versions (`uv lock` without
+  upgrades), so the release is a patch (HUB-7.4). As before, the set is
+  installed as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.7.1/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.7 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.7` (HUB-6.1); its changes (ECO-101,
+  ECO-102) are listed in `standards/README.md`. The GUI kit 1.4.2 is
+  released with it.
+- Social preview images of every project, by the author's request of
+  2026-12-02 and the plan `docs/plans/2026-12-02-social-preview-images.md`,
+  approved that day („Sztos. Jest super.”):
+  `uv run scripts/ecosystem.py social` renders `design/social/social-image.html`
+  per project in Playwright's Chromium into `design/social/<project>/`:
+  `og-image.png` (1200×630, a page's `og:image`) and
+  `github-social-preview.png` (1280×640, a repository's social preview),
+  each under 1 MB, from the dark tokens, the project's accent and mark,
+  and Lato 2.015 vendored unmodified in `design/fonts/` with its OFL. It
+  refuses a tagline over two lines and a file of 1 MB or more, and writes
+  a contact sheet and mocks of LinkedIn's feed and small thumbnails into
+  `design/social/review/` (not committed).
+- DEV-15.18 and ECO-102, a public GUI's start page carries a
+  `description`, the Open Graph tags and `twitter:card`
+  `summary_large_image`, in English, the image's name and tagline: its
+  image is the project's `og-image.png`, copied beside its marks, and the
+  server fills `og:image` and `og:url` from the GUI's own address in
+  `[nogat.gui]`, `og:url` with the request's path and query, leaving both
+  out without it; `github-social-preview.png` stays in Nogat and is
+  uploaded by hand. The tags' block is in `design/README.md` („Social
+  preview”). The author's answers of 2026-12-02: archiwista-test stays
+  behind Cloudflare Access, and Archiwista's favicon becomes its kit mark
+  in `0.5.1` (DEV-15.3). Standard 1.7; no kit file changes,
+  so the kit stays `1.4.2`.
+- DEV-2.6 and ECO-101, English identifiers in addresses, written names and
+  public names, by the author's decision of 2026-12-02 („Ujednolicamy do
+  angielskiego … Wydajemy to jako fixy.”) and the plan
+  `docs/plans/2026-12-02-english-identifiers.md`, approved that day: a
+  GUI's address, its guide's anchors and the folders and files a tool
+  writes or hands to a person are English, Polish proper names excepted;
+  an address a release served stays valid, an old id as a permanent alias
+  rewritten with `history.replaceState`, an old path by a `308`, and a
+  folder renamed in a released layout is read under both names and moved
+  only by a command that `--check` plans. ECO-101 records two bounded
+  exceptions: Archiwista's project folders take English names within
+  `archiwista-project/1` (to ECO-085, amended), and the public names this
+  round renames keep their old names as deprecated aliases until each
+  member's next minor (to principle 12). Standard 1.7; the
+  version lines of `standards/`, `ecosystem.yaml` and
+  `error_registry.json` read 1.7 (HUB-6.1).
+- The registry's edge Hydrograf → Archiwista (`data`, `active`, `via:
+  [file]`, `archiwista-project/1`): Hydrograf's bootstrap `--set` reads
+  Archiwista's project file, which the registry did not show;
+  `docs/ECOSYSTEM_MAP.md` regenerated.
+
+### Changed
+
+- A public GUI serves its terms at `terms.html`, its former path
+  `regulamin.html` answering `308` to it (DEV-15.7, ECO-061 amended), and
+  its guide at `guide/` (DEV-15.14). The examples of `nogat-server/1`
+  name `/terms.html`, and `design/README.md` names `terms.html` throughout.
+- The GUI kit becomes `1.4.2` (`1.4.1` is released with `v0.7.0`; REL-1.4,
+  ECO-081): the class of the regulamin's line in the dialog and the welcome
+  window is `nogat-sources-terms`, not `nogat-sources-regulamin`, and the
+  comments of `nogat-sources.js` and `nogat-app-menu.js` name `terms.html`;
+  nothing else changes. A GUI that styles the old class (Hydrograf's
+  `frontend/css/app.css`) renames its selector when it copies the kit.
+- `ecosystem.py drift` reports each member's copy of its own project's
+  `og-image.png` from `design/social/` (DEV-15.18), and compares it with no
+  other project's image.
+- The registry and the hand-off's examples take the names the patches of
+  the English identifiers round released (step N2 of
+  `docs/plans/2026-12-02-english-identifiers.md`, E7, E15, E16): Hydrolog's
+  route for agents is `hydrolog precip hyetograph`, its summaries name the
+  four hyetographs and the `precip hyetograph` envelope, and Hydrograf's
+  edge uses `BetaHyetograph`, `BlockHyetograph` and `EulerIIHyetograph`
+  (Hydrolog `0.11.1`; the old names are deprecated aliases until `0.12.0`,
+  which Hydraulik's edge notes). `archiwista-project/1`'s summary names
+  Archiwista `0.5.1`'s folders `areas/`, `exports/` and `data/` with
+  `.versions/` and `snapshot.json`, the member `layout` `"en"`, the old
+  names it still reads and `archiwista project-migrate`; Hydrograf's edge
+  to Archiwista reads the area under either name since `0.8.1`. The
+  examples of `handoff-1.schema.json` write `hyetograph_type`.
+  `docs/ECOSYSTEM_MAP.md` and `AGENTS.md` regenerated.
+
 ## [0.7.0] - 2026-12-02
 
 ### Added
@@ -1531,7 +1639,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/Daldek/Nogat/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Daldek/Nogat/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Daldek/Nogat/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0

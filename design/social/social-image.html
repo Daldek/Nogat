@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  The social preview image of one project (plan 2026-12-02-social-preview-images, ECO-102).
+  Filled and rendered by `uv run scripts/ecosystem.py social`; every {{field}}
+  is written by scripts/social.py. Colours come from design/tokens.css in its
+  dark theme, the project's accent from its `--tool-<name>`, the marks from
+  design/marks/ and Lato from design/fonts/, so the page loads nothing.
+  The content stays in a centred box of 1040 x 500 px, inside both the
+  1200 x 630 image and the 1280 x 640 one, cropped to either ratio.
+-->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<style>
+{{fonts_css}}
+{{tokens_css}}
+:root {
+  --tool: var(--tool-{{project}});
+  --safe-width: 1040px;
+  --safe-height: 500px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: {{width}}px;
+  height: {{height}}px;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: "Nogat Lato", sans-serif;
+  font-variant-ligatures: no-common-ligatures;
+  color: var(--text);
+}
+.canvas { position: relative; width: 100%; height: 100%; }
+.motif { position: absolute; inset: 0; }
+.glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 24% 52%,
+    color-mix(in srgb, var(--tool) 18%, transparent) 0,
+    transparent 46%);
+}
+.contours path { fill: none; stroke: var(--line-2); stroke-width: 2; }
+.waves path { fill: none; stroke: var(--tool); stroke-width: 6; stroke-linecap: round; }
+.safe {
+  position: absolute;
+  left: calc(50% - var(--safe-width) / 2);
+  top: calc(50% - var(--safe-height) / 2);
+  width: var(--safe-width);
+  height: var(--safe-height);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ecosystem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: 0.01em;
+  color: var(--text-2);
+}
+.ecosystem svg { width: 44px; height: 44px; }
+.status {
+  margin-left: 8px;
+  padding: 4px 16px;
+  border: 2px solid var(--tool);
+  border-radius: var(--radius-pill);
+  font-size: 24px;
+  color: var(--tool);
+}
+.project { display: flex; align-items: center; gap: 52px; }
+.mark {
+  flex: none;
+  width: 196px;
+  height: 196px;
+  border-radius: 37px;
+  box-shadow: 0 0 0 3px var(--line-2);
+}
+.mark svg { display: block; width: 196px; height: 196px; }
+.name {
+  font-weight: 700;
+  font-size: 124px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.rule {
+  width: 112px;
+  height: 10px;
+  margin: 26px 0 24px;
+  border-radius: 5px;
+  background: var(--tool);
+}
+.tagline {
+  max-width: 790px;
+  font-size: 46px;
+  line-height: 1.22;
+  color: var(--text);
+}
+.foot { height: 44px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="glow"></div>
+  <svg class="motif" viewBox="0 0 {{width}} {{height}}" aria-hidden="true">
+    <g class="contours">{{contours}}</g>
+    <g class="waves">{{waves}}</g>
+  </svg>
+  <div class="safe">
+    <div class="ecosystem">{{nogat_mark}}<span>Nogat ecosystem</span>{{status}}</div>
+    <div class="project">
+      <div class="mark">{{mark}}</div>
+      <div>
+        <h1 class="name">{{name}}</h1>
+        <div class="rule"></div>
+        <p class="tagline">{{tagline}}</p>
+      </div>
+    </div>
+    <div class="foot"></div>
+  </div>
+</div>
+</body>
+</html>

@@ -4,7 +4,7 @@
 # Validate and regenerate docs/ECOSYSTEM_MAP.md: `uv run scripts/ecosystem.py map`.
 
 schema: nogat-ecosystem/1
-standard_version: "1.6"
+standard_version: "1.7"
 
 data_sources:
   - id: gugik
@@ -282,7 +282,7 @@ projects:
       - task: Compute effective precipitation of a rain by SCS-CN
         command: hydrolog scs effective
       - task: Build a design hyetograph (block, triangular, Beta, Euler II)
-        command: hydrolog precip hietogram
+        command: hydrolog precip hyetograph
       - task: Compute the design direct-runoff hydrograph of a watershed
         command: hydrolog hydrograph generate
       - task: Route a hydrograph through a reach, a reservoir or a river network
@@ -323,7 +323,7 @@ projects:
         summary: One command with options, effects, errors and examples (command_schema, hydrolog commands schema) behind CLI, MCP, hydrolog.operations and, since 0.11.0, hydrolog server, with validate_command, check_command, run_command; since 0.11.0 its rest and long.
       - id: hydrolog-python-api
         kind: library
-        summary: Calculation classes (ConcentrationTime, HydrographGenerator, NashIUH, the four hietograms) and routing (Hydrograph, the reach classes, RoutingNetwork).
+        summary: Calculation classes (ConcentrationTime, HydrographGenerator, NashIUH, the four hyetographs) and routing (Hydrograph, the reach classes, RoutingNetwork).
       - id: hydrolog-server
         kind: service
         summary: "Since 0.11.0 (Hydrolog ADR-0075, ECO-095, plan 2026-11-24-latarnik step H1): hydrolog server (extra server), 127.0.0.1:8070 by default — each catalog command with a route at its rest, /api/v1/<group>/<verb>, answering hydrolog-result/1 or a problem document, no file path taken (403 forbidden); nogat-server/1 at GET /api/v1/server, OpenAPI 3.1 at /api/v1/openapi.json; commands batch and route network also as nogat-job/1 jobs at POST /api/v1/jobs; X-API-Key for commands batch and config show; precip pmaxtp answered from a cache of a day; the client's address from a trusted proxy's X-Forwarded-For."
@@ -335,7 +335,7 @@ projects:
         summary: A station's series for the statistics (daily values with dates, or an annual extreme of each year), the payload of a nogat-handoff/1 that the GUI's Statystyka przepływów opens (Hydrolog ADR-0020).
       - id: hydrolog-testing
         kind: library
-        summary: hydrolog.testing builds network documents, the tables route network writes and the precip hietogram envelope with the real code, offline, for the contract tests of consumers (DEV-10.6, Hydrolog ADR-0011).
+        summary: hydrolog.testing builds network documents, the tables route network writes and the precip hyetograph envelope with the real code, offline, for the contract tests of consumers (DEV-10.6, Hydrolog ADR-0011).
     depends_on:
       - project: Obserwator
         kind: optional
@@ -400,7 +400,7 @@ projects:
         status: active
         via: [library, file]
         exchange: [watershed-parameters, hydrolog-python-api, hydrolog-network/1]
-        uses: [WatershedParameters, SCSCN, HydrographGenerator, NashIUH, SCSUnitHydrograph, BetaHietogram, BlockHietogram, EulerIIHietogram, calculate_weighted_cn, thiessen_polygons, inverse_distance_weighting]
+        uses: [WatershedParameters, SCSCN, HydrographGenerator, NashIUH, SCSUnitHydrograph, BetaHyetograph, BlockHyetograph, EulerIIHyetograph, calculate_weighted_cn, thiessen_polygons, inverse_distance_weighting]
         note: watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's GUI as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
       - project: Obserwator
         kind: runtime
@@ -408,6 +408,12 @@ projects:
         via: [library]
         exchange: [obserwator-pmaxtp]
         uses: [fetch_pmaxtp]
+      - project: Archiwista
+        kind: data
+        status: active
+        via: [file]
+        exchange: [archiwista-project/1]
+        note: No package dependency; the bootstrap's --set reads a closed set of an Archiwista project from its archiwista-project.json, the project's area and the pins of the set, and checks every pinned file (Hydrograf ADR-067), and the script that writes instance.json reads the area again. Since 0.8.1 it reads the area under areas/ or obszary/, as the project file records it (ECO-101). It never writes a project, ignores the members it does not read and refuses a schema above 1.
       - project: Hydraulik
         kind: runtime
         status: planned
@@ -467,7 +473,7 @@ projects:
         via: [library, file]
         exchange: [hydrolog-python-api, hydrolog-result/1, hydrolog-hydrograph-csv, hydrolog-testing]
         uses: [BlockHietogram, TriangularHietogram, BetaHietogram, EulerIIHietogram]
-        note: rainfall build takes the hyetograph shape from the classes (extra rainfall) or from the document that hydrolog precip hietogram --json prints; swmm run --inflow and model couple --inflow read the tables <id>.csv of hydrolog route network --output-dir as the inflow of one node (ADR-0009); the contract tests read both formats as hydrolog.testing builds them (ADR-0010).
+        note: rainfall build takes the hyetograph shape from the classes (extra rainfall) or from the document that hydrolog precip hietogram --json prints; swmm run --inflow and model couple --inflow read the tables <id>.csv of hydrolog route network --output-dir as the inflow of one node (ADR-0009); the contract tests read both formats as hydrolog.testing builds them (ADR-0010). These names are deprecated in Hydrolog 0.11.1 and removed in 0.12.0 (ECO-101); their new ones are BlockHyetograph, TriangularHyetograph, BetaHyetograph, EulerIIHyetograph and precip hyetograph.
 
   - name: Retman
     summary: Polish natural-language command layer over Kartograf, Obserwator and Hydrolog.
@@ -532,7 +538,7 @@ projects:
         summary: Source adapter protocol registered through the archiwista.sources entry point.
       - id: archiwista-project/1
         kind: manifest
-        summary: archiwista-project.json in a project directory; the area, the stores and groups of pins (producer, store version, SHA-256, content_sha256) with their origin, a producer's call or a local selection (ECO-054).
+        summary: archiwista-project.json in a project directory; the area, the stores and groups of pins (producer, store version, SHA-256, content_sha256) with their origin, a producer's call or a local selection (ECO-054). Since Archiwista 0.5.1 a project's folders are areas/, exports/ and the default data/ with .versions/ and snapshot.json, marked by the member layout set to "en"; a project without layout keeps the names of 0.5.0 (obszary/, eksport/, dane/, .wersje/, migawka.json), which 0.5.1 still reads and archiwista project-migrate moves. The schema stays 1 (ECO-101); Archiwista 0.5.0 or older and Hydrograf 0.8.0 or older cannot read a project in the new names.
       - id: archiwista-raw-root
         kind: dataset
         summary: Planned (ECO-059) raw root of IMGW-PIB and ČHMÚ data, and PIG-PIB's from Obserwator v3.3.0 (ECO-092), an obserwator-store/1 with its marker (archives with sidecars, station metadata, PMAXTP cells), filled by Archiwista's jobs through Obserwator's library and by Obserwator's commands run by the deployment's timers (ECO-084); both roots are backed up by the deployment's rsync timer.

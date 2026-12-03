@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.6 · IDs `DEV-…`
+Part of standard 1.7 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -79,6 +79,19 @@ stay as it publishes them (`opendata.chmi.cz`).
 *Why:* one naming for every provider; the English acronym of one beside the
 national one of the other, and `IMGW-PIB` beside `pl.imgw.*`, were second
 conventions (ECO-082).
+
+**DEV-2.6** A GUI's address (the path of a page or file it serves, its hash
+route and each part of it the GUI names, a query parameter's name and
+value), an anchor of its guide, and the name of a folder or file that a tool
+writes or hands to a person are English, Polish proper names excepted
+(DEV-2.4); a name a person gives and a provider's own name stay as given
+(DEV-19.5). An address that a release served stays valid: the GUI maps an
+old form to the current one as a permanent alias and rewrites it with
+`history.replaceState`, an old path answers `308` to the new one, and a
+folder renamed in a released layout is read under both names and moved only
+by a command that `--check` plans (DEV-19.10).
+*Why:* published links outlive releases, and identifiers have one language
+(ECO-101).
 
 ---
 
@@ -555,8 +568,9 @@ missing or refused.
 *Why:* three implementations differed in file name, text and clipboard
 (ECO-058).
 
-**DEV-15.6** Files of Nogat's kit, tokens, marks, schemas and reference module
-(DEV-12.9) are copied byte for byte and never edited in the project (a token
+**DEV-15.6** Files of Nogat's kit, tokens, marks, social image (DEV-15.18),
+schemas and reference module (DEV-12.9) are copied byte for byte and never
+edited in the project (a token
 copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1).
@@ -564,7 +578,8 @@ and copied again. `drift` reports each copy as current, behind or modified
 
 **DEV-15.7** A public GUI, one that a deployment with `[nogat.operator]`
 (DEV-18.1) opens to anyone without signing in, serves its terms at
-`regulamin.html` beside its start page: the kit's `nogat-terms.html`, filled
+`terms.html` beside its start page (its former path `regulamin.html` answers
+`308` to it): the kit's `nogat-terms.html`, filled
 as `design/README.md` says from `[nogat.operator]`, `[nogat.gui]` and the
 project's own values, with the blocks of its data sources kept, and refilled
 with each copy of the kit; on an instance that an operator other than the
@@ -731,7 +746,7 @@ file, library or palette that computes or draws the value, the server's
 capabilities) unless a licence requires naming it, and no long list of
 output fields or file contents. Without its formula and sources it has at
 most about 400 characters; a longer explanation of a method belongs in the
-GUI's guide (instrukcja), which the info text links; an example is in
+GUI's guide (at `guide/`), which the info text links; an example is in
 [design/](../design/README.md#info-texts).
 *Why:* every GUI explains its values one way, short enough to read beside
 them (ECO-069).
@@ -791,6 +806,24 @@ each through the GUI's server or the GUI's own binding, and a message of
 the tool stands under the field its `details.option` names.
 *Why:* a new option of a command reaches every GUI without GUI work, and a
 person meets one editor in every GUI that builds commands (ECO-093).
+
+**DEV-15.18** A public GUI's start page carries a `description` and the
+Open Graph tags: `og:type` `website`, `og:site_name` and `og:title` (the
+project's name), `og:description` (its tagline), `og:url`, `og:image` with
+`og:image:type` `image/png`, `og:image:width` `1200`, `og:image:height`
+`630` and `og:image:alt`, and `twitter:card` `summary_large_image`; their
+text is the image's own, in English, and the guide and the regulamin carry
+none. The image is the project's `og-image.png` from Nogat `design/social/`,
+copied as `nogat/og-image.png` into the GUI's copy of Nogat's files
+(DEV-15.6) and listed in its `nogat/nogat.json` with `from` and `sha256`.
+When it serves the page, the server fills `og:image`, the GUI's own address
+in `[nogat.gui]` (DEV-15.4) joined with the copy's path, and `og:url`, that
+address joined with the request's path and query; without that address it
+leaves out both and the image's sub-properties. A repository's social
+preview is its `github-social-preview.png` from the same folder, uploaded by
+hand. The tags' block is in [design/](../design/README.md#social-preview).
+*Why:* a link to a tool on LinkedIn or GitHub shows the tool, not a bare
+address (ECO-102).
 
 ---
 
