@@ -6,8 +6,39 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-03
+
 ### Added
 
+- Release set `v0.7.1` (`release-sets/v0.7.1/`, REL-6.6, HUB-7.2), the
+  patches of the English identifiers round (plan
+  `docs/plans/2026-12-02-english-identifiers.md`, approved by the author on
+  2026-12-02; the merges, tags and deployments approved on 2026-12-03):
+  candidate-20, verified by the workflow `verify-candidate` (run
+  47047224108, Linux green on Python 3.12 and 3.15 and macOS 3.15, its
+  macOS 3.12 job on a second attempt after a Hydrolog browser-test race;
+  Windows reported and not blocking, ECO-097; each failure in the set's
+  README), with each member's commit moved by `set bump --rev` to its
+  annotated release tag, Kartograf `v0.10.1`, Obserwator `v3.5.1`, Hydrolog
+  `v0.11.1`, Hydrograf `v0.8.1` (an app on its own lock, not installed by
+  the set) and Archiwista `v0.5.1`. Each tag is the merge of its patch into
+  the member's `main`, adding to the commit candidate-20 verified only the
+  version, the CHANGELOG and docs, and the pins of the other members' new
+  tags. The patches carry the English addresses and written names (DEV-2.6,
+  ECO-101), `terms.html` (DEV-15.7), `guide/` (DEV-15.14) and kit 1.4.2,
+  the Open Graph tags of standard 1.7 (DEV-15.18, ECO-102), Hydrolog's and
+  Hydrograf's public names with their deprecated aliases (E17), Archiwista's
+  English project folders with `layout` and `project-migrate` within
+  `archiwista-project/1`, and Hydrolog's macOS test-race fixes. The lock
+  keeps v0.7.0's 137 packages and third-party versions (`uv lock` without
+  upgrades), so the release is a patch (HUB-7.4). As before, the set is
+  installed as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.7.1/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.7 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.7` (HUB-6.1); its changes (ECO-101,
+  ECO-102) are listed in `standards/README.md`. The GUI kit 1.4.2 is
+  released with it.
 - Social preview images of every project, by the author's request of
   2026-12-02 and the plan `docs/plans/2026-12-02-social-preview-images.md`,
   approved that day („Sztos. Jest super.”):
@@ -30,7 +61,7 @@ the standard are listed in [standards/README.md](standards/README.md).
   uploaded by hand. The tags' block is in `design/README.md` („Social
   preview”). The author's answers of 2026-12-02: archiwista-test stays
   behind Cloudflare Access, and Archiwista's favicon becomes its kit mark
-  in `0.5.1` (DEV-15.3). Standard 1.7, unpublished; no kit file changes,
+  in `0.5.1` (DEV-15.3). Standard 1.7; no kit file changes,
   so the kit stays `1.4.2`.
 - DEV-2.6 and ECO-101, English identifiers in addresses, written names and
   public names, by the author's decision of 2026-12-02 („Ujednolicamy do
@@ -45,7 +76,7 @@ the standard are listed in [standards/README.md](standards/README.md).
   exceptions: Archiwista's project folders take English names within
   `archiwista-project/1` (to ECO-085, amended), and the public names this
   round renames keep their old names as deprecated aliases until each
-  member's next minor (to principle 12). Standard 1.7, unpublished; the
+  member's next minor (to principle 12). Standard 1.7; the
   version lines of `standards/`, `ecosystem.yaml` and
   `error_registry.json` read 1.7 (HUB-6.1).
 - The registry's edge Hydrograf → Archiwista (`data`, `active`, `via:
@@ -1608,7 +1639,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/Daldek/Nogat/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Daldek/Nogat/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Daldek/Nogat/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0

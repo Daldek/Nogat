@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.7 · in preparation on `develop`; the published version is 1.6, tagged `std-1.6` (HUB-6.1)
+Standard 1.7 · published with Nogat `v0.7.1`, tagged `std-1.7` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik and Nogat. AI agents are their primary
@@ -88,7 +88,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.7 (on `develop`, unpublished):
+- 1.7 (published with Nogat `v0.7.1` on 2026-12-03, tag `std-1.7`):
   - A GUI's address (the path of a page or file it serves, its hash route
     and the parts of it the GUI names, a query parameter's name and value),
     an anchor of its guide, and the name of a folder or file a tool writes
