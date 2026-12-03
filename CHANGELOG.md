@@ -68,6 +68,20 @@ the standard are listed in [standards/README.md](standards/README.md).
 - `ecosystem.py drift` reports each member's copy of its own project's
   `og-image.png` from `design/social/` (DEV-15.18), and compares it with no
   other project's image.
+- The registry and the hand-off's examples take the names the patches of
+  the English identifiers round released (step N2 of
+  `docs/plans/2026-12-02-english-identifiers.md`, E7, E15, E16): Hydrolog's
+  route for agents is `hydrolog precip hyetograph`, its summaries name the
+  four hyetographs and the `precip hyetograph` envelope, and Hydrograf's
+  edge uses `BetaHyetograph`, `BlockHyetograph` and `EulerIIHyetograph`
+  (Hydrolog `0.11.1`; the old names are deprecated aliases until `0.12.0`,
+  which Hydraulik's edge notes). `archiwista-project/1`'s summary names
+  Archiwista `0.5.1`'s folders `areas/`, `exports/` and `data/` with
+  `.versions/` and `snapshot.json`, the member `layout` `"en"`, the old
+  names it still reads and `archiwista project-migrate`; Hydrograf's edge
+  to Archiwista reads the area under either name since `0.8.1`. The
+  examples of `handoff-1.schema.json` write `hyetograph_type`.
+  `docs/ECOSYSTEM_MAP.md` and `AGENTS.md` regenerated.
 
 ## [0.7.0] - 2026-12-02
 

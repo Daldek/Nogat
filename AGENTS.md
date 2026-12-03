@@ -34,7 +34,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Get PMAXTP design precipitation of a point in Poland | [Obserwator][obserwator] | `obserwator pmaxtp fetch` |
 | Compute the time of concentration of a watershed | [Hydrolog][hydrolog] | `hydrolog tc watershed` |
 | Compute effective precipitation of a rain by SCS-CN | [Hydrolog][hydrolog] | `hydrolog scs effective` |
-| Build a design hyetograph (block, triangular, Beta, Euler II) | [Hydrolog][hydrolog] | `hydrolog precip hietogram` |
+| Build a design hyetograph (block, triangular, Beta, Euler II) | [Hydrolog][hydrolog] | `hydrolog precip hyetograph` |
 | Compute the design direct-runoff hydrograph of a watershed | [Hydrolog][hydrolog] | `hydrolog hydrograph generate` |
 | Route a hydrograph through a reach, a reservoir or a river network | [Hydrolog][hydrolog] | `hydrolog route network` |
 | Compute morphometry indicators of a watershed | [Hydrolog][hydrolog] | `hydrolog morphometry watershed` |
