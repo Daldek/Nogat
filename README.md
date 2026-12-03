@@ -6,7 +6,7 @@ Retman, Archiwista, Goniec and Latarnik.
 
 Nogat holds:
 
-- the shared standard for all projects, 1.6 (tag `std-1.6`):
+- the shared standard for all projects, 1.7 (tag `std-1.7`):
   [`standards/`](standards/README.md);
 - the project registry: [`ecosystem.yaml`](ecosystem.yaml), validated by
   [`schemas/ecosystem.schema.json`](schemas/ecosystem.schema.json);
@@ -24,16 +24,16 @@ Nogat holds:
   [`standards/reference/nogat_formulas.py`](standards/reference/nogat_formulas.py),
   [`schemas/formula/`](schemas/formula/card-1.schema.json).
 
-The ecosystem's current release, `v0.7.0`, is the release set
-[`release-sets/v0.7.0/`](https://github.com/Daldek/Nogat/tree/v0.7.0/release-sets/v0.7.0):
-Kartograf 0.10.0, Obserwator 3.5.0, Hydrolog 0.11.0 and Archiwista 0.5.0 at
+The ecosystem's current release, `v0.7.1`, is the release set
+[`release-sets/v0.7.1/`](https://github.com/Daldek/Nogat/tree/v0.7.1/release-sets/v0.7.1):
+Kartograf 0.10.1, Obserwator 3.5.1, Hydrolog 0.11.1 and Archiwista 0.5.1 at
 their release tags, with every third-party package at one verified version;
-Hydrograf 0.8.0, an app, is released by its own tag at the same producers.
-It publishes standard 1.6. Install it as an environment:
+Hydrograf 0.8.1, an app, is released by its own tag at the same producers.
+It publishes standard 1.7. Install it as an environment:
 
 ```bash
-git clone --branch v0.7.0 https://github.com/Daldek/Nogat
-cd Nogat/release-sets/v0.7.0
+git clone --branch v0.7.1 https://github.com/Daldek/Nogat
+cd Nogat/release-sets/v0.7.1
 uv sync --locked --no-dev --python 3.12
 ```
 
