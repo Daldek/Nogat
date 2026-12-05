@@ -67,4 +67,4 @@ The kit is 1.4.2 in Nogat `develop` and in Obserwator 3.5.1. Screens were taken 
 
 ## Results
 
-None yet.
+- N1 (2026-12-05, Nogat `feat/map-controls`, commit `e42f68a`, not merged): kit `1.5.0`. `maplibreBasemapControl(switcher, options)` in `nogat-basemaps.js`: MapLibre hands the map to `onAdd`, so the control takes the switcher and options, not the map as K1 wrote it; its dialog is modal like the kit's other dialogs, so a click outside only closes it and the focus returns to the button; a choice by the pointer, Enter or Space closes it and the arrows only move. `<nogat-map-legend>` in the new `nogat-map-legend.js` and `.css` keeps the GUI's sections where the GUI put them (a GUI rendering them with Preact still finds them) and the place is `maplibreLegendControl(legend)`, bottom-left, which gives it the map's free height. DEV-15.19, ECO-103, standard 1.8; `design/README.md`, the specimen (a legend shaped like Obserwator's: `design/mockups/` holds no mockup of Obserwator) and the Hydrograf mockup. Tests: `tests/browser/test_map_controls.py` 15, `test_basemaps.py` 32, `tests/contract` 472; no axe-core, which the browser tests do not use.
