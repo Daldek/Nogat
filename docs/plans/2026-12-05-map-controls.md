@@ -1,6 +1,6 @@
 # Plan: the base-map switcher out of the legend, and one map legend in every GUI
 
-Status: proposed 2026-12-05, waiting for the author's answers to the open questions.
+Status: approved 2026-12-05 by the author's answers to questions 1 to 5, each as recommended.
 
 Requirements: HUB-5.2, DEV-17.4, DEV-17.5 and DEV-3.4, DEV §15 (DEV-15.3 the visual identity, DEV-15.6 the kit copied byte for byte, DEV-15.15 base maps), REL-1.1 and REL-1.4 (the kit's versions), ECO-055, ECO-089 (one set of base maps in the kit). Plans `2026-11-24-shared-base-maps.md` (B3, the switcher), `2026-11-24-hydrograf-maplibre.md` (M11, controls kept in their corners), `2026-11-01-visual-identity.md` (the mockups).
 
