@@ -1,6 +1,6 @@
 # Plan: Obserwator's API for more providers and countries (report #19)
 
-Status: proposed 2026-12-05, waiting for the author's answers to the open questions.
+Status: answered 2026-12-05 by the author: questions 1, 2, 5, 6 and 7 as recommended, 3 against it (all four providers). For question 4 the author asked for the consequences of both choices; checking them showed the grammar is already published (Facts 3, corrected the same day), so the question is replaced by question 4a.
 
 Requirements: HUB-5.2, DEV-17.4, DEV-17.5 and DEV-3.4 (each project in its own session and branch), DEV-17.2 (decisions as ADRs), AGI-4.1 and ECO-085 (additions within `/1`), REL-1.4 (a new `/N` only with the author's consent), DEV-2.5 (provider acronyms), DEV-8.2 (units in names), HUB-2.9 (routes). Also Obserwator ADR-001 (IMGW-20, the dataset key), ADR-002 (REST from the catalog), ADR-003 D1 and D3 (station identity, WIGOS of ČHMÚ), ADR-028 (national names), ADR-029 (provider adapters), ADR-030 (captures), ADR-033 (`<ID>-<code>`), ADR-034, ADR-035; Nogat plans `2026-11-24-qgis-plugin.md` (Goniec, its O1 in Obserwator `v3.6.0`) and `2026-11-24-latarnik.md`.
 
@@ -30,7 +30,7 @@ Obserwator `develop` `a4a02db` (3.5.1), its catalog read with `uv run obserwator
 ### 2. Variables
 
 - Each `DatasetDescriptor` has `variables`, a map from id to a unit string (`datasets.py:577-645` and every descriptor). `datasets list --json` publishes it, e.g. `pl.imgw.hydro_daily`: `{"H": "cm", "Q": "m3/s", "T": "degC"}`.
-- There are about 50 ids and 20 unit strings. There are no definitions and no mapping of a provider's own codes (ČHMÚ `SRA` → `P`, IMGW-PIB's columns) outside the parsers (`_parsing/chmu.py:66`, `ELEMENT_VARIABLES`).
+- There are about 50 ids and 20 unit strings. Prose notes exist: `variable_notes` of 20 datasets in `datasets list`, e.g. `pl.imgw.hydro_daily`'s `H`: „Water level of the day (COSTAN); no value where IMGW-PIB's database has no data (9999 or NULL in the source file)”. There is no definition per variable shared by the datasets and no machine-readable mapping of a provider's own codes (ČHMÚ `SRA` → `P`, IMGW-PIB's columns) outside the parsers (`_parsing/chmu.py:66`, `ELEMENT_VARIABLES`).
 - The unit strings are in files people and programs read:
   - CSV headers `Q [m3/s]`, which Hydrolog reads;
   - the Parquet metadata `variables`;
@@ -74,20 +74,21 @@ So a looser pattern, a new optional field, a new command and a new document are 
 - `DatasetDescriptor.variables` names ids from the registry, and a test checks each one's unit against it.
 - Out: the document `obserwator-variables/1` (`{schema, variables: [{id, unit, ucum, standard_name?, kind, definition, providers: {IMGW: [...], CHMU: [...]}}]}`). It comes from a new catalog command `variables list` (CLI, `GET /api/v1/variables/list`, MCP), with its schema published in `schemas/`.
 - `datasets list` keeps its map; it may gain the optional `variables_document` naming the schema.
+- The datasets' `variable_notes` stay: they say what one dataset's column is in its source (codes, missing-value markers), while the registry says what the variable is.
 - A new variable is a new entry: additive within `/1` (ECO-085, a new value).
 
 ### P1. A neutral command beside the present ones
 
 - `current read` with options `provider`, `kind` (hydro, meteo, groundwater), optional `station` (any code of the provider's grammar) and `variables` (ids of P2).
 - It returns `obserwator-current/1`: one row per station and variable, `{provider, station, variable, value, unit, time, flag, tier}`, with the lines of the providers it read (ADR-012).
-- Sources at first: IMGW-PIB's hydro and meteo (the answers `current hydro` and `current meteo` read) and ČHMÚ's `hydro_now` and `meteo_now` (the files the capture already asks). PIG-PIB and Gdańskie Wody are question 3.
+- Sources (question 3, the author: all four): IMGW-PIB's hydro and meteo (the answers `current hydro` and `current meteo` read), ČHMÚ's `hydro_now` and `meteo_now` (the files the capture already asks), PIG-PIB's automatic points (`mwp_auto`'s hours, the night's capture's source) and Gdańskie Wody's measurements. A provider the instance does not serve is refused as every command refuses it (ADR-025); Gdańskie Wody stays off by default and needs its key (ADR-034), so its rows come only where an operator turned it on.
 - The present five commands stay as they are, with their results and routes: they are IMGW-PIB's views of its own answers (warnings, states, synop have no neutral form). They are not aliases, because an alias would change their results, which ECO-085 does not allow within `/1`.
 - Goniec's `latest-<provider>-<kind>` collections then read `current read`, one code path for every provider (an amendment of the Goniec plan's S1, step G0 below).
 
 ### P3. The identity is (provider, code); the schemas name no grammar
 
 - The published schemas take an opaque form for `station_code`: `^[0-9A-Za-z][0-9A-Za-z._-]{0,63}$`. Every code of today matches it, so the change only loosens the pattern (ECO-085).
-- The provider's own grammar stays where it is checked: `ProviderDescriptor.station_code_pattern`, published by the catalog (in `datasets list` per provider, or `providers list`, question 4).
+- The provider's own grammar stays where it is checked and is already published: `datasets providers` returns one `obserwator-provider/1` per provider with `station_code_pattern` (2026-12-05: `IMGW` `^[0-9]{9}$`, `CHMU` the WIGOS form, `GDANSKIEWODY` `^GDANSKIEWODY-[1-9][0-9]{0,2}$`, `PIG` `^[1-9][0-9]{0,5}$`, `CAMELS` `^[0-9]{9}$`). The loosened schemas' description names it.
 - This also fixes the latent defect of the missing `<ID>-<code>`.
 - The rule for a new provider (an erratum of ADR-033): its codes are either `<ID>-<code>` or a WIGOS identifier when the provider publishes them so. A bare national number joins the disjoint grammars only by an ADR.
 - WIGOS as the one identifier is not proposed:
@@ -124,11 +125,14 @@ So a looser pattern, a new optional field, a new command and a new document are 
 1. **When.** *Recommended:* O1 in `v3.6.0`, before Goniec's O1, so the public `/api/v1` starts with the neutral command. *Alternative:* `v3.7.0` with the Latarnik plan's O1; Goniec's collections then start on `current hydro` and `meteo` and move later.
 2. **The present `current` commands.** *Recommended:* they stay as IMGW-PIB's views, neither aliases nor deprecated. *Alternative:* deprecated in favour of `current read`, removed in v4.0.0 (`warnings`, `hydro-states` and `synop` have no neutral form, so they would stay anyway).
 3. **The providers of `current read` at first.** *Recommended:* IMGW-PIB and ČHMÚ. PIG-PIB's automatic points and Gdańskie Wody (off by default, its terms unknown, ADR-034) follow in a later minor. *Alternative:* all four now.
-4. **Where a provider's code grammar is published.** *Recommended:* in `datasets list`, per provider, as `station_code_pattern` (an optional field). *Alternative:* a new command `providers list`.
+4. **Where a provider's code grammar is published.** Asked as „in `datasets list`, or a new `providers list`”. Both would repeat what exists: `datasets providers` (`obserwator-provider/1`) already carries each provider's `station_code_pattern`, name, country, key prefix, licence and lines.
+   - In `datasets list` it would be copied into every dataset of a provider. Readers would get two sources of one fact, and nothing more.
+   - A `providers list` would be a second command and a second document of the same descriptors: one more route, MCP tool, schema and registry entry to keep equal.
+4a. **Instead** *(recommended)*: no new place. The loosened schemas say „the code's grammar is the provider's `station_code_pattern` of `datasets providers`”, `current read`'s `--provider` takes that command's ids, and a client (Goniec, Latarnik) learns the providers and their grammars from it. *Alternative:* keep the question open.
 5. **WIGOS.** *Recommended:* no `wigos_id` now; a later optional catalog property if a source gives it. *Alternative:* a step now that maps IMGW-PIB's stations from OSCAR/Surface (outside Obserwator's sources; its terms and coverage of hydrological posts not checked).
 6. **Units.** *Recommended:* the files keep today's strings; the registry adds `ucum` beside them. *Alternative:* UCUM codes in the files, a change of every CSV header (`Cel` for `degC`) that Hydrolog and people read, so a `/2` of the exports with the author's consent (REL-1.4).
 7. **P4's word.** *Recommended:* `xx` for a source with no single country. *Alternative:* `eu` for European sources and `xx` for global ones.
 
 ## Results
 
-None yet.
+None yet. On 2026-12-05 the facts were corrected after the answers: the provider's grammar is already published (`datasets providers`), and 20 datasets have `variable_notes`.
