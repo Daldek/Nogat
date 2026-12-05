@@ -19,6 +19,7 @@ Read on 2026-12-05 from `~/.local/share/nogat/obserwator/feedback.jsonl`, which 
 | 16 | 2026-11-24 | no | „Pomiary bieżące”: a kind of station cannot be hidden | open, R1 |
 | 17 | 2026-11-24 | no | PMAXTP: the stations vanish from the map, the person may not know what to do; an instruction or a view of PMAXTP as on IMGW-PIB's site | open, R4 |
 | 18 | 2026-12-05 | no | Snow and half-year maxima of the Kaczawa and the Bóbr: four defects, four suggestions | F1 to F5, R2, R5, R7 |
+| 19 | 2026-12-05 | no | The API for more providers and countries: a neutral `current read` (the group `current` is IMGW-PIB's only, `cz.chmu.hydro_now` and `meteo_now` are outside it), a versioned variables file `obserwator-variables/1`, an opaque station code with the provider's prefix or WIGOS, a dataset key without a country (`eu.`/`xx.`) | outside this plan: public contracts of `/api/v1`, MCP and the store schemas read by Archiwista, Hydrolog, Retman, Goniec and Latarnik (DEV-17.4, HUB-5.2); a plan of its own, before Goniec's O1 makes `/api/v1` public in `v3.6.0` |
 
 ## Facts (checked 2026-12-05)
 
