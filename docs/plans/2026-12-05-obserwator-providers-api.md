@@ -1,6 +1,6 @@
 # Plan: Obserwator's API for more providers and countries (report #19)
 
-Status: answered 2026-12-05 by the author: questions 1, 2, 5, 6 and 7 as recommended, 3 against it (all four providers). For question 4 the author asked for the consequences of both choices; checking them showed the grammar is already published (Facts 3, corrected the same day), so the question is replaced by question 4a.
+Status: approved 2026-12-05 by the author's answers: questions 1, 2, 5, 6 and 7 as recommended, 3 against it (all four providers); question 4 replaced by 4a after the facts were corrected (the grammar is already published), and 4a answered as recommended („co do pytania 4 to zostawiamy wg twojej propozycji”).
 
 Requirements: HUB-5.2, DEV-17.4, DEV-17.5 and DEV-3.4 (each project in its own session and branch), DEV-17.2 (decisions as ADRs), AGI-4.1 and ECO-085 (additions within `/1`), REL-1.4 (a new `/N` only with the author's consent), DEV-2.5 (provider acronyms), DEV-8.2 (units in names), HUB-2.9 (routes). Also Obserwator ADR-001 (IMGW-20, the dataset key), ADR-002 (REST from the catalog), ADR-003 D1 and D3 (station identity, WIGOS of ČHMÚ), ADR-028 (national names), ADR-029 (provider adapters), ADR-030 (captures), ADR-033 (`<ID>-<code>`), ADR-034, ADR-035; Nogat plans `2026-11-24-qgis-plugin.md` (Goniec, its O1 in Obserwator `v3.6.0`) and `2026-11-24-latarnik.md`.
 
