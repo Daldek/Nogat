@@ -126,3 +126,7 @@ Producers first: H1 before O2's display of the parts' medians (R7) and of the sh
   - R7: `feature/half-year-tests` `a6bc80a`, `6717c95`, `c60395c`, with 14 new analyses.
   - `7fbd3fe`: the CSV of the tables R7 added.
   - The registry grows to 101 analyses. One full `analyses build` after 3.6.0 covers both digest changes.
+- **Gates (2026-12-05):** each ran as a user unit with `TMPDIR` on `/data`, in a directory without the setgid bit.
+  - Obserwator `hotfix/snow-series`: GATE OK, 4914 passed. The first run had 2 failures from the setgid bit of `/data/nmt` (a new directory `0o2700`, not `0o700`), not from the code; the two tests pass in a directory without it.
+  - Obserwator `integration/3.6.0-feedback`: GATE OK (2408 s).
+  - Hydrolog `feature/homogeneity-parts-snow-months`: GATE OK, 19403 passed.
