@@ -112,6 +112,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-100](#eco-100-camels-pls-line-is-the-citation-its-authors-ask-for-lk-on-the-strip) | CAMELS-PL's line is the citation its authors ask for; LK on the strip | accepted | 2026-11-30 |
 | [ECO-101](#eco-101-english-identifiers-in-addresses-written-names-and-public-names-published-addresses-stay-valid) | English identifiers in addresses, written names and public names; published addresses stay valid | accepted | 2026-12-02 |
 | [ECO-102](#eco-102-social-preview-images-from-one-design-a-guis-tags-filled-from-its-own-address) | Social preview images from one design; a GUI's tags filled from its own address | accepted | 2026-12-02 |
+| [ECO-103](#eco-103-the-base-map-switcher-in-a-map-control-one-legend-frame-in-the-kit-kit-150) | The base-map switcher in a map control, one legend frame in the kit; kit 1.5.0 | accepted | 2026-12-05 |
 
 ---
 
@@ -3394,3 +3395,66 @@ copy of its image. No kit file changes: kit `1.4.2` stays. Kartograf
 identifiers round (ECO-101), Hydrograf and Archiwista starting a
 `nogat/nogat.json` for it, and Archiwista 0.5.1 shows its kit mark as
 favicon. The author uploads the eight GitHub images by hand.
+
+## ECO-103 The base-map switcher in a map control, one legend frame in the kit; kit 1.5.0
+
+**Decision.** A GUI's map keeps its controls in its corners (DEV-15.19):
+one legend bottom-left, zoom and the base map's credit bottom-right, the
+base-map switcher top-right, and the kit draws both ends. Its
+`nogat-basemaps.js` gains `maplibreBasemapControl(switcher, options)`, a
+MapLibre GL JS control: a 36 px button „Podkład mapy” with the layers icon,
+two stacked sheets, its title naming the base map shown („Podkład mapy:
+OpenFreeMap szary”), whose modal dialog beside it holds the GUI's
+`<nogat-basemaps>` unchanged, its list, failure mark, memory and `change`.
+Esc, a click outside and a choice close the dialog and return the focus to
+the button, the arrows only move between the entries, up to 860 px the
+dialog is a sheet from the bottom, and without an allowed entry there is no
+button. The new `nogat-map-legend.js` and `.css` hold `<nogat-map-legend>`,
+a frame and not the content: one card, 196 px wide and 280 px above 860 px
+while a part asks with `data-wide`, the heading „Legenda” with a fold
+button (`aria-expanded`), the fold kept in `localStorage` under the GUI's
+`storage-key`, folded at the start up to 860 px, scrolling inside when
+taller than the map's free height, which `maplibreLegendControl` gives it.
+The GUI's parts are its child `<section data-part data-label>`, each under a
+subheading, filled with the kit's rows: a swatch (fill, line or point) and
+its text, a colour ramp over its ticks, a note. The legend no longer holds
+„Podkłady kartograficzne”. Plan: `docs/plans/2026-12-05-map-controls.md`.
+
+**Why.** The author's request of 2026-12-05 („nie podoba mi sie, ze wybor
+podkladu mapowego jest w legendzie … albo zrobic osobna ikonke z warstwami
+podkladowymi, cos w stylu google maps”; „na kiedy zostalo ujednolicenie
+wygladu legendy w projektach? … Hydrograf wciaz odstaje”) and his answers
+to the plan's five questions the same day, each as recommended. The four
+entries took about a third of Obserwator's legend; Hydrograf drew one card
+per layer with no common heading or fold, while Nogat's mockup of it draws
+one legend, the look Obserwator and Archiwista have, and no decision or
+plan step had scheduled the change. A frame in the kit gives every GUI one
+legend while each keeps its own content, as `<nogat-admin>` takes the
+app's own sections. The dialog is modal like the kit's other dialogs, so a
+click outside only closes it and the focus returns to the button. The fold
+is a setting of the view's layout, which § 8 ust. 7 of the regulamin
+already names („układ widoków”), so the regulamin does not change.
+
+**Rejected.** A dropdown in the legend, one line instead of the list
+(question 1: the legend would still hold the switcher). A preview image of
+each entry in the dialog (question 2: a static image per entry in the kit,
+none for a deployment's own base map). Hydrograf's base maps kept in its
+layers panel (question 3). A stylesheet and a markup contract without an
+element, each GUI keeping its own fold (question 4). Every GUI in one round,
+Obserwator waiting for it (question 5). A popover that is not modal (a
+click outside would also move the map, and the focus would stay where it
+fell). The parts moved into a wrapper of the kit's (a GUI that renders them
+with Preact would no longer find them where it put them).
+
+**Consequence.** DEV-15.19; standard 1.8. The kit becomes `1.5.0`, a minor
+(REL-1.1: a new element and two map controls, nothing removed), with the
+author's consent in the plan's approval (REL-1.4): `nogat-basemaps.js`
+(`maplibreBasemapControl`, `BASEMAP_TEXTS.control` and `close`) and `.css`,
+the new `nogat-map-legend.js` and `.css` (`<nogat-map-legend>`,
+`LEGEND_TEXTS`, `maplibreLegendControl`) and `nogat-kit.json`;
+`<nogat-basemaps>` keeps its behaviour and API. `design/README.md` names
+the corners and both elements' API, and Nogat's mockup of Hydrograf and the
+specimen show the control and one legend. Obserwator copies the kit in
+`v3.6.0` (O1), Archiwista and Hydrograf (`0.9.0`) in their next minors (A1,
+H1) and Kartograf with its first map (K5); `drift` names their copies until
+then.

@@ -298,21 +298,17 @@ body.resizing .view-center, body.resizing .view-panel { pointer-events: none; }
 .map-svg .lbl.outlet { fill: var(--text); font-weight: var(--weight-bold); font-size: 14px; }
 .map-svg .lbl.sm { font-size: 11px; fill: var(--text-3); }
 
-.map-legend {
-  position: absolute; left: var(--space-3); bottom: 34px; z-index: 2;
-  width: 196px; padding: 10px var(--space-3);
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow);
-  font-size: var(--text-xs); color: var(--text-2);
-}
-.map-legend h3 { margin: 0 0 6px; font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text); }
-.ramp { height: 10px; border-radius: var(--radius-xs); background: linear-gradient(90deg, var(--nmt-1), var(--nmt-2), var(--nmt-3), var(--nmt-4), var(--nmt-5)); border: 1px solid var(--line); }
-.ramp-ticks { display: flex; justify-content: space-between; margin-top: 3px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.legend-items { display: grid; gap: 4px; margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
-.legend-items span { display: flex; align-items: center; gap: var(--space-2); }
+/* The map's corners (Nogat DEV-15.19), as MapLibre lays out its controls: the kit's base-map
+   control top right, its legend bottom left above the scale; the legend's colours by class. */
+.map-corner { position: absolute; z-index: 2; display: flex; flex-direction: column; }
+.map-corner.top-right { top: 0; right: 0; align-items: flex-end; }
+.map-corner.bottom-left { left: 0; bottom: 22px; align-items: flex-start; }
+.map-corner .maplibregl-ctrl { margin: var(--space-3); }
+.nmt-ramp { --nogat-legend-ramp: linear-gradient(90deg, var(--nmt-1), var(--nmt-2), var(--nmt-3), var(--nmt-4), var(--nmt-5)); }
+.sw-watershed { --nogat-legend-fill: var(--watershed-fill); --nogat-legend-stroke: var(--watershed); --nogat-legend-stroke-width: 2px; }
+.sw-outlet { --nogat-legend-fill: var(--watershed); --nogat-legend-stroke: var(--surface); --nogat-legend-stroke-width: 2px; --nogat-legend-size: 12px; box-shadow: 0 0 0 1px var(--watershed); }
+.sw-river { --nogat-legend-stroke: var(--water); }
 .sw { width: 16px; height: 10px; flex: none; border-radius: 2px; }
-.sw.watershed { background: var(--watershed-fill); border: 2px solid var(--watershed); }
-.sw.river { height: 3px; background: var(--water); }
-.sw.outlet { width: 10px; height: 10px; border-radius: 50%; background: var(--watershed); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--watershed); margin: 0 3px; }
 
 .map-zoom {
   position: absolute; right: var(--space-3); bottom: 34px; z-index: 2;
@@ -537,7 +533,7 @@ body.resizing .view-center, body.resizing .view-panel { pointer-events: none; }
   .map-bar { flex-wrap: nowrap; overflow-x: auto; padding: 7px 10px; scrollbar-width: none; }
   .map-bar .hint { display: none; }
   .map-bar .end { margin-left: 0; }
-  .map-legend { bottom: 44px; width: 170px; }
+  .map-corner.bottom-left { bottom: 32px; }
   .map-zoom { bottom: 44px; }
   .profile-drawer { left: var(--space-2); right: var(--space-2); bottom: var(--space-2); }
 
@@ -575,6 +571,7 @@ body.resizing .view-center, body.resizing .view-panel { pointer-events: none; }
 @media (max-width: 860px) {
   .toast { bottom: calc(58px + var(--space-3)); }
 }
-.map-wrap[data-mode="profile"] .map-legend,
+.map-wrap[data-mode="profile"] .map-corner.bottom-left,
 .map-wrap[data-mode="profile"] .map-scale { display: none; }
-.map-wrap[data-mode="profile"] .map-zoom { top: var(--space-3); bottom: auto; }
+/* Under the base-map control, which keeps the top-right corner */
+.map-wrap[data-mode="profile"] .map-zoom { top: calc(var(--space-3) + 36px + var(--space-2)); bottom: auto; }

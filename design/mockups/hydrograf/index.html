@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="mockup.css">
 <link rel="stylesheet" href="../../kit/nogat-app-menu.css">
 <script type="module" src="../../kit/nogat-app-menu.js"></script>
+<link rel="stylesheet" href="../../kit/nogat-basemaps.css">
+<link rel="stylesheet" href="../../kit/nogat-map-legend.css">
+<script type="module" src="map-controls.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -165,16 +168,6 @@
               </div>
             </div>
           </section>
-
-          <section class="group">
-            <h3 class="group-title">Podkłady kartograficzne</h3>
-            <div class="radio-list" role="radiogroup" aria-label="Podkład kartograficzny">
-              <label><input type="radio" name="basemap" value="openfreemap" checked> OpenFreeMap szary</label>
-              <label><input type="radio" name="basemap" value="gugik-osm"> OSM GUGiK szary (tylko Polska)</label>
-              <label><input type="radio" name="basemap" value="gugik-ortho"> Ortofotomapa GUGiK</label>
-              <label><input type="radio" name="basemap" value="none"> bez podkładu</label>
-            </div>
-          </section>
         </div>
       </aside>
       <div class="resizer" id="left-resizer" role="separator" aria-orientation="vertical" aria-controls="left-panel" aria-label="Szerokość panelu warstw" aria-valuemin="260" aria-valuemax="560" aria-valuenow="300" tabindex="0"></div>
@@ -285,15 +278,22 @@
             <text class="lbl outlet" x="420" y="134">Piątnica</text>
           </svg>
 
-          <div class="map-legend" aria-label="Legenda">
-            <h3>NMT [m n.p.m.]</h3>
-            <div class="ramp" aria-hidden="true"></div>
-            <div class="ramp-ticks"><span>90</span><span>250</span><span>450</span><span>725</span></div>
-            <div class="legend-items">
-              <span><i class="sw watershed"></i>Zlewnia</span>
-              <span><i class="sw outlet"></i>Przekrój zamykający</span>
-              <span><i class="sw river"></i>Cieki, linie spływu</span>
-            </div>
+          <!-- The map's corners (Nogat DEV-15.19): the kit's base-map control top right, one legend
+               bottom left; map-controls.js puts them there as MapLibre puts its controls. -->
+          <div class="map-corner top-right"></div>
+          <div class="map-corner bottom-left">
+            <nogat-map-legend storage-key="hydrograf-mockup/map-legend">
+              <section data-part="nmt" data-label="NMT [m n.p.m.]">
+                <div class="nogat-legend-ramp nmt-ramp"><span>90</span><span>250</span><span>450</span><span>725</span></div>
+              </section>
+              <section data-part="watershed" data-label="Zlewnia">
+                <ul>
+                  <li class="nogat-legend-row"><span class="nogat-legend-swatch sw-watershed"></span>Zlewnia</li>
+                  <li class="nogat-legend-row"><span class="nogat-legend-swatch sw-outlet" data-shape="point"></span>Przekrój zamykający</li>
+                  <li class="nogat-legend-row"><span class="nogat-legend-swatch sw-river" data-shape="line"></span>Cieki, linie spływu</li>
+                </ul>
+              </section>
+            </nogat-map-legend>
           </div>
 
           <div class="map-zoom">

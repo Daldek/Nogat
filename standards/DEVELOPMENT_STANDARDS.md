@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.7 · IDs `DEV-…`
+Part of standard 1.8 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -824,6 +824,18 @@ preview is its `github-social-preview.png` from the same folder, uploaded by
 hand. The tags' block is in [design/](../design/README.md#social-preview).
 *Why:* a link to a tool on LinkedIn or GitHub shows the tool, not a bare
 address (ECO-102).
+
+**DEV-15.19** A GUI with a map keeps its controls in the map's corners: one
+legend bottom-left, the kit's `<nogat-map-legend>` with the GUI's parts as
+its sections; zoom and the base map's credit bottom-right; and top-right the
+kit's base-map control, a button „Podkład mapy” whose dialog holds
+`<nogat-basemaps>` (DEV-15.15), which no legend or layers panel holds. On
+MapLibre GL JS the kit's `maplibreLegendControl` and
+`maplibreBasemapControl` place them (`nogat-map-legend.js`,
+`nogat-basemaps.js`, DEV-15.6); the corners are in
+[design/](../design/README.md#layout).
+*Why:* the author's request of 2026-12-05: the switcher took a third of
+Obserwator's legend, and Hydrograf drew a card per layer (ECO-103).
 
 ---
 
