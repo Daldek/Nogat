@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.7 · published with Nogat `v0.7.1`, tagged `std-1.7` (HUB-6.1)
+Standard 1.8 · in preparation on `develop`; the published version is 1.7, tagged `std-1.7` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik and Nogat. AI agents are their primary
@@ -88,6 +88,15 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.8 (on `develop`, unpublished):
+  - A GUI with a map keeps its controls in the map's corners: one legend
+    bottom-left, the kit's `<nogat-map-legend>` with the GUI's parts as its
+    sections; zoom and the base map's credit bottom-right; the base-map
+    switcher top-right in the dialog of the kit's control, a button „Podkład
+    mapy”, never in the legend or a layers panel. Kit `1.5.0` adds
+    `maplibreBasemapControl` to `nogat-basemaps.js` and the new
+    `nogat-map-legend.js` and `.css` with `maplibreLegendControl`;
+    `<nogat-basemaps>` keeps its behaviour (DEV-15.19, ECO-103).
 - 1.7 (published with Nogat `v0.7.1` on 2026-12-03, tag `std-1.7`):
   - A GUI's address (the path of a page or file it serves, its hash route
     and the parts of it the GUI names, a query parameter's name and value),

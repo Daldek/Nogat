@@ -1,0 +1,60 @@
+/* The test page: a panel beside the map, above it on a phone; the legend's colours by class. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  height: 100%;
+}
+
+.panel {
+  padding: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: 13px var(--font-sans);
+}
+
+.panel h1 {
+  margin: 0 0 8px;
+  font: 700 15px var(--font-sans);
+}
+
+.map {
+  position: relative;
+  min-height: 0;
+}
+
+.hydro {
+  --nogat-legend-fill: #0a65c0;
+  --nogat-legend-stroke: #ffffff;
+}
+
+.meteo {
+  --nogat-legend-fill: #16a34a;
+}
+
+.catchment {
+  --nogat-legend-fill: rgba(29, 111, 184, 0.12);
+  --nogat-legend-stroke: #1d6fb8;
+  --nogat-legend-stroke-width: 2px;
+}
+
+.river {
+  --nogat-legend-stroke: #1d4ed8;
+}
+
+.dem {
+  --nogat-legend-ramp: linear-gradient(90deg, #f7f4ea, #b9c99a, #7c8f55, #6b5434);
+}
+
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}

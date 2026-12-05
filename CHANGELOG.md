@@ -6,6 +6,38 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Added
+
+- GUI kit 1.5.0, the map's controls (ECO-103, DEV-15.19), by the author's
+  request of 2026-12-05 and the plan `docs/plans/2026-12-05-map-controls.md`,
+  approved that day with its five questions answered as recommended (step
+  N1): `maplibreBasemapControl(switcher, options)` in `nogat-basemaps.js` and
+  `.css`, a MapLibre GL JS control in the map's top-right corner, a 36 px
+  button „Podkład mapy” with the layers icon whose title names the base map
+  shown and whose modal dialog beside it holds `<nogat-basemaps>` unchanged
+  (Esc, a click outside and a choice close it and return the focus to the
+  button, the arrows only move, a sheet from the bottom up to 860 px, no
+  button without an entry; `BASEMAP_TEXTS.control` and `close`); and the new
+  `nogat-map-legend.js` and `.css`, the element `<nogat-map-legend>`: one card
+  bottom-left, 196 px wide or 280 px for a part with `data-wide`, the heading
+  „Legenda” folding it (`aria-expanded`), the fold kept under the GUI's
+  `storage-key`, folded at the start up to 860 px, scrolling inside, the GUI's
+  parts as `<section data-part data-label>` with the kit's rows
+  (`.nogat-legend-row`, `.nogat-legend-swatch` fill, line or point,
+  `.nogat-legend-ramp`, `.nogat-legend-note`), and `maplibreLegendControl` for
+  the bottom-left corner. `nogat-kit.json` carries `1.5.0` and the hashes;
+  `tests/browser/test_map_controls.py` runs both on MapLibre 6.14.0 under CSP
+  `'self'` at 1440 and 390 px in both themes. `design/README.md` documents the
+  map's corners and both elements, the specimen shows them on a drawn map
+  with a legend shaped like Obserwator's, and Nogat's mockup of Hydrograf
+  takes the control and one legend, its base maps leaving the layers panel.
+- DEV-15.19 and ECO-103: a GUI with a map keeps its controls in the map's
+  corners, one legend bottom-left in `<nogat-map-legend>`, zoom and the base
+  map's credit bottom-right, the base-map switcher top-right in the dialog of
+  the kit's control, never in the legend or a layers panel. Standard 1.8, on
+  `develop`; the version lines of `standards/`, `ecosystem.yaml` and
+  `error_registry.json` agree (HUB-6.1).
+
 ## [0.7.1] - 2026-12-03
 
 ### Added
