@@ -1,6 +1,6 @@
 # Plan: Obserwator's „Zgłoś uwagę” reports #9 to #18 into the next releases
 
-Status: proposed 2026-12-05, waiting for the author's answers to the open questions.
+Status: approved 2026-12-05 by the author's answers to the open questions: 1, 2, 3, 5, 7 and 8 as recommended; 4 without R4; 6 not now. A1 done the same day.
 
 Requirements: HUB-5.2, DEV-17.4, DEV-17.5 and DEV-3.4 (each project in its own session and branch), DEV-17.2 (decisions as ADRs), DEV-3.3 (approvals), REL-2.4 (a patch as a hotfix), DEV §19 (DEV-19.21), DEV §20 (CSV attribution). Also Obserwator ADR-012, ADR-013, ADR-016 (Hydrolog computes, Obserwator shows), ADR-022 (the joined daily meteo record) and ADR-027.
 
@@ -83,11 +83,11 @@ Obserwator `develop` `a4a02db` (v3.5.1 and two documents), Hydrolog `develop` `1
 |---|---|---|
 | O1 | Obserwator `v3.5.2`, a hotfix from `main` (question 1) | F1 (question 2), F2 (question 3), F5; an erratum of ADR-022 and of the parser's rule; tests: Karpacz-like and Jelenia-Góra-like fixtures for `_plan`, a precipitation file with absent days in a month with and without snow readings |
 | D1 | the author's instance, after O1 | `series build --dataset pl.imgw.meteo_precip_daily` (the changed rule), then `analyses build` of `snow` for IMGW-PIB, each `--check` first, with a rollback note as in earlier deployments |
-| H1 | Hydrolog `0.12.0`, the `v0.8.0` round (question 5) | `stats homogeneity`: each part's `n`, mean and median in `hydrolog-stats-homogeneity/1` (optional fields) |
-| O2 | Obserwator `v3.6.0`, beside Goniec's O1 and the PIG-PIB logger table's GUI step (question 4) | the chosen items of R1, R2, R4, R5, R7 (and R3, question 6), every new id, key and anchor in English (`2026-12-02-english-identifiers.md`) |
-| A1 | the admin panel, after the answers | mark #9, #11 and #14 read (#13 already is); then each report once its step is released (question 8) |
+| H1 | Hydrolog `0.12.0`, the `v0.8.0` round (question 5) | `stats homogeneity`: each part's `n`, mean and median in `hydrolog-stats-homogeneity/1` (optional fields); `meteo snow`: each winter's months that fail the completeness rule (an optional field of `SnowYear`), which R5 shows (the coordinator's addition of 2026-12-05: the rule is Hydrolog's, so the months it rejects come from Hydrolog) |
+| O2 | Obserwator `v3.6.0`, beside Goniec's O1 and the PIG-PIB logger table's GUI step (question 4) | R1, R2, R5 and R7, each on its own topic branch from `develop`; every new id, key and anchor in English (`2026-12-02-english-identifiers.md`) |
+| A1 | the admin panel, after the answers | done 2026-12-05: #9, #11 and #14 marked read (`PATCH api/admin/feedback/{id}`, 200 each; #13 already was); unread now #12, #15, #16, #17, #18. Each other report is marked once its step is released |
 
-Producers first: H1 before O2's display of the parts' medians. O2's other items do not wait for H1.
+Producers first: H1 before O2's display of the parts' medians (R7) and of the short months (R5). O2's other items do not wait for H1.
 
 ## Open questions
 
@@ -99,6 +99,10 @@ Producers first: H1 before O2's display of the parts' medians. O2's other items 
 6. **R3 (#12).** *Recommended:* a station's ZIP in „Pobierz” (its series files and `ATTRIBUTION.txt`, built on request, private API) in `v3.6.0`; packages of many stations not now. *Alternative:* later, with REST.
 7. **R6 (#15) and R8 (#18.7).** *Recommended:* not in these releases. R6 waits for the author to name the statistics and the reading. R8 waits for a plan of a curated list of influenced gauges (source, format, who keeps it).
 8. **The admin panel.** *Recommended:* mark #9, #11 and #14 read now, the others when their step is released.
+
+### The author's answers (2026-12-05)
+
+1. `v3.5.2` now. 2. Join every dataset with snow cover. 3. 0 cm, `no_phenomenon`. 4. R1, R2, R5, R7; not R4. 5. H1 in Hydrolog `0.12.0`. 6. Not chosen for `v3.6.0`: R3 waits. 7. Both deferred. 8. Marked now.
 
 ## Results
 
