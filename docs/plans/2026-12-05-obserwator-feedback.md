@@ -106,4 +106,22 @@ Producers first: H1 before O2's display of the parts' medians (R7) and of the sh
 
 ## Results
 
-None yet.
+2026-12-05, on topic branches; nothing merged into `main` or `develop`, nothing tagged or deployed.
+
+- **O1, Obserwator `hotfix/snow-series`** (off `v3.5.1`): `1493c98` F2, `700da2b` F1, `8ad504b` F5, `69ef9b3` docs. Two decisions of the coordinator while it was built:
+  - F2 is applied per variable. Snow cover gets 0 where the month's rows read snow cover; fresh snow gets 0 where they read fresh snow. 12 precipitation posts read snow cover and never fresh snow (e.g. Sosnowiec-Juliusz 250190580), and a shared rule would have invented their fresh snow.
+  - `AnalysisInput.partial` changes the registry digest, so D1's `analyses build` is a full one. A precipitation series records `extra.method` 2 in its sidecar, so `series build --check` reports the 3.5.1 series `outdated` although no archive changed.
+  - The planner over the deployment's real series indexes changes `snow` at exactly 73 of 5,561 stations and nothing else.
+  - On request through the GUI's private API, 1961–2023 on the data root of 2026-12-05, 3.5.1 against the branch:
+    - Karpacz 250150220: 0 complete winters → 50.
+    - Jakuszyce 250150170: 1 → 21.
+    - Jelenia Góra 350150500: 65 and 65, unchanged.
+  - Parsing Karpacz's raw files of 2016/17: 71 missing days → 0.
+- **H1, Hydrolog `feature/homogeneity-parts-snow-months`** (off `develop` `72bab46`): `daf5dca` the parts, `6222f8f` `short_months`, `b0c0041` docs (ADR-0079), `b14b77d` the GUI's tiles of `stats homogeneity` kept as before.
+- **O2, Obserwator `integration/3.6.0-feedback`** (off `develop` `a4a02db`), with O1 merged in:
+  - R1: `feature/current-kind-filter` `c249139`.
+  - R5: `feature/snow-short-months` `780a309`.
+  - R2: `feature/table-csv` `0299fe2`, `c34daad`, `2c7373d`. The CSV is written by a new `POST api/files/table/{code}` of the private API (ADR-013 erratum).
+  - R7: `feature/half-year-tests` `a6bc80a`, `6717c95`, `c60395c`, with 14 new analyses.
+  - `7fbd3fe`: the CSV of the tables R7 added.
+  - The registry grows to 101 analyses. One full `analyses build` after 3.6.0 covers both digest changes.
