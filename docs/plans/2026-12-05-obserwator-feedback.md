@@ -107,7 +107,7 @@ Producers first: H1 before O2's display of the parts' medians (R7) and of the sh
 
 ## Results
 
-2026-12-05, on topic branches; nothing merged into `main` or `develop`, nothing tagged or deployed.
+2026-12-05, first on topic branches; then, with the author's approval of four steps („Zatwierdzam 4 kroki.”), O1 released and deployed, H1 merged into Hydrolog's `develop` and the plans merged into Nogat's `develop` (below).
 
 - **O1, Obserwator `hotfix/snow-series`** (off `v3.5.1`): `1493c98` F2, `700da2b` F1, `8ad504b` F5, `69ef9b3` docs. Two decisions of the coordinator while it was built:
   - F2 is applied per variable. Snow cover gets 0 where the month's rows read snow cover; fresh snow gets 0 where they read fresh snow. 12 precipitation posts read snow cover and never fresh snow (e.g. Sosnowiec-Juliusz 250190580), and a shared rule would have invented their fresh snow.
@@ -130,3 +130,8 @@ Producers first: H1 before O2's display of the parts' medians (R7) and of the sh
   - Obserwator `hotfix/snow-series`: GATE OK, 4914 passed. The first run had 2 failures from the setgid bit of `/data/nmt` (a new directory `0o2700`, not `0o700`), not from the code; the two tests pass in a directory without it.
   - Obserwator `integration/3.6.0-feedback`: GATE OK (2408 s).
   - Hydrolog `feature/homogeneity-parts-snow-months`: GATE OK, 19403 passed.
+- **Released (2026-12-05):** Obserwator `v3.5.2`, the release commit `4592fa3` on `hotfix/snow-series`, merged into `main` (`78830a1`), tagged `v3.5.2` and merged back into `develop` (`f3bcf68`). Hydrolog `feature/homogeneity-parts-snow-months` merged into `develop` (`2199720`); its version stays `0.11.1` until `0.12.0`. Nogat's three plans and kit 1.5.0 merged into `develop` (`a63189b`).
+- **D1 (2026-12-05):** `v3.5.2` as the parallel install `app-352`, the six user units switched at 22:48:46; rollback in `~/data/deploy-2026-12-05-obserwator/ROLLBACK.md`.
+  - `series build --dataset pl.imgw.meteo_precip_daily`, after a `--check` that reported it `outdated`: 22:49–22:59, exit 0, 1,653 stations, the version `2026-09-15_34856839` beside `2026-09-15_1c4e047e`. REST and the GUI read it without a restart.
+  - On request on production, 1961–2023, Hydrolog `0.10.0`: Karpacz 58 complete winters (5 incomplete), Jakuszyce 29 from 1994 (1 incomplete), Jelenia Góra 62 (1 incomplete). The branch's 50, 21 and 65 above were not counted the same way: 65 complete winters do not fit in 1961–2023's 63; the stored Jelenia Góra has 65 over 1961–2027. Not traced further.
+  - The stored analyses still read the old series until the full `analyses build` (`--check`: IMGW-PIB 3,240 and ČHMÚ 2,321 stations computed, 0 carried forward). It runs as the transient user unit `obserwator-analyses-2026-12-06`, timed for 2026-12-06 08:15, after the night run (02:30–~07:20) and the weekly backup (07:00–~07:56), whose snapshot of the data root it would otherwise overlap. `analyses-build.sh condition` skips the start while either runs; the build resumes an interrupted one.
