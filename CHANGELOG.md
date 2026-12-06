@@ -53,10 +53,12 @@ the standard are listed in [standards/README.md](standards/README.md).
   ECO-060, ECO-064 and ECO-065 are amended. The regulamin's template and
   the operator's draft gain the block `cmems` after `pig` (CM, the duty of
   2.6 in the licence's words, the licence's link), `nogat-terms.html`
-  regenerated and `nogat-kit.json` with the new hashes, within kit `1.5.0`
-  and regulamin 1.1 (REL-1.4); `scripts/terms.py` knows the block and the
-  contract tests read CM in it. The registry gains the data source `cmems`
-  and `cmems` in Obserwator's sources; the map is regenerated.
+  regenerated and `nogat-kit.json` with the new hashes, within kit `1.5.0`,
+  and the regulamin becomes 1.2 for it, since 1.1 is released (REL-1.4; the
+  author's consent by his delegation to Fable of 2026-12-06);
+  `scripts/terms.py` knows the block and the contract tests read CM in it.
+  The registry gains the data source `cmems` and `cmems` in Obserwator's
+  sources; the map is regenerated.
 - ECO-105 to ECO-108, the computation tools, by the author's requests of
   2026-12-06 and the plan `docs/plans/2026-12-06-computation-tools.md`,
   approved that day by Fable for the author (step N1): Statystyk, Meteorolog

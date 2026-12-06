@@ -3564,11 +3564,14 @@ starts; an answer that asks more amends (b)).
 DEV-20.7 and the new DEV-20.14 read as above, and ECO-060, ECO-064 and
 ECO-065 are amended; standard 1.8. The regulamin's template and the
 operator's draft carry the block `cmems` after `pig`, `nogat-terms.html`
-regenerated, within kit `1.5.0` and regulamin 1.1, as the blocks of
-ECO-086 and ECO-092 came: a GUI that keeps no block `cmems` fills the same
-page. Nogat has not released kit `1.5.0`, but Obserwator's `v3.6.0` carries
-it without the block; whether the kit's number moves is the author's
-decision when this merges (REL-1.4). The registry gains the data source
+regenerated, within kit `1.5.0`, as the blocks of ECO-086 and ECO-092
+came: a GUI that keeps no block `cmems` fills the same page but for the
+regulamin's version and its history. The regulamin becomes 1.2: 1.1 is
+released (since `v0.4.0`) and its text changes, so it takes a new number
+(REL-1.4), with the author's consent given by his delegation to Fable of
+2026-12-06; kit `1.5.0`, not released, keeps its number, and Obserwator's
+`v3.6.0` copies it with the block before its release (Fable's decision 7
+of 2026-12-06). The registry gains the data source
 `cmems` and `cmems` in Obserwator's sources. Obserwator carries CM, keeps
 the records and copies the kit in its step O2 (`3.7.0` or `3.8.0`).
 
