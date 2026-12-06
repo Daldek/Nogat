@@ -37,6 +37,26 @@ the standard are listed in [standards/README.md](standards/README.md).
   the kit's control, never in the legend or a layers panel. Standard 1.8, on
   `develop`; the version lines of `standards/`, `ecosystem.yaml` and
   `error_registry.json` agree (HUB-6.1).
+- DEV-20.14 and ECO-104, Copernicus Marine Service's in situ observations of
+  the Baltic Sea (`INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`) as a
+  source, by the author's request of 2026-12-06 and the plan
+  `docs/plans/2026-12-06-computation-tools.md` (O-b, question 9 decided by
+  Fable for the author, step N1): DEV §20 gains the line CM „Generated using
+  E.U. Copernicus Marine Service Information;
+  https://doi.org/10.48670/moi-00032”, the credit of the licence's 2.4(a),
+  at order 9 (G, SG and Z at 10 to 12), with no processed text, no short
+  form and no terms line; a GUI's strip shows it in full, declared in
+  `screen-lines` (DEV-20.5), and a deployment serving the data keeps the
+  records of use of the licence's 2.6, its sync's version records and a
+  count per dataset and UTC day of the series, files and analyses served,
+  without any address. DEV-20.7 says why CMEMS takes no terms line, and
+  ECO-060, ECO-064 and ECO-065 are amended. The regulamin's template and
+  the operator's draft gain the block `cmems` after `pig` (CM, the duty of
+  2.6 in the licence's words, the licence's link), `nogat-terms.html`
+  regenerated and `nogat-kit.json` with the new hashes, within kit `1.5.0`
+  and regulamin 1.1 (REL-1.4); `scripts/terms.py` knows the block and the
+  contract tests read CM in it. The registry gains the data source `cmems`
+  and `cmems` in Obserwator's sources; the map is regenerated.
 
 ## [0.7.1] - 2026-12-03
 

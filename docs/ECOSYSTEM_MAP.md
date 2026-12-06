@@ -33,6 +33,7 @@ flowchart LR
     src_chmu(["chmu"])
     src_camels_pl(["camels-pl"])
     src_pig(["pig"])
+    src_cmems(["cmems"])
     src_osm(["osm"])
   end
   src_gugik --> Kartograf
@@ -44,6 +45,7 @@ flowchart LR
   src_chmu --> Obserwator
   src_camels_pl --> Obserwator
   src_pig --> Obserwator
+  src_cmems --> Obserwator
   src_gugik --> Hydrograf
   src_osm --> Hydrograf
   src_gugik --> Archiwista
@@ -253,4 +255,5 @@ data-flow diagram.
 | [ČHMÚ open data (historical, recent and now sets)](https://opendata.chmi.cz) | CZ | CC BY 4.0 | Obserwator |
 | [CAMELS-PL (catchments, gauges, attributes, signatures, forcing and simulations of 869 IMGW-PIB gauges; Zenodo)](https://doi.org/10.5281/zenodo.20133182) | PL | CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education) | Kartograf, Obserwator |
 | [PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)](https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer) | PL | CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse | Obserwator |
+| [Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)](https://doi.org/10.48670/moi-00032) | EU | Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required | Obserwator |
 | [OpenStreetMap](https://www.openstreetmap.org) | global | ODbL | Hydrograf, Archiwista |

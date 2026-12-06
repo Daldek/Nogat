@@ -47,6 +47,11 @@ data_sources:
     country: PL
     url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer
     licence: CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse
+  - id: cmems
+    name: Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)
+    country: EU
+    url: https://doi.org/10.48670/moi-00032
+    licence: Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required
   - id: osm
     name: OpenStreetMap
     country: global
@@ -176,7 +181,7 @@ projects:
         command: obserwator current hydro
       - task: Get PMAXTP design precipitation of a point in Poland
         command: obserwator pmaxtp fetch
-    data_sources: [imgw, chmu, camels-pl, pig]
+    data_sources: [imgw, chmu, camels-pl, pig, cmems]
     provides:
       - id: obserwator-store/1
         kind: store

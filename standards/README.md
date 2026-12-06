@@ -97,6 +97,16 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     `maplibreBasemapControl` to `nogat-basemaps.js` and the new
     `nogat-map-legend.js` and `.css` with `maplibreLegendControl`;
     `<nogat-basemaps>` keeps its behaviour (DEV-15.19, ECO-103).
+  - Copernicus Marine Service's in situ observations of the Baltic Sea are a
+    source: every product with them or results derived from them carries
+    CM, „Generated using E.U. Copernicus Marine Service Information;
+    https://doi.org/10.48670/moi-00032”, the credit of the licence's 2.4(a),
+    at order 9 of the table of provider lines (G, SG and Z at 10 to 12),
+    shown in full on a GUI's strip, with no terms line; a deployment serving
+    them keeps records of their use (its sync's version records and a daily
+    count per dataset of what it served, without any address), and the
+    regulamin's new block `cmems` names the licence's duty of records (2.6)
+    in its own words (DEV §20, DEV-20.5, DEV-20.7, DEV-20.14, ECO-104).
 - 1.7 (published with Nogat `v0.7.1` on 2026-12-03, tag `std-1.7`):
   - A GUI's address (the path of a page or file it serves, its hash route
     and the parts of it the GUI names, a query parameter's name and value),

@@ -69,12 +69,12 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-057](#eco-057-imgwtools-becomes-obserwator) | IMGWTools becomes Obserwator | accepted | 2026-11-03 |
 | [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095 | 2026-11-12 |
 | [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095 | 2026-11-13 |
-| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100 | 2026-11-13 |
+| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079, ECO-101 | 2026-11-13 |
 | [ECO-062](#eco-062-public-guis-no-sign-in-no-stored-ip-addresses-regulamin-10) | Public GUIs: no sign-in, no stored IP addresses, regulamin 1.0 | amended by ECO-063, ECO-066, ECO-070, ECO-079 | 2026-11-13 |
 | [ECO-063](#eco-063-regulamin-10-after-its-review-no-ip-address-in-any-log) | Regulamin 1.0 after its review: no IP address in any log | amended by ECO-066 | 2026-11-13 |
-| [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100 | 2026-11-13 |
-| [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | accepted | 2026-11-13 |
+| [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100, ECO-104 | 2026-11-13 |
+| [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | amended by ECO-104 | 2026-11-13 |
 | [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | accepted | 2026-11-13 |
 | [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098 | 2026-11-13 |
 | [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
@@ -113,6 +113,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-101](#eco-101-english-identifiers-in-addresses-written-names-and-public-names-published-addresses-stay-valid) | English identifiers in addresses, written names and public names; published addresses stay valid | accepted | 2026-12-02 |
 | [ECO-102](#eco-102-social-preview-images-from-one-design-a-guis-tags-filled-from-its-own-address) | Social preview images from one design; a GUI's tags filled from its own address | accepted | 2026-12-02 |
 | [ECO-103](#eco-103-the-base-map-switcher-in-a-map-control-one-legend-frame-in-the-kit-kit-150) | The base-map switcher in a map control, one legend frame in the kit; kit 1.5.0 | accepted | 2026-12-05 |
+| [ECO-104](#eco-104-copernicus-marines-baltic-in-situ-data-as-a-source-line-cm-the-credit-of-24a-records-of-use) | Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use | accepted | 2026-12-06 |
 
 ---
 
@@ -1299,6 +1300,11 @@ metadata (DEV-20.5).
 description asks for, its authors and title filled per release, in full on
 every surface but the strip (DEV §20, DEV-20.12).
 
+**Amended by ECO-104 (2026-12-06):** products with Copernicus Marine's
+Baltic in situ data carry CM, the credit of its licence's 2.4(a), shown in
+full on a GUI's strip, and a deployment serving them keeps records of their
+use (DEV-20.14).
+
 **Decision.** Every product made with data of IMGW-PIB or ČHMÚ carries the
 lines their terms prescribe, verbatim, on every surface (DEV §20): S and P
 for data of danepubliczne.imgw.pl and hydro.imgw.pl, with H naming the
@@ -1505,6 +1511,9 @@ form of W, between CK and GK.
 **Amended by ECO-100 (2026-11-30):** the strip shows CAMELS-PL's L, which a
 GUI declares in `screen-lines`, as its short form LK.
 
+**Amended by ECO-104 (2026-12-06):** the strip shows Copernicus Marine's
+CM, which a GUI declares in `screen-lines`, in full.
+
 **Decision.** A GUI view shows the providers' lines once, in one compact
 strip of 12 px muted text, not under every panel, card, chart or popup
 (DEV-20.5). The strip holds only the sentences the providers require on the
@@ -1544,6 +1553,11 @@ panel or card (the clutter the author asked to remove).
 their per-panel lines with one strip per view in their own branches.
 
 ## ECO-065 Products link the providers' terms and never restate them
+
+**Amended by ECO-104 (2026-12-06):** a regulamin's source block also names
+a duty that the provider's licence asks to be passed on to its users,
+quoted in the licence's own words: Copernicus Marine's records of use
+(2.6).
 
 **Decision.** A product carries only what the providers require verbatim and
 links to each provider's own terms, never a summary or paraphrase of them.
@@ -3458,3 +3472,78 @@ specimen show the control and one legend. Obserwator copies the kit in
 `v3.6.0` (O1), Archiwista and Hydrograf (`0.9.0`) in their next minors (A1,
 H1) and Kartograf with its first map (K5); `drift` names their copies until
 then.
+
+## ECO-104 Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use
+
+**Decision.** The Copernicus Marine Service's in situ observations of the
+Baltic Sea, the product `INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032` (DOI
+10.48670/moi-00032), of which Obserwator takes the fixed platforms (sea
+level, temperature, salinity, currents, waves), are a data source of the
+ecosystem, `cmems` in the registry, under the Copernicus Marine Service
+licence, the annex of its service commitments. DEV §20 gains the row CM at
+order 9, after W, so G, SG and Z become 10 to 12: „Generated using E.U.
+Copernicus Marine Service Information; https://doi.org/10.48670/moi-00032”,
+the credit of the licence's 2.4(a), with no processed text, since it says
+itself that the data were processed. Every product with these data or
+results derived from them carries CM and never 2.4(b)'s „E.U. Copernicus
+Marine Service Information; …”: a tool reads the NetCDF files, maps their
+QC flags and writes its own documents, so nothing it serves is a
+redistribution, which the licence defines as a product „for which neither
+format nor the data have been modified”. A GUI view shows CM on its strip
+in full, declared in `screen-lines` with its DOI linked, never in the
+dialog only; CM has no short form and no terms line. A deployment that
+serves the data keeps the records of use that 2.6 asks for: (a) the version
+records of its sync, which files it took, when, and their digests, and (b)
+a count per dataset and UTC day of the series, files and analyses it
+served, kept with its statistics, without any address and apart from the
+access log that DEV-15.10 deletes after 14 days. The regulamin's template
+and the operator's draft gain the block `cmems`: CM, the duty of 2.6 for
+whoever uses the data further, quoted in the licence's words („maintain
+such records to document and trace use of Copernicus Marine Service
+Products”), and the link to the licence. The rule is DEV-20.14; DEV-20.5
+and DEV-20.7 are amended. Obserwator takes the data in as the provider
+`CMEMS` (keys `xx.cmems.*`, codes `CMEMS-<platform_code>`) in its step O2,
+with its ADR-047. Plan: `docs/plans/2026-12-06-computation-tools.md` (O-b,
+questions 8 and 9).
+
+**Why.** The author's request of 2026-12-06 („sprawdz mozliwosc dodania
+obserwacji in-situ z Marine Copernicus. Jestem szczegolnie zainteresowany
+danymi z boi na Baltyku”, salinity and currents first) and his decision of
+the same day that Obserwator takes the whole Baltic at once; question 9 was
+decided by Fable for the author the same day. The licence, read on
+2026-12-06, grants use, value added products, derivative works and
+redistribution free of charge and for any purpose (2.1, 2.2); 2.4 asks the
+credit to be „clearly visible on the home page of the Licensee's website or
+at least on the page allowing to access to the products”, in form (a) for
+value added products and derivative works and in form (b) for
+redistribution; 2.6 asks the licensee and its customers to „maintain such
+records to document and trace use of Copernicus Marine Service Products”,
+available to the service on reasonable notice, and propagates the
+requirement „in all descending licences”; 8.1 lets the service revise the
+licence, so its text and date are kept with the store's terms. A count per
+dataset and day is a statistic, not an access log, so DEV-15.10's 14 days
+stay. The duty in the regulamin is the licence's own words, which the
+licence asks to be passed on, not a paraphrase of its terms (ECO-065).
+
+**Rejected.** 2.4(b)'s credit for series served as stored (every value
+Obserwator serves has a new format). A short form on the strip (the line is
+short, and 2.4 asks the credit visible where the data are). A terms line
+linking the licence on every product (the licence asks products for the
+credit alone; the regulamin links it). A log of the CMEMS files each
+visitor downloads (it would keep what DEV-15.10 deletes after 14 days). The
+licence linked without its duty of records (2.6 asks that the duty be
+passed on, not left to be found). Waiting for Copernicus Marine's user
+support on the records a public service keeps (the question is sent when O2
+starts; an answer that asks more amends (b)).
+
+**Consequence.** DEV §20 (the row CM; G, SG and Z at 10 to 12), DEV-20.5,
+DEV-20.7 and the new DEV-20.14 read as above, and ECO-060, ECO-064 and
+ECO-065 are amended; standard 1.8. The regulamin's template and the
+operator's draft carry the block `cmems` after `pig`, `nogat-terms.html`
+regenerated, within kit `1.5.0` and regulamin 1.1, as the blocks of
+ECO-086 and ECO-092 came: a GUI that keeps no block `cmems` fills the same
+page. Nogat has not released kit `1.5.0`, but Obserwator's `v3.6.0` carries
+it without the block; whether the kit's number moves is the author's
+decision when this merges (REL-1.4). The registry gains the data source
+`cmems` and `cmems` in Obserwator's sources. Obserwator carries CM, keeps
+the records and copies the kit in its step O2 (`3.7.0` or `3.8.0`).

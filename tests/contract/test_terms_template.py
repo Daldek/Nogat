@@ -58,7 +58,9 @@ def test_the_readme_documents_every_field_and_block(name: str) -> None:
     assert f"| `{name}` |" in README
 
 
-@pytest.mark.parametrize("mark", ["S", "P", "PS", "PP", "M", "C", "LP", "E", "WP"])
+@pytest.mark.parametrize(
+    "mark", ["S", "P", "PS", "PP", "M", "C", "LP", "E", "WP", "CM"]
+)
 def test_the_provider_lines_are_those_of_dev_20(mark: str) -> None:
     assert f"\n> {LINES[mark]}\n" in SOURCE
 
@@ -99,10 +101,13 @@ def test_no_block_offers_esri_imagery() -> None:
     assert "esri" not in terms.blocks(SOURCE)
 
 
-# A provider's name, its required lines, then at most one link to its terms or
-# licence, and its licence after its terms where both bind (PIG-PIB).
+# A provider's name, its required lines, a duty its licence asks to pass on,
+# quoted in the licence's words (Copernicus Marine's 2.6), then at most one
+# link to its terms or licence, and its licence after its terms where both
+# bind (PIG-PIB).
 SOURCE_BLOCK = re.compile(
-    r"### [^\n]+\n\n(?:> [^\n]+\n)+(?:\n[^<>:\n]+: <https://[^>\n]+>\n)?"
+    r"### [^\n]+\n\n(?:> [^\n]+\n)+(?:\n[^<>\n]+: „[^”\n]+”\.\n)?"
+    r"(?:\n[^<>:\n]+: <https://[^>\n]+>\n)?"
     r"(?:\nLicencja [^<>:\n]+: <https://[^>\n]+>\n)?"
 )
 
