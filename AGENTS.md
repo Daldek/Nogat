@@ -4,7 +4,7 @@
 
 ## Purpose and scope
 
-Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog and NogatCore. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
+Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog and Szkarpawa. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
 
 Use it to find the tool for a task and the command to start with, then read that tool's guide, linked in the table; and to plan a change that spans projects: a plan in `docs/plans/` comes first, producers before consumers.
 
@@ -91,7 +91,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Statystyk | research | CLI `statystyk`, MCP `statystyk mcp`, REST `statystyk server (/api/v1)`, Python `statystyk` | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |
 | Meteorolog | research | CLI `meteorolog`, MCP `meteorolog mcp`, REST `meteorolog server (/api/v1)`, Python `meteorolog` | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | Oceanolog | research | CLI `oceanolog`, MCP `oceanolog mcp`, REST `oceanolog server (/api/v1)`, Python `oceanolog` | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
-| NogatCore | research | Python `nogat_core` | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
+| Szkarpawa | research | Python `szkarpawa` | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
 
 ## Calling a tool
 

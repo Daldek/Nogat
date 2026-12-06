@@ -207,7 +207,7 @@ an identifier is additive under the conditions of ECO-085. The schemas of the
 result envelope, the error
 document and the catalog are Nogat's `schemas/agent/` (`result-1`,
 `error-1`, `command-list-1`, `commands-1`); each project copies them with
-`error_registry.json` (ERR-3), a tool on NogatCore through it (DEV-15.6),
+`error_registry.json` (ERR-3), a tool on Szkarpawa through it (DEV-15.6),
 and its contract tests validate its documents against them. Domain schemas
 are published in the package (`src/<package>/schemas/`) and listed in the
 catalog.

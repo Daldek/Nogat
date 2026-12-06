@@ -27,7 +27,7 @@ flowchart LR
   Statystyk["Statystyk<br/>research"]
   Meteorolog["Meteorolog<br/>research"]
   Oceanolog["Oceanolog<br/>research"]
-  NogatCore["NogatCore<br/>research"]
+  Szkarpawa["Szkarpawa<br/>research"]
   subgraph external[External data sources]
     src_gugik(["gugik"])
     src_cuzk(["cuzk"])
@@ -63,7 +63,7 @@ flowchart LR
   Oceanolog -. planned: cli/file .-> Obserwator
   Obserwator -- library/file --> Hydrolog
   Kartograf -. file, no package .-> Hydrolog
-  NogatCore -. planned: library .-> Hydrolog
+  Szkarpawa -. planned: library .-> Hydrolog
   Statystyk -. planned: library .-> Hydrolog
   Meteorolog -. planned: library .-> Hydrolog
   Kartograf -- library --> Hydrograf
@@ -87,10 +87,10 @@ flowchart LR
   Hydrograf -. planned: rest .-> Latarnik
   Kartograf -. planned: rest .-> Latarnik
   Archiwista -. planned: rest .-> Latarnik
-  NogatCore -. planned: library .-> Statystyk
-  NogatCore -. planned: library .-> Meteorolog
+  Szkarpawa -. planned: library .-> Statystyk
+  Szkarpawa -. planned: library .-> Meteorolog
   Statystyk -. planned: library .-> Meteorolog
-  NogatCore -. planned: library .-> Oceanolog
+  Szkarpawa -. planned: library .-> Oceanolog
   Statystyk -. planned: library .-> Oceanolog
 ```
 
@@ -111,7 +111,7 @@ flowchart LR
 | [Statystyk](https://github.com/Daldek/Statystyk) | tool | research | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |
 | [Meteorolog](https://github.com/Daldek/Meteorolog) | tool | research | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | [Oceanolog](https://github.com/Daldek/Oceanolog) | tool | research | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
-| [NogatCore](https://github.com/Daldek/NogatCore) | tool | research | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
+| [Szkarpawa](https://github.com/Daldek/Szkarpawa) | tool | research | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
 
 ## Dependencies and exchanged data
 
@@ -126,7 +126,7 @@ flowchart LR
 | Obserwator | Oceanolog | optional | planned | cli, file | `oceanolog-result/1` |
 | Hydrolog | Obserwator | optional | active | library, file | `obserwator-pmaxtp`, `obserwator-series-csv` |
 | Hydrolog | Kartograf | data | active | file | `kartograf-files` |
-| Hydrolog | NogatCore | runtime | planned | library | `nogat-core` |
+| Hydrolog | Szkarpawa | runtime | planned | library | `szkarpawa` |
 | Hydrolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
 | Hydrolog | Meteorolog | runtime | planned | library | `meteorolog-python-api` |
 | Hydrograf | Kartograf | runtime | active | library | `kartograf-files`, `kartograf-meta/1` |
@@ -150,10 +150,10 @@ flowchart LR
 | Latarnik | Hydrograf | runtime | planned | rest | `hydrograf-command-list/1`, `hydrograf-result/1` |
 | Latarnik | Kartograf | runtime | planned | rest | `kartograf-command-list/1`, `kartograf-result/1` |
 | Latarnik | Archiwista | runtime | planned | rest | `archiwista-rest` |
-| Statystyk | NogatCore | runtime | planned | library | `nogat-core` |
-| Meteorolog | NogatCore | runtime | planned | library | `nogat-core` |
+| Statystyk | Szkarpawa | runtime | planned | library | `szkarpawa` |
+| Meteorolog | Szkarpawa | runtime | planned | library | `szkarpawa` |
 | Meteorolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
-| Oceanolog | NogatCore | runtime | planned | library | `nogat-core` |
+| Oceanolog | Szkarpawa | runtime | planned | library | `szkarpawa` |
 | Oceanolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
 
 ### Details
@@ -167,7 +167,7 @@ flowchart LR
 - **Obserwator → Oceanolog**: Planned for Obserwator's step O3 (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 - **Hydrolog → Obserwator**: uses `fetch_pmaxtp`; precip pmaxtp, and the PMAXTP source of the GUI's Hydrogram zlewni, take the PMAXTP depth of a point from fetch_pmaxtp (extra pmaxtp, Hydrolog ADR-0018; the only command that goes online); stats commands read series CSV exported by `obserwator series export --output FILE`, and `commands batch` runs the calls of Obserwator's analyses build over its series export files (ECO-059). „Wczytaj z Obserwatora” opening Obserwator's hand-off is planned.
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
-- **Hydrolog → NogatCore**: Planned for Hydrolog 0.13.0 (ECO-106, plan 2026-12-06-computation-tools step F2), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
+- **Hydrolog → Szkarpawa**: Planned for Hydrolog 0.13.0 (ECO-106, plan 2026-12-06-computation-tools step F2), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
 - **Hydrolog → Statystyk**: Planned for Hydrolog 0.14.0 (ECO-105, step H1); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
 - **Hydrolog → Meteorolog**: Planned for Hydrolog 0.14.x only (ECO-108, step H1); the moved meteo commands are deprecated aliases that dispatch to Meteorolog, and 0.15.0 removes them and this dependency.
 - **Hydrograf → Kartograf**: uses `DownloadManager`, `GugikProvider`, `MetadataCache`, `download_landcover`, `calculate_hsg`, `hsg_statistics`, `iter_store`, `list_segments`, `SheetParser`, `find_sheets_for_bbox`, `find_sheets_for_geometry`
@@ -188,10 +188,10 @@ flowchart LR
 - **Latarnik → Hydrograf**: Planned with Hydrograf's /api/v1 of 0.7.0 (ECO-095, plan 2026-11-24-latarnik step HG1, Hydrograf ADR-091); no package dependency. Passes /hydrograf/v1/… and its GUI's host whole, its nginx forwarding X-Forwarded-For; point-design-hydrograph takes watershed delineate and precipitation depth from it.
 - **Latarnik → Kartograf**: Planned for Latarnik 0.1 (ECO-095) over kartograf server, released in Kartograf v0.10.0 (ECO-093, Kartograf's plan 2026-11-24-kartograf-gui step K4, its ADR-063); no package dependency. Passes /kartograf/v1/… to its read-only /api/v1/…, plans and scripts only, and hosts its GUI's page; reads nogat-server/1 as for Obserwator.
 - **Latarnik → Archiwista**: Planned for Latarnik 0.1 (ECO-095); no package dependency. Passes Archiwista's own host whole, its sign-in, cookie and CSRF header included, once its trusted_proxies names Latarnik; never on Latarnik's shared host.
-- **Statystyk → NogatCore**: Planned for Statystyk 0.1.0 (ECO-106, step S1); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog.
-- **Meteorolog → NogatCore**: Planned for Meteorolog 0.1.0 (ECO-106, step M1); a git dependency pinned by tag (REL-5.1).
+- **Statystyk → Szkarpawa**: Planned for Statystyk 0.1.0 (ECO-106, step S1); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog.
+- **Meteorolog → Szkarpawa**: Planned for Meteorolog 0.1.0 (ECO-106, step M1); a git dependency pinned by tag (REL-5.1).
 - **Meteorolog → Statystyk**: Planned for Meteorolog 0.1.0 (ECO-105, step M1); dependencies go one way, so Meteorolog never depends on Hydrolog.
-- **Oceanolog → NogatCore**: Planned for Oceanolog 0.1.0 (ECO-106, step X1); a git dependency pinned by tag (REL-5.1).
+- **Oceanolog → Szkarpawa**: Planned for Oceanolog 0.1.0 (ECO-106, step X1); a git dependency pinned by tag (REL-5.1).
 - **Oceanolog → Statystyk**: Planned for Oceanolog 0.1.0 (ECO-105, step X1), after Statystyk's tag.
 
 ## What each project provides
@@ -301,11 +301,11 @@ flowchart LR
 |---|---|---|---|
 | `oceanolog-result/1` | document | Obserwator (planned) | Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step X1), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves. |
 
-### NogatCore
+### Szkarpawa
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `nogat-core` | library | Hydrolog (planned), Statystyk (planned), Meteorolog (planned), Oceanolog (planned) | Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package nogat-core (import nogat_core), MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1). |
+| `szkarpawa` | library | Hydrolog (planned), Statystyk (planned), Meteorolog (planned), Oceanolog (planned) | Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1). |
 
 ## External data sources
 

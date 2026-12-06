@@ -252,7 +252,7 @@ def test_route_problems_take_a_plugin_without_routes() -> None:
 
 
 def test_route_problems_take_a_library_without_routes() -> None:
-    # A tool with no CLI, MCP or REST interface of its own, as NogatCore (DEV §1).
+    # A tool with no CLI, MCP or REST interface of its own, as Szkarpawa (DEV §1).
     library = _project(
         "Delta",
         interfaces={"cli": None, "mcp": None, "rest": None, "python": "delta"},

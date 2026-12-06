@@ -3,7 +3,7 @@
 Hub of an ecosystem of tools for hydrology, meteorology and geodata in
 Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog and
-NogatCore.
+Szkarpawa.
 
 Nogat holds:
 

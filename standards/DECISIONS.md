@@ -115,7 +115,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-103](#eco-103-the-base-map-switcher-in-a-map-control-one-legend-frame-in-the-kit-kit-150) | The base-map switcher in a map control, one legend frame in the kit; kit 1.5.0 | accepted | 2026-12-05 |
 | [ECO-104](#eco-104-copernicus-marines-baltic-in-situ-data-as-a-source-line-cm-the-credit-of-24a-records-of-use) | Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use | accepted | 2026-12-06 |
 | [ECO-105](#eco-105-the-computation-tools-statystyk-meteorolog-and-oceanolog-beside-hydrolog-hydrogeolog-reserved) | The computation tools: Statystyk, Meteorolog and Oceanolog beside Hydrolog; Hydrogeolog reserved | accepted | 2026-12-06 |
-| [ECO-106](#eco-106-nogatcore-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | NogatCore, the framework of the computation tools: a run-time dependency in its own repository | accepted | 2026-12-06 |
+| [ECO-106](#eco-106-szkarpawa-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository | accepted | 2026-12-06 |
 | [ECO-107](#eco-107-a-computation-version-per-command-consumers-carry-results-by-it) | A computation version per command; consumers carry results by it | accepted | 2026-12-06 |
 | [ECO-108](#eco-108-hydrologs-moved-commands-as-deprecated-aliases-through-014x-a-bounded-exception-to-principle-12) | Hydrolog's moved commands as deprecated aliases through 0.14.x, a bounded exception to principle 12 | accepted | 2026-12-06 |
 
@@ -166,7 +166,7 @@ deployment and its GUI hub, is the tenth project.
 computation tools beside Hydrolog, are the eleventh to the thirteenth
 projects; the name Hydrogeolog is reserved without a project.
 
-**Amended by ECO-106 (2026-12-06):** NogatCore, the framework of the
+**Amended by ECO-106 (2026-12-06):** Szkarpawa, the framework of the
 computation tools, is the fourteenth project.
 
 **Decision.** The standard covers Kartograf, Hydrolog, IMGWTools, Hydrograf,
@@ -936,8 +936,8 @@ checked the same way; `drift` reports every copy (DEV-15.6).
 **Amended by ECO-075 (2026-11-15):** the summary of the catalog,
 `<tool>-command-list/1`, has its own schema `command-list-1`.
 
-**Amended by ECO-106 (2026-12-06):** a tool on NogatCore takes the schemas
-and the registry through NogatCore's copies (DEV-15.6).
+**Amended by ECO-106 (2026-12-06):** a tool on Szkarpawa takes the schemas
+and the registry through Szkarpawa's copies (DEV-15.6).
 
 **Why.** AGENT_INTERFACE.md defined the documents in prose only, without
 examples; seven projects could each claim AGI-1.2 and still emit different
@@ -1625,8 +1625,8 @@ when next produced, never edited by hand.
 
 ## ECO-066 One logging convention for every server, without root
 
-**Amended by ECO-106 (2026-12-06):** a tool on NogatCore's server takes
-`nogat_logging.py` through NogatCore (DEV-12.9).
+**Amended by ECO-106 (2026-12-06):** a tool on Szkarpawa's server takes
+`nogat_logging.py` through Szkarpawa (DEV-12.9).
 
 **Decision.** Every server of the ecosystem, Hydrograf, Hydrolog's GUI,
 Obserwator's GUI and REST server and Archiwista, logs the same way (DEV-12.4
@@ -2045,8 +2045,8 @@ independent of them). A hand-edited README (the gate would call it stale).
 
 ## ECO-078 Formulas are declared once, checked at their limits and verified
 
-**Amended by ECO-106 (2026-12-06):** a tool on NogatCore takes
-`nogat_formulas.py` and the schema of the cards through NogatCore
+**Amended by ECO-106 (2026-12-06):** a tool on Szkarpawa takes
+`nogat_formulas.py` and the schema of the cards through Szkarpawa
 (CMP-8.1).
 
 **Decision.** A project that computes (`computes: true`) declares each Tier A
@@ -3637,31 +3637,30 @@ plan, and no status `planned` in the registry).
 
 **Consequence.** DEV §1 lists the three tools under `tool`; the registry
 gains them at `status: research`, each routed to its `commands list`
-(HUB-2.9), with its planned edges: each to NogatCore (ECO-106), Meteorolog
+(HUB-2.9), with its planned edges: each to Szkarpawa (ECO-106), Meteorolog
 and Oceanolog to Statystyk, Hydrolog to Statystyk and, through `0.14.x`, to
 Meteorolog (ECO-108), and Obserwator to all three; `design/` gives each a
 mark and an accent. ECO-003 is amended. The tools come in the plan's steps
 S1, M1 and X1, Hydrolog's move in H1 and Obserwator's in O1 and O3; Retman
 and Latarnik route them in R1.
 
-## ECO-106 NogatCore, the framework of the computation tools: a run-time dependency in its own repository
+## ECO-106 Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository
 
 **Decision.** Hydrolog's tool framework (catalog, dispatch, envelope, error
 registry, lines, notices, formula specs and versions, the computation
 versions of ECO-107, CLI, REST with `nogat-server/1` and `nogat-job/1`,
-MCP) becomes a library in its own repository, published as `nogat-core`
-(import `nogat_core`), MIT, `NogatCore` in the registry: profile `tool`, a
-library with no CLI, MCP or REST interface of its own, so no command
-catalog and no routes (DEV §1, HUB-2.9), and `core` its `<project>`, as in
-`nogat-core`. The repository's name is the author's; NogatCore is
-proposed. Each computation tool declares its catalog and functions, and
-NogatCore generates the tool's interfaces; a tool keeps its own prefix in
+MCP) becomes a library in its own repository, Szkarpawa, published as
+`szkarpawa` (import `szkarpawa`), MIT, `Szkarpawa` in the registry: profile
+`tool`, a library with no CLI, MCP or REST interface of its own, so no
+command catalog and no routes (DEV §1, HUB-2.9), and `szkarpawa` its
+`<project>`. Each computation tool declares its catalog and functions, and
+Szkarpawa generates the tool's interfaces; a tool keeps its own prefix in
 every name it publishes (`statystyk-result/1`, the MCP tools `statystyk_…`,
 `/api/v1`), so AGI's names do not change. It is a run-time dependency, not
 a copy (DEV-15.6): a git dependency pinned by tag (REL-5.1), as HUB-7.2
 pins the members, until the author decides that the members publish to
 PyPI, where it goes first, depending on no member; a tool pins a compatible
-range and a release set one version (REL-6.6). NogatCore copies byte for
+range and a release set one version (REL-6.6). Szkarpawa copies byte for
 byte the Nogat files it uses (the agent, exchange, formula and log schemas,
 `error_registry.json`, `nogat_formulas.py` and `nogat_logging.py`), and a
 tool on it takes them through it, with no copy of its own; the kit, tokens,
@@ -3671,10 +3670,15 @@ Meteorolog and Oceanolog use it from their first version and Hydrolog from
 `operations`, `nogat_formulas` and every module Hydrograf and Hydraulik
 import importable under their names; Kartograf and Obserwator keep their
 own frameworks until plans of their own. It is not HUB §7's installer
-`nogat`, released last (REL-6.6), while NogatCore is released first.
+`nogat`, released last (REL-6.6), while Szkarpawa is released first.
 
 **Why.** The plan's questions 1 and 2, decided by Fable for the author on
-2026-12-06. The framework is about 25,000 lines of Hydrolog (`catalog`
+2026-12-06, and the name, the author's of the same day: the library is
+never a tool of its own (no CLI, MCP or REST, always a dependency of the
+computation tools), so it takes the name of a distributary of the Vistula
+delta, as Nogat does („Co do nazwy - czy nogat core ma w jakiejkolwiek
+konfiguracji byc niezaleznym tworem? Jezeli nie, to podoba mi sie nazwa
+Szkarpawa”). The framework is about 25,000 lines of Hydrolog (`catalog`
 16,761, `server` 4,243, `cli` 3,120, `mcp` 1,215): four tools copying it
 would mean four fixes per defect, and `drift` was made for files nobody
 edits, not for a framework every tool extends. REL-1.1 gives a repository
@@ -3682,29 +3686,27 @@ one version source and one `vX.Y.Z` tag line, and REL-6.6 releases `nogat`
 last while a producer every tool depends on is released first, so the
 framework cannot live in Nogat's repository. Two copies of one module in a
 process are two versions of its classes: a spec made by a tool's own
-`nogat_formulas.py` would not be NogatCore's. DEV §1's `tool` already makes
+`nogat_formulas.py` would not be Szkarpawa's. DEV §1's `tool` already makes
 the CLI, MCP and REST optional, so a library needs no profile of its own.
 
 **Rejected.** A copy of the framework in each tool, DEV-15.6's way (four
 fixes per defect). The framework as a package in Nogat's repository
 (REL-1.1, REL-6.6). PyPI now (the members are pinned by tag until the
 author decides; then only the pin changes). A tool keeping copies of the
-schemas, the error registry and the reference modules beside NogatCore's
+schemas, the error registry and the reference modules beside Szkarpawa's
 (two versions in one process). Kartograf and Obserwator moved in this plan
 (their own plans decide; the cost may not be worth it). A profile
-`library` (DEV §1's `tool` covers it). `nogatcore` as NogatCore's
-`<project>` (its distribution is `nogat-core`).
+`library` (DEV §1's `tool` covers it).
 
 **Consequence.** DEV-15.6 and DEV §1 read as above, HUB-2.9 exempts a
 library from routes and `validate` with it, and ERR-3, AGI-4.1, CMP-8.1 and
-DEV-12.9 say that a tool on NogatCore takes its copies through it; ECO-003,
+DEV-12.9 say that a tool on Szkarpawa takes its copies through it; ECO-003,
 ECO-050, ECO-052, ECO-066 and ECO-078 are amended. The registry gains
-NogatCore at `status: research` (`https://github.com/Daldek/NogatCore`,
-the name awaiting the author), providing the library `nogat-core`, with
-planned edges from Statystyk, Meteorolog, Oceanolog and Hydrolog;
-`standard`'s checks read its `<project>` from its import name, the CI
-templates' audit leaves out `nogat-core`, and `design/` gives it a mark and
-an accent. NogatCore `0.1.0` (step F1), copied from Hydrolog's `develop`
+Szkarpawa at `status: research` (`https://github.com/Daldek/Szkarpawa`, the
+repository not created yet), providing the library `szkarpawa`, with
+planned edges from Statystyk, Meteorolog, Oceanolog and Hydrolog; the CI
+templates' audit leaves out `szkarpawa`, and `design/` gives it a mark and
+an accent. Szkarpawa `0.1.0` (step F1), copied from Hydrolog's `develop`
 `2199720` with C1's field and C2's corpus helpers, merges and is tagged
 after this decision with the author's approval; Hydrolog moves onto it in
 `0.13.0` (F2).
@@ -3730,7 +3732,7 @@ bounded case: a dependency update (NumPy, SciPy, `gsw`) whose only
 differences are floating values within a relative 1e-12 re-records the
 corpus without a raise, in a commit that names the dependency and the
 largest difference, which the gate prints and nothing else decides; a
-larger difference, or one in any other field, is a raise. NogatCore's test
+larger difference, or one in any other field, is a raise. Szkarpawa's test
 helpers hold the check, so every tool on it has the same. A consumer
 carries a stored result across a producer's releases while the command's
 version holds: it fingerprints the result by `(program, command,
@@ -3765,7 +3767,7 @@ command of it).
 
 **Consequence.** CMP-2.9, AGI-2.2, AGI-2.4 and AGI-4.2 read as above, and
 the three schemas gain the optional field, with contract tests; every
-consumer accepts unknown fields (AGI-4.1), so none breaks. NogatCore `0.1.0`
+consumer accepts unknown fields (AGI-4.1), so none breaks. Szkarpawa `0.1.0`
 (F1) carries the field and the corpus helpers; Statystyk, Meteorolog and
 Oceanolog follow CMP-2.9 from `0.1.0` and Hydrolog for its 63 commands from
 `0.13.0` (F2); the other projects that compute adopt it in plans of their

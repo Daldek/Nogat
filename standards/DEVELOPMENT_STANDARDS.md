@@ -15,7 +15,7 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik, Statystyk, Meteorolog, Oceanolog, NogatCore (the framework of the computation tools, a library) |
+| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik, Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library) |
 | `app` | Deployed service (web UI, server) | Obserwator (web GUI), Hydrograf, Archiwista, Latarnik (access point and GUI hub) |
 | `hub` | Registry, standard and user package | Nogat |
 | `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |
@@ -24,7 +24,7 @@ A project may have several profiles; `ecosystem.yaml` is authoritative. A
 plugin has no package on PyPI, CLI, MCP, REST interface or command catalog,
 so no requirement about them applies to it, and uv runs its development
 tools only (ECO-094). A library, a tool with no CLI, MCP or REST interface
-of its own (NogatCore, ECO-106), has no command catalog or routes either, so
+of its own (Szkarpawa, ECO-106), has no command catalog or routes either, so
 no requirement about them applies to it.
 
 **DEV-1.1** Each project MUST declare its profiles in `ecosystem.yaml` and in
@@ -465,7 +465,7 @@ included (ECO-066).
 
 **DEV-12.9** A Python server does all of this with Nogat
 [standards/reference/nogat_logging.py](reference/nogat_logging.py), copied byte
-for byte (DEV-15.6; a tool on NogatCore takes it through NogatCore):
+for byte (DEV-15.6; a tool on Szkarpawa takes it through Szkarpawa):
 `ServerLog` for the files, the deletion, standard error
 and the application log, `AccessLog` for the ASGI middleware. Its README gives,
 with its path, the command that reads its logs:
@@ -576,7 +576,7 @@ schemas and reference module (DEV-12.9) are copied byte for byte and never
 edited in the project (a token
 copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
-(HUB-4.1). NogatCore, the framework of the computation tools, is no copy but
+(HUB-4.1). Szkarpawa, the framework of the computation tools, is no copy but
 a run-time dependency pinned by its tag (REL-5.1): it copies the schemas,
 `error_registry.json` and the reference modules it uses, and a tool on it
 takes them through it instead of copies of its own (ECO-106).

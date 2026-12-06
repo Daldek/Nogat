@@ -4,7 +4,7 @@ Standard 1.8 · in preparation on `develop`; the published version is 1.7, tagge
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
-NogatCore and Nogat. AI agents are their primary operators, so the tools
+Szkarpawa and Nogat. AI agents are their primary operators, so the tools
 must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat
@@ -46,11 +46,9 @@ must be easy to discover, judge and call correctly, and safe to develop.
   plugin), defined in DEV §1. A requirement or section that names a profile
   applies only to projects that have it.
 - Placeholders, defined here once:
-  - `<project>`: the project name in lower case as in `nogat-<project>`, or
-    for a package named so from its start the part after `nogat-`
-    (NogatCore's `nogat-core`): kartograf, obserwator, hydrolog, hydrograf,
-    hydraulik, retman, archiwista, goniec, latarnik, statystyk, meteorolog,
-    oceanolog, core;
+  - `<project>`: the project name in lower case as in `nogat-<project>`:
+    kartograf, obserwator, hydrolog, hydrograf, hydraulik, retman, archiwista,
+    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa;
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
     obserwator, hydrolog, retman, archiwista, hydraulik, statystyk,
@@ -114,13 +112,12 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     station and the sea, each a repository of its own and profile `tool`,
     their dependencies one way through Statystyk; the name Hydrogeolog is
     reserved for a groundwater tool built at its trigger (DEV §1, ECO-105).
-  - NogatCore (`nogat-core`, import `nogat_core`), the framework of the
-    computation tools, is a run-time dependency pinned by its tag, not a
-    copy: it copies the schemas, `error_registry.json` and the reference
-    modules it uses, and a tool on it takes them through it (DEV-15.6,
-    ERR-3, AGI-4.1, CMP-8.1, DEV-12.9); a library, a tool with no CLI, MCP
-    or REST interface of its own, has no command catalog or routes (DEV §1,
-    HUB-2.9), and NogatCore's `<project>` is `core` (ECO-106).
+  - Szkarpawa (`szkarpawa`), the framework of the computation tools, is a
+    run-time dependency pinned by its tag, not a copy: it copies the
+    schemas, `error_registry.json` and the reference modules it uses, and a
+    tool on it takes them through it (DEV-15.6, ERR-3, AGI-4.1, CMP-8.1,
+    DEV-12.9); a library, a tool with no CLI, MCP or REST interface of its
+    own, has no command catalog or routes (DEV §1, HUB-2.9, ECO-106).
   - Each command of a project that computes has `computation_version`, an
     integer from 1 raised whenever its result or error for the same input
     can change, published in `commands list`, `commands schema` and every

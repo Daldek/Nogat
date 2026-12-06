@@ -347,7 +347,7 @@ names the change the tests would not notice.
 byte into its package and the schema of generated cards
 [schemas/formula/card-1.schema.json](../schemas/formula/card-1.schema.json)
 into `schemas/nogat/`; `drift` names every copy that is behind or edited; a
-tool on NogatCore takes both through it (DEV-15.6). The
+tool on Szkarpawa takes both through it (DEV-15.6). The
 module provides `FormulaSpec`, `TierBSpec`, `validate`, `check_outputs`, the
 units table, the generators of CMP-6.5, the Hypothesis profiles and
 strategies, the trap checklist, the assertions with reasons, the frozen-oracle
