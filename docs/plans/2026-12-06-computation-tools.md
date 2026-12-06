@@ -74,11 +74,19 @@ Decided on 2026-12-06 and not part of this plan: the per-analysis carry and `--a
 | **Hydrolog** | hydrology: time of concentration, SCS-CN, unit hydrographs, design hydrograph, routing, networks, morphometry, soils, design precipitation, characteristic levels, low flows, baseflow, regime, volumes, signatures, hydrometrics | what remains |
 | **Meteorolog** | climatology of a station: precipitation and temperature indices, SPI, spells, hydrothermal coefficient, snow | `hydrolog.statistics.meteo_*`, `_climate`, the `meteo` commands |
 | **Oceanolog** | the sea: TEOS-10 (absolute salinity, density, potential temperature), stratification and halocline from profiles, vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum, surges, tide separation, marine heatwaves (Hobday) | new |
+| **Hydrogeolog** (reserved, not built in this plan) | groundwater: the Standardized Groundwater Index (SGI), recessions of heads and of springs (Maillet, Meinzer's variability), recharge by water-table fluctuation, barometric efficiency from hourly heads and air pressure, the response of heads to precipitation and evaporation (Pastas, MIT) | new, when its trigger (H-G below) is met |
 
 - Dependencies go one way: Hydrolog, Meteorolog and Oceanolog use Statystyk; Statystyk uses no domain.
 - Every tool is profile `tool` (DEV §1) with CLI, MCP, REST, Python and its own error codes from Nogat's registry, and follows the computation standard (CMP).
 - Hydrolog keeps its GUI. Its statistics views call Statystyk's library.
 - Hydrolog keeps every moved command as a deprecated alias that dispatches to Statystyk or Meteorolog for one minor (ECO-101's pattern), with a `deprecated` notice naming the new program and command.
+- **H-G. Hydrogeolog's trigger.** Obserwator holds groundwater data but no groundwater analysis (its registry: 73 hydro, 28 meteo, 0 groundwater). On 2026-12-06 its records are short:
+  - PIG-PIB's hourly heads: about 800 points from 2023-07;
+  - PIG-PIB's readings: one published month at a time, 1,255 points, kept from 2026-11;
+  - the loggers' temperature: from 2026-10-27;
+  - ČHMÚ's groundwater datasets: declared, not built on the author's instance.
+
+  Until then O1 gives groundwater series Statystyk's general analyses where the record allows them (seasonality, events below a threshold, duration curves; trends and frequencies only past their minimum years). Hydrogeolog is built when both hold: a record of decades (ČHMÚ's daily groundwater history built, or PIG-PIB's archive obtained), and at least the SGI and the recessions asked for. Its plan then follows this one's pattern (F, C, a registry entry).
 - Statystyk's names are neutral where Hydrolog's were not: `stats flood-frequency` becomes `statystyk frequency`. Open question 4.
 
 ### F. One tool framework, `nogat-core`
@@ -129,7 +137,7 @@ Decided on 2026-12-06 and not part of this plan: the per-analysis carry and `--a
 
 | Step | Project, release | Content | Depends on | Check |
 |---|---|---|---|---|
-| N1 | Nogat, standard 1.8 | ECO decisions (the family A, `nogat-core` F with DEV-15.6 amended, C4), CMP-2.9, DEV §20 line CM, registry entries of Statystyk, Meteorolog and Oceanolog (`status: research`) and of `nogat-core`, marks and accents | approval | Nogat's gate, `validate` |
+| N1 | Nogat, standard 1.8 | ECO decisions (the family A, `nogat-core` F with DEV-15.6 amended, C4), CMP-2.9, DEV §20 line CM, registry entries of Statystyk, Meteorolog and Oceanolog (`status: research`) and of Hydrogeolog (`status: planned`, question 10) and of `nogat-core`, marks and accents | approval | Nogat's gate, `validate` |
 | F1 | Nogat `nogat-core` 0.1 | the framework moved out of Hydrolog's `develop`, with its tests, C1's field and C2's corpus helpers; published to PyPI or installed from git (open question 2) | N1 | its gate; Hydrolog's suite green on it (F2) |
 | H0 | Hydrolog `0.12.0` | the release of today's `develop` (the feedback plan's H1) as planned, before any move | approval to release | its gate |
 | F2 | Hydrolog `0.13.0` | Hydrolog on `nogat-core`; C1 and C2 for its 63 commands | F1, H0 | its gate, the corpus |
@@ -177,6 +185,7 @@ O2 depends only on N1 and can run in parallel with F1 to H1. X1 can start once S
 7. **A full build anyway** (C3). *Recommended:* none by rule; `--full` when the operator wants it. *Alternative:* a full build with every program's minor.
 8. **CMEMS's first area.** *Recommended:* the Danish straits and the Polish coast (about 100 fixed platforms). *Alternative:* the whole Baltic (274).
 9. **Licence 2.6 on the public instance.** *Recommended:* the regulamin names the duty and the instance keeps its access log of CMEMS files (DEV-15.10 allows no addresses, so a count per file and day). *Alternative:* ask Copernicus Marine's user support what 2.6 requires of a redistributor before O2.
+10. **Hydrogeolog.** *Recommended:* reserved (A, H-G): the name in the registry as `planned`, groundwater series on Statystyk's general analyses in O1, the tool built at its trigger. *Alternative:* build it now beside Oceanolog, its first version limited to what about three years of hourly heads allow (seasonality, recessions, barometric efficiency, Pastas' response).
 
 ## Results
 
