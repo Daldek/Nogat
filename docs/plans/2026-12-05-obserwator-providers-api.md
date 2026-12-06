@@ -135,4 +135,6 @@ So a looser pattern, a new optional field, a new command and a new document are 
 
 ## Results
 
-None yet. On 2026-12-05 the facts were corrected after the answers: the provider's grammar is already published (`datasets providers`), and 20 datasets have `variable_notes`.
+On 2026-12-05 the facts were corrected after the answers: the provider's grammar is already published (`datasets providers`), and 20 datasets have `variable_notes`.
+
+- G0, first part (2026-12-06, Nogat `docs/goniec-g0`): the Goniec plan's S1 amended, the `latest-<provider>-<kind>` collections reading `current read`. The registry's contracts `obserwator-variables/1` and `obserwator-current/1` and the route of `current read` follow once O1 is released, as the step says.
