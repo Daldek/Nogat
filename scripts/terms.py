@@ -78,6 +78,7 @@ BLOCKS: dict[str, str] = {
     "camels-pl": "CAMELS-PL data (catchments, attributes, series)",
     "e-obs": "E-OBS catchment means of CAMELS-PL, where a deployment serves them",
     "pig": "PIG-PIB groundwater monitoring (points, readings, hourly measurements)",
+    "cmems": "Copernicus Marine Service's in situ observations of the Baltic Sea",
     "gugik": "GUGiK data (geoportal.gov.pl)",
     "cuzk": "ČÚZK data",
     "copernicus": "Copernicus data (CORINE and other CLMS layers)",

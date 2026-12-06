@@ -10,7 +10,7 @@ Background and decisions: [the plan](../docs/plans/2026-11-01-visual-identity.md
 | File | Content |
 | --- | --- |
 | [tokens.css](tokens.css) | CSS custom properties, light and dark theme |
-| [marks/](marks/) | One 32x32 SVG mark per project: [nogat](marks/nogat.svg), [archiwista](marks/archiwista.svg), [hydrograf](marks/hydrograf.svg), [kartograf](marks/kartograf.svg), [obserwator](marks/obserwator.svg), [hydrolog](marks/hydrolog.svg), [hydraulik](marks/hydraulik.svg), [retman](marks/retman.svg), [goniec](marks/goniec.svg), [latarnik](marks/latarnik.svg) |
+| [marks/](marks/) | One 32x32 SVG mark per project: [nogat](marks/nogat.svg), [archiwista](marks/archiwista.svg), [hydrograf](marks/hydrograf.svg), [kartograf](marks/kartograf.svg), [obserwator](marks/obserwator.svg), [hydrolog](marks/hydrolog.svg), [hydraulik](marks/hydraulik.svg), [retman](marks/retman.svg), [goniec](marks/goniec.svg), [latarnik](marks/latarnik.svg), [statystyk](marks/statystyk.svg), [meteorolog](marks/meteorolog.svg), [oceanolog](marks/oceanolog.svg), [szkarpawa](marks/szkarpawa.svg) |
 | [specimen.html](specimen.html) | Preview of tokens, components and marks in both themes; serve `design/` over HTTP (`python -m http.server`) to see the kit's app menu, sources strip, base-map switcher, map controls and charts, since modules do not load from `file://` |
 | [specimen-admin.html](specimen-admin.html) | The kit's admin panel on a fake API in the page ([specimen-admin.js](specimen-admin.js), key `nogat`); served over HTTP like the specimen |
 | [kit/](kit/) | The GUI kit every GUI copies (DEV-15.4 to DEV-15.7, DEV-15.13, DEV-15.15, DEV-15.16, DEV-15.19, DEV-20.5): the app menu `nogat-app-menu.js` and `.css`, the sources strip `nogat-sources.js` and `.css`, the hand-off `nogat-handoff.js`, the base maps and their map control `nogat-basemaps.json`, `.js` and `.css`, the map legend `nogat-map-legend.js` and `.css`, the charts `nogat-chart.js` and `.css`, the terms `nogat-terms.md`, `.html` and `.css`, the operator's draft terms `nogat-terms-operator.md`, the admin panel `nogat-admin.js` and `.css`, the manifest `nogat-kit.json` |
@@ -282,6 +282,10 @@ Im wyższy CN, tym większa część opadu odpływa. Przy CN = 80 z opadu
   - Retman: boat with pennant
   - Goniec: envelope in flight
   - Latarnik: lighthouse with its beams
+  - Statystyk: histogram
+  - Meteorolog: cloud with rain
+  - Oceanolog: buoy with its topmark
+  - Szkarpawa: braces of code, the framework under the tools
 - Use as favicon (`<link rel="icon" type="image/svg+xml" href="...">`) and in the header at 24 px.
 - Never recolour, stretch or add effects. Minimum size 16 px.
 
@@ -299,6 +303,10 @@ Im wyższy CN, tym większa część opadu odpływa. Przy CN = 80 z opadu
 | Retman | `--tool-retman` | `#a4472f` | `#f0907a` | [retman.svg](marks/retman.svg) |
 | Goniec | `--tool-goniec` | `#8e3b78` | `#e58fcf` | [goniec.svg](marks/goniec.svg) |
 | Latarnik | `--tool-latarnik` | `#76680a` | `#e8cf55` | [latarnik.svg](marks/latarnik.svg) |
+| Statystyk | `--tool-statystyk` | `#773b91` | `#d29aef` | [statystyk.svg](marks/statystyk.svg) |
+| Meteorolog | `--tool-meteorolog` | `#57760f` | `#b1d45e` | [meteorolog.svg](marks/meteorolog.svg) |
+| Oceanolog | `--tool-oceanolog` | `#1b744f` | `#56d29e` | [oceanolog.svg](marks/oceanolog.svg) |
+| Szkarpawa | `--tool-szkarpawa` | `#4c5b6b` | `#a8b7c7` | [szkarpawa.svg](marks/szkarpawa.svg) |
 
 The tool accent appears only in the mark, the tool name and an optional 2-3 px header rule.
 The shared `--accent` stays the interactive colour everywhere.
@@ -370,7 +378,7 @@ The strip is 12 px in `--text-3`: of the full lines it shows S, P, PS and PP, re
 C is shown as CK „Źródło: ČHMÚ, CC BY 4.0” with „ČHMÚ” and „CC BY 4.0” linked; every W, recognised by its text around `<period>` and `<date>`, as one WK „Źródło: PIG-PIB, CC BY 4.0” with „PIG-PIB” (https://www.pgi.gov.pl/psh) and „CC BY 4.0” linked; every G, recognised by its text around `<products>`, `<period>` and `<date>`, as one GK „Źródło: GUGiK (`<products>`)” naming the products of all of them, each once; SG as SK „Źródło: ISRIC SoilGrids, CC BY 4.0” and every Z as one ZK „Źródło: ČÚZK, CC BY 4.0”, „CC BY 4.0” linked in both.
 Any other line (M, CP, WP, another provider's) is shown only in the dialog unless the GUI declares it in `screen-lines`, so a GUI passes its arrays unchanged, never a short form; with both arrays empty the element is not drawn.
 A declared line is `{text, short, links}`: `text` a full line, byte for byte as `attribution` carries it; `short`, optional, the text the strip shows in its place, only the short form the table of DEV §20 gives a line (L as LK) or, for a provider the tables of DEV §20 do not hold, as its deployment gives it; `links`, optional, pairs of a word of the shown text and its http or https address, resolved like `terms`, each word linked at its next occurrence and a word not found or another address left plain; without `links` the shown text's addresses are linked, as in S.
-The strip shows a declared line only while `attribution` carries its `text`, after its own lines, in the order declared and each once; a line the element shows itself is not repeated, and the dialog keeps the full line. Without `screen-lines` the strip is unchanged. CAMELS-PL's L, in full in `attribution` and the dialog, reaches the strip as LK „Źródło: CAMELS-PL `<version>`, CC BY 4.0” with „CAMELS-PL `<version>`” linked to the release's DOI and „CC BY 4.0” to the licence (DEV-20.12, ECO-100), for 2.1.0 `{"text": "<L of 2.1.0>", "short": "Źródło: CAMELS-PL 2.1.0, CC BY 4.0", "links": [["CAMELS-PL 2.1.0", "https://doi.org/10.5281/zenodo.23275336"], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]]}`. The line of an operator's own network, which the deployment declares (DEV-20.4), comes so:
+The strip shows a declared line only while `attribution` carries its `text`, after its own lines, in the order declared and each once; a line the element shows itself is not repeated, and the dialog keeps the full line. Without `screen-lines` the strip is unchanged. CAMELS-PL's L, in full in `attribution` and the dialog, reaches the strip as LK „Źródło: CAMELS-PL `<version>`, CC BY 4.0” with „CAMELS-PL `<version>`” linked to the release's DOI and „CC BY 4.0” to the licence (DEV-20.12, ECO-100), for 2.1.0 `{"text": "<L of 2.1.0>", "short": "Źródło: CAMELS-PL 2.1.0, CC BY 4.0", "links": [["CAMELS-PL 2.1.0", "https://doi.org/10.5281/zenodo.23275336"], ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]]}`. Copernicus Marine's CM reaches it in full, its DOI linked as an address, `{"text": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00032"}` (DEV-20.14, ECO-104). The line of an operator's own network, which the deployment declares (DEV-20.4), comes so:
 
 ```html
 <nogat-sources attribution='["…", "Źródło danych: Wodociągi Przykładowe Sp. z o.o., https://pomiary.example.pl"]' screen-lines='[{"text": "Źródło danych: Wodociągi Przykładowe Sp. z o.o., https://pomiary.example.pl", "short": "Źródło: Wodociągi Przykładowe", "links": [["Wodociągi Przykładowe", "https://pomiary.example.pl"]]}]'></nogat-sources>
@@ -741,6 +749,7 @@ A move to a host that keeps the data in the EEA changes `processor` and sets `pr
 | `camels-pl` | CAMELS-PL data: catchments, attributes and series of its Zenodo record (DEV-20.12) | Obserwator with CAMELS-PL, beside `imgw` |
 | `e-obs` | CAMELS-PL's catchment means derived from E-OBS, only where the deployment serves them (DEV-20.12) | none by default |
 | `pig` | PIG-PIB data: the points, readings and hourly measurements of its Monitoring Wód Podziemnych (DEV-20.13) | Obserwator with PIG-PIB |
+| `cmems` | Copernicus Marine Service data: the in situ observations of the Baltic Sea, with the duty of records of its licence's 2.6 (DEV-20.14) | Obserwator with CMEMS |
 | `gugik` | GUGiK data; the base maps `gugik-osm` and `gugik-ortho` of the kit's catalogue | Hydrograf, Obserwator; a GUI that allows either base map |
 | `cuzk` | ČÚZK data | Obserwator |
 | `copernicus` | Copernicus data | none |

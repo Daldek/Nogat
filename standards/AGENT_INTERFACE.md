@@ -90,7 +90,8 @@ copy of its parser.
 `summary`, `description` and `rules` together are the MCP tool description
 (AGI-5.3) and fit its budget (DOC-1.7). A command MAY declare `rest`, its
 route on the tool's server (AGI-6.1, AGI-6.8), and `long`, true when a run
-can outlast a request (AGI-6.10).
+can outlast a request (AGI-6.10); a command of a project that computes
+declares `computation_version` (CMP-2.9).
 *Why:* when-not and examples most improve agent tool choice
 (https://www.anthropic.com/engineering/writing-tools-for-agents,
 https://arxiv.org/abs/2602.14878); `effects` feeds the MCP annotations
@@ -119,8 +120,8 @@ already checks instead of a copy of them in each GUI (ECO-093).
 **AGI-2.4** The catalog is serialised in two documents (schemas in
 AGI-4.1): the summary `<tool>-command-list/1`, one entry per command with
 at least `name`, `operation_id`, `summary` and `read_only`, and MAY carry
-`effects`, `check` and `rest` (the route as the server that answers the list
-serves it, AGI-6.8), returned by
+`effects`, `check`, `rest` (the route as the server that answers the list
+serves it, AGI-6.8) and `computation_version` (CMP-2.9), returned by
 `<tool> commands list --json` and the MCP tool `<tool>_commands_list`; and
 the full catalog `<tool>-commands/1`, returned by `<tool> commands schema
 [--command "<group> <verb>"] --json` and the MCP tool
@@ -206,9 +207,10 @@ an identifier is additive under the conditions of ECO-085. The schemas of the
 result envelope, the error
 document and the catalog are Nogat's `schemas/agent/` (`result-1`,
 `error-1`, `command-list-1`, `commands-1`); each project copies them with
-`error_registry.json` (ERR-3), and its contract tests validate its documents
-against them. Domain schemas are published in the package
-(`src/<package>/schemas/`) and listed in the catalog.
+`error_registry.json` (ERR-3), a tool on Szkarpawa through it (DEV-15.6),
+and its contract tests validate its documents against them. Domain schemas
+are published in the package (`src/<package>/schemas/`) and listed in the
+catalog.
 *Why:* one schema per shared document; prose alone let projects drift while
 each claimed AGI-1.2 (ECO-050); a number no release carried binds no
 consumer (ECO-056).
@@ -227,6 +229,7 @@ consumer (ECO-056).
 | `items` | list | per-unit outcome for batch operations: `{id, status, code?, reason?, message?}`; `status` is `ok` or `failed`, a failed unit has `code`; `partial` has both kinds, `failed` has no `ok` unit |
 | `notices` | list | `{level, code, message}`; `level` is `info` or `warning` |
 | `page` | object | `{total?, next_cursor?, truncated}` for collections; `truncated` is true when more results exist, and `next_cursor` then fetches them |
+| `computation_version` | integer | the command's computation version (CMP-2.9), where the tool computes |
 
 *Why:* explicit `status` and per-item status let agents retry only the failed
 units.

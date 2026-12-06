@@ -54,13 +54,23 @@ def guide_url(project: dict[str, Any]) -> str:
     return _raw(project, "AGENTS.md" if has_agents_md else "README.md")
 
 
+def needs_routes(project: dict[str, Any]) -> bool:
+    """Whether HUB-2.9 asks a project for routes.
+
+    The hub, a plugin and a library, a tool with no CLI, MCP or REST interface
+    of its own (DEV §1), have nothing a route could start.
+    """
+    if {"hub", "plugin"} & set(project["profiles"]):
+        return False
+    return any(project["interfaces"][key] for key in ("cli", "mcp", "rest"))
+
+
 def route_problems(registry: dict[str, Any]) -> list[str]:
     """Check the routes against the interfaces of their projects (HUB-2.9).
 
-    Every project but the hub and a plugin needs a route, so that the table
-    reaches its guide; a plugin has no CLI or REST interface to route to (DEV
-    §1); a route starts with the project's CLI or is an HTTP request to a
-    project with a REST interface; a task is routed once; the repositories
+    Every project that `needs_routes` has a route, so that the table reaches
+    its guide; a route starts with the project's CLI or is an HTTP request to
+    a project with a REST interface; a task is routed once; the repositories
     are on GitHub, where the guides are linked.
     """
     projects = registry["projects"]
@@ -72,8 +82,7 @@ def route_problems(registry: dict[str, Any]) -> list[str]:
     for project in projects:
         name = project["name"]
         routes = project.get("routes", [])
-        unrouted = {"hub", "plugin"} & set(project["profiles"])
-        if not unrouted and not routes:
+        if needs_routes(project) and not routes:
             problems.append(f"{name}: no routes, so the routing table skips it")
         if _github_path(project["repo"]) is None:
             problems.append(f"{name}: repo is not a github.com/<owner>/<name> URL")

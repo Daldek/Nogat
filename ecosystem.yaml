@@ -47,6 +47,11 @@ data_sources:
     country: PL
     url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer
     licence: CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse
+  - id: cmems
+    name: Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)
+    country: EU
+    url: https://doi.org/10.48670/moi-00032
+    licence: Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required
   - id: osm
     name: OpenStreetMap
     country: global
@@ -176,7 +181,7 @@ projects:
         command: obserwator current hydro
       - task: Get PMAXTP design precipitation of a point in Poland
         command: obserwator pmaxtp fetch
-    data_sources: [imgw, chmu, camels-pl, pig]
+    data_sources: [imgw, chmu, camels-pl, pig, cmems]
     provides:
       - id: obserwator-store/1
         kind: store
@@ -260,6 +265,24 @@ projects:
         via: [cli, file]
         exchange: [hydrolog-result/1, hydrolog-series/1]
         note: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
+      - project: Statystyk
+        kind: optional
+        status: planned
+        via: [cli, file]
+        exchange: [statystyk-result/1]
+        note: Planned for Obserwator's step O1 of plan 2026-12-06-computation-tools (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
+      - project: Meteorolog
+        kind: optional
+        status: planned
+        via: [cli, file]
+        exchange: [meteorolog-result/1]
+        note: Planned for Obserwator's step O1 (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
+      - project: Oceanolog
+        kind: optional
+        status: planned
+        via: [cli, file]
+        exchange: [oceanolog-result/1]
+        note: Planned for Obserwator's step O3 (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 
   - name: Hydrolog
     summary: Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI.
@@ -350,6 +373,24 @@ projects:
         via: [file]
         exchange: [kartograf-files]
         note: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Hydrolog 0.13.0 (ECO-106, plan 2026-12-06-computation-tools step F2), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
+      - project: Statystyk
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [statystyk-python-api]
+        note: Planned for Hydrolog 0.14.0 (ECO-105, step H1); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
+      - project: Meteorolog
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [meteorolog-python-api]
+        note: Planned for Hydrolog 0.14.x only (ECO-108, step H1); the moved meteo commands are deprecated aliases that dispatch to Meteorolog, and 0.15.0 removes them and this dependency.
 
   - name: Hydrograf
     summary: Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs.
@@ -625,3 +666,124 @@ projects:
         via: [rest]
         exchange: [archiwista-rest]
         note: Planned for Latarnik 0.1 (ECO-095); no package dependency. Passes Archiwista's own host whole, its sign-in, cookie and CSRF header included, once its trusted_proxies names Latarnik; never on Latarnik's shared host.
+
+  - name: Statystyk
+    summary: "General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST."
+    profiles: [tool]
+    status: research
+    computes: true
+    repo: https://github.com/Daldek/Statystyk
+    visibility: public
+    distribution: {pypi: null, import_name: statystyk}
+    interfaces:
+      cli: statystyk
+      mcp: statystyk mcp
+      rest: statystyk server (/api/v1)
+      python: statystyk
+    routes:
+      - task: "Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations"
+        command: statystyk commands list
+    data_sources: []
+    provides:
+      - id: statystyk-result/1
+        kind: document
+        summary: Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step S1), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias.
+      - id: statystyk-python-api
+        kind: library
+        summary: Planned for 0.1.0 (ECO-105, step S1), the general statistics cut from Hydrolog 0.12.0's statistics package with their git history — extreme-value fits and their intervals, trends, homogeneity, stationarity, harmonics, seasonality, events over a threshold, duration curves, daily and monthly aggregates.
+    depends_on:
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Statystyk 0.1.0 (ECO-106, step S1); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog.
+
+  - name: Meteorolog
+    summary: "Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST."
+    profiles: [tool]
+    status: research
+    computes: true
+    repo: https://github.com/Daldek/Meteorolog
+    visibility: public
+    distribution: {pypi: null, import_name: meteorolog}
+    interfaces:
+      cli: meteorolog
+      mcp: meteorolog mcp
+      rest: meteorolog server (/api/v1)
+      python: meteorolog
+    routes:
+      - task: "Find a climate index of a station: precipitation, temperature, SPI, spells, snow"
+        command: meteorolog commands list
+    data_sources: []
+    provides:
+      - id: meteorolog-result/1
+        kind: document
+        summary: Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step M1), the result envelope of every command with the command's computation_version (CMP-2.9).
+      - id: meteorolog-python-api
+        kind: library
+        summary: Planned for 0.1.0 (ECO-105, step M1), the climatology of a station cut from Hydrolog's statistics package (precipitation and temperature indices, SPI, spells, the hydrothermal coefficient, snow); design precipitation stays in Hydrolog.
+    depends_on:
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Meteorolog 0.1.0 (ECO-106, step M1); a git dependency pinned by tag (REL-5.1).
+      - project: Statystyk
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [statystyk-python-api]
+        note: Planned for Meteorolog 0.1.0 (ECO-105, step M1); dependencies go one way, so Meteorolog never depends on Hydrolog.
+
+  - name: Oceanolog
+    summary: "The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST."
+    profiles: [tool]
+    status: research
+    computes: true
+    repo: https://github.com/Daldek/Oceanolog
+    visibility: public
+    distribution: {pypi: null, import_name: oceanolog}
+    interfaces:
+      cli: oceanolog
+      mcp: oceanolog mcp
+      rest: oceanolog server (/api/v1)
+      python: oceanolog
+    routes:
+      - task: "Find a sea analysis: TEOS-10, stratification, currents, Baltic inflows, sea level, tides"
+        command: oceanolog commands list
+    data_sources: []
+    provides:
+      - id: oceanolog-result/1
+        kind: document
+        summary: Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step X1), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves.
+    depends_on:
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Oceanolog 0.1.0 (ECO-106, step X1); a git dependency pinned by tag (REL-5.1).
+      - project: Statystyk
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [statystyk-python-api]
+        note: Planned for Oceanolog 0.1.0 (ECO-105, step X1), after Statystyk's tag.
+
+  - name: Szkarpawa
+    summary: "Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP."
+    profiles: [tool]
+    status: research
+    repo: https://github.com/Daldek/Szkarpawa
+    python_manifests: [pyproject.toml]
+    visibility: public
+    distribution: {pypi: null, import_name: szkarpawa}
+    interfaces: {cli: null, mcp: null, rest: null, python: szkarpawa}
+    data_sources: []
+    provides:
+      - id: szkarpawa
+        kind: library
+        summary: Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1).
+    depends_on: []

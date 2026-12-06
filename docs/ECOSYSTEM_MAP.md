@@ -24,6 +24,10 @@ flowchart LR
   Archiwista["Archiwista<br/>active"]
   Goniec["Goniec<br/>research"]
   Latarnik["Latarnik<br/>research"]
+  Statystyk["Statystyk<br/>research"]
+  Meteorolog["Meteorolog<br/>research"]
+  Oceanolog["Oceanolog<br/>research"]
+  Szkarpawa["Szkarpawa<br/>research"]
   subgraph external[External data sources]
     src_gugik(["gugik"])
     src_cuzk(["cuzk"])
@@ -33,6 +37,7 @@ flowchart LR
     src_chmu(["chmu"])
     src_camels_pl(["camels-pl"])
     src_pig(["pig"])
+    src_cmems(["cmems"])
     src_osm(["osm"])
   end
   src_gugik --> Kartograf
@@ -44,6 +49,7 @@ flowchart LR
   src_chmu --> Obserwator
   src_camels_pl --> Obserwator
   src_pig --> Obserwator
+  src_cmems --> Obserwator
   src_gugik --> Hydrograf
   src_osm --> Hydrograf
   src_gugik --> Archiwista
@@ -52,8 +58,14 @@ flowchart LR
   Kartograf -- library/store --> Obserwator
   Archiwista -. planned: store .-> Obserwator
   Hydrolog -- cli/file --> Obserwator
+  Statystyk -. planned: cli/file .-> Obserwator
+  Meteorolog -. planned: cli/file .-> Obserwator
+  Oceanolog -. planned: cli/file .-> Obserwator
   Obserwator -- library/file --> Hydrolog
   Kartograf -. file, no package .-> Hydrolog
+  Szkarpawa -. planned: library .-> Hydrolog
+  Statystyk -. planned: library .-> Hydrolog
+  Meteorolog -. planned: library .-> Hydrolog
   Kartograf -- library --> Hydrograf
   Hydrolog -- library/file --> Hydrograf
   Obserwator -- library --> Hydrograf
@@ -75,6 +87,11 @@ flowchart LR
   Hydrograf -. planned: rest .-> Latarnik
   Kartograf -. planned: rest .-> Latarnik
   Archiwista -. planned: rest .-> Latarnik
+  Szkarpawa -. planned: library .-> Statystyk
+  Szkarpawa -. planned: library .-> Meteorolog
+  Statystyk -. planned: library .-> Meteorolog
+  Szkarpawa -. planned: library .-> Oceanolog
+  Statystyk -. planned: library .-> Oceanolog
 ```
 
 ## Projects
@@ -91,6 +108,10 @@ flowchart LR
 | [Archiwista](https://github.com/Daldek/Archiwista) | app | active | Web browser and manager of Kartograf and Obserwator stores. |
 | [Goniec](https://github.com/Daldek/Goniec) | plugin | research | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
 | [Latarnik](https://github.com/Daldek/Latarnik) | app | research | Optional access point and GUI hub of a deployment; routes, limits and caches the tools' servers. |
+| [Statystyk](https://github.com/Daldek/Statystyk) | tool | research | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |
+| [Meteorolog](https://github.com/Daldek/Meteorolog) | tool | research | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
+| [Oceanolog](https://github.com/Daldek/Oceanolog) | tool | research | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
+| [Szkarpawa](https://github.com/Daldek/Szkarpawa) | tool | research | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
 
 ## Dependencies and exchanged data
 
@@ -100,8 +121,14 @@ flowchart LR
 | Obserwator | Kartograf | optional | active | library, store | `kartograf-camels-pl`, `kartograf-store/1`, `kartograf-meta/1` |
 | Obserwator | Archiwista | data | planned | store | `archiwista-raw-root` |
 | Obserwator | Hydrolog | optional | active | cli, file | `hydrolog-result/1`, `hydrolog-series/1` |
+| Obserwator | Statystyk | optional | planned | cli, file | `statystyk-result/1` |
+| Obserwator | Meteorolog | optional | planned | cli, file | `meteorolog-result/1` |
+| Obserwator | Oceanolog | optional | planned | cli, file | `oceanolog-result/1` |
 | Hydrolog | Obserwator | optional | active | library, file | `obserwator-pmaxtp`, `obserwator-series-csv` |
 | Hydrolog | Kartograf | data | active | file | `kartograf-files` |
+| Hydrolog | Szkarpawa | runtime | planned | library | `szkarpawa` |
+| Hydrolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
+| Hydrolog | Meteorolog | runtime | planned | library | `meteorolog-python-api` |
 | Hydrograf | Kartograf | runtime | active | library | `kartograf-files`, `kartograf-meta/1` |
 | Hydrograf | Hydrolog | runtime | active | library, file | `watershed-parameters`, `hydrolog-python-api`, `hydrolog-network/1` |
 | Hydrograf | Obserwator | runtime | active | library | `obserwator-pmaxtp` |
@@ -123,6 +150,11 @@ flowchart LR
 | Latarnik | Hydrograf | runtime | planned | rest | `hydrograf-command-list/1`, `hydrograf-result/1` |
 | Latarnik | Kartograf | runtime | planned | rest | `kartograf-command-list/1`, `kartograf-result/1` |
 | Latarnik | Archiwista | runtime | planned | rest | `archiwista-rest` |
+| Statystyk | Szkarpawa | runtime | planned | library | `szkarpawa` |
+| Meteorolog | Szkarpawa | runtime | planned | library | `szkarpawa` |
+| Meteorolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
+| Oceanolog | Szkarpawa | runtime | planned | library | `szkarpawa` |
+| Oceanolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
 
 ### Details
 
@@ -130,8 +162,14 @@ flowchart LR
 - **Obserwator → Kartograf**: Since v3.4.0 (ECO-086, plan 2026-11-22-camels-pl step 3, Obserwator ADR-037), an optional dependency (extra catchments); catchments build reads the catchments and gauges of CAMELS-PL from Kartograf's store and builds each gauge's catchment, its area and the gauges upstream of it in the data root.
 - **Obserwator → Archiwista**: No import (ECO-059); series build, the catalog build and analyses build read the raw root without writing it and write only the data root, once at the start and at each yearly refresh.
 - **Obserwator → Hydrolog**: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
+- **Obserwator → Statystyk**: Planned for Obserwator's step O1 of plan 2026-12-06-computation-tools (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
+- **Obserwator → Meteorolog**: Planned for Obserwator's step O1 (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
+- **Obserwator → Oceanolog**: Planned for Obserwator's step O3 (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 - **Hydrolog → Obserwator**: uses `fetch_pmaxtp`; precip pmaxtp, and the PMAXTP source of the GUI's Hydrogram zlewni, take the PMAXTP depth of a point from fetch_pmaxtp (extra pmaxtp, Hydrolog ADR-0018; the only command that goes online); stats commands read series CSV exported by `obserwator series export --output FILE`, and `commands batch` runs the calls of Obserwator's analyses build over its series export files (ECO-059). „Wczytaj z Obserwatora” opening Obserwator's hand-off is planned.
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
+- **Hydrolog → Szkarpawa**: Planned for Hydrolog 0.13.0 (ECO-106, plan 2026-12-06-computation-tools step F2), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
+- **Hydrolog → Statystyk**: Planned for Hydrolog 0.14.0 (ECO-105, step H1); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
+- **Hydrolog → Meteorolog**: Planned for Hydrolog 0.14.x only (ECO-108, step H1); the moved meteo commands are deprecated aliases that dispatch to Meteorolog, and 0.15.0 removes them and this dependency.
 - **Hydrograf → Kartograf**: uses `DownloadManager`, `GugikProvider`, `MetadataCache`, `download_landcover`, `calculate_hsg`, `hsg_statistics`, `iter_store`, `list_segments`, `SheetParser`, `find_sheets_for_bbox`, `find_sheets_for_geometry`
 - **Hydrograf → Hydrolog**: uses `WatershedParameters`, `SCSCN`, `HydrographGenerator`, `NashIUH`, `SCSUnitHydrograph`, `BetaHyetograph`, `BlockHyetograph`, `EulerIIHyetograph`, `calculate_weighted_cn`, `thiessen_polygons`, `inverse_distance_weighting`; watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's GUI as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
 - **Hydrograf → Obserwator**: uses `fetch_pmaxtp`
@@ -150,6 +188,11 @@ flowchart LR
 - **Latarnik → Hydrograf**: Planned with Hydrograf's /api/v1 of 0.7.0 (ECO-095, plan 2026-11-24-latarnik step HG1, Hydrograf ADR-091); no package dependency. Passes /hydrograf/v1/… and its GUI's host whole, its nginx forwarding X-Forwarded-For; point-design-hydrograph takes watershed delineate and precipitation depth from it.
 - **Latarnik → Kartograf**: Planned for Latarnik 0.1 (ECO-095) over kartograf server, released in Kartograf v0.10.0 (ECO-093, Kartograf's plan 2026-11-24-kartograf-gui step K4, its ADR-063); no package dependency. Passes /kartograf/v1/… to its read-only /api/v1/…, plans and scripts only, and hosts its GUI's page; reads nogat-server/1 as for Obserwator.
 - **Latarnik → Archiwista**: Planned for Latarnik 0.1 (ECO-095); no package dependency. Passes Archiwista's own host whole, its sign-in, cookie and CSRF header included, once its trusted_proxies names Latarnik; never on Latarnik's shared host.
+- **Statystyk → Szkarpawa**: Planned for Statystyk 0.1.0 (ECO-106, step S1); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog.
+- **Meteorolog → Szkarpawa**: Planned for Meteorolog 0.1.0 (ECO-106, step M1); a git dependency pinned by tag (REL-5.1).
+- **Meteorolog → Statystyk**: Planned for Meteorolog 0.1.0 (ECO-105, step M1); dependencies go one way, so Meteorolog never depends on Hydrolog.
+- **Oceanolog → Szkarpawa**: Planned for Oceanolog 0.1.0 (ECO-106, step X1); a git dependency pinned by tag (REL-5.1).
+- **Oceanolog → Statystyk**: Planned for Oceanolog 0.1.0 (ECO-105, step X1), after Statystyk's tag.
 
 ## What each project provides
 
@@ -238,6 +281,32 @@ flowchart LR
 | `archiwista-project/1` | manifest | Hydrograf | archiwista-project.json in a project directory; the area, the stores and groups of pins (producer, store version, SHA-256, content_sha256) with their origin, a producer's call or a local selection (ECO-054). Since Archiwista 0.5.1 a project's folders are areas/, exports/ and the default data/ with .versions/ and snapshot.json, marked by the member layout set to "en"; a project without layout keeps the names of 0.5.0 (obszary/, eksport/, dane/, .wersje/, migawka.json), which 0.5.1 still reads and archiwista project-migrate moves. The schema stays 1 (ECO-101); Archiwista 0.5.0 or older and Hydrograf 0.8.0 or older cannot read a project in the new names. |
 | `archiwista-raw-root` | dataset | Obserwator (planned) | Planned (ECO-059) raw root of IMGW-PIB and ČHMÚ data, and PIG-PIB's from Obserwator v3.3.0 (ECO-092), an obserwator-store/1 with its marker (archives with sidecars, station metadata, PMAXTP cells), filled by Archiwista's jobs through Obserwator's library and by Obserwator's commands run by the deployment's timers (ECO-084); both roots are backed up by the deployment's rsync timer. |
 
+### Statystyk
+
+| Id | Kind | Consumers | Description |
+|---|---|---|---|
+| `statystyk-result/1` | document | Obserwator (planned) | Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step S1), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
+| `statystyk-python-api` | library | Hydrolog (planned), Meteorolog (planned), Oceanolog (planned) | Planned for 0.1.0 (ECO-105, step S1), the general statistics cut from Hydrolog 0.12.0's statistics package with their git history — extreme-value fits and their intervals, trends, homogeneity, stationarity, harmonics, seasonality, events over a threshold, duration curves, daily and monthly aggregates. |
+
+### Meteorolog
+
+| Id | Kind | Consumers | Description |
+|---|---|---|---|
+| `meteorolog-result/1` | document | Obserwator (planned) | Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step M1), the result envelope of every command with the command's computation_version (CMP-2.9). |
+| `meteorolog-python-api` | library | Hydrolog (planned) | Planned for 0.1.0 (ECO-105, step M1), the climatology of a station cut from Hydrolog's statistics package (precipitation and temperature indices, SPI, spells, the hydrothermal coefficient, snow); design precipitation stays in Hydrolog. |
+
+### Oceanolog
+
+| Id | Kind | Consumers | Description |
+|---|---|---|---|
+| `oceanolog-result/1` | document | Obserwator (planned) | Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step X1), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves. |
+
+### Szkarpawa
+
+| Id | Kind | Consumers | Description |
+|---|---|---|---|
+| `szkarpawa` | library | Hydrolog (planned), Statystyk (planned), Meteorolog (planned), Oceanolog (planned) | Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1). |
+
 ## External data sources
 
 Direct access only; data obtained through another project is shown in the
@@ -253,4 +322,5 @@ data-flow diagram.
 | [ČHMÚ open data (historical, recent and now sets)](https://opendata.chmi.cz) | CZ | CC BY 4.0 | Obserwator |
 | [CAMELS-PL (catchments, gauges, attributes, signatures, forcing and simulations of 869 IMGW-PIB gauges; Zenodo)](https://doi.org/10.5281/zenodo.20133182) | PL | CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education) | Kartograf, Obserwator |
 | [PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)](https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer) | PL | CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse | Obserwator |
+| [Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)](https://doi.org/10.48670/moi-00032) | EU | Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required | Obserwator |
 | [OpenStreetMap](https://www.openstreetmap.org) | global | ODbL | Hydrograf, Archiwista |

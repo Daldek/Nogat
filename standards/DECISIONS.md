@@ -12,7 +12,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 |---|---|---|---|
 | [ECO-001](#eco-001-nogat-is-the-ecosystem-hub) | Nogat is the ecosystem hub | amended by ECO-036 | 2026-10-19 |
 | [ECO-002](#eco-002-machine-readable-registry-ecosystemyaml) | Machine-readable registry `ecosystem.yaml` | amended by ECO-034 | 2026-10-19 |
-| [ECO-003](#eco-003-scope-eight-projects-basichydraulic-excluded) | Scope: eight projects, BasicHydraulic excluded | amended by ECO-094, ECO-095 | 2026-10-19 |
+| [ECO-003](#eco-003-scope-eight-projects-basichydraulic-excluded) | Scope: eight projects, BasicHydraulic excluded | amended by ECO-094, ECO-095, ECO-105, ECO-106 | 2026-10-19 |
 | [ECO-004](#eco-004-standard-v20-is-rewritten-from-practice) | Standard v2.0 is rewritten from practice | amended by ECO-056 | 2026-10-19 |
 | [ECO-005](#eco-005-english-everywhere-polish-only-in-the-end-user-interface) | English everywhere, Polish only in the end-user interface | accepted | 2026-10-19 |
 | [ECO-006](#eco-006-single-author-identity-no-ai-attribution) | Single author identity, no AI attribution | amended by ECO-038 | 2026-10-19 |
@@ -59,9 +59,9 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-047](#eco-047-plan-approval-is-a-line-in-the-plan) | Plan approval is a line in the plan | accepted | 2026-10-21 |
 | [ECO-048](#eco-048-nogats-agentsmd-routes-and-links) | Nogat's AGENTS.md routes and links | accepted | 2026-10-21 |
 | [ECO-049](#eco-049-hotfix-commits-are-checked-on-entry-to-main) | Hotfix commits are checked on entry to main | accepted | 2026-10-21 |
-| [ECO-050](#eco-050-agent-documents-have-canonical-schemas-in-nogat) | Agent documents have canonical schemas in Nogat | amended by ECO-058, ECO-075 | 2026-10-21 |
+| [ECO-050](#eco-050-agent-documents-have-canonical-schemas-in-nogat) | Agent documents have canonical schemas in Nogat | amended by ECO-058, ECO-075, ECO-106 | 2026-10-21 |
 | [ECO-051](#eco-051-one-data-output-convention) | One data-output convention | accepted | 2026-10-24 |
-| [ECO-052](#eco-052-the-routing-table-is-registry-data) | The routing table is registry data | amended by ECO-094 | 2026-10-25 |
+| [ECO-052](#eco-052-the-routing-table-is-registry-data) | The routing table is registry data | amended by ECO-094, ECO-106 | 2026-10-25 |
 | [ECO-053](#eco-053-development-versions-of-a-pinned-producer-and-tests-in-a-wheel) | Development versions of a pinned producer, and tests in a wheel | accepted | 2026-10-25 |
 | [ECO-054](#eco-054-projects-belong-to-archiwista) | Projects belong to Archiwista | amended by ECO-059, ECO-074 | 2026-10-31 |
 | [ECO-055](#eco-055-one-visual-identity-for-every-gui) | One visual identity for every GUI | amended by ECO-079 | 2026-11-01 |
@@ -69,13 +69,13 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-057](#eco-057-imgwtools-becomes-obserwator) | IMGWTools becomes Obserwator | accepted | 2026-11-03 |
 | [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095 | 2026-11-12 |
 | [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095 | 2026-11-13 |
-| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100 | 2026-11-13 |
+| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079, ECO-101 | 2026-11-13 |
 | [ECO-062](#eco-062-public-guis-no-sign-in-no-stored-ip-addresses-regulamin-10) | Public GUIs: no sign-in, no stored IP addresses, regulamin 1.0 | amended by ECO-063, ECO-066, ECO-070, ECO-079 | 2026-11-13 |
 | [ECO-063](#eco-063-regulamin-10-after-its-review-no-ip-address-in-any-log) | Regulamin 1.0 after its review: no IP address in any log | amended by ECO-066 | 2026-11-13 |
-| [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100 | 2026-11-13 |
-| [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | accepted | 2026-11-13 |
-| [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | accepted | 2026-11-13 |
+| [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100, ECO-104 | 2026-11-13 |
+| [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | amended by ECO-104 | 2026-11-13 |
+| [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106 | 2026-11-13 |
 | [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098 | 2026-11-13 |
 | [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
 | [ECO-069](#eco-069-info-texts-of-a-gui) | Info texts of a GUI | accepted | 2026-11-14 |
@@ -87,7 +87,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-075](#eco-075-the-catalog-summary-is-its-own-document) | The catalog summary is its own document | accepted | 2026-11-15 |
 | [ECO-076](#eco-076-nogat-starts-at-010) | Nogat starts at 0.1.0 | accepted | 2026-11-16 |
 | [ECO-077](#eco-077-verify-candidate-runs-an-app-on-its-own-lock) | verify-candidate runs an app on its own lock | accepted | 2026-11-16 |
-| [ECO-078](#eco-078-formulas-are-declared-once-checked-at-their-limits-and-verified) | Formulas are declared once, checked at their limits and verified | accepted | 2026-11-18 |
+| [ECO-078](#eco-078-formulas-are-declared-once-checked-at-their-limits-and-verified) | Formulas are declared once, checked at their limits and verified | amended by ECO-106 | 2026-11-18 |
 | [ECO-079](#eco-079-an-operators-instance-its-name-and-logo-beside-the-mark-its-own-regulamin) | An operator's instance: its name and logo beside the mark, its own regulamin | accepted | 2026-11-21 |
 | [ECO-080](#eco-080-the-sources-strip-folds-to-one-line-on-a-phone) | The sources strip folds to one line on a phone | accepted | 2026-11-21 |
 | [ECO-081](#eco-081-the-kit-becomes-110-with-nogat-020) | The kit becomes 1.1.0 with Nogat 0.2.0 | accepted | 2026-11-21 |
@@ -113,6 +113,11 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-101](#eco-101-english-identifiers-in-addresses-written-names-and-public-names-published-addresses-stay-valid) | English identifiers in addresses, written names and public names; published addresses stay valid | accepted | 2026-12-02 |
 | [ECO-102](#eco-102-social-preview-images-from-one-design-a-guis-tags-filled-from-its-own-address) | Social preview images from one design; a GUI's tags filled from its own address | accepted | 2026-12-02 |
 | [ECO-103](#eco-103-the-base-map-switcher-in-a-map-control-one-legend-frame-in-the-kit-kit-150) | The base-map switcher in a map control, one legend frame in the kit; kit 1.5.0 | accepted | 2026-12-05 |
+| [ECO-104](#eco-104-copernicus-marines-baltic-in-situ-data-as-a-source-line-cm-the-credit-of-24a-records-of-use) | Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use | accepted | 2026-12-06 |
+| [ECO-105](#eco-105-the-computation-tools-statystyk-meteorolog-and-oceanolog-beside-hydrolog-hydrogeolog-reserved) | The computation tools: Statystyk, Meteorolog and Oceanolog beside Hydrolog; Hydrogeolog reserved | accepted | 2026-12-06 |
+| [ECO-106](#eco-106-szkarpawa-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository | accepted | 2026-12-06 |
+| [ECO-107](#eco-107-a-computation-version-per-command-consumers-carry-results-by-it) | A computation version per command; consumers carry results by it | accepted | 2026-12-06 |
+| [ECO-108](#eco-108-hydrologs-moved-commands-as-deprecated-aliases-through-014x-a-bounded-exception-to-principle-12) | Hydrolog's moved commands as deprecated aliases through 0.14.x, a bounded exception to principle 12 | accepted | 2026-12-06 |
 
 ---
 
@@ -156,6 +161,13 @@ project.
 
 **Amended by ECO-095 (2026-11-25):** Latarnik, the access point of a
 deployment and its GUI hub, is the tenth project.
+
+**Amended by ECO-105 (2026-12-06):** Statystyk, Meteorolog and Oceanolog,
+computation tools beside Hydrolog, are the eleventh to the thirteenth
+projects; the name Hydrogeolog is reserved without a project.
+
+**Amended by ECO-106 (2026-12-06):** Szkarpawa, the framework of the
+computation tools, is the fourteenth project.
 
 **Decision.** The standard covers Kartograf, Hydrolog, IMGWTools, Hydrograf,
 Hydraulik, Retman, Archiwista and Nogat. BasicHydraulic is out of scope at
@@ -924,6 +936,9 @@ checked the same way; `drift` reports every copy (DEV-15.6).
 **Amended by ECO-075 (2026-11-15):** the summary of the catalog,
 `<tool>-command-list/1`, has its own schema `command-list-1`.
 
+**Amended by ECO-106 (2026-12-06):** a tool on Szkarpawa takes the schemas
+and the registry through Szkarpawa's copies (DEV-15.6).
+
 **Why.** AGENT_INTERFACE.md defined the documents in prose only, without
 examples; seven projects could each claim AGI-1.2 and still emit different
 documents. The review also found the stream contract on errors, the meaning
@@ -974,6 +989,9 @@ or `-o` (plan `docs/plans/2026-10-24-data-output.md`).
 
 **Amended by ECO-094 (2026-11-25):** a plugin, like the hub, has no routes:
 it has no CLI or REST interface (HUB-2.9).
+
+**Amended by ECO-106 (2026-12-06):** a library, a tool with no CLI, MCP or
+REST interface of its own, has no routes either (HUB-2.9).
 
 **Decision.** The rows of Nogat's AGENTS.md routing table (ECO-048) are the
 `routes` of `ecosystem.yaml`: for each project a `task` and the `command` that
@@ -1299,6 +1317,11 @@ metadata (DEV-20.5).
 description asks for, its authors and title filled per release, in full on
 every surface but the strip (DEV §20, DEV-20.12).
 
+**Amended by ECO-104 (2026-12-06):** products with Copernicus Marine's
+Baltic in situ data carry CM, the credit of its licence's 2.4(a), shown in
+full on a GUI's strip, and a deployment serving them keeps records of their
+use (DEV-20.14).
+
 **Decision.** Every product made with data of IMGW-PIB or ČHMÚ carries the
 lines their terms prescribe, verbatim, on every surface (DEV §20): S and P
 for data of danepubliczne.imgw.pl and hydro.imgw.pl, with H naming the
@@ -1505,6 +1528,9 @@ form of W, between CK and GK.
 **Amended by ECO-100 (2026-11-30):** the strip shows CAMELS-PL's L, which a
 GUI declares in `screen-lines`, as its short form LK.
 
+**Amended by ECO-104 (2026-12-06):** the strip shows Copernicus Marine's
+CM, which a GUI declares in `screen-lines`, in full.
+
 **Decision.** A GUI view shows the providers' lines once, in one compact
 strip of 12 px muted text, not under every panel, card, chart or popup
 (DEV-20.5). The strip holds only the sentences the providers require on the
@@ -1544,6 +1570,11 @@ panel or card (the clutter the author asked to remove).
 their per-panel lines with one strip per view in their own branches.
 
 ## ECO-065 Products link the providers' terms and never restate them
+
+**Amended by ECO-104 (2026-12-06):** a regulamin's source block also names
+a duty that the provider's licence asks to be passed on to its users,
+quoted in the licence's own words: Copernicus Marine's records of use
+(2.6).
 
 **Decision.** A product carries only what the providers require verbatim and
 links to each provider's own terms, never a summary or paraphrase of them.
@@ -1593,6 +1624,9 @@ kit 0.6.0 and the schema; files already written with H or N are rewritten
 when next produced, never edited by hand.
 
 ## ECO-066 One logging convention for every server, without root
+
+**Amended by ECO-106 (2026-12-06):** a tool on Szkarpawa's server takes
+`nogat_logging.py` through Szkarpawa (DEV-12.9).
 
 **Decision.** Every server of the ecosystem, Hydrograf, Hydrolog's GUI,
 Obserwator's GUI and REST server and Archiwista, logs the same way (DEV-12.4
@@ -2010,6 +2044,10 @@ independent of them). A hand-edited README (the gate would call it stale).
 `pyproject.toml` and `uv.lock`.
 
 ## ECO-078 Formulas are declared once, checked at their limits and verified
+
+**Amended by ECO-106 (2026-12-06):** a tool on Szkarpawa takes
+`nogat_formulas.py` and the schema of the cards through Szkarpawa
+(CMP-8.1).
 
 **Decision.** A project that computes (`computes: true`) declares each Tier A
 formula once, in code, by a `FormulaSpec` of Nogat's reference module
@@ -3458,3 +3496,317 @@ specimen show the control and one legend. Obserwator copies the kit in
 `v3.6.0` (O1), Archiwista and Hydrograf (`0.9.0`) in their next minors (A1,
 H1) and Kartograf with its first map (K5); `drift` names their copies until
 then.
+
+## ECO-104 Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use
+
+**Decision.** The Copernicus Marine Service's in situ observations of the
+Baltic Sea, the product `INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032` (DOI
+10.48670/moi-00032), of which Obserwator takes the fixed platforms (sea
+level, temperature, salinity, currents, waves), are a data source of the
+ecosystem, `cmems` in the registry, under the Copernicus Marine Service
+licence, the annex of its service commitments. DEV §20 gains the row CM at
+order 9, after W, so G, SG and Z become 10 to 12: „Generated using E.U.
+Copernicus Marine Service Information; https://doi.org/10.48670/moi-00032”,
+the credit of the licence's 2.4(a), with no processed text, since it says
+itself that the data were processed. Every product with these data or
+results derived from them carries CM and never 2.4(b)'s „E.U. Copernicus
+Marine Service Information; …”: a tool reads the NetCDF files, maps their
+QC flags and writes its own documents, so nothing it serves is a
+redistribution, which the licence defines as a product „for which neither
+format nor the data have been modified”. A GUI view shows CM on its strip
+in full, declared in `screen-lines` with its DOI linked, never in the
+dialog only; CM has no short form and no terms line. A deployment that
+serves the data keeps the records of use that 2.6 asks for: (a) the version
+records of its sync, which files it took, when, and their digests, and (b)
+a count per dataset and UTC day of the series, files and analyses it
+served, kept with its statistics, without any address and apart from the
+access log that DEV-15.10 deletes after 14 days. The regulamin's template
+and the operator's draft gain the block `cmems`: CM, the duty of 2.6 for
+whoever uses the data further, quoted in the licence's words („maintain
+such records to document and trace use of Copernicus Marine Service
+Products”), and the link to the licence. The rule is DEV-20.14; DEV-20.5
+and DEV-20.7 are amended. Obserwator takes the data in as the provider
+`CMEMS` (keys `xx.cmems.*`, codes `CMEMS-<platform_code>`) in its step O2,
+with its ADR-047. Plan: `docs/plans/2026-12-06-computation-tools.md` (O-b,
+questions 8 and 9).
+
+**Why.** The author's request of 2026-12-06 („sprawdz mozliwosc dodania
+obserwacji in-situ z Marine Copernicus. Jestem szczegolnie zainteresowany
+danymi z boi na Baltyku”, salinity and currents first) and his decision of
+the same day that Obserwator takes the whole Baltic at once; question 9 was
+decided by Fable for the author the same day. The licence, read on
+2026-12-06, grants use, value added products, derivative works and
+redistribution free of charge and for any purpose (2.1, 2.2); 2.4 asks the
+credit to be „clearly visible on the home page of the Licensee's website or
+at least on the page allowing to access to the products”, in form (a) for
+value added products and derivative works and in form (b) for
+redistribution; 2.6 asks the licensee and its customers to „maintain such
+records to document and trace use of Copernicus Marine Service Products”,
+available to the service on reasonable notice, and propagates the
+requirement „in all descending licences”; 8.1 lets the service revise the
+licence, so its text and date are kept with the store's terms. A count per
+dataset and day is a statistic, not an access log, so DEV-15.10's 14 days
+stay. The duty in the regulamin is the licence's own words, which the
+licence asks to be passed on, not a paraphrase of its terms (ECO-065).
+
+**Rejected.** 2.4(b)'s credit for series served as stored (every value
+Obserwator serves has a new format). A short form on the strip (the line is
+short, and 2.4 asks the credit visible where the data are). A terms line
+linking the licence on every product (the licence asks products for the
+credit alone; the regulamin links it). A log of the CMEMS files each
+visitor downloads (it would keep what DEV-15.10 deletes after 14 days). The
+licence linked without its duty of records (2.6 asks that the duty be
+passed on, not left to be found). Waiting for Copernicus Marine's user
+support on the records a public service keeps (the question is sent when O2
+starts; an answer that asks more amends (b)).
+
+**Consequence.** DEV §20 (the row CM; G, SG and Z at 10 to 12), DEV-20.5,
+DEV-20.7 and the new DEV-20.14 read as above, and ECO-060, ECO-064 and
+ECO-065 are amended; standard 1.8. The regulamin's template and the
+operator's draft carry the block `cmems` after `pig`, `nogat-terms.html`
+regenerated, within kit `1.5.0`, as the blocks of ECO-086 and ECO-092
+came: a GUI that keeps no block `cmems` fills the same page but for the
+regulamin's version and its history. The regulamin becomes 1.2: 1.1 is
+released (since `v0.4.0`) and its text changes, so it takes a new number
+(REL-1.4), with the author's consent given by his delegation to Fable of
+2026-12-06; kit `1.5.0`, not released, keeps its number, and Obserwator's
+`v3.6.0` copies it with the block before its release (Fable's decision 7
+of 2026-12-06). The registry gains the data source
+`cmems` and `cmems` in Obserwator's sources. Obserwator carries CM, keeps
+the records and copies the kit in its step O2 (`3.7.0` or `3.8.0`).
+
+## ECO-105 The computation tools: Statystyk, Meteorolog and Oceanolog beside Hydrolog; Hydrogeolog reserved
+
+**Decision.** The ecosystem's computations on series fall to a family of
+computation tools, one per domain, each a project with a repository of its
+own, profile `tool` with CLI, MCP, REST and Python, its own codes from
+Nogat's error registry and `computes: true`: Statystyk, the general
+statistics of a series (extreme-value fits and their intervals, trends,
+homogeneity, stationarity, harmonics, seasonality, events over a threshold,
+duration curves, daily and monthly aggregates), cut from Hydrolog's
+statistics with their history; Hydrolog, hydrology, what remains, design
+precipitation included; Meteorolog, the climatology of a station
+(precipitation and temperature indices, SPI, spells, the hydrothermal
+coefficient, snow), cut from Hydrolog's `meteo_*` modules and `meteo`
+commands; and Oceanolog, the sea (TEOS-10, stratification and the
+halocline, the vector statistics of currents, Major Baltic Inflows, sea
+level on one datum and surges, tides, marine heatwaves), new. Dependencies
+go one way: Hydrolog, Meteorolog and Oceanolog use Statystyk, which uses no
+domain tool, and Meteorolog never uses Hydrolog. Statystyk names its
+commands neutrally (`stats flood-frequency` becomes `frequency`;
+`mann-kendall` becomes `trend` with the method as an option only if its
+default keeps today's result, CMP-2.9, else it stays a command) and carries
+no alias; Hydrolog's aliases are ECO-108's. Hydrolog keeps its GUI, its
+statistics views on Statystyk's library. The name Hydrogeolog is reserved
+for the groundwater tool (the Standardized Groundwater Index, the
+recessions of heads and springs, recharge by water-table fluctuation,
+barometric efficiency, the response of heads to precipitation and
+evaporation), built when both hold: a record of decades (ČHMÚ's daily
+groundwater history built, or PIG-PIB's archive obtained) and at least the
+SGI and the recessions asked for, by a plan of the same pattern. The
+registry has no row for it until then, and Obserwator gives groundwater
+series Statystyk's general analyses where the record allows. The registry
+gains Statystyk, Meteorolog and Oceanolog at `status: research`, with marks
+and accents. Plan: `docs/plans/2026-12-06-computation-tools.md` (A, H-G,
+questions 3, 4, 5 and 10).
+
+**Why.** The author's requests of 2026-12-06 („Oceanolog bedzie dobra
+nazwa. Zastanawiam sie czy dla odchudzenia Hydrologa nie powinno sie tez z
+niego wyciagnac Statystyka i Meteorologa. […] Ewentualnie nad tym wszystkim
+powinna byc jakas wspolna warstwa obliczeniowa?”) and the plan's questions,
+decided by Fable for the author the same day. Hydrolog's `statistics`
+package is its largest, about 31,500 lines; it imports only Hydrolog's
+infrastructure and no hydrological package imports it, so the cut is
+clean, and its modules fall into general, meteorological and hydrological
+statistics. Of Obserwator's 101 analyses, 71 call general statistics, 15
+meteorology and 15 hydrology. The sea needs analyses no hydrological tool
+has (ECO-104). One repository per tool lets the registry, the routes,
+REL-2.1 and REL-6.6 work per tool, so Meteorolog's releases never wait for
+Statystyk's. Design precipitation is the input of the design hydrograph,
+imported by Hydrograf and Hydraulik, while Meteorolog describes a station's
+climate, not a design storm. Obserwator's groundwater records are short
+(PIG-PIB's hourly heads from 2023-07, its readings kept from 2026-11): a
+tool of three analyses over three years of heads would have nothing to
+compare against, and a registry row needs a repository and a plan.
+
+**Rejected.** The statistics kept in Hydrolog (it would grow with the sea
+and the climate, and every user of a statistic would follow Hydrolog's
+releases). One repository for every computation tool (one version and tag
+line for tools released apart, REL-1.1). Design precipitation in
+Meteorolog (a dependency Meteorolog → Hydrolog, against the one-way rule).
+Oceanolog's analyses in Hydrolog. Aliases in Statystyk (a new tool has no
+past). Hydrogeolog built now, or a registry row for it (no repository, no
+plan, and no status `planned` in the registry).
+
+**Consequence.** DEV §1 lists the three tools under `tool`; the registry
+gains them at `status: research`, each routed to its `commands list`
+(HUB-2.9), with its planned edges: each to Szkarpawa (ECO-106), Meteorolog
+and Oceanolog to Statystyk, Hydrolog to Statystyk and, through `0.14.x`, to
+Meteorolog (ECO-108), and Obserwator to all three; `design/` gives each a
+mark and an accent. ECO-003 is amended. The tools come in the plan's steps
+S1, M1 and X1, Hydrolog's move in H1 and Obserwator's in O1 and O3; Retman
+and Latarnik route them in R1.
+
+## ECO-106 Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository
+
+**Decision.** Hydrolog's tool framework (catalog, dispatch, envelope, error
+registry, lines, notices, formula specs and versions, the computation
+versions of ECO-107, CLI, REST with `nogat-server/1` and `nogat-job/1`,
+MCP) becomes a library in its own repository, Szkarpawa, published as
+`szkarpawa` (import `szkarpawa`), MIT, `Szkarpawa` in the registry: profile
+`tool`, a library with no CLI, MCP or REST interface of its own, so no
+command catalog and no routes (DEV §1, HUB-2.9), and `szkarpawa` its
+`<project>`. Each computation tool declares its catalog and functions, and
+Szkarpawa generates the tool's interfaces; a tool keeps its own prefix in
+every name it publishes (`statystyk-result/1`, the MCP tools `statystyk_…`,
+`/api/v1`), so AGI's names do not change. It is a run-time dependency, not
+a copy (DEV-15.6): a git dependency pinned by tag (REL-5.1), as HUB-7.2
+pins the members, until the author decides that the members publish to
+PyPI, where it goes first, depending on no member; a tool pins a compatible
+range and a release set one version (REL-6.6). Szkarpawa copies byte for
+byte the Nogat files it uses (the agent, exchange, formula and log schemas,
+`error_registry.json`, `nogat_formulas.py` and `nogat_logging.py`), and a
+tool on it takes them through it, with no copy of its own; the kit, tokens,
+marks and social image of a tool's GUI stay its own copies. Statystyk,
+Meteorolog and Oceanolog use it from their first version and Hydrolog from
+`0.13.0`, which removes its own framework and keeps `hydrolog.exceptions`,
+`operations`, `nogat_formulas` and every module Hydrograf and Hydraulik
+import importable under their names; Kartograf and Obserwator keep their
+own frameworks until plans of their own. It is not HUB §7's installer
+`nogat`, released last (REL-6.6), while Szkarpawa is released first.
+
+**Why.** The plan's questions 1 and 2, decided by Fable for the author on
+2026-12-06, and the name, the author's of the same day: the library is
+never a tool of its own (no CLI, MCP or REST, always a dependency of the
+computation tools), so it takes the name of a distributary of the Vistula
+delta, as Nogat does („Co do nazwy - czy nogat core ma w jakiejkolwiek
+konfiguracji byc niezaleznym tworem? Jezeli nie, to podoba mi sie nazwa
+Szkarpawa”). The framework is about 25,000 lines of Hydrolog (`catalog`
+16,761, `server` 4,243, `cli` 3,120, `mcp` 1,215): four tools copying it
+would mean four fixes per defect, and `drift` was made for files nobody
+edits, not for a framework every tool extends. REL-1.1 gives a repository
+one version source and one `vX.Y.Z` tag line, and REL-6.6 releases `nogat`
+last while a producer every tool depends on is released first, so the
+framework cannot live in Nogat's repository. Two copies of one module in a
+process are two versions of its classes: a spec made by a tool's own
+`nogat_formulas.py` would not be Szkarpawa's. DEV §1's `tool` already makes
+the CLI, MCP and REST optional, so a library needs no profile of its own.
+
+**Rejected.** A copy of the framework in each tool, DEV-15.6's way (four
+fixes per defect). The framework as a package in Nogat's repository
+(REL-1.1, REL-6.6). PyPI now (the members are pinned by tag until the
+author decides; then only the pin changes). A tool keeping copies of the
+schemas, the error registry and the reference modules beside Szkarpawa's
+(two versions in one process). Kartograf and Obserwator moved in this plan
+(their own plans decide; the cost may not be worth it). A profile
+`library` (DEV §1's `tool` covers it).
+
+**Consequence.** DEV-15.6 and DEV §1 read as above, HUB-2.9 exempts a
+library from routes and `validate` with it, and ERR-3, AGI-4.1, CMP-8.1 and
+DEV-12.9 say that a tool on Szkarpawa takes its copies through it; ECO-003,
+ECO-050, ECO-052, ECO-066 and ECO-078 are amended. The registry gains
+Szkarpawa at `status: research` (`https://github.com/Daldek/Szkarpawa`, the
+repository not created yet), providing the library `szkarpawa`, with
+planned edges from Statystyk, Meteorolog, Oceanolog and Hydrolog; the CI
+templates' audit leaves out `szkarpawa`, and `design/` gives it a mark and
+an accent. Szkarpawa `0.1.0` (step F1), copied from Hydrolog's `develop`
+`2199720` with C1's field and C2's corpus helpers, merges and is tagged
+after this decision with the author's approval; Hydrolog moves onto it in
+`0.13.0` (F2).
+
+## ECO-107 A computation version per command; consumers carry results by it
+
+**Decision.** Each command of a project that computes has
+`computation_version`, an integer from 1, raised whenever its result or
+error for the same input and options can change (a formula, a default,
+input handling, a dependency's numerics, a new output field) and not for a
+new option whose default keeps the result; a command moved to another tool
+keeps it (CMP-2.9). It is published in `commands list`, `commands schema`
+and every result envelope beside `formula_versions`: `commands-1` defines
+the optional field and `command-list-1` and `result-1` refer to it,
+additively within `/1` (AGI-4.1, ECO-085). A reference corpus guards the
+raise, `tests/reference/`: per command, recorded inputs and options that
+reach its branches, each with the canonical `result`, or the error's code
+and `details`, stored beside its SHA-256, notices' text and the lines of
+DEV §20 left out. The gate fails, naming the command, when a result differs
+under an unchanged version, and a raised version re-records the command in
+the same commit. What counts is the exact canonical result, with one
+bounded case: a dependency update (NumPy, SciPy, `gsw`) whose only
+differences are floating values within a relative 1e-12 re-records the
+corpus without a raise, in a commit that names the dependency and the
+largest difference, which the gate prints and nothing else decides; a
+larger difference, or one in any other field, is a raise. Szkarpawa's test
+helpers hold the check, so every tool on it has the same. A consumer
+carries a stored result across a producer's releases while the command's
+version holds: it fingerprints the result by `(program, command,
+computation_version)` wherever the program publishes the version, by the
+program's package version elsewhere, and keeps with each stored result the
+program, its package version and the command's version (CMP-2.8); a full
+rebuild is the operator's choice (`analyses build --full`), never a rule.
+Plan: `docs/plans/2026-12-06-computation-tools.md` (C, questions 6 and 7).
+
+**Why.** The author's request of 2026-12-06 („czy sie da zoptymalizowac
+przeliczanie tak, zeby moc ograniczyc sie do wybranych analiz lub stacji?
+nie widze potrzeby przeliczania wszystkiego, nawet tych elementow, gdzie
+kod sie nie zmienil.”) and the plan's questions 6 and 7, decided by Fable
+for the author the same day. A program's version moves with any change of
+any of its commands, so a consumer that keys stored results by it
+recomputes everything at each release (about 5 h on production on
+2026-12-06), while a `formula_version` (CMP-2.8) misses a default, input
+handling and a dependency. A version is as true as its check: a digest
+alone cannot show how much changed, so the result is stored beside it, and
+a dependency update that would ask many raises at once is settled by a
+bounded rule, not a tolerance everywhere. A program's minor says nothing a
+command's version does not, and Obserwator's `analyses build --check` (its
+ADR-046) shows the count before a night's build.
+
+**Rejected.** The package version as the key (it moves with every
+command). A tolerance in every comparison (it hides real changes). A digest
+without the stored result (it shows that a result changed, not what or how
+much). A full build by rule at a producer's minor. Notices' text and the
+lines in the digest (they change with wording, not results). One version
+per program or per group of commands (one change would recompute every
+command of it).
+
+**Consequence.** CMP-2.9, AGI-2.2, AGI-2.4 and AGI-4.2 read as above, and
+the three schemas gain the optional field, with contract tests; every
+consumer accepts unknown fields (AGI-4.1), so none breaks. Szkarpawa `0.1.0`
+(F1) carries the field and the corpus helpers; Statystyk, Meteorolog and
+Oceanolog follow CMP-2.9 from `0.1.0` and Hydrolog for its 63 commands from
+`0.13.0` (F2); the other projects that compute adopt it in plans of their
+own, and until then their consumers carry their results by their package
+versions. Obserwator's per-result fingerprint (its ADR-046, `v3.6.0`)
+takes the command's version in O1.
+
+## ECO-108 Hydrolog's moved commands as deprecated aliases through 0.14.x, a bounded exception to principle 12
+
+**Decision.** Hydrolog `0.14.0` (step H1), which depends on Statystyk and
+Meteorolog, keeps each command moved to them as a deprecated alias in
+ECO-101's form: the old command, `hydrolog stats <old>` or `hydrolog meteo
+<old>`, its MCP tool and its route answer as the new program's command with
+the notice `{"level": "warning", "code": "deprecated"}`, naming the new
+program, its command and `0.15.0`, which removes them, and `commands list`,
+MCP's tool list and OpenAPI show the aliases no more. The exception to
+principle 12 („leave no shim behind”) covers these aliases only, through
+Hydrolog's `0.14.x`; `0.15.0` removes them and with them Hydrolog's
+dependency on Meteorolog. Statystyk and Meteorolog carry no alias.
+
+**Why.** Obserwator's 101 analyses (83 of `stats`, 15 of `meteo`),
+Retman's phrases and the agents' routes name `hydrolog stats …` and
+`hydrolog meteo …`; without aliases every caller breaks at Hydrolog
+`0.14.0`. ECO-101's exception covers only the names of its own round and
+expired with Hydrolog `0.12.0` (Fable's decision 4 of 2026-12-06), so these
+aliases need a bound of their own: one minor lets Obserwator (O1) and
+Retman, Latarnik and the routes (R1) move.
+
+**Rejected.** No alias (every caller breaks in a minor that only moves
+code). Aliases in Statystyk (a new tool has no past). Aliases without a
+named minor that removes them, or for good (principle 12; REL-1.1 lets a
+`0.y` minor break).
+
+**Consequence.** Principle 12 keeps its words, with this bounded exception
+beside ECO-101's. Hydrolog `0.14.0` carries the aliases and `0.15.0`
+removes them and its dependency on Meteorolog, as the registry's planned
+edge says; Obserwator's O1 moves its definitions to the new programs before
+`0.15.0`, and R1 moves Retman's, Latarnik's and AGENTS.md's routes, Hydrolog's
+`stats flood-frequency` among them.

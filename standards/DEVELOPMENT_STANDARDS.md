@@ -15,7 +15,7 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik |
+| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik, Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library) |
 | `app` | Deployed service (web UI, server) | Obserwator (web GUI), Hydrograf, Archiwista, Latarnik (access point and GUI hub) |
 | `hub` | Registry, standard and user package | Nogat |
 | `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |
@@ -23,7 +23,9 @@ Requirements apply to all projects unless marked with a profile.
 A project may have several profiles; `ecosystem.yaml` is authoritative. A
 plugin has no package on PyPI, CLI, MCP, REST interface or command catalog,
 so no requirement about them applies to it, and uv runs its development
-tools only (ECO-094).
+tools only (ECO-094). A library, a tool with no CLI, MCP or REST interface
+of its own (Szkarpawa, ECO-106), has no command catalog or routes either, so
+no requirement about them applies to it.
 
 **DEV-1.1** Each project MUST declare its profiles in `ecosystem.yaml` and in
 the first section of `CLAUDE.md`.
@@ -463,7 +465,8 @@ included (ECO-066).
 
 **DEV-12.9** A Python server does all of this with Nogat
 [standards/reference/nogat_logging.py](reference/nogat_logging.py), copied byte
-for byte (DEV-15.6): `ServerLog` for the files, the deletion, standard error
+for byte (DEV-15.6; a tool on Szkarpawa takes it through Szkarpawa):
+`ServerLog` for the files, the deletion, standard error
 and the application log, `AccessLog` for the ASGI middleware. Its README gives,
 with its path, the command that reads its logs:
 `jq -cs 'sort_by(.time)[] | select(.kind != "access" or .status >= 500)' <state_dir>/<project>/logs/*.jsonl`;
@@ -573,8 +576,13 @@ schemas and reference module (DEV-12.9) are copied byte for byte and never
 edited in the project (a token
 copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
-(HUB-4.1).
-*Why:* copies that drift unseen split the shared look and contracts again.
+(HUB-4.1). Szkarpawa, the framework of the computation tools, is no copy but
+a run-time dependency pinned by its tag (REL-5.1): it copies the schemas,
+`error_registry.json` and the reference modules it uses, and a tool on it
+takes them through it instead of copies of its own (ECO-106).
+*Why:* copies that drift unseen split the shared look and contracts again;
+four copies of one framework would be four fixes per defect, and two copies
+of one module in a process two versions of it (ECO-106).
 
 **DEV-15.7** A public GUI, one that a deployment with `[nogat.operator]`
 (DEV-18.1) opens to anyone without signing in, serves its terms at
@@ -1181,9 +1189,10 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | E | We acknowledge the E-OBS dataset and the data providers in the ECA&D project (https://www.ecad.eu). Cornes, R., G. van der Schrier, E.J.M. van den Besselaar, and P.D. Jones. 2018: An Ensemble Version of the E-OBS Temperature and Precipitation Datasets, J. Geophys. Res. Atmos., 123. doi:10.1029/2017JD028200 | — | 6 |
 | D | Źródło danych: G2DC-PL+ (Piniewski i in., 2020), https://doi.org/10.4121/uuid:a3bed3b8-e22a-4b68-8d75-7b87109c9feb, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | — | 7 |
 | W, WP | Źródło danych: Państwowy Instytut Geologiczny – Państwowy Instytut Badawczy (PIG-PIB), Monitoring Wód Podziemnych państwowej służby geologicznej (wytworzono `<period>`, pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane PIG-PIB zostały przetworzone | 8 |
-| G | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); dane przetworzone | — | 9 |
-| SG | Źródło: ISRIC – World Soil Information, SoilGrids, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 10 |
-| Z | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 11 |
+| CM | Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00032 | — | 9 |
+| G | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); dane przetworzone | — | 10 |
+| SG | Źródło: ISRIC – World Soil Information, SoilGrids, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 11 |
+| Z | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 12 |
 
 In G and Z, `<products>` names the products used, joined by „, ” (e.g.
 „NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK); `<period>` the year in which the
@@ -1216,7 +1225,11 @@ record's creators, which puts Maharjan before Perz.
 E is the acknowledgement of E-OBS that the data policy RE links prescribes,
 quoted in its own English words. D cites G2DC-PL+, which its record
 dedicates to the public domain (CC0 1.0): no licence asks for the line, and
-it is kept as the citation of the data set.
+it is kept as the citation of the data set. CM is the credit that the
+Copernicus Marine Service licence's 2.4(a) prescribes for value added
+products and derivative works, in its own English words, with the DOI of
+the Baltic Sea's in situ product `INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`;
+it says itself that the data were processed, and it has no short form.
 
 The short forms are for the strip of a GUI view only (DEV-20.5) and are
 never written into a product: CK with „ČHMÚ” linked to
@@ -1322,10 +1335,10 @@ on-screen lines S, P, PS, PP, CK, WK, GK, SK and ZK, those the view's data
 need, each once in the order of DEV-20.4, a short form in the place of its
 full line; then the lines the GUI declares for it (the kit's
 `screen-lines`), each once in the order declared: another line of the
-view's data in full or in its short form of the table (L as LK), or the
-line of a provider the table does not hold that the deployment declares (an
-operator's own network), in full or in the short form the deployment gives
-it. It ends with „Źródła i warunki”, which
+view's data in full or in its short form of the table (L as LK, CM in
+full), or the line of a provider the table does not hold that the
+deployment declares (an operator's own network), in full or in the short
+form the deployment gives it. It ends with „Źródła i warunki”, which
 opens a dialog with every line of the view's data and the terms lines of
 DEV-20.7, and with „Regulamin” where the GUI serves one (DEV-15.7). A GUI
 with a welcome window shows the same full content there on the first
@@ -1339,8 +1352,10 @@ BY 4.0 lets a link carry ČHMÚ's details (ECO-064) and PIG-PIB's (ECO-092);
 GUGiK, ISRIC and ČÚZK are named the same way, their full lines one click
 away (ECO-068); a line the kit does not know reaches the strip only as the
 GUI declares it (ECO-087), CAMELS-PL's citation as LK, its DOI and licence
-linked (ECO-100); a paste target such as HEC-RAS's table takes values only,
-so the lines of a copy stay beside its button (ECO-094).
+linked (ECO-100), and Copernicus Marine's credit in full, since its licence
+asks it visible on the page giving access to the data (ECO-104); a paste
+target such as HEC-RAS's table takes values only, so the lines of a copy
+stay beside its button (ECO-094).
 
 **DEV-20.6** A JSON document, result or hand-off (DEV-15.5) with such data has
 `attribution`, an array of the lines as strings. A consumer shows the lines it
@@ -1362,14 +1377,18 @@ data take no terms line, since C, D, SG and Z name the licence with its
 link, nor does the rest of CAMELS-PL's data, whose licence L names (what it
 took from IMGW-PIB carries RD and what is derived from E-OBS RE,
 DEV-20.12), nor do GUGiK data, whose conditions of reuse a regulamin links
-in its § 5; PIG-PIB's data carry RW beside the licence W names (DEV-20.13).
+in its § 5, nor do Copernicus Marine's, whose licence asks the product for
+CM alone and its users for records of use, which the regulamin's block
+`cmems` names (DEV-20.14); PIG-PIB's data carry RW beside the licence W
+names (DEV-20.13).
 *Why:* the providers' own terms are the only binding text, and a summary
 can mis-state them; products carry only what the providers require (the
 author's principle of 2026-11-13, ECO-065), and a provider's terms follow
 its data through a data set that redistributes them under its own licence
 (ECO-088); PIG-PIB's terms of reuse ask that the recipients be told their
-full text (ECO-092); a dialog one click from the data keeps the screen for
-the data (ECO-064).
+full text (ECO-092), Copernicus Marine's licence that its duty of records
+be passed on to every licensee below it (ECO-104); a dialog one click from
+the data keeps the screen for the data (ECO-064).
 
 **DEV-20.8** Operational data of hydro.imgw.pl and its backend (water states
 and their classes, measurements, warnings, forecasts), of IMGW-PIB's
@@ -1444,3 +1463,18 @@ times of creation and acquisition, the fact of processing and their own
 text passed on, which W, WP and RW carry, while the extent of processing
 is told where formulas are (DEV-15.14), never in a line (ECO-071,
 ECO-092).
+
+**DEV-20.14** A product with Copernicus Marine Service data (the in situ
+observations of the Baltic Sea, `INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`)
+or results derived from them carries CM, never the licence's credit for a
+redistribution, and a GUI view shows CM on its strip in full (DEV-20.5). A
+deployment that serves them keeps records of their use, the version records
+of its sync (each file taken, when, its digest) and a count per dataset and
+UTC day of the series, files and analyses served, kept with its statistics
+(DEV-15.11) and without any address, and its regulamin keeps the block
+`cmems`, which names that duty of the licence's 2.6 in the licence's words.
+*Why:* 2.4(a) credits value added products and derivative works, and every
+product changes the data's format, which a redistribution keeps; 2.4 asks
+the credit to be visible on the page giving access to the data; 2.6 asks
+the licensee to keep records of use and to pass the duty on to every
+licensee below it (ECO-104).
