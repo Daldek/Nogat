@@ -321,14 +321,27 @@ def _names(text: str) -> set[str]:
     return {p.strip() for p in parts if p.strip()}
 
 
+def placeholder(project: dict[str, Any]) -> str:
+    """Return `<project>` of a registry project, as in `nogat-<project>`.
+
+    It is the name in lower case, except for a package named `nogat-<project>`
+    from its start, whose import name says so: NogatCore's `nogat_core` gives
+    `core` (standards/README.md).
+    """
+    package = project["distribution"]["import_name"] or ""
+    if package.startswith("nogat_"):
+        return package.removeprefix("nogat_").replace("_", "-")
+    return str(project["name"]).lower()
+
+
 def project_list_problems(root: Path, registry: dict[str, Any]) -> list[str]:
     """Check the lists of projects typed in prose against the registry."""
     projects = registry["projects"]
     members = {p["name"] for p in projects if "hub" not in p["profiles"]}
-    lower = {n.lower() for n in members}
+    lower = {placeholder(p) for p in projects if "hub" not in p["profiles"]}
     # A plugin is no Python distribution: no lock or audit lists it (DEV §1).
     packaged = {
-        p["name"].lower()
+        placeholder(p)
         for p in projects
         if "hub" not in p["profiles"] and p["profiles"] != ["plugin"]
     }

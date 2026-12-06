@@ -74,7 +74,7 @@ project that needs a new code proposes it in Nogat.
 `schemas/agent/` (AGI-4.1) taken from the standard tag
 `std-<standard_version>`, and generates its error module from the registry
 (for example `src/<package>/_errors.py`); a contract test compares the module
-with the copy.
+with the copy. A tool on NogatCore has both through it (DEV-15.6).
 *Why:* ECO-015; the gate is offline, so it compares the generated module with
 the vendored copy.
 

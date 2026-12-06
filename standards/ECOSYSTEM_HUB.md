@@ -106,15 +106,17 @@ in `python_manifests` (repository-relative, for example `pyproject.toml`,
 `backend/requirements.txt`); the drift and dependency reports read them
 (HUB-4.1, HUB-4.6).
 
-**HUB-2.9** Each project except the hub and a plugin, which has no CLI or
-REST interface (DEV §1), lists its `routes`, the rows of the routing table
-(HUB-4.3): a `task` of at most 100 characters and the `command` that starts
-it, beginning with the project's CLI or, for a REST interface, with an HTTP
-method. A task is routed once in the whole registry, and `repo` is a
-github.com URL, where the guides are linked. `validate` checks these rules.
+**HUB-2.9** Each project except the hub, a plugin and a library, which have
+no CLI or REST interface (DEV §1), lists its `routes`, the rows of the
+routing table (HUB-4.3): a `task` of at most 100 characters and the
+`command` that starts it, beginning with the project's CLI or, for a REST
+interface, with an HTTP method. A task is routed once in the whole registry,
+and `repo` is a github.com URL, where the guides are linked. `validate`
+checks these rules.
 *Why:* an agent chooses a tool by task; a task that two tools claim sends it
 to the wrong one, and a command of another tool cannot start the task (ECO-052);
-a plugin is reached through QGIS, not by a command (ECO-094).
+a plugin is reached through QGIS, not by a command (ECO-094), and a library
+through the tools built on it (ECO-106).
 
 ## 3. Local workspace
 

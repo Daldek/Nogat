@@ -3,9 +3,9 @@
 Standard 1.8 · in preparation on `develop`; the published version is 1.7, tagged `std-1.7` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
-Retman, Archiwista, Goniec, Latarnik and Nogat. AI agents are their primary
-operators, so the tools must be easy to discover, judge and call correctly,
-and safe to develop.
+Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
+NogatCore and Nogat. AI agents are their primary operators, so the tools
+must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat
 
@@ -46,13 +46,15 @@ and safe to develop.
   plugin), defined in DEV §1. A requirement or section that names a profile
   applies only to projects that have it.
 - Placeholders, defined here once:
-  - `<project>`: the project name in lower case as in `nogat-<project>`:
-    kartograf, obserwator, hydrolog, hydrograf, hydraulik, retman, archiwista,
-    goniec, latarnik;
+  - `<project>`: the project name in lower case as in `nogat-<project>`, or
+    for a package named so from its start the part after `nogat-`
+    (NogatCore's `nogat-core`): kartograf, obserwator, hydrolog, hydrograf,
+    hydraulik, retman, archiwista, goniec, latarnik, statystyk, meteorolog,
+    oceanolog, core;
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
-    obserwator, hydrolog, retman, archiwista, hydraulik; `<TOOL>` is its upper
-    case;
+    obserwator, hydrolog, retman, archiwista, hydraulik, statystyk,
+    meteorolog, oceanolog; `<TOOL>` is its upper case;
   - `<package>`: the Python import name (`distribution.import_name`);
   - `<folder>`: a plugin's folder in QGIS (`distribution.qgis`).
 
@@ -107,6 +109,29 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     count per dataset of what it served, without any address), and the
     regulamin's new block `cmems` names the licence's duty of records (2.6)
     in its own words (DEV §20, DEV-20.5, DEV-20.7, DEV-20.14, ECO-104).
+  - Statystyk, Meteorolog and Oceanolog are computation tools beside
+    Hydrolog, for the general statistics of a series, the climatology of a
+    station and the sea, each a repository of its own and profile `tool`,
+    their dependencies one way through Statystyk; the name Hydrogeolog is
+    reserved for a groundwater tool built at its trigger (DEV §1, ECO-105).
+  - NogatCore (`nogat-core`, import `nogat_core`), the framework of the
+    computation tools, is a run-time dependency pinned by its tag, not a
+    copy: it copies the schemas, `error_registry.json` and the reference
+    modules it uses, and a tool on it takes them through it (DEV-15.6,
+    ERR-3, AGI-4.1, CMP-8.1, DEV-12.9); a library, a tool with no CLI, MCP
+    or REST interface of its own, has no command catalog or routes (DEV §1,
+    HUB-2.9), and NogatCore's `<project>` is `core` (ECO-106).
+  - Each command of a project that computes has `computation_version`, an
+    integer from 1 raised whenever its result or error for the same input
+    can change, published in `commands list`, `commands schema` and every
+    result envelope, where `command-list-1`, `commands-1` and `result-1`
+    gain the optional field, and guarded by a reference corpus whose
+    canonical results the gate compares exactly, a dependency update within
+    a relative 1e-12 the one bounded case; consumers carry stored results by
+    it (CMP-2.9, AGI-2.2, AGI-2.4, AGI-4.2, ECO-107).
+  - Hydrolog's `0.14.x` keeps the commands it moves to Statystyk and
+    Meteorolog as deprecated aliases, which `0.15.0` removes, a bounded
+    exception to principle 12 (ECO-108).
 - 1.7 (published with Nogat `v0.7.1` on 2026-12-03, tag `std-1.7`):
   - A GUI's address (the path of a page or file it serves, its hash route
     and the parts of it the GUI names, a query parameter's name and value),

@@ -251,6 +251,18 @@ def test_route_problems_take_a_plugin_without_routes() -> None:
     assert guide.route_problems(registry) == []
 
 
+def test_route_problems_take_a_library_without_routes() -> None:
+    # A tool with no CLI, MCP or REST interface of its own, as NogatCore (DEV §1).
+    library = _project(
+        "Delta",
+        interfaces={"cli": None, "mcp": None, "rest": None, "python": "delta"},
+    )
+    del library["routes"]
+    registry = _registry()
+    registry["projects"].append(library)
+    assert guide.route_problems(registry) == []
+
+
 def test_render_lists_a_plugin_by_its_folder_and_routes_none_of_it() -> None:
     registry = _registry()
     registry["projects"].append(_plugin())

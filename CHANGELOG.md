@@ -57,6 +57,40 @@ the standard are listed in [standards/README.md](standards/README.md).
   and regulamin 1.1 (REL-1.4); `scripts/terms.py` knows the block and the
   contract tests read CM in it. The registry gains the data source `cmems`
   and `cmems` in Obserwator's sources; the map is regenerated.
+- ECO-105 to ECO-108, the computation tools, by the author's requests of
+  2026-12-06 and the plan `docs/plans/2026-12-06-computation-tools.md`,
+  approved that day by Fable for the author (step N1): Statystyk, Meteorolog
+  and Oceanolog beside Hydrolog, the name Hydrogeolog reserved without a
+  registry row (ECO-105); NogatCore (`nogat-core`, import `nogat_core`), the
+  framework of the computation tools, a run-time dependency pinned by tag in
+  its own repository, its copies of the schemas, the error registry and the
+  reference modules standing for the tools on it (ECO-106, DEV-15.6 amended
+  and ERR-3, AGI-4.1, CMP-8.1 and DEV-12.9 with it); a computation version
+  per command guarded by a reference corpus, by which consumers carry
+  stored results (ECO-107, CMP-2.9); Hydrolog's moved commands as deprecated
+  aliases through `0.14.x`, a bounded exception to principle 12 (ECO-108).
+  ECO-003, ECO-050, ECO-052, ECO-066 and ECO-078 are amended.
+- `computation_version` in the agent schemas, additive within `/1`
+  (AGI-4.1, ECO-085): `commands-1` defines it, an optional integer from 1,
+  a command's field, which `command-list-1`'s entry and `result-1` refer to;
+  AGI-2.2, AGI-2.4 and AGI-4.2 name it, and contract tests take 1 and 7 and
+  refuse 0, a negative, a fraction, a text, a boolean and null in all three.
+- The registry gains Statystyk, Meteorolog and Oceanolog (`status: research`,
+  `computes: true`, each routed to its `commands list`) and NogatCore
+  (`status: research`, `https://github.com/Daldek/NogatCore`, the name
+  awaiting the author), with their planned edges: each tool to NogatCore,
+  Meteorolog and Oceanolog to Statystyk, Hydrolog to NogatCore (`0.13.0`),
+  Statystyk and Meteorolog (`0.14.x`), Obserwator to the three tools; the
+  map and `AGENTS.md` are regenerated. `design/` gives the four a mark
+  (histogram, cloud with rain, buoy, braces) and a `--tool-<name>` pair in
+  both themes, in `tokens.css`, the specimen and `design/README.md`.
+- DEV §1 lists the new projects and says that a library, a tool with no
+  CLI, MCP or REST interface of its own, has no command catalog or routes;
+  HUB-2.9 exempts it from routes, as `validate` does (`scripts/guide.py`,
+  with a unit test). `standard` reads NogatCore's `<project>`, `core`, from
+  its import name (`nogat-core`), and the lists of projects in `README.md`,
+  `standards/README.md`, `standards/ci/ci.yml` and `standards/ci/README.md`
+  name the new projects, the CI audit leaving out `nogat-core`.
 
 ## [0.7.1] - 2026-12-03
 
