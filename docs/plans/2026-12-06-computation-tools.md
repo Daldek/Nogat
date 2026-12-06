@@ -121,7 +121,7 @@ Decided on 2026-12-06 and not part of this plan: the per-analysis carry and `--a
   - The GUI reads each result by its schema and reads the former `hydrolog-*` schema names of stored versions until they are rebuilt.
   - The first build after a definition moves to another program recomputes the definitions that moved. Their result schema changes, so their fingerprints change.
 - **O-b. Copernicus Marine (CMEMS), first scope** (the author's priorities):
-  - **Area:** the fixed platforms of the Danish straits (Kattegat to the Arkona Basin) and of the Polish coast.
+  - **Area:** every fixed platform of the product (the whole Baltic with the Kattegat; 274 with data in November 2026), the author's decision of 2026-12-06 (question 8).
   - **Variables:** salinity, currents, temperature and sea level; waves where a platform has them.
   - **Collections:** `latest/` for current data and `current read`, `monthly/` for the store. `history/` is used once per platform for the record before 2020; its monthly rewrite is never versioned as a new archive.
   - **Identifiers:** provider `CMEMS`, keys `xx.cmems.*` (P4 of `2026-12-05-obserwator-providers-api.md`), codes `CMEMS-<platform_code>` (ADR-033 erratum).
@@ -183,7 +183,7 @@ O2 depends only on N1 and can run in parallel with F1 to H1. X1 can start once S
 5. **Design precipitation.** *Recommended:* stays in Hydrolog (an input of the design hydrograph; Hydrograf and Hydraulik import it). *Alternative:* to Meteorolog.
 6. **What a computation version counts** (C2). *Recommended:* the exact canonical result. *Alternative:* a relative tolerance (e.g. 1e-12) for floating values.
 7. **A full build anyway** (C3). *Recommended:* none by rule; `--full` when the operator wants it. *Alternative:* a full build with every program's minor.
-8. **CMEMS's first area.** *Recommended:* the Danish straits and the Polish coast (about 100 fixed platforms). *Alternative:* the whole Baltic (274).
+8. **CMEMS's first area.** Decided by the author, 2026-12-06: „Obserwator na start powinien od razu dostac caly Baltyk.” — every fixed platform of the product (274 with data in November 2026), not only the Danish straits and the Polish coast.
 9. **Licence 2.6 on the public instance.** *Recommended:* the regulamin names the duty and the instance keeps its access log of CMEMS files (DEV-15.10 allows no addresses, so a count per file and day). *Alternative:* ask Copernicus Marine's user support what 2.6 requires of a redistributor before O2.
 10. **Hydrogeolog.** *Recommended:* reserved (A, H-G): the name in the registry as `planned`, groundwater series on Statystyk's general analyses in O1, the tool built at its trigger. *Alternative:* build it now beside Oceanolog, its first version limited to what about three years of hourly heads allow (seasonality, recessions, barometric efficiency, Pastas' response).
 
