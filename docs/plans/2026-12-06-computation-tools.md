@@ -14,6 +14,12 @@ Requirements: HUB-5.2 (producers first), HUB §7, DEV-17.4, DEV-17.5, DEV-3.4, D
 
 Decided on 2026-12-06 and not part of this plan: the per-analysis carry and `--analyses` of Obserwator's `analyses build` (its ADR-046, `v3.6.0`). This plan replaces the draft `2026-12-06-computation-versions.md` (never merged); its content is part C below.
 
+### Added by the author on 2026-12-07
+
+> „Dopisz do meteorologa potrzebe dodania analizy sily wiatru i kierunkow. Chce moc generowac wizualizacje rozy wiatrow. Oceanlogo musi miec analogiczne narzedzie do kieurnkow przeplywu, a do tego na pewno musza byc profile glebokosci z temperatura, zasoleniem i gestoscia (dla kazdego miesiaca) oraz analizy kierunkow falowania (czestosc, kierunek oraz parametry fali - nie pamietam jakie sie najczesciej wykorzystuje).”
+
+Part W of the design and the steps M1, X1, O-w and O3 carry it. These are required content of Meteorolog `0.1.0` and Oceanolog `0.1.0`, not later additions.
+
 ## Facts (checked 2026-12-06)
 
 ### Hydrolog (`develop` `2199720`, 0.11.1 + H1 of the feedback plan)
@@ -72,8 +78,8 @@ Decided on 2026-12-06 and not part of this plan: the per-analysis carry and `--a
 |---|---|---|
 | **Statystyk** | general statistics of a series: extreme-value fits and their intervals, trends (Mann–Kendall, Sen), homogeneity, stationarity, harmonics, seasonality, events over a threshold, duration curves, daily and monthly aggregates | `hydrolog.statistics` (general part), `stats` commands that are general |
 | **Hydrolog** | hydrology: time of concentration, SCS-CN, unit hydrographs, design hydrograph, routing, networks, morphometry, soils, design precipitation, characteristic levels, low flows, baseflow, regime, volumes, signatures, hydrometrics | what remains |
-| **Meteorolog** | climatology of a station: precipitation and temperature indices, SPI, spells, hydrothermal coefficient, snow | `hydrolog.statistics.meteo_*`, `_climate`, the `meteo` commands |
-| **Oceanolog** | the sea: TEOS-10 (absolute salinity, density, potential temperature), stratification and halocline from profiles, vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum, surges, tide separation, marine heatwaves (Hobday) | new |
+| **Meteorolog** | climatology of a station: precipitation and temperature indices, SPI, spells, hydrothermal coefficient, snow; **wind**: speed statistics and its direction, the wind rose (W1) | `hydrolog.statistics.meteo_*`, `_climate`, the `meteo` commands; wind new |
+| **Oceanolog** | the sea: TEOS-10 (absolute salinity, density, potential temperature), stratification and halocline from profiles, **monthly depth profiles of temperature, salinity and density (W3)**, vector statistics of currents (mean vector, **the current rose by depth (W2)**, persistence, inflow and outflow periods), **waves: the wave rose, the joint table of height and period and the wave parameters (W4)**, Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum, surges, tide separation, marine heatwaves (Hobday) | new |
 | **Hydrogeolog** (reserved, not built in this plan) | groundwater: the Standardized Groundwater Index (SGI), recessions of heads and of springs (Maillet, Meinzer's variability), recharge by water-table fluctuation, barometric efficiency from hourly heads and air pressure, the response of heads to precipitation and evaporation (Pastas, MIT) | new, when its trigger (H-G below) is met |
 
 - Dependencies go one way: Hydrolog, Meteorolog and Oceanolog use Statystyk; Statystyk uses no domain.
@@ -87,7 +93,23 @@ Decided on 2026-12-06 and not part of this plan: the per-analysis carry and `--a
   - ČHMÚ's groundwater datasets: declared, not built on the author's instance.
 
   Until then O1 gives groundwater series Statystyk's general analyses where the record allows them (seasonality, events below a threshold, duration curves; trends and frequencies only past their minimum years). Hydrogeolog is built when both hold: a record of decades (ČHMÚ's daily groundwater history built, or PIG-PIB's archive obtained), and at least the SGI and the recessions asked for. Its plan then follows this one's pattern (F, C, a registry entry).
-- Statystyk's names are neutral where Hydrolog's were not: `stats flood-frequency` becomes `statystyk frequency`. Open question 4.
+- Statystyk's names are neutral where Hydrolog's were not: `stats flood-frequency` becomes `statystyk series frequency`. Open question 4.
+
+### W. Wind, currents, waves and monthly profiles (the author, 2026-12-07)
+
+- **W1, Meteorolog: wind.** Inputs: an hourly or 10-minute series of speed [m/s] and direction [°, from which the wind blows]; gusts where given. Commands (group and verbs follow AGI-1.6; exact names in M1's ADR):
+  - the **wind rose**: the share of time per direction sector (16 by default, 8 or 36 as options) and speed class (default the Beaufort scale, or given bounds), calms (speed below a threshold, default 0.5 m/s) apart; per year, season or month; the result is the table and, with `--output rose.svg`, the drawn rose (the kit's colours and marks, the data's attribution under it);
+  - speed statistics: mean, percentiles, the Weibull fit (shape k, scale c) of speeds, the mean power density, the share of hours over thresholds, gust maxima and the gust factor;
+  - direction statistics: the prevailing direction, the mean vector (resultant direction and steadiness), per month and season.
+  - Sources: IMGW-PIB's synop terms (hourly, O-w), Gdańskie Wody's hourly meteorology and ČHMÚ's 10-minute `now` data (both already stored with `wind_direction`), CMEMS platforms' wind if O-w takes it. IMGW-PIB's daily synop has speed only, so its rose cannot be drawn from it.
+- **W2, Oceanolog: the current rose.** W1's rose on currents: direction the current flows to (oceanographic convention, stated in the result), speed classes in m/s (default 0.1 m/s steps), per depth of a profile platform (each ADCP bin or mooring level) and per month; the same table and SVG output. Beside it the vector statistics already in A (mean vector, persistence, inflow and outflow periods through the straits).
+- **W3, Oceanolog: monthly depth profiles.** For a profile platform: per calendar month and per year-month, at each depth, temperature, practical and absolute salinity, conservative temperature and density (σ₀ and in-situ, TEOS-10 through `gsw`), with the mean, the median, the 10th and 90th percentiles and the count of hours; the climatological month (all years) and each year's month; drawn with depth on the vertical axis. The halocline and thermocline depth per month come from the same profiles (stratification in A).
+- **W4, Oceanolog: waves.** From CMEMS wave buoys (`VHM0` → significant wave height Hm0, `VZMX` → maximum height Hmax, `VTPK` → peak period Tp, `VTM02` → mean zero-crossing period Tm02, `VMDR` → mean direction; peak direction `VPED` and Tm01 where a buoy gives them):
+  - the **wave rose**: share of time per direction sector (where the waves come from) and Hm0 class (0.5 m steps by default);
+  - the **joint table of Hm0 and Tp** (the scatter diagram used in design and operability), and of Hm0 and direction;
+  - the parameters per month, season and year: mean, percentiles and maximum of Hm0, Hmax, Tp and Tm02, the wave power per metre of crest (P = ρg²Hm0²Te/(64π), Te from Tm01 or ≈1.2·Tm02, the choice stated), the duration of storms over an Hm0 threshold (Statystyk's threshold events) and Hm0's return values (Statystyk's frequency);
+  - the directional spread and the swell/wind-sea split are left out: the in situ product carries no spectra.
+- **Visualisation.** The tools return each rose and profile as data in their result and as an SVG file on request, in the kit's style; Obserwator's GUI draws them from the stored results in O3 (W1 on meteorological stations' cards, W2–W4 on the sea's cards).
 
 ### F. One tool framework, `szkarpawa`
 
@@ -142,12 +164,13 @@ Decided on 2026-12-06 and not part of this plan: the per-analysis carry and `--a
 | H0 | Hydrolog `0.12.0` | the release of today's `develop` (the feedback plan's H1) as planned, before any move | approval to release | its gate |
 | F2 | Hydrolog `0.13.0` | Hydrolog on `szkarpawa`; its own framework removed; `hydrolog.exceptions`, `operations`, `nogat_formulas` and every module Hydrograf and Hydraulik import stay importable under their names; C1 and C2 for its 63 commands | F1, H0 | its gate, the corpus; Hydrograf's and Hydraulik's suites green against it |
 | S1 | Statystyk `0.1.0`, new repository | the general statistics cut from Hydrolog `0.12.0` with their git history; neutral names (question 4); C1/C2 | F1, H0 | its gate; on the corpus inputs it shares with F2, its results equal Hydrolog `0.12.0`'s for each moved command |
-| M1 | Meteorolog `0.1.0`, new repository | the meteorological statistics, on Statystyk | F1, S1 | as S1 |
+| M1 | Meteorolog `0.1.0`, new repository | the meteorological statistics, on Statystyk; the wind (W1), its rose as data and as an SVG file | F1, S1 | as S1; the rose against a hand-counted fixture (sectors, classes, calms); speeds of a known Weibull sample give its parameters within tolerance |
 | H1 | Hydrolog `0.14.0` | depends on Statystyk and Meteorolog; the moved commands are aliases with `deprecated` through `0.14.x`, removed in `0.15.0`, which also ends the dependency on Meteorolog; its GUI on Statystyk's library | F2, S1, M1 | its gate; Hydrograf's and Hydraulik's suites unchanged; they re-pin in the next release set (REL-5.3), no code change |
 | O1 | Obserwator `3.7.0` (or `3.8.0`, see below) | O-a, C3 (`--full`), the 86 definitions moved to `statystyk` and `meteorolog`; its ADR says whether the first build translates the stored fingerprints of the 15 that stay or recomputes them | H1 | its gate; the first build recomputes the moved definitions and what the ADR says of the rest, the second build computes nothing |
 | O2 | Obserwator `3.7.0` (or `3.8.0`, see below) | O-b: provider CMEMS, its datasets and catalog, series and profiles (O2's ADR, ADR-047 if nothing lands first), NetCDF reader (`netCDF4` or `h5netcdf`), the sizing of question 8's area in Results before the backfill | N1 (line CM) to merge; may start on a branch on the day of approval | its gate; every fixed platform of the product in the catalog, the Danish straits' platforms synced and served first; Archiwista's current adapter scans a store with CMEMS data without failing |
-| X1 | Oceanolog `0.1.0`, new repository | TEOS-10 (`gsw`), stratification and halocline, currents' vector statistics, Major Baltic Inflows, sea level on one datum and surges, tides (`utide`), marine heatwaves | F1, S1 | its gate; TEOS-10 against `gsw`'s check values; MBI against published events (e.g. December 2014) |
-| O3 | Obserwator `3.8.0` | O-c: Oceanolog's analyses for CMEMS stations, the GUI's cards for the sea | O1, O2, X1 | its gate; GUI screenshots |
+| X1 | Oceanolog `0.1.0`, new repository | TEOS-10 (`gsw`), stratification and halocline, monthly depth profiles of T, S and density (W3), currents' vector statistics and the current rose by depth (W2), waves (W4), Major Baltic Inflows, sea level on one datum and surges, tides (`utide`), marine heatwaves | F1, S1 | its gate; TEOS-10 against `gsw`'s check values; MBI against published events (e.g. December 2014); the roses with W1's fixture rules; W4's parameters on a CMEMS wave buoy month against the file's own values |
+| O-w | Obserwator, the minor after O2 | the series W1 and W4 need: an hourly IMGW-PIB synop series from `pl.imgw.meteo_synop_terms` (wind speed, direction, gusts; no parser reads it today) and CMEMS's `WSPD`/`WDIR` where a platform has them, if O3 shows them; its ADR | O2 | its gate; a synop station's month equals the terms file's rows |
+| O3 | Obserwator, the minor after O1 and O-w | O-c: Oceanolog's analyses for CMEMS stations (W2–W4 among them), Meteorolog's wind rose on the meteorological stations' cards, the GUI's cards for the sea with the roses and the monthly profiles drawn by the kit's charts | O1, O2, O-w, X1, M1 | its gate; GUI screenshots of a wind rose, a current rose, a wave rose and a monthly profile |
 | R1 | Retman, Latarnik | the routes of the new tools | S1, M1, X1 | their gates |
 | D | the author's instance | the tools installed, Obserwator's programs configured, CMEMS synced | each release | the deployment's checks |
 
@@ -160,7 +183,7 @@ O2 depends only on N1 and runs in parallel with F1 to H1; O1 and O2 share `3.7.0
 - **Now, without approval:** finishing Obserwator `v3.6.0` (gate, release with the author's approval). It does not touch this plan.
 - **On the day of approval:** N1, F1 and O2 in parallel, on branches (DEV-17.4's line is this plan's status line). They touch no released interface. F1 copies the framework and removes nothing from Hydrolog; it merges and tags after N1's ECO. O2 merges after N1's line CM and after `v3.6.0` is on `develop`; its backfill of `monthly/` and `history/` onto the shared store waits for the sizing in Results and Archiwista's check. Every merge, release and deployment keeps the author's approval.
 - **After H0:** F2 and S1. Hydrolog `0.12.0` carries the feedback plan's H1, which Obserwator `v3.6.0`'s parts and short months need. Releasing it first keeps the move apart from new results.
-- **After S1:** M1 and X1. **After H1:** O1. O3 last.
+- **After S1:** M1 and X1. **After O2:** O-w (it needs no new tool). **After H1:** O1. O3 last.
 
 ## Risks
 
