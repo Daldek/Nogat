@@ -1,5 +1,7 @@
 # Plan: the national services of Sweden, Finland, Estonia, Lithuania, Denmark, Latvia and Slovakia in Obserwator
 
+Approved: 2026-12-08, the author („Ok, dalej kontynuuj prace autonomicznie. Oczekuje, ze wdrozysz w Kartografie nowe zrodla danych (granice panstw, chyba ze bedzie ostry konflikt z licencja), a w Obserwatorze zaczniesz prace nad Szwecja i Finlandia.”): steps N and K, and steps I and O for Sweden and Finland first; the other countries follow in the same minor. Every merge, release and deployment keeps the author's approval; questions go to the author by Telegram.
+
 Requirements: DEV-17.4, HUB-5.2, DEV §20, ECO-085, ECO-096, the provider intake of `2026-11-20-hydromet-providers.md`.
 
 ## The author's answers (2026-12-08)
