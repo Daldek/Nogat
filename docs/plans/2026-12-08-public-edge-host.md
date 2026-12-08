@@ -1,6 +1,6 @@
 # Plan: an old laptop as the only host the internet reaches
 
-Approved: 2026-12-08, the author's answers to questions 1 to 3 („1. Hydrograf na razie zostaje tam gdzie jest; 2. Archiwista - w sumie to wycialbym go z dostepu z zewnatrz i ograniczyl do sieci domowej; 3. To Mikrotik, a VLANy i tak chce wprowdzic. Acer ma SSD.”). Steps A0, A1 and the Cloudflare dashboard's changes are the author's; the rest is the agent's, over SSH from the private host.
+Approved: 2026-12-08, the author's answers to questions 1 to 3 („1. Hydrograf na razie zostaje tam gdzie jest; 2. Archiwista - w sumie to wycialbym go z dostepu z zewnatrz i ograniczyl do sieci domowej; 3. To Mikrotik, a VLANy i tak chce wprowdzic. Acer ma SSD.”). The author configures every step himself, to learn the environment („Chce samodzielnie skonfigurowac cale srodowisko pracy, zeby w koncu je poznac.”, 2026-12-08; Debian 13 installed and suspend off that day); his runbook, in Polish and private (addresses, accounts), is `~/data/edge-runbook/RUNBOOK.md` on the private host, steps 1 to 15 with a check each.
 
 Requirements: DEV-18 (secrets and confinement), DEV-17.6 (long jobs), the Nogat install contract (rule 10, units), Obserwator ADR-025 (instance) and its deployment notes.
 
