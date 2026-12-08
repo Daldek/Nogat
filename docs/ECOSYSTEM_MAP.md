@@ -38,6 +38,14 @@ flowchart LR
     src_camels_pl(["camels-pl"])
     src_pig(["pig"])
     src_cmems(["cmems"])
+    src_smhi(["smhi"])
+    src_syke(["syke"])
+    src_fmi(["fmi"])
+    src_mml(["mml"])
+    src_maru(["maru"])
+    src_rc_lt(["rc-lt"])
+    src_vzd(["vzd"])
+    src_gku(["gku"])
     src_osm(["osm"])
   end
   src_gugik --> Kartograf
@@ -45,11 +53,19 @@ flowchart LR
   src_clms --> Kartograf
   src_soilgrids --> Kartograf
   src_camels_pl --> Kartograf
+  src_mml --> Kartograf
+  src_maru --> Kartograf
+  src_rc_lt --> Kartograf
+  src_vzd --> Kartograf
+  src_gku --> Kartograf
   src_imgw --> Obserwator
   src_chmu --> Obserwator
   src_camels_pl --> Obserwator
   src_pig --> Obserwator
   src_cmems --> Obserwator
+  src_smhi --> Obserwator
+  src_syke --> Obserwator
+  src_fmi --> Obserwator
   src_gugik --> Hydrograf
   src_osm --> Hydrograf
   src_gugik --> Archiwista
@@ -323,4 +339,12 @@ data-flow diagram.
 | [CAMELS-PL (catchments, gauges, attributes, signatures, forcing and simulations of 869 IMGW-PIB gauges; Zenodo)](https://doi.org/10.5281/zenodo.20133182) | PL | CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education) | Kartograf, Obserwator |
 | [PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)](https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer) | PL | CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse | Obserwator |
 | [Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)](https://doi.org/10.48670/moi-00032) | EU | Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required | Obserwator |
+| [SMHI (Sveriges meteorologiska och hydrologiska institut, meteorological and hydrological observations)](https://opendata.smhi.se) | SE | CC BY 4.0 | Obserwator |
+| [Syke (Suomen ympäristökeskus, Hydrologiarajapinta)](https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata) | FI | CC BY 4.0 | Obserwator |
+| [FMI (Ilmatieteen laitos, open data observations)](https://opendata.fmi.fi) | FI | CC BY 4.0 | Obserwator |
+| [Maanmittauslaitos (INSPIRE Administrative Units, the state of Finland)](https://inspire-wfs.maanmittauslaitos.fi/inspire-wfs/au/wfs) | FI | CC BY 4.0 | Kartograf |
+| [Maa- ja Ruumiamet (Haldus- ja asustusjaotus, municipalities with the maritime border)](https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html) | EE | Maa- ja Ruumiamet open data, source and validity date required | Kartograf |
+| [VĮ Registrų centras (Adresų registras, counties)](https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data) | LT | CC BY 4.0 | Kartograf |
+| [Valsts zemes dienests (Valsts adrešu reģistra atvērtie dati)](https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati) | LV | CC BY 4.0 | Kartograf |
+| [GKÚ Bratislava (INSPIRE Správne jednotky from ZBGIS)](https://www.gku.sk/geoportal-en/inspire/download-services/) | SK | CC BY 4.0 | Kartograf |
 | [OpenStreetMap](https://www.openstreetmap.org) | global | ODbL | Hydrograf, Archiwista |

@@ -1190,16 +1190,28 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | D | Źródło danych: G2DC-PL+ (Piniewski i in., 2020), https://doi.org/10.4121/uuid:a3bed3b8-e22a-4b68-8d75-7b87109c9feb, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | — | 7 |
 | W, WP | Źródło danych: Państwowy Instytut Geologiczny – Państwowy Instytut Badawczy (PIG-PIB), Monitoring Wód Podziemnych państwowej służby geologicznej (wytworzono `<period>`, pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane PIG-PIB zostały przetworzone | 8 |
 | CM | Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00032 | — | 9 |
-| G | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); dane przetworzone | — | 10 |
-| SG | Źródło: ISRIC – World Soil Information, SoilGrids, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 11 |
-| Z | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 12 |
+| H, HP | Źródło danych: Sveriges meteorologiska och hydrologiska institut (SMHI), https://opendata.smhi.se, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane SMHI zostały przetworzone | 10 |
+| Y, YP | Źródło danych: Suomen ympäristökeskus (Syke), Hydrologiarajapinta, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane Syke zostały przetworzone | 11 |
+| F, FP | Źródło danych: Ilmatieteen laitos (FMI), https://opendata.fmi.fi, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane FMI zostały przetworzone | 12 |
+| G | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); dane przetworzone | — | 13 |
+| SG | Źródło: ISRIC – World Soil Information, SoilGrids, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 14 |
+| Z | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 15 |
+| MM | Źródło: Maanmittauslaitos, `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 16 |
+| MR | Źródło: Maa- ja Ruumiamet, Haldus- ja asustusjaotus (stan na `<validity>`, pozyskano `<date>`), dane otwarte (https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html); dane przetworzone | — | 17 |
+| RC | Źródło: VĮ Registrų centras, `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 18 |
+| VZ | Źródło: Valsts zemes dienests (VZD), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 19 |
+| GU | Źródło: Geodetický a kartografický ústav Bratislava (GKÚ), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 20 |
 
-In G and Z, `<products>` names the products used, joined by „, ” (e.g.
-„NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK); `<period>` the year in which the
+In G, Z, MM, RC, VZ and GU, `<products>` names the products used, joined by
+„, ” (e.g. „NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK, „INSPIRE
+Administrative Units” of Maanmittauslaitos, „Adresų registras” of Registrų
+centras); `<period>` the year in which the
 data used were created, or the first and the last joined by an en dash
 („2020–2025”); `<date>` the day they were downloaded, `YYYY-MM-DD`, or the
 first and the last joined by a spaced en dash („2026-03-24 – 2026-10-29”);
-both from the Kartograf metadata of the files.
+both from the Kartograf metadata of the files. In MR, `<validity>` is the
+day the division is valid for, `DD.MM.YYYY` as Maa- ja Ruumiamet writes it,
+from the file.
 
 In W, `<period>` and `<date>` take G's forms: `<period>` the year of the
 readings or hours in the product, or the first and the last joined by an
@@ -1230,6 +1242,16 @@ Copernicus Marine Service licence's 2.4(a) prescribes for value added
 products and derivative works, in its own English words, with the DOI of
 the Baltic Sea's in situ product `INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`;
 it says itself that the data were processed, and it has no short form.
+H, Y and F name the services of Sweden and Finland whose observations
+Obserwator serves, each under CC BY 4.0; SMHI asks to be named as the
+source and that a change be stated, Syke that the licensor and the data
+set be named. MM, MR, RC, VZ and GU name the national registers of the
+state borders that Kartograf downloads (Finland, Estonia, Lithuania,
+Latvia, Slovakia), each as its register asks: Maanmittauslaitos the
+licensor, the data set and the time of delivery, Maa- ja Ruumiamet itself
+and the day the division is valid for under its open-data terms, the
+others authorship and the CC BY 4.0 licence. None of them has a short
+form; a GUI shows them in full where it declares them.
 
 The short forms are for the strip of a GUI view only (DEV-20.5) and are
 never written into a product: CK with „ČHMÚ” linked to
@@ -1372,9 +1394,11 @@ attribution lines and on the surfaces of DEV-20.5, in a GUI view in the
 dialog behind its strip; a JSON document, result or hand-off has them in
 `terms_notice`, an array of strings carried on like `attribution`. No
 product restates, summarises or paraphrases a provider's terms: it carries
-the lines of the table and links the rest. ČHMÚ, G2DC-PL+, ISRIC and ČÚZK
-data take no terms line, since C, D, SG and Z name the licence with its
-link, nor does the rest of CAMELS-PL's data, whose licence L names (what it
+the lines of the table and links the rest. ČHMÚ, G2DC-PL+, ISRIC, ČÚZK,
+SMHI, Syke, FMI and the border registers' data take no terms line, since
+C, D, SG, Z, H, Y, F, MM, MR, RC, VZ and GU name the licence or terms
+with their link, nor does the rest of CAMELS-PL's data, whose licence L
+names (what it
 took from IMGW-PIB carries RD and what is derived from E-OBS RE,
 DEV-20.12), nor do GUGiK data, whose conditions of reuse a regulamin links
 in its § 5, nor do Copernicus Marine's, whose licence asks the product for

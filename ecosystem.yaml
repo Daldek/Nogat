@@ -52,6 +52,46 @@ data_sources:
     country: EU
     url: https://doi.org/10.48670/moi-00032
     licence: Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required
+  - id: smhi
+    name: SMHI (Sveriges meteorologiska och hydrologiska institut, meteorological and hydrological observations)
+    country: SE
+    url: https://opendata.smhi.se
+    licence: CC BY 4.0
+  - id: syke
+    name: Syke (Suomen ympäristökeskus, Hydrologiarajapinta)
+    country: FI
+    url: https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata
+    licence: CC BY 4.0
+  - id: fmi
+    name: FMI (Ilmatieteen laitos, open data observations)
+    country: FI
+    url: https://opendata.fmi.fi
+    licence: CC BY 4.0
+  - id: mml
+    name: Maanmittauslaitos (INSPIRE Administrative Units, the state of Finland)
+    country: FI
+    url: https://inspire-wfs.maanmittauslaitos.fi/inspire-wfs/au/wfs
+    licence: CC BY 4.0
+  - id: maru
+    name: Maa- ja Ruumiamet (Haldus- ja asustusjaotus, municipalities with the maritime border)
+    country: EE
+    url: https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html
+    licence: Maa- ja Ruumiamet open data, source and validity date required
+  - id: rc-lt
+    name: VĮ Registrų centras (Adresų registras, counties)
+    country: LT
+    url: https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data
+    licence: CC BY 4.0
+  - id: vzd
+    name: Valsts zemes dienests (Valsts adrešu reģistra atvērtie dati)
+    country: LV
+    url: https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati
+    licence: CC BY 4.0
+  - id: gku
+    name: GKÚ Bratislava (INSPIRE Správne jednotky from ZBGIS)
+    country: SK
+    url: https://www.gku.sk/geoportal-en/inspire/download-services/
+    licence: CC BY 4.0
   - id: osm
     name: OpenStreetMap
     country: global
@@ -105,7 +145,7 @@ projects:
         command: kartograf gui serve
       - task: Write a bash or PowerShell script that downloads an area's data on another machine
         command: kartograf script generate
-    data_sources: [gugik, cuzk, clms, soilgrids, camels-pl]
+    data_sources: [gugik, cuzk, clms, soilgrids, camels-pl, mml, maru, rc-lt, vzd, gku]
     provides:
       - id: kartograf-files
         kind: dataset
@@ -181,7 +221,7 @@ projects:
         command: obserwator current hydro
       - task: Get PMAXTP design precipitation of a point in Poland
         command: obserwator pmaxtp fetch
-    data_sources: [imgw, chmu, camels-pl, pig, cmems]
+    data_sources: [imgw, chmu, camels-pl, pig, cmems, smhi, syke, fmi]
     provides:
       - id: obserwator-store/1
         kind: store

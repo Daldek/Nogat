@@ -129,6 +129,13 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
   - Hydrolog's `0.14.x` keeps the commands it moves to Statystyk and
     Meteorolog as deprecated aliases, which `0.15.0` removes, a bounded
     exception to principle 12 (ECO-108).
+  - SMHI, Syke and FMI, the national services of Sweden and Finland, are
+    sources under CC BY 4.0 with the lines H and HP, Y and YP, F and FP at
+    the orders 10 to 12, and the national registers of the state
+    borders that Kartograf downloads for Finland, Estonia, Lithuania,
+    Latvia and Slovakia with MM, MR, RC, VZ and GU at 16 to 20; G, SG and
+    Z take 13 to 15, their order unchanged; no new line has a short form or
+    a terms line (DEV §20, DEV-20.7, ECO-109).
 - 1.7 (published with Nogat `v0.7.1` on 2026-12-03, tag `std-1.7`):
   - A GUI's address (the path of a page or file it serves, its hash route
     and the parts of it the GUI names, a query parameter's name and value),

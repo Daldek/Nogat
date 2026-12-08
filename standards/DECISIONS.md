@@ -118,6 +118,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-106](#eco-106-szkarpawa-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository | accepted | 2026-12-06 |
 | [ECO-107](#eco-107-a-computation-version-per-command-consumers-carry-results-by-it) | A computation version per command; consumers carry results by it | accepted | 2026-12-06 |
 | [ECO-108](#eco-108-hydrologs-moved-commands-as-deprecated-aliases-through-014x-a-bounded-exception-to-principle-12) | Hydrolog's moved commands as deprecated aliases through 0.14.x, a bounded exception to principle 12 | accepted | 2026-12-06 |
+| [ECO-109](#eco-109-the-national-services-of-sweden-and-finland-and-five-registers-of-state-borders-as-sources) | The national services of Sweden and Finland and five registers of state borders as sources | accepted | 2026-12-08 |
 
 ---
 
@@ -3810,3 +3811,49 @@ removes them and its dependency on Meteorolog, as the registry's planned
 edge says; Obserwator's O1 moves its definitions to the new programs before
 `0.15.0`, and R1 moves Retman's, Latarnik's and AGENTS.md's routes, Hydrolog's
 `stats flood-frequency` among them.
+
+## ECO-109 The national services of Sweden and Finland and five registers of state borders as sources
+
+**Decision.** SMHI (Sweden's meteorological and hydrological observations),
+Syke (Finland's Hydrologiarajapinta) and FMI (Finland's meteorological
+observations), each under CC BY 4.0, are data sources of the ecosystem,
+`smhi`, `syke` and `fmi` in the registry, taken in by Obserwator (its
+ADR-048). DEV §20 gains H and HP, Y and YP, F and FP at the orders
+10 to 12, after CM, so G, SG and Z become 13 to 15, their relative order
+unchanged. The national registers whose state territories Kartograf
+downloads for Obserwator's border check and the map's background
+(Kartograf's ADR-066) are sources too, `mml`, `maru`, `rc-lt`, `vzd` and
+`gku`, with the lines MM (Maanmittauslaitos, Finland), MR (Maa- ja
+Ruumiamet, Estonia, under its open-data terms, the division's validity
+date in the line), RC (Registrų centras, Lithuania), VZ (Valsts zemes
+dienests, Latvia) and GU (GKÚ Bratislava, Slovakia) at the orders 16 to
+20, each in the G and Z form with its products and download date. None of
+the new lines has a short form or a terms line: each names its licence or
+terms with their link (DEV-20.7 amended).
+
+**Why.** The author's plan `docs/plans/2026-12-08-obserwator-national-services.md`
+(approved on 2026-12-08, its questions 5 to 8 answered the same day): one
+Obserwator minor takes in the national services, Sweden and Finland first,
+and the catalogs' border check uses each country's official border, which
+Kartograf downloads („znajdz oficjalne granice panstw, czyli jest to
+zadanie dla Kartografa”). SMHI asks to be named as the source and that a
+change be stated („Du ska ange SMHI som källa och även ange om du har
+ändrat i licensmaterialet”), Syke the licensor and the data set,
+Maanmittauslaitos the licensor, the data set and the time of delivery,
+Maa- ja Ruumiamet itself and the day the division is valid for; the
+processed texts and „dane przetworzone” state the change. The lines'
+texts were approved by the author on 2026-12-08 („Zatwierdzam wszystkie”).
+
+**Rejected.** One line per country for the services and the register
+(two licensors, two data sets). Short forms now (no GUI shows these data
+yet; a GUI declares the full lines in `screen-lines`, ECO-087).
+EuroGeographics' EuroBoundaryMap for the borders (not a national
+register).
+
+**Consequence.** Kartograf's sidecars of the five registers take these
+lines in place of their interim wording; Obserwator's attribution gains
+the origins `smhi`, `syke` and `fmi` and, for packaged borders, the lines
+of the registers they come from. Sweden's and Denmark's registers need
+accounts the author has not created (the plan's question 6), so they have
+no line yet; Estonia's, Lithuania's, Latvia's and Slovakia's services
+follow with their own decisions.
