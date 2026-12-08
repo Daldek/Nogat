@@ -56,10 +56,10 @@ O's order inside the minor follows readiness: SMHI and SYKE/FMI, then Keskkonnaa
 ## Open questions
 
 1. **LHMT's share-alike.** Decided by the author on 2026-12-08 (above): Obserwator serves LHMT's data under CC BY-SA 4.0; every product adapted from them is marked so, carries LHMT's line and is never mixed with CC BY-NC data (CAMELS-CZ) in one product; the regulamin adds no restriction to them.
-2. **Letters to SHMÚ and LVĢMC.** May the session draft them for the author: SHMÚ for its hydrological data under an open licence (CC BY 4.0, as its meteorology), LVĢMC for its archive older than 365 days?
+2. **Letters to SHMÚ and LVĢMC.** Decided by the author on 2026-12-08: „Nie przygotwuj pism do SHMU ani LVGMC w tym momencie.” SHMÚ's hydrology and LVĢMC's archive older than 365 days stay out until the author decides otherwise.
 3. **VanDa.** Measurements of a station answered empty: the intake note checks the hydrometry API's parameters, the terms of Danmarks Miljøportal (`miljoeportal.dk/dataansvar/vilkaar-for-brug`) and whether Miljødata is the intended extraction path (VanDa's page calls VanDa an entry system); if it needs an account, it waits as Gdańskie Wody's did.
-4. **Groundwater.** SGU's and LGT's groundwater levels in this minor, or after it with PIG-PIB's kind?
-5. **The map outside Poland and Czechia.** The kit's basemaps, ADR-018's border check of catalogs and the instance's area for seven more countries; the plan assumes the same rules as CMEMS's sea areas.
+4. **Groundwater.** Decided by the author on 2026-12-08: „Najpierw wchodzi meteo i hydro, a pozniej podziemne, chyba ze bedzie latwo to polaczyc z jednego zrodla.” SGU and LGT, separate institutions, come after this minor; a service already adapted for meteorology or hydrology whose groundwater comes through the same API (as ČHMÚ's did) may carry it in this minor, if its intake note shows no new access or terms.
+5. **The map outside Poland and Czechia.** Open; the session's proposal of 2026-12-08: (a) the base map: OpenFreeMap covers every country and stays the default, GUGiK's two entries stay Poland's; (b) the catalogs' border check (ADR-018) for the new countries against Natural Earth 1:10m outlines (public domain, no line), with ADR-018's former tolerance and a coastal margin for sea-level and island stations, PRG and RÚIAN unchanged for Poland and Czechia; (c) the fallback background without a base map: Natural Earth's outlines of the new countries beside PRG and RÚIAN; (d) the author's instance keeps its start view on Poland (`start.box`), the new countries reached by zoom.
 
 ## Results
 
