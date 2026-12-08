@@ -102,6 +102,22 @@ Start: this file, `docs/PROGRESS.md`, `git status`, `git log --oneline -10`.
 Work on a topic branch from `develop` (DEV-3.1). End: update
 `docs/PROGRESS.md` and `CHANGELOG.md` (DEV-17.3, DOC-7.2).
 
+## Delegating to subagents (the author's rule of 2026-12-08)
+
+- A delegated task fits one subagent's limited context and finishes without
+  waiting: one slice (a module, a doc set, one release), never a whole step
+  of a plan. A subagent's cache stays warm for about 5 minutes, so nothing in
+  its task waits on a long job.
+- A subagent that resumes work gets only the minimum to continue: the
+  branch and head, the files left and the decisions taken; never the
+  previous report whole. Resuming is expensive: size slices so that it is
+  rare.
+- Long jobs that must be waited for (full gates, nightly tests, syncs,
+  builds, CI) run in the main agent's context as user systemd units
+  (`systemd-run --user`, DEV-17.6), so the limits on the agent's own
+  processes do not kill them; a subagent stops before such a job and the
+  main agent starts it and reads its result.
+
 ## Cross-project context
 
 Nogat's own entry and every project: [ecosystem.yaml](ecosystem.yaml).
