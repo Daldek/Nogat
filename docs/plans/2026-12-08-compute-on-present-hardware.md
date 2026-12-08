@@ -37,4 +37,4 @@ Requirements: DEV-17.4, HUB-5.2, DEV-17.6 (long jobs), ADR-046 of Obserwator (an
 
 ## Results
 
-None yet.
+- **B1** (2026-12-08): `~/.config/systemd/user/obserwator-analyses@.service` (`Nice=10`, `CPUWeight=20`, `IOWeight=20`, `MemoryMax=6G`, `OnFailure` to Telegram) runs `~/.local/lib/obserwator/obserwator-analyses.sh <label>`: it waits up to 4 h while the night, backup or monthly CMEMS job runs, takes 4 workers from 20:00 to 02:00 and at weekends and 2 otherwise (`WORKERS` overrides), its scratch on `/data/nmt/obserwator/scratch`, `ANALYSES_ARGS` for the stations or analyses. Its smoke in check mode (`--check`) reported both providers current: 3,240 and 2,321 stations carried, 0 computed, so ADR-046's carry-forward already spares the routine builds.
