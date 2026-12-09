@@ -4,7 +4,7 @@ Standard 1.8 · in preparation on `develop`; the published version is 1.7, tagge
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
-Szkarpawa and Nogat. AI agents are their primary operators, so the tools
+Szkarpawa, Koga and Nogat. AI agents are their primary operators, so the tools
 must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat
@@ -48,7 +48,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 - Placeholders, defined here once:
   - `<project>`: the project name in lower case as in `nogat-<project>`:
     kartograf, obserwator, hydrolog, hydrograf, hydraulik, retman, archiwista,
-    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa;
+    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa, koga;
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
     obserwator, hydrolog, retman, archiwista, hydraulik, statystyk,
@@ -118,6 +118,10 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     tool on it takes them through it (DEV-15.6, ERR-3, AGI-4.1, CMP-8.1,
     DEV-12.9); a library, a tool with no CLI, MCP or REST interface of its
     own, has no command catalog or routes (DEV §1, HUB-2.9, ECO-106).
+  - Koga, a regional 2D hydrodynamic model of the Baltic Sea in D-Flow FM,
+    the source of boundary conditions for coastal models, is a project of
+    profile `tool` at `status: research`, registered with no interface
+    until the first phase of its plan (DEV §1, ECO-110).
   - Each command of a project that computes has `computation_version`, an
     integer from 1 raised whenever its result or error for the same input
     can change, published in `commands list`, `commands schema` and every

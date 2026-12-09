@@ -28,6 +28,7 @@ flowchart LR
   Meteorolog["Meteorolog<br/>research"]
   Oceanolog["Oceanolog<br/>research"]
   Szkarpawa["Szkarpawa<br/>research"]
+  Koga["Koga<br/>research"]
   subgraph external[External data sources]
     src_gugik(["gugik"])
     src_cuzk(["cuzk"])
@@ -108,6 +109,8 @@ flowchart LR
   Statystyk -. planned: library .-> Meteorolog
   Szkarpawa -. planned: library .-> Oceanolog
   Statystyk -. planned: library .-> Oceanolog
+  Obserwator -. planned: library .-> Koga
+  Kartograf -. planned: cli .-> Koga
 ```
 
 ## Projects
@@ -128,6 +131,7 @@ flowchart LR
 | [Meteorolog](https://github.com/Daldek/Meteorolog) | tool | research | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | [Oceanolog](https://github.com/Daldek/Oceanolog) | tool | research | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
 | [Szkarpawa](https://github.com/Daldek/Szkarpawa) | tool | research | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
+| [Koga](https://github.com/Daldek/Koga) | tool | research | Regional 2D hydrodynamic model of the Baltic Sea (D-Flow FM); boundaries for coastal models. |
 
 ## Dependencies and exchanged data
 
@@ -171,6 +175,8 @@ flowchart LR
 | Meteorolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
 | Oceanolog | Szkarpawa | runtime | planned | library | `szkarpawa` |
 | Oceanolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
+| Koga | Obserwator | runtime | planned | library | `obserwator-store/1`, `obserwator-series/1` |
+| Koga | Kartograf | runtime | planned | cli | `kartograf-files`, `kartograf-meta/1`, `kartograf-result/1` |
 
 ### Details
 
@@ -209,6 +215,8 @@ flowchart LR
 - **Meteorolog → Statystyk**: Planned for Meteorolog 0.1.0 (ECO-105, step M1); dependencies go one way, so Meteorolog never depends on Hydrolog.
 - **Oceanolog → Szkarpawa**: Planned for Oceanolog 0.1.0 (ECO-106, step X1); a git dependency pinned by tag (REL-5.1).
 - **Oceanolog → Statystyk**: Planned for Oceanolog 0.1.0 (ECO-105, step X1), after Statystyk's tag.
+- **Koga → Obserwator**: Planned for phase 0 (plan 2026-12-09-koga step F0), pinned by tag (REL-5.1); tide-gauge sea level with its datum (steps O1, O2), IMGW-PIB's coastal and lagoon telemetry (O3), wind (O4) and river discharge (O5) from a store synced for each run, never the GUI's /api/.
+- **Koga → Kartograf**: Planned for phase 0 (plan 2026-12-09-koga steps K1 and F0); bathymetry, coastline and the catchments of the Baltic drainage basin, which Kartograf gains in K1.
 
 ## What each project provides
 
@@ -216,15 +224,15 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `kartograf-files` | dataset | Hydrolog, Hydrograf, Hydraulik | Downloaded rasters and vectors (ASC/GeoTIFF DEM, GeoPackage BDOT10k, SoilGrids and HSG GeoTIFF, LAZ), as plain files under their store names (--output-dir, DEV-19.5) or as store versions. |
-| `kartograf-meta/1` | sidecar | Obserwator, Hydrograf, Retman, Archiwista | &lt;file&gt;.meta.json next to every stored file, none in plain mode: CRS, nodata, source, licence, request, parent_request, SHA-256, producer, producer_version. |
+| `kartograf-files` | dataset | Hydrolog, Hydrograf, Hydraulik, Koga (planned) | Downloaded rasters and vectors (ASC/GeoTIFF DEM, GeoPackage BDOT10k, SoilGrids and HSG GeoTIFF, LAZ), as plain files under their store names (--output-dir, DEV-19.5) or as store versions. |
+| `kartograf-meta/1` | sidecar | Obserwator, Hydrograf, Retman, Archiwista, Koga (planned) | &lt;file&gt;.meta.json next to every stored file, none in plain mode: CRS, nodata, source, licence, request, parent_request, SHA-256, producer, producer_version. |
 | `kartograf-store/1` | store | Obserwator, Obserwator, Archiwista | Versioned store (versions/&lt;label&gt;_&lt;sha8&gt;/, hard-linked current path) with root marker kartograf-store.json (schema kartograf-store/1, DEV-19.12), default root &lt;data_dir&gt;/kartograf, kartograf store init, and read API list_segments, iter_store, read_sidecar, file_footprint, command_for_file (keyword root). |
 | `kartograf-download/1` | document | Hydraulik, Retman | Download report: files[] {path, size_bytes, sha256, status}, failed[], skipped[], notices, mode plain or store; also for land cover, soil, HSG and collections. Since v0.10.0 (ADR-064), attribution and terms_notice with GUGiK's, SoilGrids' and ČÚZK's lines G, SG and Z, and ATTRIBUTION.txt in every plain write (DEV-20.5). |
 | `kartograf-plan/1` | document | Hydraulik, Archiwista | Plan without effects (--check) per file; current, newer, missing or unverifiable in the store, write, replace or conflict in plain mode. Since v0.10.0 (ADR-063, ADR-064), each item's source and fetch {url, size_bytes, sha256} or fetch_reason, the plan's sources, attribution and terms_notice, and the detached plan of a request for another machine. |
 | `kartograf-availability/1` | document | — | Years, systems, resolutions and completeness of DEM coverage for an area. |
 | `kartograf-command-list/1` | catalog | Retman, Latarnik (planned) | Summary of every command (name, operation_id, effects, check twin; since v0.10.0 its server route rest {method, path, key} or null) from list_commands and kartograf commands list; the first step of discovery. |
 | `kartograf-commands/1` | catalog | Hydraulik, Retman | One command with options, rules, errors and examples (command_schema, kartograf commands schema) behind CLI, MCP and, since v0.10.0, kartograf server, with validate_command, run_command, check_command, format_command; since v0.10.0 its rest, the rules as a form's fields and commands schema --form. |
-| `kartograf-result/1` | document | Hydraulik, Retman, Latarnik (planned) | Result envelope of every command (status ok, partial or failed, domain result, items, notices); exit codes 0, 10 and 11. |
+| `kartograf-result/1` | document | Hydraulik, Retman, Latarnik (planned), Koga (planned) | Result envelope of every command (status ok, partial or failed, domain result, items, notices); exit codes 0, 10 and 11. |
 | `kartograf-error/1` | document | Hydraulik, Retman | Error document with code, hint and exit code, the last line of stderr. |
 | `kartograf-testing` | library | — | kartograf.testing builds stores and sidecars with the real writers, offline, for the contract tests of consumers (DEV-10.6). |
 | `kartograf-camels-pl` | dataset | Obserwator | Since v0.9.0 (ECO-086), the catchment boundaries and the gauges of CAMELS-PL, a product of the group hydro (`hydro download --product camels`); the two GeoPackages of a release as published (EPSG:2180), read from its ZIP, a store version only when their bytes change, the sidecar naming every release with these bytes, the lines L, S and P and the terms line RD (DEV-20.12, ECO-088). |
@@ -235,9 +243,9 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `obserwator-store/1` | store | Retman, Archiwista | Versioned raw root (archives with sidecars, station sources, PMAXTP cells; ADR-017) with root marker obserwator-store.json (tool, created_at, producer_version, DEV-19.12), default root &lt;data_dir&gt;/obserwator-raw (OBSERWATOR_RAW_ROOT), obserwator store init --kind raw, and read API store_info, iter_store, read_meta, read_series, command_for_version. Since v3.2.0 (ECO-084), the captures — every answer a provider adapter receives, kept as it came, per source and UTC day as an archive version of a dataset of the tier operational or telemetry, public or private by the operator's [obserwator.capture]. Since v3.3.0 (ECO-092), the provider PIG's pl.pig.* captures of PIG-PIB's Monitoring Wód Podziemnych, every answer as it came — the points, the month of readings the service holds (verified) and the nightly harvest of the automatic hourly measurements (operational). Since v3.5.0 (plan 2026-11-30-pig-logger-table, Obserwator ADR-041), pl.pig.groundwater_logger, the nightly capture of mwp_auto's logger table (water temperature, air pressure and sensor pressure as stored, every row after the last OBJECTID; operational, public by default). |
+| `obserwator-store/1` | store | Retman, Archiwista, Koga (planned) | Versioned raw root (archives with sidecars, station sources, PMAXTP cells; ADR-017) with root marker obserwator-store.json (tool, created_at, producer_version, DEV-19.12), default root &lt;data_dir&gt;/obserwator-raw (OBSERWATOR_RAW_ROOT), obserwator store init --kind raw, and read API store_info, iter_store, read_meta, read_series, command_for_version. Since v3.2.0 (ECO-084), the captures — every answer a provider adapter receives, kept as it came, per source and UTC day as an archive version of a dataset of the tier operational or telemetry, public or private by the operator's [obserwator.capture]. Since v3.3.0 (ECO-092), the provider PIG's pl.pig.* captures of PIG-PIB's Monitoring Wód Podziemnych, every answer as it came — the points, the month of readings the service holds (verified) and the nightly harvest of the automatic hourly measurements (operational). Since v3.5.0 (plan 2026-11-30-pig-logger-table, Obserwator ADR-041), pl.pig.groundwater_logger, the nightly capture of mwp_auto's logger table (water temperature, air pressure and sensor pressure as stored, every row after the last OBJECTID; operational, public by default). |
 | `obserwator-meta/1` | sidecar | Archiwista | Archive sidecar with dataset, provider, licence, HTTP signals, SHA-256 and content_sha256. |
-| `obserwator-series/1` | dataset | Archiwista | Parquet series per station with series.json index (periods, year type, units, coverage). Since v3.2.0 (ECO-085), hourly series — time_unit hour, a UTC time column, the optional &lt;var&gt;_tier of a series built from several tiers, one slot per month series:&lt;key&gt;:&lt;YYYY-MM&gt;. |
+| `obserwator-series/1` | dataset | Archiwista, Koga (planned) | Parquet series per station with series.json index (periods, year type, units, coverage). Since v3.2.0 (ECO-085), hourly series — time_unit hour, a UTC time column, the optional &lt;var&gt;_tier of a series built from several tiers, one slot per month series:&lt;key&gt;:&lt;YYYY-MM&gt;. |
 | `obserwator-plan/1` | document | Retman | Plan without effects (--check) for archives, series and catalog in the store, and write, replace or conflict per file in plain mode. |
 | `obserwator-observation/1` | document | Archiwista | History of published HTTP signals per archive file. |
 | `chmu-json/1` | document | Archiwista | Canonical JSON form of ČHMÚ files used for content-based pins. |
@@ -322,6 +330,12 @@ flowchart LR
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
 | `szkarpawa` | library | Hydrolog (planned), Statystyk (planned), Meteorolog (planned), Oceanolog (planned) | Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1). |
+
+### Koga
+
+| Id | Kind | Consumers | Description |
+|---|---|---|---|
+| `koga-boundary/1` | document | — | Planned (plan 2026-12-09-koga, pending approval), the series of Koga's curtain of output points along the 15–20 m isobath of the Polish coast and of its analytic points, water level and depth-averaged velocity every 10 minutes, NetCDF CF timeSeries with koga-meta/1 (Koga's version, configuration, mesh, forcing variant, datum and epoch, waves with or without setup, UTC); the interfaces, the CLI koga and the package koga, come with phase 0 (step F0). |
 
 ## External data sources
 

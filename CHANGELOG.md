@@ -8,6 +8,21 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Koga, a regional 2D hydrodynamic model of the Baltic Sea in D-Flow FM, at
+  the author's request of 2026-12-09: the draft plan
+  `docs/plans/2026-12-09-koga.md` (`Approved: pending`). Its sources are kept
+  in `docs/plans/2026-12-09-koga/`: the author's card and Fable's review,
+  verbatim, and the checks of that day. The checks covered licences, the
+  engine's availability, the CDS and Copernicus Marine data sets, and what
+  Obserwator, Kartograf, Hydraulik and Oceanolog hold. The plan has steps N,
+  K1, O1 to O5, X, F0, P1, F2, F3 and H1, producers first, and eleven open
+  questions. Koga is in `ecosystem.yaml` as a `research` tool with no
+  interfaces yet, providing the planned `koga-boundary/1` and with planned
+  edges to Obserwator and Kartograf (ECO-110, ECO-003 amended). DEV §1,
+  README.md, standards/README.md (1.8) and the CI template's audit list
+  (`standards/ci/ci.yml`, its README) name Koga; `AGENTS.md` and the map are
+  regenerated. `design/marks/koga.svg` (a Hanseatic cog with its square sail)
+  and `--tool-koga` (`#a82455` light, `#f0799a` dark) are in `design/`.
 - GUI kit 1.5.0, the map's controls (ECO-103, DEV-15.19), by the author's
   request of 2026-12-05 and the plan `docs/plans/2026-12-05-map-controls.md`,
   approved that day with its five questions answered as recommended (step

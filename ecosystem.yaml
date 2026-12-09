@@ -827,3 +827,31 @@ projects:
         kind: library
         summary: Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1).
     depends_on: []
+
+  - name: Koga
+    summary: Regional 2D hydrodynamic model of the Baltic Sea (D-Flow FM); boundaries for coastal models.
+    profiles: [tool]
+    status: research
+    computes: true
+    repo: https://github.com/Daldek/Koga
+    visibility: public
+    distribution: {pypi: null, import_name: null}
+    interfaces: {cli: null, mcp: null, rest: null, python: null}
+    data_sources: []
+    provides:
+      - id: koga-boundary/1
+        kind: document
+        summary: Planned (plan 2026-12-09-koga, pending approval), the series of Koga's curtain of output points along the 15–20 m isobath of the Polish coast and of its analytic points, water level and depth-averaged velocity every 10 minutes, NetCDF CF timeSeries with koga-meta/1 (Koga's version, configuration, mesh, forcing variant, datum and epoch, waves with or without setup, UTC); the interfaces, the CLI koga and the package koga, come with phase 0 (step F0).
+    depends_on:
+      - project: Obserwator
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [obserwator-store/1, obserwator-series/1]
+        note: Planned for phase 0 (plan 2026-12-09-koga step F0), pinned by tag (REL-5.1); tide-gauge sea level with its datum (steps O1, O2), IMGW-PIB's coastal and lagoon telemetry (O3), wind (O4) and river discharge (O5) from a store synced for each run, never the GUI's /api/.
+      - project: Kartograf
+        kind: runtime
+        status: planned
+        via: [cli]
+        exchange: [kartograf-files, kartograf-meta/1, kartograf-result/1]
+        note: Planned for phase 0 (plan 2026-12-09-koga steps K1 and F0); bathymetry, coastline and the catchments of the Baltic drainage basin, which Kartograf gains in K1.

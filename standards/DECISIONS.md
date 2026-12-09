@@ -12,7 +12,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 |---|---|---|---|
 | [ECO-001](#eco-001-nogat-is-the-ecosystem-hub) | Nogat is the ecosystem hub | amended by ECO-036 | 2026-10-19 |
 | [ECO-002](#eco-002-machine-readable-registry-ecosystemyaml) | Machine-readable registry `ecosystem.yaml` | amended by ECO-034 | 2026-10-19 |
-| [ECO-003](#eco-003-scope-eight-projects-basichydraulic-excluded) | Scope: eight projects, BasicHydraulic excluded | amended by ECO-094, ECO-095, ECO-105, ECO-106 | 2026-10-19 |
+| [ECO-003](#eco-003-scope-eight-projects-basichydraulic-excluded) | Scope: eight projects, BasicHydraulic excluded | amended by ECO-094, ECO-095, ECO-105, ECO-106, ECO-110 | 2026-10-19 |
 | [ECO-004](#eco-004-standard-v20-is-rewritten-from-practice) | Standard v2.0 is rewritten from practice | amended by ECO-056 | 2026-10-19 |
 | [ECO-005](#eco-005-english-everywhere-polish-only-in-the-end-user-interface) | English everywhere, Polish only in the end-user interface | accepted | 2026-10-19 |
 | [ECO-006](#eco-006-single-author-identity-no-ai-attribution) | Single author identity, no AI attribution | amended by ECO-038 | 2026-10-19 |
@@ -119,6 +119,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-107](#eco-107-a-computation-version-per-command-consumers-carry-results-by-it) | A computation version per command; consumers carry results by it | accepted | 2026-12-06 |
 | [ECO-108](#eco-108-hydrologs-moved-commands-as-deprecated-aliases-through-014x-a-bounded-exception-to-principle-12) | Hydrolog's moved commands as deprecated aliases through 0.14.x, a bounded exception to principle 12 | accepted | 2026-12-06 |
 | [ECO-109](#eco-109-the-national-services-of-sweden-and-finland-and-five-registers-of-state-borders-as-sources) | The national services of Sweden and Finland and five registers of state borders as sources | accepted | 2026-12-08 |
+| [ECO-110](#eco-110-koga-a-regional-model-of-the-baltic-sea-is-the-fifteenth-project-registered-before-its-plan-is-approved) | Koga, a regional model of the Baltic Sea, is the fifteenth project, registered before its plan is approved | accepted | 2026-12-09 |
 
 ---
 
@@ -169,6 +170,9 @@ projects; the name Hydrogeolog is reserved without a project.
 
 **Amended by ECO-106 (2026-12-06):** Szkarpawa, the framework of the
 computation tools, is the fourteenth project.
+
+**Amended by ECO-110 (2026-12-09):** Koga, a regional model of the Baltic
+Sea, is the fifteenth project.
 
 **Decision.** The standard covers Kartograf, Hydrolog, IMGWTools, Hydrograf,
 Hydraulik, Retman, Archiwista and Nogat. BasicHydraulic is out of scope at
@@ -3857,3 +3861,38 @@ of the registers they come from. Sweden's and Denmark's registers need
 accounts the author has not created (the plan's question 6), so they have
 no line yet; Estonia's, Lithuania's, Latvia's and Slovakia's services
 follow with their own decisions.
+
+## ECO-110 Koga, a regional model of the Baltic Sea, is the fifteenth project, registered before its plan is approved
+
+**Decision.** Koga is a project of the ecosystem: a regional 2D barotropic
+hydrodynamic model of the whole Baltic Sea in Deltares' D-Flow FM. It is the
+source of boundary conditions for coastal models and the first link of the
+chain that assesses the sea-side hazard of the Polish coast. It has a
+repository of its own, `Daldek/Koga`, which the author creates. Its profile
+is `tool`, with `computes: true` and `status: research`, and its accent and
+mark (a Hanseatic cog) are in `design/`. Until phase 0 of its plan
+(`docs/plans/2026-12-09-koga.md`, step F0) the registry gives it no
+interface and no route. Its only provided document is the planned
+`koga-boundary/1`, and its only edges are the planned ones to Obserwator and
+Kartograf. Nothing else of the plan is decided here: the engine, the licence,
+the framework, the language of its documentation and its consumers are the
+plan's open questions, and the sources and lines of its model fields come
+with its step N.
+
+**Why.** The author's request of 2026-12-09 („Chciałbym przygotować w
+ramach ekosystemu Nogat model regionalny Bałtyku”), with his card and
+Fable's review of it. Asked what the session should deliver, he chose „Plan
+w Nogacie + wpis w rejestrze” and the name „Koga”. A registry row shows the
+model's planned edges in the map while its producers (Kartograf's
+bathymetry, Obserwator's tide-gauge datums and telemetry) are planned. With
+no interface, AGENTS.md routes no task to a tool that does not exist yet.
+
+**Rejected.** The registry row deferred to the plan's approval (against the
+author's choice). Interfaces and a route `koga commands list` now (they would
+route agents to a repository that does not exist). The model inside
+Oceanolog or Hydraulik: Oceanolog computes from observations and runs no
+engine, and Hydraulik builds SFINCS models of an area, not a sea.
+
+**Consequence.** README.md, standards/README.md, DEV §1 and the CI
+template's audit list name Koga, so members' copies of `standards/ci/ci.yml`
+differ until their next copy. ECO-003 is amended.
