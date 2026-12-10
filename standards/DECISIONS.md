@@ -113,13 +113,15 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-101](#eco-101-english-identifiers-in-addresses-written-names-and-public-names-published-addresses-stay-valid) | English identifiers in addresses, written names and public names; published addresses stay valid | accepted | 2026-12-02 |
 | [ECO-102](#eco-102-social-preview-images-from-one-design-a-guis-tags-filled-from-its-own-address) | Social preview images from one design; a GUI's tags filled from its own address | accepted | 2026-12-02 |
 | [ECO-103](#eco-103-the-base-map-switcher-in-a-map-control-one-legend-frame-in-the-kit-kit-150) | The base-map switcher in a map control, one legend frame in the kit; kit 1.5.0 | accepted | 2026-12-05 |
-| [ECO-104](#eco-104-copernicus-marines-baltic-in-situ-data-as-a-source-line-cm-the-credit-of-24a-records-of-use) | Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use | accepted | 2026-12-06 |
+| [ECO-104](#eco-104-copernicus-marines-baltic-in-situ-data-as-a-source-line-cm-the-credit-of-24a-records-of-use) | Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use | amended by ECO-112 | 2026-12-06 |
 | [ECO-105](#eco-105-the-computation-tools-statystyk-meteorolog-and-oceanolog-beside-hydrolog-hydrogeolog-reserved) | The computation tools: Statystyk, Meteorolog and Oceanolog beside Hydrolog; Hydrogeolog reserved | accepted | 2026-12-06 |
 | [ECO-106](#eco-106-szkarpawa-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository | accepted | 2026-12-06 |
 | [ECO-107](#eco-107-a-computation-version-per-command-consumers-carry-results-by-it) | A computation version per command; consumers carry results by it | accepted | 2026-12-06 |
 | [ECO-108](#eco-108-hydrologs-moved-commands-as-deprecated-aliases-through-014x-a-bounded-exception-to-principle-12) | Hydrolog's moved commands as deprecated aliases through 0.14.x, a bounded exception to principle 12 | accepted | 2026-12-06 |
 | [ECO-109](#eco-109-the-national-services-of-sweden-and-finland-and-five-registers-of-state-borders-as-sources) | The national services of Sweden and Finland and five registers of state borders as sources | accepted | 2026-12-08 |
-| [ECO-110](#eco-110-koga-a-regional-model-of-the-baltic-sea-is-the-fifteenth-project-registered-before-its-plan-is-approved) | Koga, a regional model of the Baltic Sea, is the fifteenth project, registered before its plan is approved | accepted | 2026-12-09 |
+| [ECO-110](#eco-110-koga-a-regional-model-of-the-baltic-sea-is-the-fifteenth-project-registered-before-its-plan-is-approved) | Koga, a regional model of the Baltic Sea, is the fifteenth project, registered before its plan is approved | amended by ECO-111 | 2026-12-09 |
+| [ECO-111](#eco-111-hydraulik-holds-the-engines-and-the-boundary-contract-koga-is-the-model-of-a-sea-on-them-with-its-sources) | Hydraulik holds the engines and the boundary contract, Koga is the model of a sea on them, with its sources | accepted | 2026-12-10 |
+| [ECO-112](#eco-112-the-lines-of-kogas-model-fields-copernicus-marines-baltic-models-the-climate-data-store-and-e-hype) | The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE | accepted | 2026-12-10 |
 
 ---
 
@@ -3504,6 +3506,10 @@ then.
 
 ## ECO-104 Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use
 
+**Amended by ECO-112 (2026-12-10):** Copernicus Marine's Baltic model
+products, which Koga fetches, take the credit of 2.4(a) as the line OM with
+their DOIs, under the same records of use (DEV-20.14).
+
 **Decision.** The Copernicus Marine Service's in situ observations of the
 Baltic Sea, the product `INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032` (DOI
 10.48670/moi-00032), of which Obserwator takes the fixed platforms (sea
@@ -3864,6 +3870,11 @@ follow with their own decisions.
 
 ## ECO-110 Koga, a regional model of the Baltic Sea, is the fifteenth project, registered before its plan is approved
 
+**Amended by ECO-111 (2026-12-10):** the plan is approved and revised: the
+engines are Hydraulik's, and Koga is the model of a sea on them, MIT, on
+Szkarpawa, documented in English, providing `koga-meta/1` instead of
+`koga-boundary/1`, which `hydraulik-boundary/1` replaces.
+
 **Decision.** Koga is a project of the ecosystem: a regional 2D barotropic
 hydrodynamic model of the whole Baltic Sea in Deltares' D-Flow FM. It is the
 source of boundary conditions for coastal models and the first link of the
@@ -3896,3 +3907,161 @@ engine, and Hydraulik builds SFINCS models of an area, not a sea.
 **Consequence.** README.md, standards/README.md, DEV §1 and the CI
 template's audit list name Koga, so members' copies of `standards/ci/ci.yml`
 differ until their next copy. ECO-003 is amended.
+
+## ECO-111 Hydraulik holds the engines and the boundary contract, Koga is the model of a sea on them, with its sources
+
+**Decision.** The ecosystem's hydrodynamic engines are Hydraulik's: it finds
+each one, writes its inputs, runs it and reads its results, for SFINCS and
+SWMM today, D-Flow FM next and XBeach later. It never bundles, installs or
+pulls an engine (its ADR-0003): it finds each by a setting, then `PATH`,
+then a Docker image the user already has; `hydraulik engines check
+[--require <command>]` names what a command still needs, and a missing
+engine is `missing_dependency` with the instructions. For D-Flow FM it
+carries a build recipe, a Dockerfile and a script of its own MIT code with
+no binaries, which the user runs, and the pinned version the check compares.
+Koga is a ready model of a sea, the Baltic first and any other water body by
+configuration: a `tool` with `computes: true` at `status: research`, MIT,
+on Szkarpawa, documented in English with its end-user output in Polish by
+`lang` (DEV-2.1, DEV-2.2). It owns the domain, the forcing, the
+calibration, the validation, the hindcast, its products and its store with
+the sidecars `koga-meta/1` (DEV §19), and it runs on Hydraulik's engines
+through Hydraulik's library (`hydraulik-python-api`); the dependency runs one
+way, Koga → Hydraulik. Neither imports a GPL library: model files are
+written with `hydrolib-core`, `meshkernel` and `xugrid` (MIT), and a GPL
+library, if ever needed, comes as a separate GPL plugin package the user
+installs; D-Flow FM (AGPL) runs as a separate program.
+
+Contracts are named by role, not by the model's dimension, and Hydraulik
+owns them. `hydraulik-boundary/1` holds boundary places in NetCDF CF
+(points, or lines as series of points, with their CRS), quantities from a
+closed vocabulary (`water_level` above a named datum with its epoch,
+`discharge`, depth-averaged `u` and `v`, `salinity`, `temperature`), UTC,
+provenance and the providers' lines. It specifies three kinds, `timeSeries`
+(1D nodes, 2D depth-averaged points along a line), `timeSeriesProfile` (3D,
+with an explicit vertical axis: z above a datum, depth below the surface or
+sigma layers) and a Q(h) relation, and water level as harmonic constituents
+(amplitude and phase); each is implemented when a consumer needs it,
+`timeSeries` and the harmonic level first (step H0). A reader refuses a kind
+it does not support with `missing_dependency` and never mixes datums without
+an explicit shift. Producers keep their formats, which Hydraulik's adapters
+read: Hydrolog's `hydrolog-hydrograph-csv`, Obserwator's
+`obserwator-series-csv` with its catalog's datum, and Oceanolog's `tide
+harmonics` and `sealevel datum`; only Koga writes `hydraulik-boundary/1`
+natively. `hydraulik-waves/1` comes with XBeach or SnapWave in phase 4b;
+model results and initial conditions become contracts only when a consumer
+across projects needs them, and meteorological fields stay CF NetCDF with
+Koga's sidecars, without a schema of their own.
+
+Koga fetches its model fields itself from three sources of the registry:
+`c3s` (the Climate Data Store: ERA5, CERRA and the GTSM-ERA5 water levels),
+`cmems-models` (Copernicus Marine's Baltic physics reanalysis, analysis and
+forecast, and wave hindcast) and `ehype` (SMHI's E-HYPE, for the rivers
+outside Obserwator). Its bathymetry is EMODnet's, without national depth
+data, a new source of Kartograf, `emodnet`, which the registry lists with
+Kartograf ahead of its step K1. Koga's edges, all planned, run to Hydraulik
+(library and its contract), Szkarpawa (library), Obserwator (library, a
+store synced for each run) and Kartograf (program). The planned
+`koga-boundary/1`, never released, is withdrawn.
+
+**Why.** The author's approval of the plan `docs/plans/2026-12-09-koga.md`
+on 2026-12-10 and its revision of the same day („koga - 1 ok”, „zgadzam sie
+na te schematy”; its decisions 1 to 3 and 12 to 14). The engines are a
+toolkit, as Kartograf, Hydrolog and Obserwator are tools, and Koga is a
+model built on them, as Hydrograf is an application; one boundary contract
+serves SFINCS, D-Flow FM and later XBeach child models alike, whether the
+series comes from Koga or from another producer. No D-Flow FM container can
+be pulled anonymously and Deltares' binaries come with a paid service
+package, so the user builds the engine from its AGPL source (the plan's
+facts 1.8 to 1.10). The terms of the sources were read on 2026-12-10: the
+Climate Data Store's data are under CC BY 4.0 since 2025-07-02 (the
+catalogue entries of ERA5's single levels, CERRA's single levels and
+`sis-water-level-change-timeseries-cmip6` say `CC-BY-4.0`); Copernicus
+Marine's Baltic models are under its service licence, each product with its
+DOI; HypeWeb's licence agreement is CC BY-SA 4.0, its whole-Europe sets are
+paid deliveries and small sets are downloaded from its maps; EMODnet's
+Digital Bathymetry DTM 2024 is under CC BY 4.0.
+
+**Rejected.** The engines inside Koga, as ECO-110 registered it (every
+coastal model would then depend on the model of a sea). A contract per
+dimension: the kind of boundary is in the document. Koga's own
+`koga-boundary/1` (the dependency would run both ways once Hydraulik's
+child models read it). `hydromt_sfincs` and `dfm_tools` (GPL-3.0; the
+latter's file says GPL-3.0 and its metadata LGPL-3.0). National depth data
+for the bathymetry (the author: EMODnet only).
+
+**Consequence.** ECO-110 is amended: Koga's engine, licence, framework and
+documentation language are decided, and its interfaces, store and routes
+still come with its first release (step F0). The registry gives Hydraulik
+`hydraulik-python-api`, `hydraulik-boundary/1` and `hydraulik-waves/1`, a
+planned edge to Oceanolog and the adapters' notes on its edges to Hydrolog
+and Obserwator; it gains the sources `c3s`, `cmems-models`, `ehype` and
+`emodnet`; DEV §1 describes Hydraulik and Koga. The lines of the new sources
+are ECO-112, but EMODnet's, which comes with Kartograf's K1. Whether Koga
+takes E-HYPE under CC BY-SA 4.0 stays the author's decision in F0 (the
+plan's decision 8; otherwise a climatology for the Neva).
+
+## ECO-112 The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE
+
+**Decision.** DEV §20 gains four rows after GU, at the orders 21 to 24, no
+earlier order changing:
+
+- OM, „Generated using E.U. Copernicus Marine Service Information;
+  `<dois>`”, the credit of the Copernicus Marine Service licence's 2.4(a)
+  with the links of the DOIs of the Baltic Sea's model products used (the
+  analysis and forecast 10.48670/moi-00010, the physics reanalysis
+  10.48670/moi-00013, the wave hindcast 10.48670/moi-00014), in the
+  ascending order of their DOIs;
+- CS, „Contains modified Copernicus Climate Change Service information
+  `<year>`. Neither the European Commission nor ECMWF is responsible for any
+  use that may be made of the Copernicus information or data it contains”,
+  the attribution to the Copernicus programme that the Climate Data Store
+  asks for, `<year>` the year of the download;
+- CD, „Źródło danych: `<citation>` (Accessed on `<accessed>`), licencja CC
+  BY 4.0 (https://creativecommons.org/licenses/by/4.0/)”, one per data set,
+  `<citation>` the data set's citation as its catalogue entry gives it;
+- EH and EP, SMHI's E-HYPE of HypeWeb under CC BY-SA 4.0, and „Dane E-HYPE
+  zostały przetworzone”.
+
+None has a short form or a terms line. DEV-20.14 covers OM beside CM, with
+the same records of use; DEV-20.15 (the Climate Data Store) and DEV-20.16
+(E-HYPE, whose adaptations are shared under CC BY-SA 4.0) are new; DEV-20.5
+and DEV-20.7 name the new codes.
+
+**Why.** Step N of the plan `docs/plans/2026-12-09-koga.md`: Koga's products
+carry the lines of its fields from its first release, so the standard holds
+them first. Copernicus Marine's licence, read on 2026-12-10, asks value
+added products and derivative works for „Generated using E.U. Copernicus
+Marine Service Information; insert DOIs links here”; CM names only the in
+situ product, so a second row leaves CM's bytes, and the products merged by
+them, unchanged. Each catalogue entry of the Climate Data Store asks, „in
+addition to the requirements of the applicable license(s)”, to cite the
+entry and to „provide clear and visible attribution to the Copernicus
+programme and attribute each data product used”, the former as „[Generated
+using/Contains modified] Copernicus Climate Change Service information
+[year]. Neither …”. Every product of Koga changes the data, so „Contains
+modified”, the form of the store's own example of computed results
+(Copernicus Knowledge Base, its use case 2 of ERA5). The store leaves
+`[year]` undefined and its example gives a year other than that of the
+access; the year of the download is this decision's reading. The data
+citation names the catalogue entry by its DOI, so one line per data set
+serves both citations. HypeWeb's licence agreement (its page „Data
+Quality”, read on 2026-12-10) is CC BY-SA 4.0, whose §3(a)(1) asks for the
+licensor, the licence with its link and a note of changes, and §3(b) the
+same licence for adapted material. The four rows come after GU, so no
+producer's order of the earlier lines moves.
+
+**Rejected.** CM made generic with `<dois>` (its bytes would change and old
+products stop merging with new ones). One OM per product (2.4(a) lists the
+DOIs in one credit). „Generated using” for the Climate Data Store (under the
+licence the store used until 2025-07-02, the notice of a product passed on
+unmodified). The catalogue entry's own citation as a second line per data
+set (it repeats the data citation's DOI). The new rows right after CM (H to
+GU would move). Writing the lines with Koga's F0 (the plan puts them in N,
+producers first).
+
+**Consequence.** ECO-104 is amended. Koga carries OM, CS, CD, EH and EP
+from its 0.1.0 and keeps the records of use of DEV-20.14 when a deployment
+of it serves Copernicus Marine's model data; a GUI that shows them declares
+them in full in `screen-lines`, and the regulamin's block `cmems` gains OM
+when a GUI first serves model data. EMODnet's line comes with Kartograf's
+step K1 by a decision of its own.

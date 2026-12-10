@@ -122,6 +122,21 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     the source of boundary conditions for coastal models, is a project of
     profile `tool` at `status: research`, registered with no interface
     until the first phase of its plan (DEV §1, ECO-110).
+  - Hydraulik holds the hydrodynamic engines (SFINCS, SWMM, D-Flow FM next,
+    XBeach later), never bundled, installed or pulled, found by a setting,
+    `PATH` or a Docker image the user has, D-Flow FM by a build recipe the
+    user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
+    dependency one way. Hydraulik owns `hydraulik-boundary/1`, boundaries by
+    role in NetCDF CF (time series, profiles, Q(h), harmonic level), and
+    later `hydraulik-waves/1`; the registry gains the sources `c3s`,
+    `cmems-models`, `ehype` and `emodnet` (DEV §1, ECO-111).
+  - Koga's model fields take the lines OM (Copernicus Marine's Baltic
+    models, the credit of 2.4(a) with their DOIs), CS and CD (the Climate
+    Data Store's attribution to the Copernicus programme and each data
+    set's citation) and EH and EP (SMHI's E-HYPE under CC BY-SA 4.0, whose
+    adaptations are shared under it) at the orders 21 to 24, no earlier
+    order moving, with no short form or terms line (DEV §20, DEV-20.5,
+    DEV-20.7, DEV-20.14, DEV-20.15, DEV-20.16, ECO-112).
   - Each command of a project that computes has `computation_version`, an
     integer from 1 raised whenever its result or error for the same input
     can change, published in `commands list`, `commands schema` and every

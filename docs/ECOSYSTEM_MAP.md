@@ -48,6 +48,10 @@ flowchart LR
     src_vzd(["vzd"])
     src_gku(["gku"])
     src_osm(["osm"])
+    src_c3s(["c3s"])
+    src_cmems_models(["cmems-models"])
+    src_ehype(["ehype"])
+    src_emodnet(["emodnet"])
   end
   src_gugik --> Kartograf
   src_cuzk --> Kartograf
@@ -59,6 +63,7 @@ flowchart LR
   src_rc_lt --> Kartograf
   src_vzd --> Kartograf
   src_gku --> Kartograf
+  src_emodnet --> Kartograf
   src_imgw --> Obserwator
   src_chmu --> Obserwator
   src_camels_pl --> Obserwator
@@ -71,6 +76,9 @@ flowchart LR
   src_osm --> Hydrograf
   src_gugik --> Archiwista
   src_osm --> Archiwista
+  src_c3s --> Koga
+  src_cmems_models --> Koga
+  src_ehype --> Koga
   Kartograf -. store, no package .-> Obserwator
   Kartograf -- library/store --> Obserwator
   Archiwista -. planned: store .-> Obserwator
@@ -91,6 +99,7 @@ flowchart LR
   Kartograf -- cli --> Hydraulik
   Obserwator -- library/file --> Hydraulik
   Hydrolog -- library/file --> Hydraulik
+  Oceanolog -. planned: file .-> Hydraulik
   Kartograf -- library --> Retman
   Obserwator -- library --> Retman
   Hydrolog -- library --> Retman
@@ -109,6 +118,8 @@ flowchart LR
   Statystyk -. planned: library .-> Meteorolog
   Szkarpawa -. planned: library .-> Oceanolog
   Statystyk -. planned: library .-> Oceanolog
+  Hydraulik -. planned: library/file .-> Koga
+  Szkarpawa -. planned: library .-> Koga
   Obserwator -. planned: library .-> Koga
   Kartograf -. planned: cli .-> Koga
 ```
@@ -122,7 +133,7 @@ flowchart LR
 | [Obserwator](https://github.com/Daldek/Obserwator) | tool, app | active | IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series. |
 | [Hydrolog](https://github.com/Daldek/Hydrolog) | tool | active | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
 | [Hydrograf](https://github.com/Daldek/Hydrograf) | app | active | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
-| [Hydraulik](https://github.com/Daldek/Hydraulik) | tool | research | Builds and runs SFINCS flood models from terrain and design rain; optional EPA SWMM sewer coupling. |
+| [Hydraulik](https://github.com/Daldek/Hydraulik) | tool | research | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and, planned, D-Flow FM. |
 | [Retman](https://github.com/Daldek/Retman) | tool | active | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
 | [Archiwista](https://github.com/Daldek/Archiwista) | app | active | Web browser and manager of Kartograf and Obserwator stores. |
 | [Goniec](https://github.com/Daldek/Goniec) | plugin | research | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
@@ -131,7 +142,7 @@ flowchart LR
 | [Meteorolog](https://github.com/Daldek/Meteorolog) | tool | research | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | [Oceanolog](https://github.com/Daldek/Oceanolog) | tool | research | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
 | [Szkarpawa](https://github.com/Daldek/Szkarpawa) | tool | research | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
-| [Koga](https://github.com/Daldek/Koga) | tool | research | Regional 2D hydrodynamic model of the Baltic Sea (D-Flow FM); boundaries for coastal models. |
+| [Koga](https://github.com/Daldek/Koga) | tool | research | Model of a sea on Hydraulik's engines, the Baltic first; boundaries for coastal models. |
 
 ## Dependencies and exchanged data
 
@@ -155,8 +166,9 @@ flowchart LR
 | Hydrograf | Archiwista | data | active | file | `archiwista-project/1` |
 | Hydrograf | Hydraulik | runtime | planned | service | `hydraulik-job` |
 | Hydraulik | Kartograf | optional | active | cli | `kartograf-files`, `kartograf-commands/1`, `kartograf-result/1`, `kartograf-download/1`, `kartograf-plan/1`, `kartograf-error/1` |
-| Hydraulik | Obserwator | optional | active | library, file | `obserwator-pmaxtp`, `obserwator-result/1` |
+| Hydraulik | Obserwator | optional | active | library, file | `obserwator-pmaxtp`, `obserwator-result/1`, `obserwator-series-csv` |
 | Hydraulik | Hydrolog | optional | active | library, file | `hydrolog-python-api`, `hydrolog-result/1`, `hydrolog-hydrograph-csv`, `hydrolog-testing` |
+| Hydraulik | Oceanolog | optional | planned | file | `oceanolog-result/1` |
 | Retman | Kartograf | optional | active | library | `kartograf-command-list/1`, `kartograf-commands/1`, `kartograf-result/1`, `kartograf-download/1`, `kartograf-error/1`, `kartograf-meta/1` |
 | Retman | Obserwator | optional | active | library | `obserwator-command-list/1`, `obserwator-commands/1`, `obserwator-result/1`, `obserwator-plan/1`, `obserwator-store/1`, `obserwator-archives`, `obserwator-series-csv`, `obserwator-testing` |
 | Retman | Hydrolog | optional | active | library | `hydrolog-command-list/1`, `hydrolog-commands/1`, `hydrolog-result/1` |
@@ -175,6 +187,8 @@ flowchart LR
 | Meteorolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
 | Oceanolog | Szkarpawa | runtime | planned | library | `szkarpawa` |
 | Oceanolog | Statystyk | runtime | planned | library | `statystyk-python-api` |
+| Koga | Hydraulik | runtime | planned | library, file | `hydraulik-python-api`, `hydraulik-boundary/1` |
+| Koga | Szkarpawa | runtime | planned | library | `szkarpawa` |
 | Koga | Obserwator | runtime | planned | library | `obserwator-store/1`, `obserwator-series/1` |
 | Koga | Kartograf | runtime | planned | cli | `kartograf-files`, `kartograf-meta/1`, `kartograf-result/1` |
 
@@ -198,8 +212,9 @@ flowchart LR
 - **Hydrograf → Archiwista**: No package dependency; the bootstrap's --set reads a closed set of an Archiwista project from its archiwista-project.json, the project's area and the pins of the set, and checks every pinned file (Hydrograf ADR-067), and the script that writes instance.json reads the area again. Since 0.8.1 it reads the area under areas/ or obszary/, as the project file records it (ECO-101). It never writes a project, ignores the members it does not read and refuses a schema above 1.
 - **Hydrograf → Hydraulik**: Hydraulik as an external compute node fed with a catchment domain.
 - **Hydraulik → Kartograf**: uses `elevation download`, `landcover download`, `soil hsg`, `commands schema`; Starts the kartograf program and never imports it. terrain download plans every product with --check, then fetches into one sub-directory of --output-dir per product (DEV-19.5, DEV-19.6), namely the elevation, the BDOT10k GeoPackage of the area's counties (landcover download --product bdot10k; land cover and roads, which model build paints into the grid) and the soil groups; the options come from commands schema, and a Kartograf whose output_dir is not path_role output is refused. A model built from the user's own rasters needs none of it.
-- **Hydraulik → Obserwator**: uses `fetch_pmaxtp`; rainfall build takes the PMAXTP depth from fetch_pmaxtp (extra rainfall) or from the document that obserwator pmaxtp fetch --json prints.
-- **Hydraulik → Hydrolog**: uses `BlockHietogram`, `TriangularHietogram`, `BetaHietogram`, `EulerIIHietogram`; rainfall build takes the hyetograph shape from the classes (extra rainfall) or from the document that hydrolog precip hietogram --json prints; swmm run --inflow and model couple --inflow read the tables <id>.csv of hydrolog route network --output-dir as the inflow of one node (ADR-0009); the contract tests read both formats as hydrolog.testing builds them (ADR-0010). These names are deprecated in Hydrolog 0.11.1 and removed in 0.12.0 (ECO-101); their new ones are BlockHyetograph, TriangularHyetograph, BetaHyetograph, EulerIIHyetograph and precip hyetograph.
+- **Hydraulik → Obserwator**: uses `fetch_pmaxtp`; rainfall build takes the PMAXTP depth from fetch_pmaxtp (extra rainfall) or from the document that obserwator pmaxtp fetch --json prints. Planned for step H0 (plan 2026-12-09-koga, ECO-111), an adapter reads obserwator-series-csv, with the datum of Obserwator's catalog, into hydraulik-boundary/1.
+- **Hydraulik → Hydrolog**: uses `BlockHietogram`, `TriangularHietogram`, `BetaHietogram`, `EulerIIHietogram`; rainfall build takes the hyetograph shape from the classes (extra rainfall) or from the document that hydrolog precip hietogram --json prints; swmm run --inflow and model couple --inflow read the tables <id>.csv of hydrolog route network --output-dir as the inflow of one node (ADR-0009); the contract tests read both formats as hydrolog.testing builds them (ADR-0010). These names are deprecated in Hydrolog 0.11.1 and removed in 0.12.0 (ECO-101); their new ones are BlockHyetograph, TriangularHyetograph, BetaHyetograph, EulerIIHyetograph and precip hyetograph. Planned for step H0 (plan 2026-12-09-koga, ECO-111), an adapter reads hydrolog-hydrograph-csv into hydraulik-boundary/1 as a discharge boundary.
+- **Hydraulik → Oceanolog**: Planned for step H0 (plan 2026-12-09-koga, ECO-111), an adapter reads the documents of oceanolog tide harmonics (water level as harmonic constituents) and oceanolog sealevel datum (a datum shift) into hydraulik-boundary/1; no package dependency.
 - **Retman → Hydrograf**: Retman PRD roadmap; Hydrograf's /api/v1 and its catalog, released in 0.7.0 (ADR-091, ECO-095).
 - **Archiwista → Kartograf**: uses `list_segments`, `list_partitions`, `iter_store`, `read_sidecar`, `describe_segment`, `file_footprint`, `link_target`, `pinned_transform`, `command_for_file`; Contract KA-1..KA-8 (Archiwista SPEC §12); KB..KG planned.
 - **Archiwista → Obserwator**: Extra archiwista[obserwator] (IMGW-1..14); ČHMÚ (IMGW-15..19). Downloads into a raw root through Obserwator's library; the adapter reads series, station catalogs and analyses from Obserwator's data root (obserwator-data.json).
@@ -215,8 +230,10 @@ flowchart LR
 - **Meteorolog → Statystyk**: Planned for Meteorolog 0.1.0 (ECO-105, step M1); dependencies go one way, so Meteorolog never depends on Hydrolog.
 - **Oceanolog → Szkarpawa**: Planned for Oceanolog 0.1.0 (ECO-106, step X1); a git dependency pinned by tag (REL-5.1).
 - **Oceanolog → Statystyk**: Planned for Oceanolog 0.1.0 (ECO-105, step X1), after Statystyk's tag.
-- **Koga → Obserwator**: Planned for phase 0 (plan 2026-12-09-koga step F0), pinned by tag (REL-5.1); tide-gauge sea level with its datum (steps O1, O2), IMGW-PIB's coastal and lagoon telemetry (O3), wind (O4) and river discharge (O5) from a store synced for each run, never the GUI's /api/.
-- **Koga → Kartograf**: Planned for phase 0 (plan 2026-12-09-koga steps K1 and F0); bathymetry, coastline and the catchments of the Baltic drainage basin, which Kartograf gains in K1.
+- **Koga → Hydraulik**: Planned for phase 0 (plan 2026-12-09-koga steps H0 and F0, ECO-111), pinned by tag (REL-5.1); Koga describes its domain, forcing and outputs independently of the engine and runs them on Hydraulik's engines (SFINCS first in the pilot, then D-Flow FM 2D), and writes its exports natively in hydraulik-boundary/1, which Hydraulik's child models read (step H1); dependencies go one way, so Hydraulik never depends on Koga.
+- **Koga → Szkarpawa**: Planned for Koga 0.1.0 (plan 2026-12-09-koga step F0, ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs the author starts as user units (DEV-17.6).
+- **Koga → Obserwator**: Planned for phase 0 (plan 2026-12-09-koga step F0), pinned by tag (REL-5.1); tide-gauge sea level with its datum (step O1, done in Obserwator v3.9.4, and O2), IMGW-PIB's coastal and lagoon telemetry (O3), wind (O4) and river discharge (O5) from a store synced for each run, never the GUI's /api/; validation uses Obserwator's series, never GESLA directly.
+- **Koga → Kartograf**: Planned for phase 0 (plan 2026-12-09-koga steps K1 and F0, ECO-111); EMODnet's bathymetry (its DTM with its vertical reference, no national depth data) and coastline, and the catchments of the Baltic drainage basin, which Kartograf gains in K1.
 
 ## What each project provides
 
@@ -254,7 +271,7 @@ flowchart LR
 | `obserwator-command-list/1` | catalog | Retman, Latarnik (planned) | Summary of every command (name, operation_id, group, effects, check twin, REST route) from list_commands and obserwator commands list. |
 | `obserwator-commands/1` | catalog | Retman | One command with options, x-obserwator metadata and errors (command_schema, obserwator commands schema) behind CLI, REST and MCP, with validate_command, run_command, check_command, format_command. |
 | `obserwator-archives` | dataset | Retman | IMGW-PIB and ČHMÚ archive files as published (ZIP, CSV, JSON), as plain files under their server path (datasets download --output-dir) or as store versions; since v3.3.0 (ECO-092), PIG-PIB's pages of its Monitoring Wód Podziemnych as published. |
-| `obserwator-series-csv` | dataset | Hydrolog, Retman, Goniec (planned) | CSV export of series with units and IMGW-PIB attribution (series export --output FILE). |
+| `obserwator-series-csv` | dataset | Hydrolog, Hydraulik, Retman, Goniec (planned) | CSV export of series with units and IMGW-PIB attribution (series export --output FILE). |
 | `obserwator-pmaxtp` | document | Hydrolog, Hydrograf, Hydraulik | PMAXTP design precipitation quantiles per grid cell (fetch_pmaxtp, PMaXTPResult). |
 | `obserwator-testing` | library | Retman | obserwator.testing builds an offline store (archives, series, catalog) with the real writers and the marker, for the contract tests and probes of consumers (DEV-10.6). |
 | `obserwator-data/1` | store | Archiwista | Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root &lt;data_dir&gt;/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI. |
@@ -295,6 +312,9 @@ flowchart LR
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
 | `hydraulik-job` | contract | Hydrograf (planned) | Planned hydraulik.spec contracts (JobSpec, InputBundle, RunStatus, ResultManifest) and web products. |
+| `hydraulik-python-api` | library | Koga (planned) | Planned for Hydraulik's step H0 (plan 2026-12-09-koga, ECO-111), the package hydraulik as the library a model built on its engines calls, pinned by tag (REL-5.1) — engine detection by a setting, then PATH, then a Docker image the user already has, never bundled, installed or pulled (its ADR-0003), hydraulik engines check [--require &lt;command&gt;] naming what a command still needs and a missing engine a missing_dependency; model writers, runs and result readers of SFINCS, SWMM and D-Flow FM 2D (mesh from bathymetry samples, .mdu, .ext, .pli, .bc, wind and pressure fields) with the MIT libraries hydrolib-core, meshkernel and xugrid and no GPL import; D-Flow FM's build recipe (a Dockerfile and a script, its own MIT code, no binaries), which the user runs, with the pinned version engines check compares. |
+| `hydraulik-boundary/1` | document | Koga (planned) | Planned for step H0 (plan 2026-12-09-koga, ECO-111), the boundary of a model by role, not by its dimension — NetCDF CF boundary places (points, or lines as series of points, with their CRS) and quantities from a closed vocabulary (water_level above a named datum with its epoch, discharge, depth-averaged u and v, salinity, temperature), UTC, provenance and the providers' lines; three kinds, timeSeries (1D nodes, 2D depth-averaged points along a line), timeSeriesProfile (3D, with an explicit vertical axis, z above a datum, depth below the surface or sigma layers) and a Q(h) relation, and water level as harmonic constituents (amplitude and phase); H0 implements timeSeries and the harmonic level, the others as consumers need them. A reader refuses a kind it does not support with missing_dependency and never mixes datums without an explicit shift. Koga writes it natively; Hydraulik's adapters read Hydrolog's hydrolog-hydrograph-csv, Obserwator's obserwator-series-csv with its catalog's datum and Oceanolog's tide harmonics and sealevel datum into it. |
+| `hydraulik-waves/1` | document | — | Later, with XBeach or SnapWave in phase 4b of plan 2026-12-09-koga (step H1, ECO-111), wave spectra or parameters in time at a model's boundary; specified when a consumer needs it, as are results (hydraulik-results/1) and initial conditions (hydraulik-initial/1). |
 
 ### Archiwista
 
@@ -323,19 +343,19 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `oceanolog-result/1` | document | Obserwator (planned) | Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step X1), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves. |
+| `oceanolog-result/1` | document | Obserwator (planned), Hydraulik (planned) | Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step X1), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves. |
 
 ### Szkarpawa
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `szkarpawa` | library | Hydrolog (planned), Statystyk (planned), Meteorolog (planned), Oceanolog (planned) | Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1). |
+| `szkarpawa` | library | Hydrolog (planned), Statystyk (planned), Meteorolog (planned), Oceanolog (planned), Koga (planned) | Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1). |
 
 ### Koga
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `koga-boundary/1` | document | — | Planned (plan 2026-12-09-koga, pending approval), the series of Koga's curtain of output points along the 15–20 m isobath of the Polish coast and of its analytic points, water level and depth-averaged velocity every 10 minutes, NetCDF CF timeSeries with koga-meta/1 (Koga's version, configuration, mesh, forcing variant, datum and epoch, waves with or without setup, UTC); the interfaces, the CLI koga and the package koga, come with phase 0 (step F0). |
+| `koga-meta/1` | sidecar | — | Planned for 0.1.0 (plan 2026-12-09-koga step F0, ECO-111), the sidecar of every file of Koga's store and exports — the configuration, the code, Hydraulik's and the engine's versions, the domain, the forcing variant, the datum with its epoch, waves with or without setup, UTC and the providers' lines (DEV §20). The store (DEV §19), at [koga] root or &lt;data_dir&gt;/koga and never on a NAS, holds fields/&lt;source&gt;/ with each download's sidecar (ERA5, CERRA, GTSM-ERA5, Copernicus Marine's Baltic models, E-HYPE), domains/&lt;id&gt;/, models/&lt;config&gt;/, runs/&lt;run-id&gt;/ and exports/ in hydraulik-boundary/1; YAML holds a model's configuration, never paths; no DVC. The store, with its marker, and the interfaces, the CLI koga and the package koga on Szkarpawa, come with F0. |
 
 ## External data sources
 
@@ -362,3 +382,7 @@ data-flow diagram.
 | [Valsts zemes dienests (Valsts adrešu reģistra atvērtie dati)](https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati) | LV | CC BY 4.0 | Kartograf |
 | [GKÚ Bratislava (INSPIRE Správne jednotky from ZBGIS)](https://www.gku.sk/geoportal-en/inspire/download-services/) | SK | CC BY 4.0 | Kartograf |
 | [OpenStreetMap](https://www.openstreetmap.org) | global | ODbL | Hydrograf, Archiwista |
+| [Copernicus Climate Change Service, Climate Data Store (ERA5, CERRA, GTSM-ERA5 water levels)](https://cds.climate.copernicus.eu) | EU | CC BY 4.0 (since 2025-07-02); the Copernicus programme's attribution and each data set's citation required | Koga |
+| [Copernicus Marine Service (Baltic Sea models, BALTICSEA_MULTIYEAR_PHY_003_011, BALTICSEA_ANALYSISFORECAST_PHY_003_006, BALTICSEA_MULTIYEAR_WAV_003_015)](https://doi.org/10.48670/moi-00013) | EU | Copernicus Marine Service licence, credit 2.4(a) with the products' DOIs and records of use (2.6) required | Koga |
+| [SMHI E-HYPE (Europe-HYPE, HypeWeb, modelled river discharge)](https://hypeweb.smhi.se) | SE | CC BY-SA 4.0 (HypeWeb's licence agreement); large sets by a paid delivery | Koga |
+| [EMODnet (European Marine Observation and Data Network, Bathymetry DTM and coastline)](https://emodnet.ec.europa.eu/en/bathymetry) | EU | CC BY 4.0 (EMODnet Digital Bathymetry DTM 2024, https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1); the coastline's terms checked in Kartograf's step K1 | Kartograf |
