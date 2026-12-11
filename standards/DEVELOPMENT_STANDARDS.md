@@ -15,7 +15,7 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik, Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library) |
+| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, no interface yet) |
 | `app` | Deployed service (web UI, server) | Obserwator (web GUI), Hydrograf, Archiwista, Latarnik (access point and GUI hub) |
 | `hub` | Registry, standard and user package | Nogat |
 | `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |
@@ -1201,6 +1201,10 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | RC | Źródło: VĮ Registrų centras, `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 18 |
 | VZ | Źródło: Valsts zemes dienests (VZD), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 19 |
 | GU | Źródło: Geodetický a kartografický ústav Bratislava (GKÚ), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 20 |
+| OM | Generated using E.U. Copernicus Marine Service Information; `<dois>` | — | 21 |
+| CS | Contains modified Copernicus Climate Change Service information `<year>`. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains | — | 22 |
+| CD | Źródło danych: `<citation>` (Accessed on `<accessed>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | — | 23 |
+| EH, EP | Źródło danych: `<citation>`, Sveriges meteorologiska och hydrologiska institut (SMHI), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane E-HYPE zostały przetworzone | 24 |
 
 In G, Z, MM, RC, VZ and GU, `<products>` names the products used, joined by
 „, ” (e.g. „NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK, „INSPIRE
@@ -1252,6 +1256,46 @@ licensor, the data set and the time of delivery, Maa- ja Ruumiamet itself
 and the day the division is valid for under its open-data terms, the
 others authorship and the CC BY 4.0 licence. None of them has a short
 form; a GUI shows them in full where it declares them.
+
+In OM, `<dois>` are the links https://doi.org/`<doi>` of the Copernicus
+Marine model products the data come from, joined by „, ” in the ascending
+order of their DOIs: the Baltic Sea's analysis and forecast
+`BALTICSEA_ANALYSISFORECAST_PHY_003_006` (10.48670/moi-00010), its physics
+reanalysis `BALTICSEA_MULTIYEAR_PHY_003_011` (10.48670/moi-00013) and its
+wave hindcast `BALTICSEA_MULTIYEAR_WAV_003_015` (10.48670/moi-00014); a
+product whose lines merge carries one OM naming each of their DOIs once. OM
+is the credit of 2.4(a), which asks for the DOIs of the products used; CM
+keeps the one DOI of the in situ product. In CS, `<year>` is the year the
+data were downloaded from the Climate Data Store, or the first and the last
+joined by an en dash; CS is the attribution to the Copernicus programme that
+the store asks for, in its own English words, in its form „Contains
+modified”, since every product changes the data. In CD, `<citation>` is the
+citation of the data set („Citing the data”) as its catalogue entry gives
+it, up to its DOI, written „DOI: 10.24381/cds.`<suffix>`”, and `<accessed>`
+the day of the download as the entry writes it, `DD-MMM-YYYY`
+(„10-DEC-2026”), or the first and the last joined by a spaced en dash; a
+product carries one CD per data set. For ERA5's hourly data on single
+levels downloaded on 10 December 2026, CD reads: „Źródło danych: Hersbach,
+H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabater, J.,
+Nicolas, J., Peubey, C., Radu, R., Rozum, I., Schepers, D., Simmons, A.,
+Soci, C., Dee, D., Thépaut, J-N. (2023): ERA5 hourly data on single levels
+from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data
+Store (CDS), DOI: 10.24381/cds.adbb2d47 (Accessed on 10-DEC-2026), licencja
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)”, one line, each
+break here a space. EH and EP name SMHI's E-HYPE, the river discharge of its
+records on Zenodo under CC BY 4.0, never HypeWeb's (CC BY-SA 4.0). In EH,
+`<citation>` cites the record the data come from in CD's form, from the
+record's metadata: its creators, year, title and version, then „Zenodo,
+DOI:” and its DOI; a product with data of both records carries one EH per
+record. For v3.1.8 (1961–2019) it reads „Ruvalcaba Baroni, I. (2024): Daily
+runoff and nutrient loads for the North Sea and the Baltic Sea based on
+modelling and observations for the period 1961 to 2019 and adapted to
+NEMO-SCOBI (0.1). Zenodo, DOI: 10.5281/zenodo.10185658”, for FLOWS2C-EH
+(2000–2024) „Terskii, P., Bartosova, A., Du, Y., Pechlivanidis, I. (2026):
+FLOWS2C-EH: E-HYPE (v4.3.2) dataset 2000-2024 - daily river water,
+nutrient, sediment flows and water temperature at Europe's coastal outlets
+(4.3.2). Zenodo, DOI: 10.5281/zenodo.21874531”, each one line, each break
+here a space. None of them has a short form.
 
 The short forms are for the strip of a GUI view only (DEV-20.5) and are
 never written into a product: CK with „ČHMÚ” linked to
@@ -1357,8 +1401,8 @@ on-screen lines S, P, PS, PP, CK, WK, GK, SK and ZK, those the view's data
 need, each once in the order of DEV-20.4, a short form in the place of its
 full line; then the lines the GUI declares for it (the kit's
 `screen-lines`), each once in the order declared: another line of the
-view's data in full or in its short form of the table (L as LK, CM in
-full), or the line of a provider the table does not hold that the
+view's data in full or in its short form of the table (L as LK, CM and OM
+in full), or the line of a provider the table does not hold that the
 deployment declares (an operator's own network), in full or in the short
 form the deployment gives it. It ends with „Źródła i warunki”, which
 opens a dialog with every line of the view's data and the terms lines of
@@ -1395,16 +1439,17 @@ dialog behind its strip; a JSON document, result or hand-off has them in
 `terms_notice`, an array of strings carried on like `attribution`. No
 product restates, summarises or paraphrases a provider's terms: it carries
 the lines of the table and links the rest. ČHMÚ, G2DC-PL+, ISRIC, ČÚZK,
-SMHI, Syke, FMI and the border registers' data take no terms line, since
-C, D, SG, Z, H, Y, F, MM, MR, RC, VZ and GU name the licence or terms
+SMHI, Syke, FMI, the border registers', the Climate Data Store's and
+E-HYPE's data take no terms line, since C, D, SG, Z, H, Y, F, MM, MR, RC,
+VZ, GU, CD and EH name the licence or terms
 with their link, nor does the rest of CAMELS-PL's data, whose licence L
 names (what it
 took from IMGW-PIB carries RD and what is derived from E-OBS RE,
 DEV-20.12), nor do GUGiK data, whose conditions of reuse a regulamin links
 in its § 5, nor do Copernicus Marine's, whose licence asks the product for
-CM alone and its users for records of use, which the regulamin's block
-`cmems` names (DEV-20.14); PIG-PIB's data carry RW beside the licence W
-names (DEV-20.13).
+its credit alone, CM or OM, and its users for records of use, which the
+regulamin's block `cmems` names (DEV-20.14); PIG-PIB's data carry RW beside
+the licence W names (DEV-20.13).
 *Why:* the providers' own terms are the only binding text, and a summary
 can mis-state them; products carry only what the providers require (the
 author's principle of 2026-11-13, ECO-065), and a provider's terms follow
@@ -1488,10 +1533,12 @@ text passed on, which W, WP and RW carry, while the extent of processing
 is told where formulas are (DEV-15.14), never in a line (ECO-071,
 ECO-092).
 
-**DEV-20.14** A product with Copernicus Marine Service data (the in situ
-observations of the Baltic Sea, `INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`)
-or results derived from them carries CM, never the licence's credit for a
-redistribution, and a GUI view shows CM on its strip in full (DEV-20.5). A
+**DEV-20.14** A product with Copernicus Marine Service data or results
+derived from them carries CM for the in situ observations of the Baltic Sea
+(`INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`) and OM for its model products
+(physics reanalysis, analysis and forecast, wave hindcast), never the
+licence's credit for a redistribution, and a GUI view shows CM and OM on its
+strip in full (DEV-20.5). A
 deployment that serves them keeps records of their use, the version records
 of its sync (each file taken, when, its digest) and a count per dataset and
 UTC day of the series, files and analyses served, kept with its statistics
@@ -1501,4 +1548,24 @@ UTC day of the series, files and analyses served, kept with its statistics
 product changes the data's format, which a redistribution keeps; 2.4 asks
 the credit to be visible on the page giving access to the data; 2.6 asks
 the licensee to keep records of use and to pass the duty on to every
-licensee below it (ECO-104).
+licensee below it (ECO-104, ECO-112).
+
+**DEV-20.15** A product with data of the Copernicus Climate Change
+Service's Climate Data Store (ERA5, CERRA, the GTSM-ERA5 water levels and
+its other data sets) or results derived from them carries CS and, for each
+data set they come from, its CD.
+*Why:* the store's data are under CC BY 4.0 since 2025-07-02, and each of
+its catalogue entries asks, beyond the licence, to cite the data set and to
+give clear and visible attribution to the Copernicus programme and to each
+data product used (ECO-112).
+
+**DEV-20.16** A product with SMHI's E-HYPE data (the river discharge of its
+records on Zenodo, v3.1.8 for 1961–2019 and FLOWS2C-EH for 2000–2024) or
+results derived from them carries, for each record they come from, its EH,
+and EP once they were processed (DEV-20.1).
+*Why:* both records are under CC BY 4.0, whose §3(a)(1) asks for the
+creator, the licence with its link and an indication of changes: EH names
+SMHI with the record's citation and the licence, EP the changes. E-HYPE is
+taken from them only, never from HypeWeb, whose CC BY-SA 4.0 would bind
+every product adapted from it to share alike (the author's decision of
+2026-12-10, ECO-112).

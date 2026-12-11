@@ -4,7 +4,7 @@
 
 ## Purpose and scope
 
-Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog and Szkarpawa. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
+Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog, Szkarpawa and Koga. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
 
 Use it to find the tool for a task and the command to start with, then read that tool's guide, linked in the table; and to plan a change that spans projects: a plan in `docs/plans/` comes first, producers before consumers.
 
@@ -83,7 +83,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Obserwator | active | CLI `obserwator`, MCP `obserwator mcp`, REST `obserwator server (/api/v1)`, Python `obserwator`, GUI `obserwator gui serve` | IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series. |
 | Hydrolog | active | CLI `hydrolog`, MCP `hydrolog mcp`, REST `hydrolog server (/api/v1)`, Python `hydrolog`, GUI `hydrolog gui serve` | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
 | Hydrograf | active | REST `/api/v1` | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
-| Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Builds and runs SFINCS flood models from terrain and design rain; optional EPA SWMM sewer coupling. |
+| Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and, planned, D-Flow FM. |
 | Retman | active | CLI `retman`, Python `retman` | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
 | Archiwista | active | CLI `archiwista`, REST `/api/v1` | Web browser and manager of Kartograf and Obserwator stores. |
 | Goniec | research | QGIS plugin `goniec` | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
@@ -92,6 +92,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Meteorolog | research | CLI `meteorolog`, MCP `meteorolog mcp`, REST `meteorolog server (/api/v1)`, Python `meteorolog` | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | Oceanolog | research | CLI `oceanolog`, MCP `oceanolog mcp`, REST `oceanolog server (/api/v1)`, Python `oceanolog` | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
 | Szkarpawa | research | Python `szkarpawa` | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
+| Koga | research | none | Model of a sea on Hydraulik's engines, the Baltic first; boundaries for coastal models. |
 
 ## Calling a tool
 

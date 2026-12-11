@@ -8,6 +8,34 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Koga, a model of a sea on Hydraulik's engines, the Baltic first, at the
+  author's request of 2026-12-09: the plan `docs/plans/2026-12-09-koga.md`,
+  approved and revised by the author on 2026-12-10 (decisions 1 to 15, the
+  fifteenth dropping the drainage-basin outline). Its
+  sources are kept in `docs/plans/2026-12-09-koga/`: the author's card and
+  Fable's review, verbatim, and the checks of 2026-12-09. The plan has steps
+  N, K1, O1 to O5, X, H0, F0, P1, F2, F3 and H1, producers first. Koga is in
+  `ecosystem.yaml` as a `research` tool with no interfaces yet (ECO-110,
+  ECO-003 amended); DEV §1, README.md, standards/README.md (1.8) and the CI
+  template's audit list (`standards/ci/ci.yml`, its README) name Koga.
+  `design/marks/koga.svg` (a Hanseatic cog with its square sail) and
+  `--tool-koga` (`#a82455` light, `#f0799a` dark) are in `design/`. Step N
+  (ECO-111, ECO-110 amended): Hydraulik holds the engines (SFINCS, SWMM,
+  D-Flow FM next, XBeach later), never bundled, installed or pulled, and
+  provides the planned `hydraulik-python-api`, `hydraulik-boundary/1`
+  (boundaries by role in NetCDF CF: time series, profiles, Q(h), harmonic
+  level) and, later, `hydraulik-waves/1`, with a planned edge to Oceanolog;
+  Koga provides the planned `koga-meta/1` instead of `koga-boundary/1`,
+  depends on Hydraulik, Szkarpawa, Obserwator and Kartograf (all planned)
+  and takes the new sources `c3s` (ERA5, CERRA, GTSM-ERA5), `cmems-models`
+  (Copernicus Marine's Baltic models) and `ehype` (SMHI's E-HYPE, only its
+  two CC BY 4.0 records on Zenodo, never HypeWeb's CC BY-SA 4.0: the
+  author's decision of 2026-12-10); `emodnet` is Kartograf's, ahead of its
+  step K1. DEV §20 gains OM, CS, CD, EH and EP at the orders 21 to 24, their
+  texts approved by the author on 2026-12-11, EH citing each E-HYPE record
+  under CC BY 4.0, one per record, with DEV-20.15 and DEV-20.16 (no
+  share-alike), and DEV-20.5, DEV-20.7 and DEV-20.14 amended (ECO-112,
+  ECO-104 amended); `AGENTS.md` and the map are regenerated.
 - GUI kit 1.5.0, the map's controls (ECO-103, DEV-15.19), by the author's
   request of 2026-12-05 and the plan `docs/plans/2026-12-05-map-controls.md`,
   approved that day with its five questions answered as recommended (step

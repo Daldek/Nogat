@@ -286,6 +286,7 @@ Im wyższy CN, tym większa część opadu odpływa. Przy CN = 80 z opadu
   - Meteorolog: cloud with rain
   - Oceanolog: buoy with its topmark
   - Szkarpawa: braces of code, the framework under the tools
+  - Koga: Hanseatic cog with its square sail
 - Use as favicon (`<link rel="icon" type="image/svg+xml" href="...">`) and in the header at 24 px.
 - Never recolour, stretch or add effects. Minimum size 16 px.
 
@@ -307,6 +308,7 @@ Im wyższy CN, tym większa część opadu odpływa. Przy CN = 80 z opadu
 | Meteorolog | `--tool-meteorolog` | `#57760f` | `#b1d45e` | [meteorolog.svg](marks/meteorolog.svg) |
 | Oceanolog | `--tool-oceanolog` | `#1b744f` | `#56d29e` | [oceanolog.svg](marks/oceanolog.svg) |
 | Szkarpawa | `--tool-szkarpawa` | `#4c5b6b` | `#a8b7c7` | [szkarpawa.svg](marks/szkarpawa.svg) |
+| Koga | `--tool-koga` | `#a82455` | `#f0799a` | [koga.svg](marks/koga.svg) |
 
 The tool accent appears only in the mark, the tool name and an optional 2-3 px header rule.
 The shared `--accent` stays the interactive colour everywhere.
