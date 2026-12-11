@@ -108,10 +108,10 @@ data_sources:
     url: https://doi.org/10.48670/moi-00013
     licence: Copernicus Marine Service licence, credit 2.4(a) with the products' DOIs and records of use (2.6) required
   - id: ehype
-    name: SMHI E-HYPE (Europe-HYPE, HypeWeb, modelled river discharge)
+    name: SMHI E-HYPE on Zenodo (modelled river discharge; v3.1.8 1961–2019, FLOWS2C-EH 2000–2024)
     country: SE
-    url: https://hypeweb.smhi.se
-    licence: CC BY-SA 4.0 (HypeWeb's licence agreement); large sets by a paid delivery
+    url: https://doi.org/10.5281/zenodo.10185658
+    licence: CC BY 4.0 (the records 10.5281/zenodo.10185658 and 10.5281/zenodo.21874531, the latter under embargo until 2026-12-31); never HypeWeb (CC BY-SA 4.0)
   - id: emodnet
     name: EMODnet (European Marine Observation and Data Network, Bathymetry DTM and coastline)
     country: EU

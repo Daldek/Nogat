@@ -1204,7 +1204,7 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | OM | Generated using E.U. Copernicus Marine Service Information; `<dois>` | — | 21 |
 | CS | Contains modified Copernicus Climate Change Service information `<year>`. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains | — | 22 |
 | CD | Źródło danych: `<citation>` (Accessed on `<accessed>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | — | 23 |
-| EH, EP | Źródło danych: Sveriges meteorologiska och hydrologiska institut (SMHI), E-HYPE, https://hypeweb.smhi.se, licencja CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) | Dane E-HYPE zostały przetworzone | 24 |
+| EH, EP | Źródło danych: `<citation>`, Sveriges meteorologiska och hydrologiska institut (SMHI), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane E-HYPE zostały przetworzone | 24 |
 
 In G, Z, MM, RC, VZ and GU, `<products>` names the products used, joined by
 „, ” (e.g. „NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK, „INSPIRE
@@ -1282,9 +1282,20 @@ Soci, C., Dee, D., Thépaut, J-N. (2023): ERA5 hourly data on single levels
 from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data
 Store (CDS), DOI: 10.24381/cds.adbb2d47 (Accessed on 10-DEC-2026), licencja
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)”, one line, each
-break here a space. EH and EP name SMHI's E-HYPE, the river discharge of
-HypeWeb's Europe-HYPE, under HypeWeb's licence agreement, CC BY-SA 4.0. None
-of them has a short form.
+break here a space. EH and EP name SMHI's E-HYPE, the river discharge of its
+records on Zenodo under CC BY 4.0, never HypeWeb's (CC BY-SA 4.0). In EH,
+`<citation>` cites the record the data come from in CD's form, from the
+record's metadata: its creators, year, title and version, then „Zenodo,
+DOI:” and its DOI; a product with data of both records carries one EH per
+record. For v3.1.8 (1961–2019) it reads „Ruvalcaba Baroni, I. (2024): Daily
+runoff and nutrient loads for the North Sea and the Baltic Sea based on
+modelling and observations for the period 1961 to 2019 and adapted to
+NEMO-SCOBI (0.1). Zenodo, DOI: 10.5281/zenodo.10185658”, for FLOWS2C-EH
+(2000–2024) „Terskii, P., Bartosova, A., Du, Y., Pechlivanidis, I. (2026):
+FLOWS2C-EH: E-HYPE (v4.3.2) dataset 2000-2024 - daily river water,
+nutrient, sediment flows and water temperature at Europe's coastal outlets
+(4.3.2). Zenodo, DOI: 10.5281/zenodo.21874531”, each one line, each break
+here a space. None of them has a short form.
 
 The short forms are for the strip of a GUI view only (DEV-20.5) and are
 never written into a product: CK with „ČHMÚ” linked to
@@ -1548,10 +1559,13 @@ its catalogue entries asks, beyond the licence, to cite the data set and to
 give clear and visible attribution to the Copernicus programme and to each
 data product used (ECO-112).
 
-**DEV-20.16** A product with SMHI's E-HYPE data (the river discharge of
-HypeWeb's Europe-HYPE) or results derived from them carries EH, and EP once
-they were processed (DEV-20.1). A product that adapts them is shared under
-CC BY-SA 4.0, a later version of it or a licence compatible with it.
-*Why:* HypeWeb's licence agreement is CC BY-SA 4.0: §3(a)(1) asks for the
-licensor, the licence with its link and a note of changes, and §3(b) for the
-same licence on adapted material (ECO-112).
+**DEV-20.16** A product with SMHI's E-HYPE data (the river discharge of its
+records on Zenodo, v3.1.8 for 1961–2019 and FLOWS2C-EH for 2000–2024) or
+results derived from them carries, for each record they come from, its EH,
+and EP once they were processed (DEV-20.1).
+*Why:* both records are under CC BY 4.0, whose §3(a)(1) asks for the
+creator, the licence with its link and an indication of changes: EH names
+SMHI with the record's citation and the licence, EP the changes. E-HYPE is
+taken from them only, never from HypeWeb, whose CC BY-SA 4.0 would bind
+every product adapted from it to share alike (the author's decision of
+2026-12-10, ECO-112).

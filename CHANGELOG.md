@@ -10,7 +10,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 - Koga, a model of a sea on Hydraulik's engines, the Baltic first, at the
   author's request of 2026-12-09: the plan `docs/plans/2026-12-09-koga.md`,
-  approved and revised by the author on 2026-12-10 (fourteen decisions). Its
+  approved and revised by the author on 2026-12-10 (decisions 1 to 15, the
+  fifteenth dropping the drainage-basin outline). Its
   sources are kept in `docs/plans/2026-12-09-koga/`: the author's card and
   Fable's review, verbatim, and the checks of 2026-12-09. The plan has steps
   N, K1, O1 to O5, X, H0, F0, P1, F2, F3 and H1, producers first. Koga is in
@@ -27,11 +28,14 @@ the standard are listed in [standards/README.md](standards/README.md).
   Koga provides the planned `koga-meta/1` instead of `koga-boundary/1`,
   depends on Hydraulik, Szkarpawa, Obserwator and Kartograf (all planned)
   and takes the new sources `c3s` (ERA5, CERRA, GTSM-ERA5), `cmems-models`
-  (Copernicus Marine's Baltic models) and `ehype` (SMHI's E-HYPE, CC BY-SA
-  4.0); `emodnet` is Kartograf's, ahead of its step K1. DEV §20 gains OM, CS,
-  CD, EH and EP at the orders 21 to 24, with DEV-20.15 and DEV-20.16, and
-  DEV-20.5, DEV-20.7 and DEV-20.14 amended (ECO-112, ECO-104 amended);
-  `AGENTS.md` and the map are regenerated.
+  (Copernicus Marine's Baltic models) and `ehype` (SMHI's E-HYPE, only its
+  two CC BY 4.0 records on Zenodo, never HypeWeb's CC BY-SA 4.0: the
+  author's decision of 2026-12-10); `emodnet` is Kartograf's, ahead of its
+  step K1. DEV §20 gains OM, CS, CD, EH and EP at the orders 21 to 24, their
+  texts approved by the author on 2026-12-11, EH citing each E-HYPE record
+  under CC BY 4.0, one per record, with DEV-20.15 and DEV-20.16 (no
+  share-alike), and DEV-20.5, DEV-20.7 and DEV-20.14 amended (ECO-112,
+  ECO-104 amended); `AGENTS.md` and the map are regenerated.
 - GUI kit 1.5.0, the map's controls (ECO-103, DEV-15.19), by the author's
   request of 2026-12-05 and the plan `docs/plans/2026-12-05-map-controls.md`,
   approved that day with its five questions answered as recommended (step

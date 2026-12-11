@@ -133,10 +133,11 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
   - Koga's model fields take the lines OM (Copernicus Marine's Baltic
     models, the credit of 2.4(a) with their DOIs), CS and CD (the Climate
     Data Store's attribution to the Copernicus programme and each data
-    set's citation) and EH and EP (SMHI's E-HYPE under CC BY-SA 4.0, whose
-    adaptations are shared under it) at the orders 21 to 24, no earlier
-    order moving, with no short form or terms line (DEV §20, DEV-20.5,
-    DEV-20.7, DEV-20.14, DEV-20.15, DEV-20.16, ECO-112).
+    set's citation) and EH and EP (SMHI's E-HYPE from its two records on
+    Zenodo under CC BY 4.0, one EH per record with its citation, never
+    HypeWeb's CC BY-SA 4.0) at the orders 21 to 24, no earlier order
+    moving, with no short form or terms line (DEV §20, DEV-20.5, DEV-20.7,
+    DEV-20.14, DEV-20.15, DEV-20.16, ECO-112).
   - Each command of a project that computes has `computation_version`, an
     integer from 1 raised whenever its result or error for the same input
     can change, published in `commands list`, `commands schema` and every

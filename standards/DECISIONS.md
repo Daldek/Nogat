@@ -121,7 +121,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-109](#eco-109-the-national-services-of-sweden-and-finland-and-five-registers-of-state-borders-as-sources) | The national services of Sweden and Finland and five registers of state borders as sources | accepted | 2026-12-08 |
 | [ECO-110](#eco-110-koga-a-regional-model-of-the-baltic-sea-is-the-fifteenth-project-registered-before-its-plan-is-approved) | Koga, a regional model of the Baltic Sea, is the fifteenth project, registered before its plan is approved | amended by ECO-111 | 2026-12-09 |
 | [ECO-111](#eco-111-hydraulik-holds-the-engines-and-the-boundary-contract-koga-is-the-model-of-a-sea-on-them-with-its-sources) | Hydraulik holds the engines and the boundary contract, Koga is the model of a sea on them, with its sources | accepted | 2026-12-10 |
-| [ECO-112](#eco-112-the-lines-of-kogas-model-fields-copernicus-marines-baltic-models-the-climate-data-store-and-e-hype) | The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE | accepted | 2026-12-10 |
+| [ECO-112](#eco-112-the-lines-of-kogas-model-fields-copernicus-marines-baltic-models-the-climate-data-store-and-e-hype) | The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE | accepted | 2026-12-11 |
 
 ---
 
@@ -3955,9 +3955,10 @@ Koga's sidecars, without a schema of their own.
 Koga fetches its model fields itself from three sources of the registry:
 `c3s` (the Climate Data Store: ERA5, CERRA and the GTSM-ERA5 water levels),
 `cmems-models` (Copernicus Marine's Baltic physics reanalysis, analysis and
-forecast, and wave hindcast) and `ehype` (SMHI's E-HYPE, for the rivers
-outside Obserwator). Its bathymetry is EMODnet's, without national depth
-data, a new source of Kartograf, `emodnet`, which the registry lists with
+forecast, and wave hindcast) and `ehype` (SMHI's E-HYPE from its CC BY 4.0
+records on Zenodo, for the rivers outside Obserwator). Its bathymetry is
+EMODnet's, without national depth data, a new source of Kartograf,
+`emodnet`, which the registry lists with
 Kartograf ahead of its step K1. Koga's edges, all planned, run to Hydraulik
 (library and its contract), Szkarpawa (library), Obserwator (library, a
 store synced for each run) and Kartograf (program). The planned
@@ -3978,8 +3979,10 @@ catalogue entries of ERA5's single levels, CERRA's single levels and
 `sis-water-level-change-timeseries-cmip6` say `CC-BY-4.0`); Copernicus
 Marine's Baltic models are under its service licence, each product with its
 DOI; HypeWeb's licence agreement is CC BY-SA 4.0, its whole-Europe sets are
-paid deliveries and small sets are downloaded from its maps; EMODnet's
-Digital Bathymetry DTM 2024 is under CC BY 4.0.
+paid deliveries and small sets are downloaded from its maps, while SMHI's
+E-HYPE records on Zenodo, v3.1.8 (1961–2019) and FLOWS2C-EH (2000–2024,
+under embargo until 2026-12-31), are under CC BY 4.0; EMODnet's Digital
+Bathymetry DTM 2024 is under CC BY 4.0.
 
 **Rejected.** The engines inside Koga, as ECO-110 registered it (every
 coastal model would then depend on the model of a sea). A contract per
@@ -3996,9 +3999,9 @@ still come with its first release (step F0). The registry gives Hydraulik
 planned edge to Oceanolog and the adapters' notes on its edges to Hydrolog
 and Obserwator; it gains the sources `c3s`, `cmems-models`, `ehype` and
 `emodnet`; DEV §1 describes Hydraulik and Koga. The lines of the new sources
-are ECO-112, but EMODnet's, which comes with Kartograf's K1. Whether Koga
-takes E-HYPE under CC BY-SA 4.0 stays the author's decision in F0 (the
-plan's decision 8; otherwise a climatology for the Neva).
+are ECO-112, but EMODnet's, which comes with Kartograf's K1. Koga takes
+E-HYPE only from SMHI's CC BY 4.0 records on Zenodo, never from HypeWeb
+(the author's decision of 2026-12-10 in F0, the plan's decision 8).
 
 ## ECO-112 The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE
 
@@ -4019,13 +4022,17 @@ earlier order changing:
 - CD, „Źródło danych: `<citation>` (Accessed on `<accessed>`), licencja CC
   BY 4.0 (https://creativecommons.org/licenses/by/4.0/)”, one per data set,
   `<citation>` the data set's citation as its catalogue entry gives it;
-- EH and EP, SMHI's E-HYPE of HypeWeb under CC BY-SA 4.0, and „Dane E-HYPE
-  zostały przetworzone”.
+- EH, „Źródło danych: `<citation>`, Sveriges meteorologiska och
+  hydrologiska institut (SMHI), licencja CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/)”, one per Zenodo record
+  of SMHI's E-HYPE, `<citation>` the record's (v3.1.8 of 1961–2019,
+  10.5281/zenodo.10185658; FLOWS2C-EH of 2000–2024,
+  10.5281/zenodo.21874531), and EP, „Dane E-HYPE zostały przetworzone”.
 
 None has a short form or a terms line. DEV-20.14 covers OM beside CM, with
 the same records of use; DEV-20.15 (the Climate Data Store) and DEV-20.16
-(E-HYPE, whose adaptations are shared under CC BY-SA 4.0) are new; DEV-20.5
-and DEV-20.7 name the new codes.
+(E-HYPE, one EH per record) are new; DEV-20.5 and DEV-20.7 name the new
+codes.
 
 **Why.** Step N of the plan `docs/plans/2026-12-09-koga.md`: Koga's products
 carry the lines of its fields from its first release, so the standard holds
@@ -4042,13 +4049,20 @@ using/Contains modified] Copernicus Climate Change Service information
 modified”, the form of the store's own example of computed results
 (Copernicus Knowledge Base, its use case 2 of ERA5). The store leaves
 `[year]` undefined and its example gives a year other than that of the
-access; the year of the download is this decision's reading. The data
-citation names the catalogue entry by its DOI, so one line per data set
-serves both citations. HypeWeb's licence agreement (its page „Data
-Quality”, read on 2026-12-10) is CC BY-SA 4.0, whose §3(a)(1) asks for the
-licensor, the licence with its link and a note of changes, and §3(b) the
-same licence for adapted material. The four rows come after GU, so no
-producer's order of the earlier lines moves.
+access; the year of the download is this decision's reading, which the
+author approved with the texts of OM, CS and CD on 2026-12-11 („Ok,
+wszystko wg rekomendacji”). The data citation names the catalogue entry by
+its DOI, so one line per data set serves both citations. E-HYPE comes only
+from SMHI's two records on Zenodo under CC BY 4.0 (the author's decision of
+2026-12-10 in Koga's F0), never from HypeWeb, whose licence agreement (its
+page „Data Quality”, read on 2026-12-10) is CC BY-SA 4.0 and would bind
+every product adapted from it to the same licence (§3(b)). CC BY 4.0's
+§3(a)(1) asks for the creator, the licence with its link and an indication
+of changes: EH names SMHI with the record's citation, from the record's
+metadata as Zenodo's API gave it on 2026-12-11, and the licence, and EP the
+changes; a product with data of both records carries one EH per record, as
+one CD per data set. The four rows come after GU, so no producer's order of
+the earlier lines moves.
 
 **Rejected.** CM made generic with `<dois>` (its bytes would change and old
 products stop merging with new ones). One OM per product (2.4(a) lists the
@@ -4057,7 +4071,8 @@ licence the store used until 2025-07-02, the notice of a product passed on
 unmodified). The catalogue entry's own citation as a second line per data
 set (it repeats the data citation's DOI). The new rows right after CM (H to
 GU would move). Writing the lines with Koga's F0 (the plan puts them in N,
-producers first).
+producers first). E-HYPE from HypeWeb, its maps or its paid delivery, under
+CC BY-SA 4.0 (every product adapted from it would share alike).
 
 **Consequence.** ECO-104 is amended. Koga carries OM, CS, CD, EH and EP
 from its 0.1.0 and keeps the records of use of DEV-20.14 when a deployment
