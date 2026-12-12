@@ -70,6 +70,10 @@ P1 and P2 can start after S3 of `2026-12-12-one-place-for-paths.md`; P3 is indep
 
 The test area (the author, 2026-12-12: „Zlewnia 887. Liczymy na natywnej siatce Hydrografa, czyli 5m.”): the sub-catchment above segment 887 at threshold 100,000 m² of the current run, 2.39 km² in Złotoryja (centroid 15.9176° E, 51.1133° N), 34 % built up, Strahler order 3, about 96,000 cells at 5 m. Its identifier is re-made by H2's outlet point on a later run.
 
+SFINCS in the commercial product (the author, 2026-12-12: „wlasna kompilacja”, after the licence audit): only SFINCS built from its GPL-3.0 source (v2.4.1 exists in `/data/nmt/engines/sfincs/v2.4.1` with `libsfincs.so`; v2.5.0 is built from its tag). Deltares' FreeWare executables and the `deltares/sfincs-cpu` images (own organisation and own use only, no third-party access, no integration) are never used by Hydrograf; Hydraulik drops the image as its default fallback and takes the engine only as configured. No image or executable is handed to anyone without the GPL source offer.
+
+H5's tailnet plan (the author, 2026-12-12, after the licence audit found Tailscale's Personal plan „only suitable for non-commercial use”): „Na razie wszystko i tak jest otwarte i darmowe, wiec zostajemy przy planie Personal. Jak zaczne to komercjalizowac, to zmienie plan na standard.” The move to Tailscale Standard belongs to the commercial start, with the commercial regulamin.
+
 The visualisation of flood results (P7d; the author, 2026-12-12: „Hydrograf musi pokazywac glebokosci wody oraz predkosci […] Fajnie byloby tez dodac produkt zwiazany z zagrozeniem dla ludzi - Depth x velocity […] Dobra wizualizacja jest bardzo wazna!”; both hazard schemes: „Oba warianty.”):
 
 - **Hydraulik** writes the depth and the velocity (u, v) of every map frame (`storevel`, an interval of 10–15 min) and the maxima of depth, velocity, D×V and both hazard classes, each taken frame by frame (the maximum of D×V over the frames, not max D times max V), with the velocity of nearly dry cells masked.
