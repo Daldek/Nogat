@@ -1,6 +1,6 @@
 # Plan: Archiwista downloads every provider's raw data on a schedule
 
-Approved: 2026-12-12, the author („Archiwista mógłby wtedy przejąć całe zarządzanie danymi surowymi od dostawców, co wyeliminowałoby konflikty”; „Od razu budujemy harmonogram w Archiwiście. 2 i 3 – wg rekomendacji”), for the roles R1 to R4, and decision D1 („D1 – ok”); decisions D2 to D9 are proposed and wait for his answers to questions 1 to 3.
+Approved: 2026-12-12, the author („Archiwista mógłby wtedy przejąć całe zarządzanie danymi surowymi od dostawców, co wyeliminowałoby konflikty”; „Od razu budujemy harmonogram w Archiwiście. 2 i 3 – wg rekomendacji”; „D1 – ok”; then „ok, wg rekomendacji” for questions 1 to 3): the roles R1 to R4, decisions D1 to D9 and the steps below.
 
 Requirements: Nogat ECO-059 (the raw data to Archiwista, which orders their downloads through Obserwator's library), ECO-084 (captures), DEV-18.7 (`2026-12-12-one-place-for-paths.md`), DEV §19; Archiwista's ADR-034 to ADR-044 (producers' commands, the `check` and `download` jobs, one job per row, the controls) and A-ADR-056 (Obserwator's two roots); Obserwator's ADR-017 (two roots), ADR-030, ADR-031, ADR-035, ADR-041 and ADR-048 (captures, harvests, watermarks, the national services).
 

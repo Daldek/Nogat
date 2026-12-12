@@ -1,6 +1,6 @@
 # Plan: one place for the data and one place for their paths
 
-Approved: pending (the author's answers to questions 1, 2 and 4; question 3 answered on 2026-12-12).
+Approved: 2026-12-12, the author („ok, wg rekomendacji”): questions 1, 2 and 4 as recommended, question 3 answered the same day; the rule and steps S0 to S5 below.
 
 Requirements: DEV-18.1, DEV-18.2, DEV-18.5, DEV-18.6, DEV-19.2, the install contract (`2026-11-17-install-contract.md`, rules 2, 4, 6 and 10), Archiwista's ADR-033 and A-ADR-049, Hydrograf's ADR-067, Obserwator's ADR-017.
 
