@@ -38,7 +38,6 @@ One new rule in DEV §18, with four parts.
    | Kartograf | `kartograf` |
    | Obserwator, raw root | `obserwator-raw` |
    | Obserwator, data root (its copy; the building host keeps the working one) | `obserwator` |
-   | Obserwator, the captures' spool | `obserwator-spool` |
    | Archiwista's projects | `projects` |
    | Koga | `koga` |
    | Hydraulik's models | `models` |
@@ -55,7 +54,7 @@ Why: one place to back up and to look for data, one line to change when the stor
 ## What it costs
 
 - **Speed.** Nothing heavy reads over the network: the computing host builds and serves from its own disk, and reads the raw root over the share only for new versions.
-- **Locks.** None across hosts: Archiwista on Magazyn is the only writer of the raw roots (`2026-12-12-archiwista-download-schedule.md`, R1), the computing host the only writer of its data root and of the copy's push, and the captures' spool is written file by file and sealed only for closed days (its D5).
+- **Locks.** None across hosts: Archiwista on Magazyn is the only writer of the raw roots (`2026-12-12-archiwista-download-schedule.md`, R1), and the computing host the only writer of its data root, of the copy's push and of its captures' spool, which stays in its `state_dir` until the author decides on it (its D5).
 
 ## What changes in the tools
 
@@ -64,7 +63,7 @@ Why: one place to back up and to look for data, one line to change when the stor
 | Nogat | DEV-18.7; the table of names in DEV-18.2; `nogat doctor`'s table and deviations; the install contract's unit template passes only `NOGAT_CONFIG` | small |
 | Archiwista | questions 1 and 2 | medium |
 | Hydrograf | its stores (DEM, project) from `data_dir`, its database and tiles under `cache_dir`/`state_dir` | medium, with the install contract |
-| Obserwator | the spool's directory under `data_dir`; the rest by `2026-12-12-archiwista-download-schedule.md` | small |
+| Obserwator | by `2026-12-12-archiwista-download-schedule.md` | small here |
 | Kartograf, Hydrolog, Koga | nothing: `<data_dir>/<name>` already | none |
 | Magazyn (the author) | Samba with byte-range locks (S0), for the GeoPackages and SQLite files a person opens on the share | small |
 | The private host | one `nogat.toml` with `data_dir = "/magazyn/data/nogat"` and `[obserwator] root` on its disk; the variables removed from six units and two scripts; Archiwista's `config.toml` without paths | one maintenance window |
