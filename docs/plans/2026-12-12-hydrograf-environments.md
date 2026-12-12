@@ -1,6 +1,6 @@
 # Plan: Hydrograf in three environments, a clipped run, and its way to production
 
-Status: proposed, 2026-12-12; waiting for the author's answers to the questions below.
+Status: proposed, 2026-12-12; the author answered its four questions the same day (below).
 
 Requirements: DEV-13.1 and DEV-18.4 (secrets and credentials), DEV-18.7 (one place for the data, one file for its paths), the edge plan `2026-12-08-public-edge-host.md` (E1, E2, E4, E7), `2026-12-12-one-place-for-paths.md` (S3), Hydrograf's ADR-067 (sets of an Archiwista project) and ADR-071 (runs by PGW units, `active_run.json`).
 
@@ -46,12 +46,12 @@ Requirements: the compute host and production may sit in different networks, bot
 
 Recommended: **A**, with **B** as its fallback for a production host that cannot run Tailscale, and **C** only if production ever moves to a platform without SSH. On the Acer at home, A and the edge plan's direct SSH over the VLAN are the same transfer with a different route; choosing A from the start means nothing changes when production leaves the home network.
 
-## Questions for the author
+## The author's answers (2026-12-12)
 
-1. **The transport:** A (recommended), B or C?
-2. **Production's host for the first deployment:** the Acer (4 GB RAM, shared with Obserwator's and Hydrolog's GUIs: [INFERENCE] about 0.6 GB for Hydrograf's three containers at rest, more while the API holds a large catchment graph; measured in step P5), or another machine?
-3. **How many past bundles production keeps:** one for a step back (recommended; about 2 × the bundle on disk) or more?
-4. **The clip's name in the GUI:** the identifier in both „Wybierz zlewnię” and „Identyfikuj” (recommended), or only one of them?
+1. **The transport:** A, SSH through Tailscale („Opcja A.”). B stays the fallback for a production host that cannot run Tailscale.
+2. **Production's host:** the Acer; if P5 shows it too weak, a VPS or another computer („Acer, ale jak bedzie za slaby to idziemy w VPS, albo ogarne inny komputer.”). Measured on the private host on 2026-12-12 at rest: the API 147 MiB, PostGIS 27 MiB, nginx 2 MiB; under a large catchment's delineation it is measured in P5, and each container gets a memory limit there.
+3. **Bundles kept on production:** the current one and one before it („Biezaca i 1 poprzednia.”), about 8.4 GB at today's size.
+4. **The identifier in the GUI:** in both „Wybierz zlewnię” and „Identyfikuj” of the compute environment („W obu panelach.”).
 
 ## Steps [proposed]
 
