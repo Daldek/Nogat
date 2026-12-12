@@ -41,6 +41,8 @@ the chapters it cites. Written by agents on 2026-12-12; nobody has read it for s
 
 ## 3. The national NMT 5 m: filling the gaps from 1 m sheets
 
+Withdrawn on 2026-12-12 by the author's decision („Bez latania w skali kraju, uzupelniamy w projektach.”): no national mosaic is filled. A project fills its gaps in its Archiwista set with 1 m sheets, which Hydrograf takes at the run's resolution (its ADR-087). The 17 sheets GUGiK publishes as 1 m grids under the 5 m index and the two of tile 129 with wrong cell sizes (4.685 m, 0.039 m) count as gaps; the four files that are no grid or have an incomplete header (tiles 015, 029, 043, 106; `part1-problems.tsv`) are downloaded again in January 2027 and reported to GUGiK if still broken. The questions below are no longer asked.
+
 Read: `/home/claude-agent/data/tmp/nmt5-pl/coverage.json`, `gapfill1m.json`, the scripts
 beside them. 54,131 sheets of 5 m (PL-1992, EVRF2007) cover 84 % of Poland's land; the
 gaps, 49,107 km², have 1 m sheets (2018–2025). The proposal: the mean of each 5 × 5 block
