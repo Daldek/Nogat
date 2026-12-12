@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.8 · IDs `DEV-…`
+Part of standard 1.9 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -940,9 +940,22 @@ works without it and without the `nogat` package.
 *Why:* ECO-028.
 
 **DEV-18.2** Data stores live under `data_dir` (default
-`platformdirs.user_data_path("nogat")`), one directory per tool,
-`<data_dir>/<tool>`, unless the user sets a store root (`--root`,
-`<TOOL>_ROOT`, `[<tool>] root`; DEV-19.2). Caches live in `<cache_dir>/<tool>`
+`platformdirs.user_data_path("nogat")`), each under its fixed name, unless
+the user sets a store root (`--root`, `<TOOL>_ROOT`, `[<tool>] root`;
+DEV-19.2; in a deployment DEV-18.7 limits this):
+
+| Store | Path under `data_dir` |
+|---|---|
+| Kartograf | `kartograf` |
+| Obserwator, raw root | `obserwator-raw` |
+| Obserwator, data root (its copy; the building host keeps the working one, DEV-18.7) | `obserwator` |
+| Archiwista's projects | `projects` |
+| Koga | `koga` |
+| Hydraulik's models | `models` |
+| backups | `backup/<tool>` |
+| any other tool's store | `<tool>` |
+
+Caches live in `<cache_dir>/<tool>`
 (`cache_dir` default `platformdirs.user_cache_path("nogat")`), and state kept
 between runs, such as a server's logs (DEV-12.6), in `<state_dir>/<tool>`
 (`state_dir` default `platformdirs.user_state_path("nogat")`); tools do not
@@ -968,6 +981,48 @@ value and source, each credential name with present or missing, the store root
 with its source (DEV-19.2) and its size. `nogat doctor` uses only this command.
 *Why:* `nogat` learns a tool's settings from the tool, not from a copy of its
 rules.
+
+**DEV-18.7** One place for the data, one file for its paths. A deployment,
+the servers and timers an operator runs, keeps four parts:
+
+1. *One place for the data.* Every store, every project and every backup
+   lies under one directory, `[nogat] data_dir`, on the storage that holds
+   the data (a NAS or a server's disk), and nowhere else. One exception: a
+   store built from others (Obserwator's data root) lives on the disk of the
+   host that builds and serves it, under `[obserwator] root`, and its one
+   copy under `data_dir` (DEV-18.2) is both its backup and Archiwista's view
+   of it. On a host only what can be rebuilt lies outside `data_dir`, under
+   `cache_dir` and `state_dir` on a local disk: caches, indexes, databases
+   (PostGIS, Archiwista's index), scratch (`TMPDIR`), container images; and
+   the spool of the captures of current data that ECO-113 leaves on the
+   capturing host, copied daily to `<data_dir>/backup/obserwator-spool`.
+2. *Fixed names.* Every store has its name of DEV-18.2 under `data_dir`. A
+   `[<tool>] root` in the same file moves one store elsewhere; it is the
+   exception, and `nogat doctor` lists it.
+3. *One file per host, the same path on every host.* A host's `nogat.toml`
+   sets `data_dir`, and nothing else names a data directory: units, scripts,
+   compose files and the apps' own settings name none, and a unit passes
+   only `NOGAT_CONFIG` when the file is not in its default place. Every host
+   that reaches the storage mounts it at the same absolute path, so a
+   project file, a sidecar or a log written on one host names a file the
+   other host finds. The `<TOOL>_<KEY>` variables and the options stay for a
+   person's one-off command, for tests and for containers.
+4. *Visible.* `<tool> config show --json` reports each directory with its
+   source (DEV-18.6). `nogat doctor` prints one table of the host's
+   directories, and reports as a deviation a directory set outside
+   `nogat.toml` in a running service, a store outside `data_dir`, and a
+   store on a share that refuses byte-range locks.
+
+A tool installed alone needs no `nogat.toml` (DEV-18.1): without the file
+`data_dir` is its default, so Obserwator alone keeps
+`<data_dir>/obserwator-raw` and `<data_dir>/obserwator` there, and a person
+who wants another place writes a file with the one table `[<tool>]` (or
+`[nogat] data_dir`), or gives the option or the variable to one command.
+DEV-18.7 binds a deployment, not a person's own command line. No tool
+depends on another for its paths: Archiwista reads its producers' roots
+only because it imports those producers anyway.
+*Why:* one place to back up and to look for data, one line to change when
+the storage moves, and a project that survives the move (ECO-114).
 
 ---
 
@@ -995,7 +1050,8 @@ options and from no other (not `--store`, not `--path`):
 *Why:* one name per target in every tool and interface (AGI-1.2, AGI-3.4).
 
 **DEV-19.2** The store root is the first of `--root`, `<TOOL>_ROOT`,
-`[<tool>] root` in `nogat.toml` and `<data_dir>/<tool>` (DEV-18.1, DEV-18.2).
+`[<tool>] root` in `nogat.toml` and the store's fixed name under `data_dir`
+(DEV-18.1, DEV-18.2).
 A command with neither `output_dir` nor `output` uses the store at that root,
 so no option is required to write; `<tool> config show --json` reports the
 root and its source (DEV-18.6). A producer's library names the read-only accessor
@@ -1464,9 +1520,11 @@ and their classes, measurements, warnings, forecasts), of IMGW-PIB's
 current-data API and telemetry (`Arch/Telemetria`), of ČHMÚ's `now` and
 `recent` and PIG-PIB's automatic measurements without validation
 (`mwp_auto`) are shown as current with their time. What a tool receives of
-them is kept as it came, as a capture in its raw root (ECO-084), in a
-dataset whose `tier` is `operational` (or `telemetry`), never inferred from
-the values, and is stored, shown and exported only as that tier — with the
+them is kept as it came, as a capture in its raw root (ECO-084) or, in a
+deployment where ECO-113 leaves the captures on the capturing host, whole in
+that host's spool, in a dataset whose `tier` is `operational` (or
+`telemetry`), never inferred from the values, and is stored, shown and
+exported only as that tier — with the
 words „dane operacyjne, niezweryfikowane” where it meets a person — never
 as or within the verified archive of danepubliczne.imgw.pl, ČHMÚ's
 `historical` sets or PIG-PIB's MWP database, and never aggregated into a

@@ -6,6 +6,50 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Added
+
+- DEV-18.7 and ECO-114, one place for the data and one file for its paths,
+  by the author's requests of 2026-12-12 („Chcę mieć to maksymalnie proste
+  i przejrzyste”, „zależy mi na 1 centralnej lokalizacji na wszystkie
+  dane”) and the plan `docs/plans/2026-12-12-one-place-for-paths.md`,
+  approved that day with questions 1 to 4 as recommended (step S1): a
+  deployment keeps every store, project and backup under `[nogat]
+  data_dir`, a store built from others (Obserwator's data root) on its
+  building host with one copy there; a host's `nogat.toml` is the only
+  place that names a data directory, the storage is mounted at the same
+  path on every host, and `nogat doctor` reports a directory set elsewhere,
+  a store outside `data_dir` and a store on a share without byte-range
+  locks; a tool installed alone needs no file.
+- ECO-113, Archiwista's host is the only writer of the raw roots, by the
+  author's decisions of 2026-12-12 and the plan
+  `docs/plans/2026-12-12-archiwista-download-schedule.md`, approved that
+  day (step N1): Kartograf's store and Obserwator's raw root are written
+  only by Archiwista's `download` jobs on the host of the data, every
+  scheduled provider download from a schedule in Archiwista's `config.toml`
+  that its GUI shows and edits, each one call of the producer's command
+  checked against its `commands schema`; Obserwator and Hydrolog build on
+  the computing host and push the data root's one copy to
+  `<data_dir>/obserwator`. The captures of current data stay in the
+  computing host's spool until the author decides on them.
+
+### Changed
+
+- DEV-18.2 names every store's directory under `data_dir` in a table
+  (`kartograf`, `obserwator-raw`, `obserwator`, `projects`, `koga`,
+  `models`, `backup/<tool>`, `<tool>` for any other), and DEV-19.2 and
+  AGI-3.4 take a store's default root from it. DEV-20.8 keeps a capture in
+  the capturing host's spool where ECO-113 leaves it there; ECO-059 and
+  ECO-084 are amended.
+- The registry: Archiwista's raw root is written only by its download jobs,
+  by hand or from its schedule (step A1), and the data root's copy under
+  `<data_dir>/obserwator` is its `obserwator_data`; Archiwista's edges to
+  Kartograf and Obserwator carry `kartograf-commands/1` and
+  `obserwator-commands/1`, against which a schedule entry is checked, and
+  their notes, as Obserwator's reading of the raw root, say who writes
+  what. `docs/ECOSYSTEM_MAP.md` regenerated.
+- Standard 1.9, unpublished: the version lines of `standards/`,
+  `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
+
 ## [0.8.0] - 2026-12-12
 
 ### Added

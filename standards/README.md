@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.8 · published with Nogat `v0.8.0`, tagged `std-1.8` (HUB-6.1)
+Standard 1.9 · in preparation on `develop`; the published version is 1.8, tagged `std-1.8` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -88,6 +88,25 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.9 (on `develop`, unpublished):
+  - A deployment keeps every store, project and backup under one directory,
+    `[nogat] data_dir`, each store under its fixed name of DEV-18.2's new
+    table (`kartograf`, `obserwator-raw`, `obserwator`, `projects`, `koga`,
+    `models`, `backup/<tool>`); a store built from others, Obserwator's data
+    root, stays on the host that builds it with one copy under `data_dir`.
+    A host's `nogat.toml` is the only place that names a data directory,
+    every host mounts the storage at the same path, and `nogat doctor`
+    reports what deviates; a tool installed alone needs no file. DEV-19.2
+    takes a store's default root from the table (DEV-18.2, DEV-18.7,
+    DEV-19.2, ECO-114).
+  - Archiwista, on the host of the data, is the only writer of a
+    deployment's raw roots, Kartograf's store and Obserwator's raw root:
+    every download, scheduled or by hand, is its `download` job calling the
+    producer's command, from a schedule in its `config.toml` that its GUI
+    shows and edits; the logic of a download is the producer's command,
+    the clock Archiwista's. The captures of current data stay on the
+    computing host's spool until the author decides on them; ECO-059 and
+    ECO-084 are amended (DEV-20.8, ECO-113).
 - 1.8 (published with Nogat `v0.8.0` on 2026-12-12, tag `std-1.8`):
   - A GUI with a map keeps its controls in the map's corners: one legend
     bottom-left, the kit's `<nogat-map-legend>` with the GUI's parts as its
