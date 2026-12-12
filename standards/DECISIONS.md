@@ -68,7 +68,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-056](#eco-056-numbers-count-from-main) | Numbers count from main | accepted | 2026-11-03 |
 | [ECO-057](#eco-057-imgwtools-becomes-obserwator) | IMGWTools becomes Obserwator | accepted | 2026-11-03 |
 | [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095 | 2026-11-12 |
-| [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095 | 2026-11-13 |
+| [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095, ECO-113 | 2026-11-13 |
 | [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079, ECO-101 | 2026-11-13 |
 | [ECO-062](#eco-062-public-guis-no-sign-in-no-stored-ip-addresses-regulamin-10) | Public GUIs: no sign-in, no stored IP addresses, regulamin 1.0 | amended by ECO-063, ECO-066, ECO-070, ECO-079 | 2026-11-13 |
@@ -93,7 +93,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-081](#eco-081-the-kit-becomes-110-with-nogat-020) | The kit becomes 1.1.0 with Nogat 0.2.0 | accepted | 2026-11-21 |
 | [ECO-082](#eco-082-providers-named-by-their-national-acronyms-two-attribution-columns-in-a-csv) | Providers named by their national acronyms; two attribution columns in a CSV | accepted | 2026-11-21 |
 | [ECO-083](#eco-083-one-pattern-for-the-files-a-tool-names-for-a-user) | One pattern for the files a tool names for a user | accepted | 2026-11-21 |
-| [ECO-084](#eco-084-operational-data-are-kept-as-captures-of-an-unverified-tier-serving-them-is-the-operators-decision) | Operational data are kept as captures of an unverified tier; serving them is the operator's decision | amended by ECO-092 | 2026-11-23 |
+| [ECO-084](#eco-084-operational-data-are-kept-as-captures-of-an-unverified-tier-serving-them-is-the-operators-decision) | Operational data are kept as captures of an unverified tier; serving them is the operator's decision | amended by ECO-092, ECO-113 | 2026-11-23 |
 | [ECO-085](#eco-085-additions-within-version-1-of-a-released-document) | Additions within version 1 of a released document | amended by ECO-101 | 2026-11-23 |
 | [ECO-086](#eco-086-camels-pl-as-a-source-geometry-by-kartograf-the-rest-by-obserwator) | CAMELS-PL as a source: geometry by Kartograf, the rest by Obserwator | amended by ECO-088, ECO-100 | 2026-11-23 |
 | [ECO-087](#eco-087-provider-lines-in-one-table-a-gui-declares-a-line-the-kit-does-not-know) | Provider lines in one table; a GUI declares a line the kit does not know | accepted | 2026-11-23 |
@@ -122,6 +122,8 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-110](#eco-110-koga-a-regional-model-of-the-baltic-sea-is-the-fifteenth-project-registered-before-its-plan-is-approved) | Koga, a regional model of the Baltic Sea, is the fifteenth project, registered before its plan is approved | amended by ECO-111 | 2026-12-09 |
 | [ECO-111](#eco-111-hydraulik-holds-the-engines-and-the-boundary-contract-koga-is-the-model-of-a-sea-on-them-with-its-sources) | Hydraulik holds the engines and the boundary contract, Koga is the model of a sea on them, with its sources | accepted | 2026-12-10 |
 | [ECO-112](#eco-112-the-lines-of-kogas-model-fields-copernicus-marines-baltic-models-the-climate-data-store-and-e-hype) | The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE | accepted | 2026-12-11 |
+| [ECO-113](#eco-113-archiwistas-host-is-the-only-writer-of-the-raw-roots-the-scheduled-downloads-are-its-jobs) | Archiwista's host is the only writer of the raw roots; the scheduled downloads are its jobs | accepted | 2026-12-12 |
+| [ECO-114](#eco-114-one-place-for-the-data-one-file-for-its-paths) | One place for the data, one file for its paths | accepted | 2026-12-12 |
 
 ---
 
@@ -1238,6 +1240,15 @@ server and does not import it: the analyses a person asks for run as jobs of
 `hydrolog server` where the deployment sets its URL, the program otherwise,
 and `analyses build` always runs the program.
 
+**Amended by ECO-113 (2026-12-12):** in a deployment Archiwista, on the host
+of the data, is the only writer of the raw root: every download into it,
+scheduled or by hand, is an Archiwista `download` job calling Obserwator's
+command, and the deployment's timers no longer write it (the captures of
+current data stay on the computing host until the author decides). The
+backup copy of the data root is its one copy under `<data_dir>/obserwator`,
+pushed by the computing host after its builds, which is also Archiwista's
+view of it.
+
 **Decision.** For the hydro-meteorological station data of IMGW-PIB and
 ČHMÚ each project has one role. Archiwista orders every download and keeps
 the raw data (the archives as published with their sidecars, the archived
@@ -2284,6 +2295,14 @@ of plain mode (DEV-19.5). No old name is kept beside a new one.
 **Amended by ECO-092 (2026-11-24):** PIG-PIB's automatic measurements
 without validation (`mwp_auto`) are operational data, and the readings of
 its MWP database verified ones (DEV-20.8).
+
+**Amended by ECO-113 (2026-12-12):** in a deployment the scheduled downloads
+are Archiwista's jobs on the host of the data, from a schedule in its
+`config.toml`, and no timer of the computing host writes the raw root. The
+captures of current data (`current poll` and the GUI's live fetches) stay in
+the computing host's spool, sealed nowhere and copied daily to
+`<data_dir>/backup/obserwator-spool`, until the author decides whether
+Archiwista archives them, they are kept as they are, or dropped.
 
 **Decision.** Every answer a provider adapter of Obserwator receives —
 archive and file downloads, files an operator feeds, API answers, the GUI's
@@ -4080,3 +4099,127 @@ of it serves Copernicus Marine's model data; a GUI that shows them declares
 them in full in `screen-lines`, and the regulamin's block `cmems` gains OM
 when a GUI first serves model data. EMODnet's line comes with Kartograf's
 step K1 by a decision of its own.
+
+## ECO-113 Archiwista's host is the only writer of the raw roots; the scheduled downloads are its jobs
+
+**Decision.** In a deployment with Archiwista, Archiwista on the host of the
+data is the only writer of every raw root: Kartograf's store and
+Obserwator's raw root. Every download into them, scheduled or started by a
+person, backfills included, is an Archiwista `download` job that calls the
+producer's catalog command through its adapter (for Obserwator `store
+sync`), with the existing claims, network limit and one writer per store.
+The logic belongs to the tool, the clock to Archiwista: everything a
+source's download needs (a harvest's watermark, kept in the raw root and not
+in a host's `state_dir`, pacing by a duration, a source's gaps, the wait for
+DNS) is part of the producer's command, so that one call with no external
+state does a whole job, and every option such a call takes is in the
+producer's `commands schema`, against which Archiwista checks it.
+Archiwista knows only when, in which order and what to report. A schedule
+is a file, `[[schedule]]` tables of Archiwista's `config.toml`, the only
+place it lives: its GUI shows it, an administrator edits it there and the
+GUI writes the file back. A scheduled run is a `download` job of the actor
+`scheduler`, never started twice while it runs and caught up once when
+missed; `after` orders the runs instead of lock files; a scheduled job that
+fails runs the deployment's alert command. Obserwator and Hydrolog build on
+the computing host: series, catalogs and analyses into Obserwator's data
+root on its local disk, from the raw root read-only over the share, at fixed
+times after each download window; the computing host then pushes the data
+root's one copy to `<data_dir>/obserwator` (DEV-18.2), the backup of the
+computations and Archiwista's `obserwator_data` at once. Two things are left
+out. The captures of current data (`obserwator current poll` and the GUI's
+live fetches) stay on the computing host, in the spool of its `state_dir`,
+polled by its own timer, sealed into no raw root and copied daily to
+`<data_dir>/backup/obserwator-spool` (a backup, not a store), until the
+author decides whether Archiwista archives them, they are kept as they are,
+or dropped. A script outside the tools (PIG-PIB's capture) keeps its timer
+on the computing host and writes its own staging, not a raw root, until it
+is a command. A tool used without Archiwista runs the same single commands
+from its operator's timers. ECO-059 and ECO-084 are amended. Plan:
+`docs/plans/2026-12-12-archiwista-download-schedule.md` (roles R1 to R4,
+decisions D1 to D9).
+
+**Why.** The author's decisions of 2026-12-12: „Archiwista mógłby wtedy
+przejąć całe zarządzanie danymi surowymi od dostawców, co wyeliminowałoby
+konflikty”; „dane surowe muszą iść przez Archiwistę, a z tego Obserwator z
+Hydrologiem budują analizy”; „Od razu budujemy harmonogram w Archiwiście”;
+and on the captures „Na razie zostawmy regularne odpytywanie, ale zostaje
+to na tym komputerze”. Two hosts writing one raw root over a share would
+need a lock across hosts, and Magazyn's Samba refuses byte-range locks; with
+one writer per root no lock crosses hosts. The downloads ran from the
+private host's timers through a 670-line script whose state (watermarks,
+gaps) lay in that host's `state_dir`, so they could move nowhere; Archiwista
+already ran `store sync` as a job on a person's command. ECO-084 kept the
+schedule out of Archiwista because a client's instance runs without it;
+with the logic in the producer's command, such an instance times the same
+single calls itself.
+
+**Rejected.** Timers on Magazyn as an intermediate step (the author: the
+schedule in Archiwista at once). The download logic in Archiwista (a tool
+would no longer do a whole job alone). The schedule only in the GUI, kept in
+Archiwista's state database (no file to read or compare), or only in the
+file with a read-only GUI (every change by hand on Magazyn). Archiwista
+notifying the computing host when a download ends (a connection from the
+data VLAN into the home network); the builds follow by time. E-mail sent by
+Archiwista (a new dependency and its credentials); a command hook, on
+Magazyn a Telegram bot of its own. The captures sealed into the raw root on
+Magazyn now (the author decides later, and nothing is lost meanwhile).
+
+**Consequence.** Producers first (REL-6.6): Obserwator's step O1 moves the
+download logic into its commands (watermarks in the raw root,
+`--pace-minutes`, the DNS wait, ČHMÚ's gaps, Monday's PIG-PIB tables) and
+reduces its deployment script to the builds, `current poll` and the spool's
+backup; Archiwista's step A1 adds the schedule, its view „Harmonogram”, the
+alert hook and `doctor`'s checks, and pins Obserwator at O1's release; the
+hosts move with the author in W1, with the move of ECO-114. The registry
+lists Archiwista's raw root, Obserwator's reading of it and the scheduled
+downloads as planned until W1. DEV-20.8 names the spool; standard 1.9.
+
+## ECO-114 One place for the data, one file for its paths
+
+**Decision.** DEV-18.7: a deployment keeps every store, every project and
+every backup under `[nogat] data_dir`, on the storage that holds the data,
+each store under its fixed name of DEV-18.2; a store built from others
+(Obserwator's data root) lives on its building host and has one copy under
+`data_dir` (ECO-113). A host's `nogat.toml` is the only place that names a
+data directory: units, scripts, compose files and the apps' own settings
+name none, a unit passes only `NOGAT_CONFIG`, and environment variables for
+paths stay for a person's one-off command, tests and containers. Every host
+mounts the storage at the same absolute path. `config show` and `nogat
+doctor` show each directory, and `nogat doctor` reports a directory set
+outside the file in a running service, a store outside `data_dir` and a
+store on a share that refuses byte-range locks. A tool installed alone needs
+no file. Archiwista takes its default store from the producers' roots in
+`nogat.toml` and its projects from `<data_dir>/projects`, keeping in its
+`config.toml` only stores a person adds by hand, and `stores[].root` of
+`archiwista-project/1` becomes optional within version 1, a reader without
+it taking the host's root of that producer. Plan:
+`docs/plans/2026-12-12-one-place-for-paths.md`, questions 1 to 4 answered
+as recommended.
+
+**Why.** The author's requests of 2026-12-12: „Chcę mieć to maksymalnie
+proste i przejrzyste”; „zależy mi na 1 centralnej lokalizacji na wszystkie
+dane”. No tool hard-codes a path, yet the deployment set them in six units,
+two scripts, Archiwista's `config.toml`, a project file with absolute paths
+and Hydrograf's compose variables, while its `nogat.toml` named none, and
+the data lay in two places. One place to back up and to look for data, one
+line to change when the storage moves, and a project that survives the
+move.
+
+**Rejected.** A second base, `local_dir`, on the computing host, pushed to
+Magazyn as a copy (the author: it doubles the places). Archiwista's own
+table of stores, written once by its wizard (a move edits two files). A
+project's absolute store path kept, relying on the same mount path alone
+(every move of the storage rewrites every project). Environment variables
+allowed for paths in a deployment and reported by `nogat doctor` (the
+question „where is it” has two answers again).
+
+**Consequence.** DEV-18.2 gains the table of names and DEV-19.2 takes a
+store's default root from it; DEV-18.7 is new; standard 1.9. Kartograf,
+Hydrolog and Koga change nothing; Archiwista's change reverses its ADR-033
+(step S2), Hydrograf takes its stores from `data_dir` and its database and
+tiles under
+`cache_dir` and `state_dir` (S3), and `nogat doctor` gains the table and the
+deviations (S4). Every SQLite and GeoPackage written on a share that
+refuses byte-range locks fails, so Magazyn's Samba gives them first (S0, the
+author's). The private host moves with the author (S5), together with W1 of
+ECO-113.

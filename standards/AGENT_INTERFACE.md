@@ -1,6 +1,6 @@
 # Agent interface standard
 
-Part of standard 1.8 · IDs `AGI-…`
+Part of standard 1.9 · IDs `AGI-…`
 
 How a project exposes its functionality to programs and AI agents: Python
 library, CLI, MCP server, REST API, `llms.txt` and `AGENTS.md`. It applies to
@@ -161,7 +161,7 @@ registry. Outcomes (ERR §1) print no error document.
 | `--yes` | confirm without prompt |
 | `--output` | the one output file of a command that writes exactly one file (DEV-19.1) |
 | `--output-dir`, `-o` | directory for plain output files, no metadata; `-o` is its short form and no other option's (DEV-19.1) |
-| `--root` | store root; default `<data_dir>/<tool>` (DEV-18.2, DEV-19.2) |
+| `--root` | store root; default the store's fixed name under `data_dir` (DEV-18.2, DEV-19.2) |
 | `--project` | project manifest path or name |
 | `--bbox` + `--crs` | bounding box `min_x,min_y,max_x,max_y` and its CRS |
 | `--geometry` + `--layer` | area from a vector file |

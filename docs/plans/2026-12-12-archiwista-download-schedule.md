@@ -63,4 +63,4 @@ Producers first (REL-6.6).
 
 ## Results
 
-(none yet)
+- N1 (2026-12-12, Nogat `standards/one-place-for-data`, commit `32a36b4`, not merged): ECO-113 (R1 to R4, D1 to D9 in short, the captures and `pig-capture` excepted), ECO-059 and ECO-084 amended, DEV-20.8 naming the spool; the registry's `archiwista-raw-root`, Archiwista's edges to Kartograf and Obserwator (with `kartograf-commands/1` and `obserwator-commands/1`, against which a schedule entry is checked) and Obserwator's edge to the raw root say who writes what; no route added, as Archiwista's schedule commands do not exist yet (HUB-2.9). Standard 1.9; hub gate 1,432 passed.
