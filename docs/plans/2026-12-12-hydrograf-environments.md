@@ -1,6 +1,6 @@
 # Plan: Hydrograf in three environments, a clipped run, and its way to production
 
-Status: proposed, 2026-12-12; the author answered its four questions the same day (below).
+Approved: 2026-12-12, the author („Zatwierdzam.”), with his answers to its four questions (below); H1 to H6 and steps P1 to P6. The work starts after the release and the move of 2026-12-13.
 
 Requirements: DEV-13.1 and DEV-18.4 (secrets and credentials), DEV-18.7 (one place for the data, one file for its paths), the edge plan `2026-12-08-public-edge-host.md` (E1, E2, E4, E7), `2026-12-12-one-place-for-paths.md` (S3), Hydrograf's ADR-067 (sets of an Archiwista project) and ADR-071 (runs by PGW units, `active_run.json`).
 
@@ -22,7 +22,7 @@ Requirements: DEV-13.1 and DEV-18.4 (secrets and credentials), DEV-18.7 (one pla
 - **The edge plan** (approved 2026-12-08) already fixes the rules for a public host: the edge serves, the private host computes (E1, which kept Hydrograf on the private host „for now”); only the private host opens connections, by SSH with a key limited to one directory (`rrsync`), and the edge holds no key, password or token of the private host (E2); the edge is disposable (E7). The Acer has 4 GB RAM and a 200 GB SSD, and is to serve Obserwator's GUI and REST API and Hydrolog's GUI as well.
 - **Tailscale** runs on the private host (tailnet with the author's phone and a Raspberry Pi).
 
-## Decisions [proposed]
+## Decisions
 
 | ID | Decision |
 |---|---|
@@ -53,7 +53,7 @@ Recommended: **A**, with **B** as its fallback for a production host that cannot
 3. **Bundles kept on production:** the current one and one before it („Biezaca i 1 poprzednia.”), about 8.4 GB at today's size.
 4. **The identifier in the GUI:** in both „Wybierz zlewnię” and „Identyfikuj” of the compute environment („W obu panelach.”).
 
-## Steps [proposed]
+## Steps
 
 | Step | Project, where | Content | Check |
 |---|---|---|---|
