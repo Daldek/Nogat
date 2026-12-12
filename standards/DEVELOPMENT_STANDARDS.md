@@ -1009,9 +1009,12 @@ the servers and timers an operator runs, keeps four parts:
    person's one-off command, for tests and for containers.
 4. *Visible.* `<tool> config show --json` reports each directory with its
    source (DEV-18.6). `nogat doctor` prints one table of the host's
-   directories, and reports as a deviation a directory set outside
-   `nogat.toml` in a running service, a store outside `data_dir`, and a
-   store on a share that refuses byte-range locks.
+   directories, reports as a deviation a directory set outside `nogat.toml`
+   in a service's unit and a store outside `data_dir` (but for part 1's
+   exception), and notes a store on a share where SQLite cannot write: from
+   Linux, an SMB mount without POSIX extensions (the option `posix`), on
+   which the client cannot upgrade a shared byte-range lock to an exclusive
+   one.
 
 A tool installed alone needs no `nogat.toml` (DEV-18.1): without the file
 `data_dir` is its default, so Obserwator alone keeps

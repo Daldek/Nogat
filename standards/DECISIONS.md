@@ -4144,8 +4144,9 @@ konflikty”; „dane surowe muszą iść przez Archiwistę, a z tego Obserwator
 Hydrologiem budują analizy”; „Od razu budujemy harmonogram w Archiwiście”;
 and on the captures „Na razie zostawmy regularne odpytywanie, ale zostaje
 to na tym komputerze”. Two hosts writing one raw root over a share would
-need a lock across hosts, and Magazyn's Samba refuses byte-range locks; with
-one writer per root no lock crosses hosts. The downloads ran from the
+need a lock across hosts, and from Linux SQLite cannot lock a file on
+Magazyn's share (ECO-114, S0); with one writer per root no lock crosses
+hosts. The downloads ran from the
 private host's timers through a 670-line script whose state (watermarks,
 gaps) lay in that host's `state_dir`, so they could move nowhere; Archiwista
 already ran `store sync` as a job on a person's command. ECO-084 kept the
@@ -4185,9 +4186,10 @@ data directory: units, scripts, compose files and the apps' own settings
 name none, a unit passes only `NOGAT_CONFIG`, and environment variables for
 paths stay for a person's one-off command, tests and containers. Every host
 mounts the storage at the same absolute path. `config show` and `nogat
-doctor` show each directory, and `nogat doctor` reports a directory set
-outside the file in a running service, a store outside `data_dir` and a
-store on a share that refuses byte-range locks. A tool installed alone needs
+doctor` show each directory; `nogat doctor` reports a directory set
+outside the file in a service's unit and a store outside `data_dir`, and
+notes a store on a share where SQLite cannot write (from Linux, an SMB
+mount without POSIX extensions). A tool installed alone needs
 no file. Archiwista takes its default store from the producers' roots in
 `nogat.toml` and its projects from `<data_dir>/projects`, keeping in its
 `config.toml` only stores a person adds by hand, and `stores[].root` of
@@ -4218,8 +4220,10 @@ store's default root from it; DEV-18.7 is new; standard 1.9. Kartograf,
 Hydrolog and Koga change nothing; Archiwista's change reverses its ADR-033
 (step S2), Hydrograf takes its stores from `data_dir` and its database and
 tiles under
-`cache_dir` and `state_dir` (S3), and `nogat doctor` gains the table and the
-deviations (S4). Every SQLite and GeoPackage written on a share that
-refuses byte-range locks fails, so Magazyn's Samba gives them first (S0, the
-author's). The private host moves with the author (S5), together with W1 of
+`cache_dir` and `state_dir` (S3), and `nogat doctor` gains the table, the
+deviations and the note (S4). SQLite and GeoPackage files cannot be written
+over Magazyn's share from Linux, whose CIFS client cannot upgrade a shared
+byte-range lock to an exclusive one without SMB3 POSIX extensions (S0,
+closed without a change: in this layout no host writes them over the
+share). The private host moves with the author (S5), together with W1 of
 ECO-113.
