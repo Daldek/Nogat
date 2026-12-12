@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.8 · in preparation on `develop`; the published version is 1.7, tagged `std-1.7` (HUB-6.1)
+Standard 1.8 · published with Nogat `v0.8.0`, tagged `std-1.8` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -88,7 +88,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.8 (on `develop`, unpublished):
+- 1.8 (published with Nogat `v0.8.0` on 2026-12-12, tag `std-1.8`):
   - A GUI with a map keeps its controls in the map's corners: one legend
     bottom-left, the kit's `<nogat-map-legend>` with the GUI's parts as its
     sections; zoom and the base map's credit bottom-right; the base-map
