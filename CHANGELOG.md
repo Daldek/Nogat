@@ -17,9 +17,21 @@ the standard are listed in [standards/README.md](standards/README.md).
   data_dir`, a store built from others (Obserwator's data root) on its
   building host with one copy there; a host's `nogat.toml` is the only
   place that names a data directory, the storage is mounted at the same
-  path on every host, and `nogat doctor` reports a directory set elsewhere,
-  a store outside `data_dir` and a store on a share without byte-range
-  locks; a tool installed alone needs no file.
+  path on every host, and `nogat doctor` reports a directory set in a
+  service's unit and a store outside `data_dir`, and notes a store on a
+  share where SQLite cannot write (from Linux, an SMB mount without POSIX
+  extensions, S0); a tool installed alone needs no file.
+- `uv run scripts/doctor.py [--json]`, the part of `nogat doctor` that
+  DEV-18.7 part 4 asks for (step S4 of the plan; `nogat doctor` once the
+  package exists): one table of the host's `data_dir`, `cache_dir`,
+  `state_dir` and each store of DEV-18.2 with its path and source (`env`,
+  `file`, `default`, or the tool's own `config show --json`), the
+  directories systemd's service units set (user and system, `systemctl
+  show -p Environment`), and the deviations: a `<TOOL>_…_ROOT` or
+  `…_DIR` variable in a unit, a store outside `data_dir` (Obserwator's data
+  root excepted), and as a note a store on a `cifs` or `smb3` mount without
+  the option `posix`. `--json` is `nogat-result/1` around `nogat-doctor/1`;
+  it writes nothing.
 - ECO-113, Archiwista's host is the only writer of the raw roots, by the
   author's decisions of 2026-12-12 and the plan
   `docs/plans/2026-12-12-archiwista-download-schedule.md`, approved that

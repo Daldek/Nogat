@@ -72,6 +72,23 @@ AGENTS.md and the release set's README, the standard, the CI templates
 (shellcheck, actionlint) and commit messages; CI runs it on every push and
 pull request. Working on Nogat itself: [CLAUDE.md](CLAUDE.md).
 
+## Host directories
+
+```
+uv run scripts/doctor.py          # the host's directories and their deviations
+uv run scripts/doctor.py --json   # the same as nogat-result/1
+```
+
+It prints one table of the host's `data_dir`, `cache_dir`, `state_dir` and
+each store of DEV-18.2 with its path and source, adds the directories that
+systemd's service units set, and reports what deviates from
+[DEV-18.7](standards/DEVELOPMENT_STANDARDS.md): a data directory named in a
+unit, a store outside `data_dir`, and, as a note, a store on an SMB mount
+without the option `posix`, where SQLite cannot write from Linux. It reads
+`nogat.toml`, each installed tool's `config show --json`, the units'
+environment and `/proc/self/mounts`, and writes nothing. With the `nogat`
+package it becomes part of `nogat doctor` (HUB-7.3).
+
 ## Issues
 
 Report problems in [Issues](https://github.com/Daldek/Nogat/issues).

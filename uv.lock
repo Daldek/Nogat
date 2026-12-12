@@ -677,6 +677,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "jsonschema" },
     { name = "packaging" },
+    { name = "platformdirs" },
     { name = "pyyaml" },
 ]
 
@@ -700,6 +701,7 @@ dev = [
 requires-dist = [
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "packaging", specifier = ">=24" },
+    { name = "platformdirs", specifier = ">=4" },
     { name = "pyyaml", specifier = ">=6" },
 ]
 
