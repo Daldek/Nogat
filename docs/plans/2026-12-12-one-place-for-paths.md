@@ -90,4 +90,4 @@ S5 can come before S2 and S3 with the stores' paths written once more in Archiwi
 
 ## Results
 
-(none yet)
+- S1 (2026-12-12, Nogat `standards/one-place-for-data`, commit `32a36b4`, not merged): DEV-18.7 with its four parts and the paragraph on a tool installed alone; the table of names in DEV-18.2, with `<tool>` for any other tool's store, from which DEV-19.2 and AGI-3.4 take a store's default root; DEV-18.7's dated reasons in ECO-114, as a rule carries no dated facts; standard 1.9 in preparation. Not in S1: `nogat doctor` (S4) and the install contract's unit template, the other Nogat items of the table above. Hub gate: 1,432 passed.
