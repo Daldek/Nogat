@@ -70,6 +70,13 @@ P1 and P2 can start after S3 of `2026-12-12-one-place-for-paths.md`; P3 is indep
 
 The test area (the author, 2026-12-12: „Zlewnia 887. Liczymy na natywnej siatce Hydrografa, czyli 5m.”): the sub-catchment above segment 887 at threshold 100,000 m² of the current run, 2.39 km² in Złotoryja (centroid 15.9176° E, 51.1133° N), 34 % built up, Strahler order 3, about 96,000 cells at 5 m. Its identifier is re-made by H2's outlet point on a later run.
 
+The visualisation of flood results (P7d; the author, 2026-12-12: „Hydrograf musi pokazywac glebokosci wody oraz predkosci […] Fajnie byloby tez dodac produkt zwiazany z zagrozeniem dla ludzi - Depth x velocity […] Dobra wizualizacja jest bardzo wazna!”; both hazard schemes: „Oba warianty.”):
+
+- **Hydraulik** writes the depth and the velocity (u, v) of every map frame (`storevel`, an interval of 10–15 min) and the maxima of depth, velocity, D×V and both hazard classes, each taken frame by frame (the maximum of D×V over the frames, not max D times max V), with the velocity of nearly dry cells masked.
+- **Hazard:** D×V in m²/s as its own map; the classes H1–H6 of the Australian guideline (AIDR 2017, Guideline 7-3: D×V with limits on depth and velocity, for people, vehicles and buildings); the hazard rating of Defra/EA FD2321 (HR = d·(v + 0.5) + DF, four classes for people). A switch in the legend chooses the scheme; the thresholds and the debris factor are checked against the primary sources before they are built.
+- **Hydrograf** draws them with the WebGL layer of the Szczecin Lagoon viewer (`/data/nmt/engines/models/zalew-b/web-b-next/index.html`, port 8095: MapLibre with a custom WebGL2 layer, frames interpolated in the shader, `viridis`/`turbo` palettes, advected particles with fading trails, blades and arrows, a time slider, a legend, a readout under the cursor), carried from the lagoon's unstructured mesh to SFINCS's regular grid (a frame is a texture): depth animated in time, velocity as particles or arrows, the maxima, the hazard layers, a readout of depth, velocity, D×V, both classes and time, Polish legends. For sub-catchment 887 about 20 MB before compression [INFERENCE], no tiling; tiling only for large areas.
+- The layers travel to production in the run's bundle (H4).
+
 ## Results
 
 (none yet)
