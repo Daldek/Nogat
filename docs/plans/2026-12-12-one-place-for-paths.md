@@ -46,6 +46,8 @@ One new rule in DEV §18, replacing nothing, with four parts.
 
 Why: one file to read, one file to change when the storage moves, and a project that survives the move.
 
+**A tool installed alone** (the author's question of 2026-12-12) needs no `nogat.toml`. As DEV-18.1 already says, each tool reads the file with `tomllib` if it exists and works without it and without the `nogat` package; with no file, `data_dir` is `platformdirs.user_data_path("nogat")` (`~/.local/share/nogat` on Linux) and `local_dir` equals it, so Obserwator alone keeps `~/.local/share/nogat/obserwator-raw` and `~/.local/share/nogat/obserwator`. A person who wants another place writes a file with the one table `[obserwator]` (or `[nogat] data_dir`), or uses the option or the variable for a command. DEV-18.7 binds a deployment, the servers and timers an operator runs, not a person's own command line. No tool depends on another for its paths: Archiwista reads its producers' roots (question 1) only because it imports those producers anyway.
+
 ## What changes in the tools
 
 | Project | Change | Size |
