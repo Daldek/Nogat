@@ -350,7 +350,7 @@ Without that address it replaces the marker with nothing. Every value is HTML-es
 
 Plain files in [kit/](kit/), copied byte for byte into each GUI and never edited there (DEV-15.6); `uv run scripts/ecosystem.py drift` names every copy that is behind or modified.
 `nogat-kit.json` holds the kit version and the SHA-256 of each file; `tests/contract/test_kit_manifest.py` fails when they disagree.
-The version, `1.5.0` since the base-map control and the map legend (ECO-103, with the author's consent of 2026-12-05 in the plan's approval; not yet released; `1.4.2`, of the English names of the regulamin's path and of its class in the dialog, ECO-101, is released with `v0.7.1`, and `1.4.1`, of the base maps' first-tile watch, with `v0.7.0`), moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, and the version too once that number is released, so that a released number never names two sets of files (ECO-081); a copy is compared with Nogat's by the hashes.
+The version, `1.5.0` since the base-map control and the map legend (ECO-103, with the author's consent of 2026-12-05 in the plan's approval; released with `v0.8.0`; `1.4.2`, of the English names of the regulamin's path and of its class in the dialog, ECO-101, is released with `v0.7.1`, and `1.4.1`, of the base maps' first-tile watch, with `v0.7.0`), moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, and the version too once that number is released, so that a released number never names two sets of files (ECO-081); a copy is compared with Nogat's by the hashes.
 
 App menu (DEV-15.4): link `nogat-app-menu.css`, load `nogat-app-menu.js` as a module, and put the element in the top bar left of the theme switch.
 
