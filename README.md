@@ -86,8 +86,11 @@ systemd's service units set, and reports what deviates from
 unit, a store outside `data_dir`, and, as a note, a store on an SMB mount
 without the option `posix`, where SQLite cannot write from Linux. It reads
 `nogat.toml`, each installed tool's `config show --json`, the units'
-environment and `/proc/self/mounts`, and writes nothing. With the `nogat`
-package it becomes part of `nogat doctor` (HUB-7.3).
+environment and environment files, and `/proc/self/mounts`, and writes
+nothing. An environment file of credentials (under a `nogat/secrets`
+directory, or named `*.key` or `*.token`; DEV-18.4) is never opened, only
+listed by its path. With the `nogat` package it becomes part of `nogat
+doctor` (HUB-7.3).
 
 ## Issues
 

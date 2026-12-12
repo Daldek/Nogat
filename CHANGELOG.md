@@ -27,11 +27,13 @@ the standard are listed in [standards/README.md](standards/README.md).
   `state_dir` and each store of DEV-18.2 with its path and source (`env`,
   `file`, `default`, or the tool's own `config show --json`), the
   directories systemd's service units set (user and system, `systemctl
-  show -p Environment`), and the deviations: a `<TOOL>_…_ROOT` or
-  `…_DIR` variable in a unit, a store outside `data_dir` (Obserwator's data
-  root excepted), and as a note a store on a `cifs` or `smb3` mount without
-  the option `posix`. `--json` is `nogat-result/1` around `nogat-doctor/1`;
-  it writes nothing.
+  show -p Environment -p EnvironmentFiles`, the files read), and the
+  deviations: a `<TOOL>_…_ROOT` or `…_DIR` variable in a unit, a store
+  outside `data_dir` (Obserwator's data root excepted), and as a note a
+  store on a `cifs` or `smb3` mount without the option `posix`. `--json`
+  is `nogat-result/1` around `nogat-doctor/1`. It writes nothing, and never
+  opens an environment file of credentials (under `nogat/secrets`, or
+  `*.key`, `*.token`), which it lists by path.
 - ECO-113, Archiwista's host is the only writer of the raw roots, by the
   author's decisions of 2026-12-12 and the plan
   `docs/plans/2026-12-12-archiwista-download-schedule.md`, approved that

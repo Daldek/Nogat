@@ -102,8 +102,9 @@ def test_a_directory_in_units_is_one_deviation_per_value(tmp_path: Path) -> None
         ("KARTOGRAF_ROOT", "kartograf", True),
         ("HYDROLOG_ROOT", "hydrolog", True),
         ("NOGAT_DATA_DIR", "data_dir", False),
-        ("OBSERWATOR_STATE_DIR", "state_dir", False),
-        ("OBSERWATOR_REFERENCE_DIR", "OBSERWATOR_REFERENCE_DIR", False),
+        ("OBSERWATOR_STATE_DIR", "obserwator state_dir", False),
+        ("HYDROLOG_CACHE_DIR", "hydrolog cache_dir", False),
+        ("OBSERWATOR_REFERENCE_DIR", "obserwator reference_dir", False),
     ],
 )
 def test_a_tools_root_or_dir_variable_names_a_directory(
@@ -301,6 +302,95 @@ def test_units_environment_with_quoted_values() -> None:
         ("a.service", "failed", {"OBSERWATOR_ROOT": "/srv/my data", "TMPDIR": "/tmp"}),
         ("b.service", "inactive", {}),
     ]
+
+
+def _show(name: str, *files: str, environment: str = "") -> str:
+    lines = [f"Id={name}", "ActiveState=active", f"Environment={environment}"]
+    lines += [f"EnvironmentFiles={f}" for f in files]
+    return "\n".join(lines) + "\n"
+
+
+def test_a_directory_set_in_an_environment_file_is_a_deviation(
+    tmp_path: Path,
+) -> None:
+    env = tmp_path / "obserwator.env"
+    env.write_text(
+        "# the night's job\n\n; old\nOBSERWATOR_RAW_ROOT='/srv/raw'\nTMPDIR=/tmp\n",
+        encoding="utf-8",
+    )
+    text = _show(
+        "obserwator-night.service",
+        f"{env} (ignore_errors=no)",
+        environment="OBSERWATOR_RAW_ROOT=/old OBSERWATOR_ROOT=/srv/data",
+    )
+    units = doctor.parse_units(text, "user")
+
+    assert dict(units[0].environment) == {
+        "OBSERWATOR_RAW_ROOT": "/srv/raw",
+        "OBSERWATOR_ROOT": "/srv/data",
+        "TMPDIR": "/tmp",
+    }
+    document = doctor.report(_host(tmp_path, _data_dir(tmp_path), units=units))
+    in_units = [d for d in document["deviations"] if d["code"] == "directory_in_unit"]
+    assert {(d["variable"], d["value"]) for d in in_units} == {
+        ("OBSERWATOR_RAW_ROOT", "/srv/raw"),
+        ("OBSERWATOR_ROOT", "/srv/data"),
+    }
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/home/u/.config/nogat/secrets/telegram.env",
+        "/etc/nogat/secrets/deep/obserwator.env",
+        "/etc/obserwator/admin.key",
+        "/etc/obserwator/write.token",
+    ],
+)
+def test_an_environment_file_of_credentials_is_never_opened(
+    tmp_path: Path, path: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    opened: list[Path] = []
+
+    def read(p: Path) -> dict[str, str]:
+        opened.append(p)
+        return {}
+
+    units = doctor.parse_units(
+        _show("notify.service", f"{path} (ignore_errors=no)"), "user", read
+    )
+    host = _host(tmp_path, _data_dir(tmp_path), units=units)
+
+    assert opened == []
+    assert doctor.main(["--json"], host=host) == 0
+    result = json.loads(capsys.readouterr().out)["result"]
+    assert result["skipped_environment_files"] == [
+        {"scope": "user", "unit": "notify.service", "path": path}
+    ]
+
+
+def test_an_ordinary_environment_file_holds_no_credentials() -> None:
+    assert not doctor.holds_credentials(Path("/etc/nogat/obserwator.env"))
+    assert not doctor.holds_credentials(Path("/home/u/secrets/nogat/x.env"))
+
+
+def test_environment_files_missing_or_unreadable(tmp_path: Path) -> None:
+    absent = tmp_path / "absent.env"
+    locked = tmp_path / "locked.env"
+    locked.mkdir()  # reading a directory fails as a locked file does
+    text = _show(
+        "a.service",
+        f"{absent} (ignore_errors=yes)",
+        f"{absent} (ignore_errors=no)",
+        f"{locked} (ignore_errors=yes)",
+    )
+    (unit,) = doctor.parse_units(text, "system")
+    host = _host(tmp_path, _data_dir(tmp_path), units=[unit])
+    doctor.report(host)
+
+    assert [n["code"] for n in host.notices] == ["environment_file_unreadable"] * 2
+    assert str(absent) in host.notices[0]["message"]
+    assert str(locked) in host.notices[1]["message"]
 
 
 def test_the_doctor_writes_nothing_into_a_store(tmp_path: Path) -> None:

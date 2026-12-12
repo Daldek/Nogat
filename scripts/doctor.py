@@ -7,8 +7,11 @@ Usage:
 The part of `nogat doctor` (HUB-7.3) that DEV-18.7 part 4 asks for; with the
 `nogat` package (HUB §7) it becomes `nogat doctor`. It reads `nogat.toml`,
 each installed tool's `<tool> config show --json` (DEV-18.6), the environment
-of systemd's service units (`systemctl show -p Environment`, user and system)
-and `/proc/self/mounts`. It writes nothing, into a store or anywhere else.
+of systemd's service units (`systemctl show -p Environment -p
+EnvironmentFiles`, user and system, and the environment files they name) and
+`/proc/self/mounts`. It never opens an environment file of credentials
+(DEV-18.4: under a `nogat/secrets` directory, or named `*.key` or `*.token`)
+and lists it by path only. It writes nothing, into a store or anywhere else.
 """
 
 from __future__ import annotations
@@ -77,12 +80,14 @@ class Mount:
 
 @dataclass(frozen=True)
 class Unit:
-    """A systemd service unit and its `Environment=`."""
+    """A systemd service unit, its `Environment=` and `EnvironmentFile=`."""
 
     scope: str  # "user" or "system"
     name: str
     state: str
     environment: Mapping[str, str]
+    problems: tuple[str, ...] = ()  # environment files that could not be read
+    skipped: tuple[str, ...] = ()  # environment files of credentials, never opened
 
 
 class ConfigShowError(Exception):
@@ -155,22 +160,91 @@ def _assignments(value: str) -> dict[str, str]:
     return {key: val for key, sep, val in pairs if sep}
 
 
-def parse_units(text: str, scope: str) -> list[Unit]:
-    """Units of `systemctl show -p Id -p ActiveState -p Environment` output."""
+def read_environment_file(path: Path) -> dict[str, str]:
+    """Read the assignments of a systemd environment file, one per line.
+
+    Blank lines and comments (`#`, `;`) are skipped. Raises OSError.
+    """
+    assignments: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if line and not line.startswith(("#", ";")):
+            assignments.update(_assignments(line))
+    return assignments
+
+
+_ENVIRONMENT_FILE = re.compile(r"^(?P<path>.+) \(ignore_errors=(?P<ignore>yes|no)\)$")
+
+
+def holds_credentials(path: Path) -> bool:
+    """Tell whether an environment file holds credentials (DEV-18.4).
+
+    Such a file lies in a `nogat/secrets` directory (the user's
+    `~/.config/nogat/secrets` or a system one) or is named `*.key` or
+    `*.token`; the doctor never opens it.
+    """
+    parents = [p.name for p in path.parents]
+    in_secrets = any(
+        a == "secrets" and b == "nogat"
+        for a, b in zip(parents, parents[1:], strict=False)
+    )
+    return in_secrets or path.suffix in {".key", ".token"}
+
+
+def parse_units(
+    text: str,
+    scope: str,
+    read: Callable[[Path], dict[str, str]] = read_environment_file,
+) -> list[Unit]:
+    """Parse units of `systemctl show`, reading their environment files.
+
+    The properties are `Id`, `ActiveState`, `Environment` and
+    `EnvironmentFiles`; each environment file is read with `read`.
+
+    A file's assignments override `Environment=`, as in systemd. A file of
+    credentials (`holds_credentials`) is never opened and is listed as
+    skipped. A missing file with `ignore_errors=yes` is passed over; any
+    other file that cannot be read becomes one of the unit's problems.
+    """
     units = []
     for block in text.split("\n\n"):
-        properties = dict(
-            line.partition("=")[::2] for line in block.splitlines() if "=" in line
-        )
-        if "Id" in properties:
-            units.append(
-                Unit(
-                    scope,
-                    properties["Id"],
-                    properties.get("ActiveState", ""),
-                    _assignments(properties.get("Environment", "")),
-                )
+        properties: dict[str, str] = {}
+        files: list[tuple[Path, bool]] = []
+        for line in block.splitlines():
+            key, sep, value = line.partition("=")
+            if not sep:
+                continue
+            if key == "EnvironmentFiles":
+                if match := _ENVIRONMENT_FILE.match(value):
+                    files.append((Path(match["path"]), match["ignore"] == "yes"))
+            else:
+                properties[key] = value
+        if "Id" not in properties:
+            continue
+        environment = _assignments(properties.get("Environment", ""))
+        problems = []
+        skipped = []
+        for path, ignore in files:
+            if holds_credentials(path):
+                skipped.append(str(path))
+                continue
+            try:
+                environment.update(read(path))
+            except FileNotFoundError:
+                if not ignore:
+                    problems.append(f"{path}: missing")
+            except OSError as e:
+                problems.append(f"{path}: {e.strerror or e}")
+        units.append(
+            Unit(
+                scope,
+                properties["Id"],
+                properties.get("ActiveState", ""),
+                environment,
+                tuple(problems),
+                tuple(skipped),
             )
+        )
     return units
 
 
@@ -216,7 +290,17 @@ def read_units(scope: str, environ: Mapping[str, str]) -> list[Unit]:
     if not names:
         return []
     shown = run(
-        "show", "-p", "Id", "-p", "ActiveState", "-p", "Environment", "--", *names
+        "show",
+        "-p",
+        "Id",
+        "-p",
+        "ActiveState",
+        "-p",
+        "Environment",
+        "-p",
+        "EnvironmentFiles",
+        "--",
+        *names,
     )
     return parse_units(shown, scope)
 
@@ -377,11 +461,11 @@ def unit_directory(variable: str, tools: frozenset[str]) -> tuple[str, bool] | N
     for store in STORES:
         if store.variable == variable:
             return store.name, True
-    if rest.lower() in BASES:
+    if prefix == "NOGAT" and rest.lower() in BASES:
         return rest.lower(), False
     if rest == "ROOT":
         return prefix.lower(), True  # any other tool's store, DEV-18.2
-    return variable, False
+    return f"{prefix.lower()} {rest.lower()}", False
 
 
 def _resolved(path: Path) -> Path:
@@ -418,6 +502,15 @@ def report(host: Host) -> dict[str, Any]:
     ]
 
     tools = frozenset({"NOGAT"} | {p["name"].upper() for p in load()["projects"]})
+    for unit in host.units:
+        host.notices += [
+            _notice(
+                "warning",
+                "environment_file_unreadable",
+                f"{unit.scope} unit {unit.name}: environment file {problem}",
+            )
+            for problem in unit.problems
+        ]
     deviations: list[dict[str, Any]] = []
     by_value: dict[tuple[str, str], list[Unit]] = {}
     labels: dict[str, tuple[str, bool]] = {}
@@ -504,6 +597,12 @@ def report(host: Host) -> dict[str, Any]:
         "directories": [_row_record(row) for row in rows],
         "deviations": deviations,
         "notes": notes,
+        # Environment files of credentials (DEV-18.4), never opened: path only.
+        "skipped_environment_files": [
+            {"scope": unit.scope, "unit": unit.name, "path": path}
+            for unit in host.units
+            for path in unit.skipped
+        ],
     }
 
 
@@ -563,6 +662,12 @@ def render(document: Mapping[str, Any]) -> str:
     if document["notes"]:
         lines += ["", "Notes:"]
         lines += [f"- {n['message']}" for n in document["notes"]]
+    if document["skipped_environment_files"]:
+        lines += ["", "Environment files of credentials, not opened (DEV-18.4):"]
+        lines += [
+            f"- {s['path']} ({s['scope']} unit {s['unit']})"
+            for s in document["skipped_environment_files"]
+        ]
     return "\n".join(lines)
 
 
