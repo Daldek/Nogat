@@ -450,6 +450,37 @@ def test_command_list_with_wrong_served_fields_invalid(
     assert _errors("command-list", document) != []
 
 
+# A command's computation version (CMP-2.9, ECO-107): optional, an integer from
+# 1, one field in the result, the catalog and the catalog's summary.
+VERSIONED = ["result", "commands", "command-list"]
+
+
+def _computation_version(kind: str, value: Any) -> dict[str, Any]:
+    if kind == "result":
+        return _with(RESULT, computation_version=value)
+    if kind == "commands":
+        return _command(computation_version=value)
+    return _entry(computation_version=value)
+
+
+@pytest.mark.parametrize("kind", VERSIONED)
+@pytest.mark.parametrize("value", [1, 7])
+def test_a_computation_version_from_1_valid(kind: str, value: int) -> None:
+    assert _errors(kind, _computation_version(kind, value)) == []
+
+
+@pytest.mark.parametrize("kind", VERSIONED)
+@pytest.mark.parametrize(
+    "value",
+    [0, -1, 1.5, "1", True, None],
+    ids=["0", "-1", "1.5", "text", "bool", "null"],
+)
+def test_a_computation_version_but_a_positive_integer_invalid(
+    kind: str, value: Any
+) -> None:
+    assert _errors(kind, _computation_version(kind, value)) != []
+
+
 @pytest.mark.parametrize(
     "argv",
     [["map", "--chek"], ["no-such-command"]],

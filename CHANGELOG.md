@@ -6,6 +6,161 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
+### Added
+
+- Release set `v0.8.0` (`release-sets/v0.8.0/`, REL-6.6, HUB-7.2), the round
+  of standard 1.8, started and approved by the author on 2026-12-11 („Ok,
+  wszystko wg rekomendacji”, „Tak, przejdz do Nogata”; the plans of patches
+  after candidate-21 and candidate-22 approved the same day): candidate-23,
+  verified by the workflow `verify-candidate` (run 48862989013; its result in
+  the set's README), with every member at its annotated release tag,
+  Kartograf `v0.12.0`, Obserwator `v3.9.8`, Hydrolog `v0.14.2`, Hydrograf
+  `v0.8.3` (an app on its own lock, not installed by the set) and Archiwista
+  `v0.7.3`, and the projects Hydrolog pins, Statystyk `v0.2.1`, Meteorolog
+  `v0.1.1` and Szkarpawa `v0.4.0`, installed as members are (REL-6.4,
+  ECO-106). candidate-21 (the members at their tags of the morning) failed
+  its run 48759448156 in Obserwator (a fixture under pytest 9.2), Hydrolog
+  (two scaling properties at subnormal areas) and Kartograf (a macOS race of
+  a parallel download), and the members pinned each other at older tags; the
+  patches Kartograf `0.12.0`, Obserwator `3.9.7`, Hydrolog `0.14.1`,
+  Archiwista `0.7.2` and Hydrograf `0.8.2` fixed both. candidate-22 failed
+  its run 48816477089 on macOS in Obserwator's browser test of „Morskie”,
+  which read the map's source before the map had set it (a race of the
+  test); Obserwator `3.9.8` waits for the source, and the pin-only patches
+  Hydrolog `0.14.2`, Archiwista `0.7.3` and Hydrograf `0.8.3` follow it. The
+  lock keeps `v0.7.1`'s third-party versions (`uv lock` without upgrades) and
+  adds `cftime`, `hecdss` and `netcdf4` (Obserwator's extras `hec` and
+  `cmems`) and the three projects, 143 packages. The release is a minor
+  (HUB-7.4): its members' minors moved since `v0.7.1`. As before, the set is
+  installed as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.8.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.8 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.8` (HUB-6.1); its changes (ECO-103 to
+  ECO-112) are listed in `standards/README.md`. The GUI kit 1.5.0 is
+  released with it.
+- Koga, a model of a sea on Hydraulik's engines, the Baltic first, at the
+  author's request of 2026-12-09: the plan `docs/plans/2026-12-09-koga.md`,
+  approved and revised by the author on 2026-12-10 (decisions 1 to 15, the
+  fifteenth dropping the drainage-basin outline). Its
+  sources are kept in `docs/plans/2026-12-09-koga/`: the author's card and
+  Fable's review, verbatim, and the checks of 2026-12-09. The plan has steps
+  N, K1, O1 to O5, X, H0, F0, P1, F2, F3 and H1, producers first. Koga is in
+  `ecosystem.yaml` as a `research` tool with no interfaces yet (ECO-110,
+  ECO-003 amended); DEV §1, README.md, standards/README.md (1.8) and the CI
+  template's audit list (`standards/ci/ci.yml`, its README) name Koga.
+  `design/marks/koga.svg` (a Hanseatic cog with its square sail) and
+  `--tool-koga` (`#a82455` light, `#f0799a` dark) are in `design/`. Step N
+  (ECO-111, ECO-110 amended): Hydraulik holds the engines (SFINCS, SWMM,
+  D-Flow FM next, XBeach later), never bundled, installed or pulled, and
+  provides the planned `hydraulik-python-api`, `hydraulik-boundary/1`
+  (boundaries by role in NetCDF CF: time series, profiles, Q(h), harmonic
+  level) and, later, `hydraulik-waves/1`, with a planned edge to Oceanolog;
+  Koga provides the planned `koga-meta/1` instead of `koga-boundary/1`,
+  depends on Hydraulik, Szkarpawa, Obserwator and Kartograf (all planned)
+  and takes the new sources `c3s` (ERA5, CERRA, GTSM-ERA5), `cmems-models`
+  (Copernicus Marine's Baltic models) and `ehype` (SMHI's E-HYPE, only its
+  two CC BY 4.0 records on Zenodo, never HypeWeb's CC BY-SA 4.0: the
+  author's decision of 2026-12-10); `emodnet` is Kartograf's, ahead of its
+  step K1. DEV §20 gains OM, CS, CD, EH and EP at the orders 21 to 24, their
+  texts approved by the author on 2026-12-11, EH citing each E-HYPE record
+  under CC BY 4.0, one per record, with DEV-20.15 and DEV-20.16 (no
+  share-alike), and DEV-20.5, DEV-20.7 and DEV-20.14 amended (ECO-112,
+  ECO-104 amended); `AGENTS.md` and the map are regenerated.
+- GUI kit 1.5.0, the map's controls (ECO-103, DEV-15.19), by the author's
+  request of 2026-12-05 and the plan `docs/plans/2026-12-05-map-controls.md`,
+  approved that day with its five questions answered as recommended (step
+  N1): `maplibreBasemapControl(switcher, options)` in `nogat-basemaps.js` and
+  `.css`, a MapLibre GL JS control in the map's top-right corner, a 36 px
+  button „Podkład mapy” with the layers icon whose title names the base map
+  shown and whose modal dialog beside it holds `<nogat-basemaps>` unchanged
+  (Esc, a click outside and a choice close it and return the focus to the
+  button, the arrows only move, a sheet from the bottom up to 860 px, no
+  button without an entry; `BASEMAP_TEXTS.control` and `close`); and the new
+  `nogat-map-legend.js` and `.css`, the element `<nogat-map-legend>`: one card
+  bottom-left, 196 px wide or 280 px for a part with `data-wide`, the heading
+  „Legenda” folding it (`aria-expanded`), the fold kept under the GUI's
+  `storage-key`, folded at the start up to 860 px, scrolling inside, the GUI's
+  parts as `<section data-part data-label>` with the kit's rows
+  (`.nogat-legend-row`, `.nogat-legend-swatch` fill, line or point,
+  `.nogat-legend-ramp`, `.nogat-legend-note`), and `maplibreLegendControl` for
+  the bottom-left corner. `nogat-kit.json` carries `1.5.0` and the hashes;
+  `tests/browser/test_map_controls.py` runs both on MapLibre 6.14.0 under CSP
+  `'self'` at 1440 and 390 px in both themes. `design/README.md` documents the
+  map's corners and both elements, the specimen shows them on a drawn map
+  with a legend shaped like Obserwator's, and Nogat's mockup of Hydrograf
+  takes the control and one legend, its base maps leaving the layers panel.
+- DEV-15.19 and ECO-103: a GUI with a map keeps its controls in the map's
+  corners, one legend bottom-left in `<nogat-map-legend>`, zoom and the base
+  map's credit bottom-right, the base-map switcher top-right in the dialog of
+  the kit's control, never in the legend or a layers panel. Standard 1.8;
+  the version lines of `standards/`, `ecosystem.yaml` and
+  `error_registry.json` agree (HUB-6.1).
+- DEV-20.14 and ECO-104, Copernicus Marine Service's in situ observations of
+  the Baltic Sea (`INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`) as a
+  source, by the author's request of 2026-12-06 and the plan
+  `docs/plans/2026-12-06-computation-tools.md` (O-b, question 9 decided by
+  Fable for the author, step N1): DEV §20 gains the line CM „Generated using
+  E.U. Copernicus Marine Service Information;
+  https://doi.org/10.48670/moi-00032”, the credit of the licence's 2.4(a),
+  at order 9 (G, SG and Z at 10 to 12), with no processed text, no short
+  form and no terms line; a GUI's strip shows it in full, declared in
+  `screen-lines` (DEV-20.5), and a deployment serving the data keeps the
+  records of use of the licence's 2.6, its sync's version records and a
+  count per dataset and UTC day of the series, files and analyses served,
+  without any address. DEV-20.7 says why CMEMS takes no terms line, and
+  ECO-060, ECO-064 and ECO-065 are amended. The regulamin's template and
+  the operator's draft gain the block `cmems` after `pig` (CM, the duty of
+  2.6 in the licence's words, the licence's link), `nogat-terms.html`
+  regenerated and `nogat-kit.json` with the new hashes, within kit `1.5.0`,
+  and the regulamin becomes 1.2 for it, since 1.1 is released (REL-1.4; the
+  author's consent by his delegation to Fable of 2026-12-06);
+  `scripts/terms.py` knows the block and the contract tests read CM in it.
+  The registry gains the data source `cmems` and `cmems` in Obserwator's
+  sources; the map is regenerated.
+- ECO-105 to ECO-108, the computation tools, by the author's requests of
+  2026-12-06 and the plan `docs/plans/2026-12-06-computation-tools.md`,
+  approved that day by Fable for the author (step N1): Statystyk, Meteorolog
+  and Oceanolog beside Hydrolog, the name Hydrogeolog reserved without a
+  registry row (ECO-105); Szkarpawa (`szkarpawa`), named by the author, the
+  framework of the computation tools, a run-time dependency pinned by tag in
+  its own repository, its copies of the schemas, the error registry and the
+  reference modules standing for the tools on it (ECO-106, DEV-15.6 amended
+  and ERR-3, AGI-4.1, CMP-8.1 and DEV-12.9 with it); a computation version
+  per command guarded by a reference corpus, by which consumers carry
+  stored results (ECO-107, CMP-2.9); Hydrolog's moved commands as deprecated
+  aliases through `0.14.x`, a bounded exception to principle 12 (ECO-108).
+  ECO-003, ECO-050, ECO-052, ECO-066 and ECO-078 are amended.
+- `computation_version` in the agent schemas, additive within `/1`
+  (AGI-4.1, ECO-085): `commands-1` defines it, an optional integer from 1,
+  a command's field, which `command-list-1`'s entry and `result-1` refer to;
+  AGI-2.2, AGI-2.4 and AGI-4.2 name it, and contract tests take 1 and 7 and
+  refuse 0, a negative, a fraction, a text, a boolean and null in all three.
+- The registry gains Statystyk, Meteorolog and Oceanolog (`status: research`,
+  `computes: true`, each routed to its `commands list`) and Szkarpawa
+  (`status: research`, `https://github.com/Daldek/Szkarpawa`, the
+  repository not created yet), with their planned edges: each tool to
+  Szkarpawa, Meteorolog and Oceanolog to Statystyk, Hydrolog to Szkarpawa
+  (`0.13.0`), Statystyk and Meteorolog (`0.14.x`), Obserwator to the three
+  tools; the map and `AGENTS.md` are regenerated. `design/` gives the four a
+  mark (histogram, cloud with rain, buoy, braces) and a `--tool-<name>` pair
+  in both themes, in `tokens.css`, the specimen and `design/README.md`.
+- DEV §1 lists the new projects and says that a library, a tool with no
+  CLI, MCP or REST interface of its own, has no command catalog or routes;
+  HUB-2.9 exempts it from routes, as `validate` does (`scripts/guide.py`,
+  with a unit test). The lists of projects in `README.md`,
+  `standards/README.md`, `standards/ci/ci.yml` and `standards/ci/README.md`
+  name the new projects, the CI audit leaving out `szkarpawa`.
+
+### Changed
+
+- The registry's `branch` of Hydraulik is `develop`: `feature/sfincs-swmm`
+  is merged into it (step H0), so `deps`, `drift` and `set check` read
+  Hydraulik's `develop`. `AGENTS.md` and the map are regenerated
+  (unchanged).
+
 ## [0.7.1] - 2026-12-03
 
 ### Added
@@ -1639,7 +1794,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Daldek/Nogat/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Daldek/Nogat/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Daldek/Nogat/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Daldek/Nogat/compare/v0.5.0...v0.6.0

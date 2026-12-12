@@ -70,6 +70,23 @@
 <script type="module" src="kit/nogat-sources.js"></script>
 <link rel="stylesheet" href="kit/nogat-basemaps.css">
 <script type="module" src="kit/nogat-basemaps.js"></script>
+<link rel="stylesheet" href="kit/nogat-map-legend.css">
+<script type="module">
+  // The map's controls on a map drawn here, placed as MapLibre GL JS places them: the base-map
+  // control in the top-right corner, a legend shaped like Obserwator's in the bottom-left one.
+  import { maplibreBasemapControl } from "./kit/nogat-basemaps.js";
+  import { maplibreLegendControl } from "./kit/nogat-map-legend.js";
+  const area = document.getElementById("map-demo");
+  const map = { getContainer: () => area, on() {}, off() {} };
+  const switcher = document.createElement("nogat-basemaps");
+  switcher.addEventListener("change", (event) => (area.dataset.basemap = event.detail.id));
+  area.querySelector(".corner.top-right").append(maplibreBasemapControl(switcher).onAdd(map));
+  const corner = area.querySelector(".corner.bottom-left");
+  corner.append(maplibreLegendControl(document.getElementById("legend-demo")).onAdd(map));
+  const catalogue = await (await fetch("kit/nogat-basemaps.json")).json();
+  switcher.entries = catalogue.entries;
+  area.dataset.basemap = switcher.value;
+</script>
 <link rel="stylesheet" href="kit/nogat-command-form.css">
 <script type="module">
   // A made-up entry in the shape of Kartograf's `elevation download`, and a line written here
@@ -226,6 +243,27 @@
   .mark .sizes { display: flex; gap: var(--space-3); align-items: flex-end; }
   .mark span { font-size: var(--text-sm); color: var(--text-2); }
 
+  /* The map's controls on a drawn map, in MapLibre's corners with their 10 px margins */
+  .map-demo { position: relative; height: 440px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--nogat-basemap-bg); }
+  .map-demo[data-basemap="gugik-ortho"] { background: color-mix(in srgb, var(--accent-green) 40%, var(--nogat-basemap-bg)); }
+  .map-demo[data-basemap="none"] { background: var(--surface-2); }
+  .map-demo-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map-demo-art .land { fill: var(--nogat-basemap-landuse); }
+  .map-demo[data-basemap="none"] .map-demo-art .land { fill: none; }
+  .map-demo-art .catchment { fill: rgba(29, 111, 184, 0.12); stroke: #1d6fb8; stroke-width: 2; }
+  .map-demo-art .river { fill: none; stroke: var(--info); stroke-width: 3; stroke-linecap: round; }
+  .map-demo-art .river.minor { stroke-width: 1.6; }
+  .map-demo-art .hydro { fill: #0a65c0; stroke: var(--surface); stroke-width: 1.5; }
+  .map-demo-art .meteo { fill: var(--accent-green); stroke: var(--surface); stroke-width: 1.5; }
+  .map-demo .corner { position: absolute; z-index: 2; }
+  .map-demo .corner.top-right { top: 0; right: 0; }
+  .map-demo .corner.bottom-left { bottom: 0; left: 0; }
+  .map-demo .maplibregl-ctrl { margin: 10px; }
+  .sw-hydro { --nogat-legend-fill: #0a65c0; }
+  .sw-meteo { --nogat-legend-fill: var(--accent-green); }
+  .sw-catchment { --nogat-legend-fill: rgba(29, 111, 184, 0.12); --nogat-legend-stroke: #1d6fb8; --nogat-legend-stroke-width: 2px; }
+  .sw-river { --nogat-legend-stroke: var(--info); }
+
   @media (max-width: 860px) {
     .charts { grid-template-columns: minmax(0, 1fr); }
   }
@@ -323,6 +361,38 @@
       <div class="panel"><h4>Podkłady kartograficzne</h4><nogat-basemaps id="basemaps"></nogat-basemaps></div>
       <span class="note">kit/nogat-basemaps.js: the catalogue's entries in its order, then „bez podkładu”, the choice kept in the browser under <code>nogat-basemap</code>, „Podkład nie odpowiada” beside an entry whose provider fails (the orthophoto here); the GUI draws the chosen one with <code>maplibreBasemap</code> or <code>leafletBasemap</code>, its credit in the map's attribution (DEV-15.15, ECO-089)</span>
     </div>
+    <h3>Map controls</h3>
+    <div class="map-demo" id="map-demo">
+      <svg class="map-demo-art" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="land" d="M0 300C140 260 230 280 300 250S470 300 560 270 700 330 800 300V440H0Z"/>
+        <path class="catchment" d="M300 90 430 70 520 120 560 210 520 300 420 340 330 310 280 220Z"/>
+        <path class="river" d="M80 400C200 340 300 300 380 250S520 150 640 60"/>
+        <path class="river minor" d="M380 250C350 200 330 150 340 100"/>
+        <circle class="hydro" cx="380" cy="250" r="7"/>
+        <circle class="hydro" cx="560" cy="130" r="7"/>
+        <circle class="meteo" cx="250" cy="160" r="6"/>
+        <circle class="meteo" cx="610" cy="300" r="6"/>
+      </svg>
+      <div class="corner top-right"></div>
+      <div class="corner bottom-left">
+        <nogat-map-legend id="legend-demo" storage-key="nogat-specimen/map-legend">
+          <section data-part="stations" data-label="Stacje">
+            <ul>
+              <li class="nogat-legend-row"><span class="nogat-legend-swatch sw-hydro" data-shape="point"></span>Stacja hydrologiczna</li>
+              <li class="nogat-legend-row"><span class="nogat-legend-swatch sw-meteo" data-shape="point"></span>Stacja meteorologiczna</li>
+            </ul>
+            <p class="nogat-legend-note">Kolor stacji hydrologicznej mówi o stanie wody względem stref.</p>
+          </section>
+          <section data-part="catchment" data-label="Zlewnia">
+            <ul>
+              <li class="nogat-legend-row"><span class="nogat-legend-swatch sw-catchment"></span>Zlewnia stacji</li>
+              <li class="nogat-legend-row"><span class="nogat-legend-swatch sw-river" data-shape="line"></span>Ciek</li>
+            </ul>
+          </section>
+        </nogat-map-legend>
+      </div>
+    </div>
+    <p class="note">kit/nogat-basemaps.js and kit/nogat-map-legend.js: the map's corners (DEV-15.19, ECO-103). Top right the base-map control „Podkład mapy”, whose dialog beside it holds the switcher, a sheet from the bottom up to 860 px; bottom left one legend, which „Legenda” folds, its parts the GUI's sections, here shaped like Obserwator's. <code>maplibreBasemapControl</code> and <code>maplibreLegendControl</code> place them on a MapLibre map, here on a drawn one.</p>
     <h3>Command builder</h3>
     <div class="row">
       <div class="panel"><nogat-command-form id="command-form"></nogat-command-form></div>
@@ -352,10 +422,11 @@ tiles: 42  missing: 0  size: 1.8 GB</pre>
 
 <script>
   var TOOLS = ["nogat", "archiwista", "hydrograf", "kartograf", "obserwator", "hydrolog", "hydraulik", "retman", "goniec",
-    "latarnik"];
+    "latarnik", "statystyk", "meteorolog", "oceanolog", "szkarpawa"];
   var NAMES = { nogat: "Nogat", archiwista: "Archiwista", hydrograf: "Hydrograf", kartograf: "Kartograf",
     obserwator: "Obserwator", hydrolog: "Hydrolog", hydraulik: "Hydraulik", retman: "Retman",
-    goniec: "Goniec", latarnik: "Latarnik" };
+    goniec: "Goniec", latarnik: "Latarnik", statystyk: "Statystyk", meteorolog: "Meteorolog",
+    oceanolog: "Oceanolog", szkarpawa: "Szkarpawa" };
   var GROUPS = {
     Surfaces: ["bg", "surface", "surface-2", "line", "line-2"],
     Text: ["text", "text-2", "text-3"],

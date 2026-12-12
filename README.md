@@ -2,11 +2,12 @@
 
 Hub of an ecosystem of tools for hydrology, meteorology and geodata in
 Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
-Retman, Archiwista, Goniec and Latarnik.
+Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
+Szkarpawa and Koga.
 
 Nogat holds:
 
-- the shared standard for all projects, 1.7 (tag `std-1.7`):
+- the shared standard for all projects, 1.8 (tag `std-1.8`):
   [`standards/`](standards/README.md);
 - the project registry: [`ecosystem.yaml`](ecosystem.yaml), validated by
   [`schemas/ecosystem.schema.json`](schemas/ecosystem.schema.json);
@@ -24,16 +25,17 @@ Nogat holds:
   [`standards/reference/nogat_formulas.py`](standards/reference/nogat_formulas.py),
   [`schemas/formula/`](schemas/formula/card-1.schema.json).
 
-The ecosystem's current release, `v0.7.1`, is the release set
-[`release-sets/v0.7.1/`](https://github.com/Daldek/Nogat/tree/v0.7.1/release-sets/v0.7.1):
-Kartograf 0.10.1, Obserwator 3.5.1, Hydrolog 0.11.1 and Archiwista 0.5.1 at
-their release tags, with every third-party package at one verified version;
-Hydrograf 0.8.1, an app, is released by its own tag at the same producers.
-It publishes standard 1.7. Install it as an environment:
+The ecosystem's current release, `v0.8.0`, is the release set
+[`release-sets/v0.8.0/`](https://github.com/Daldek/Nogat/tree/v0.8.0/release-sets/v0.8.0):
+Kartograf 0.12.0, Obserwator 3.9.8, Hydrolog 0.14.2 and Archiwista 0.7.3 at
+their release tags, with Statystyk 0.2.1, Meteorolog 0.1.1 and Szkarpawa
+0.4.0, which Hydrolog pins, and every third-party package at one verified
+version; Hydrograf 0.8.3, an app, is released by its own tag at the same
+producers. It publishes standard 1.8. Install it as an environment:
 
 ```bash
-git clone --branch v0.7.1 https://github.com/Daldek/Nogat
-cd Nogat/release-sets/v0.7.1
+git clone --branch v0.8.0 https://github.com/Daldek/Nogat
+cd Nogat/release-sets/v0.8.0
 uv sync --locked --no-dev --python 3.12
 ```
 

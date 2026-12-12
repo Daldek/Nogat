@@ -1,6 +1,6 @@
 # Computations: formulas, their limits and their verification
 
-Part of standard 1.7 · IDs `CMP-…`
+Part of standard 1.8 · IDs `CMP-…`
 
 The tools compute hydrological, meteorological and geographical quantities
 that engineers and researchers rely on, and academics audit the formulas. A
@@ -131,6 +131,26 @@ a formula's results. Every result a project stores or exports carries the
 project's version and the `formula_version` of each Tier A formula it depends
 on.
 *Why:* after a defect, the affected stored results must be found by query.
+
+**CMP-2.9** Each command of the catalog (AGI §2) has `computation_version`,
+an integer from 1, raised whenever the command's result or error for the
+same input and options can change (a formula, a default, input handling, a
+dependency's numerics, a new output field; not a new option whose default
+keeps the result), kept when the command moves to another tool and
+published in `commands list`, `commands schema` and every result envelope
+beside `formula_versions` (`command-list-1`, `commands-1`, `result-1`). Its
+reference corpus, `tests/reference/`, holds recorded inputs and options
+that reach each of the command's branches (CMP §6), each with the canonical
+`result`, or the error's code and `details`, stored beside its SHA-256,
+notices' text and the lines of DEV §20 left out: the gate fails, naming the
+command, when a result differs under an unchanged version; a raised version
+re-records the command in the same commit; and only a dependency update
+whose differences are all floating values within a relative 1e-12
+re-records it without a raise, in a commit that names the dependency and
+the largest difference, which the gate prints.
+*Why:* a consumer carries a stored result across releases while the
+command's version holds, so only an exact check of the results keeps the
+version true; a dependency's last digits are the one bounded case (ECO-107).
 
 ---
 
@@ -326,7 +346,8 @@ names the change the tests would not notice.
 [standards/reference/nogat_formulas.py](reference/nogat_formulas.py) byte for
 byte into its package and the schema of generated cards
 [schemas/formula/card-1.schema.json](../schemas/formula/card-1.schema.json)
-into `schemas/nogat/`; `drift` names every copy that is behind or edited. The
+into `schemas/nogat/`; `drift` names every copy that is behind or edited; a
+tool on Szkarpawa takes both through it (DEV-15.6). The
 module provides `FormulaSpec`, `TierBSpec`, `validate`, `check_outputs`, the
 units table, the generators of CMP-6.5, the Hypothesis profiles and
 strategies, the trap checklist, the assertions with reasons, the frozen-oracle

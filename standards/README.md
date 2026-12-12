@@ -1,11 +1,11 @@
 # Ecosystem standard
 
-Standard 1.7 · published with Nogat `v0.7.1`, tagged `std-1.7` (HUB-6.1)
+Standard 1.8 · published with Nogat `v0.8.0`, tagged `std-1.8` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
-Retman, Archiwista, Goniec, Latarnik and Nogat. AI agents are their primary
-operators, so the tools must be easy to discover, judge and call correctly,
-and safe to develop.
+Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
+Szkarpawa, Koga and Nogat. AI agents are their primary operators, so the tools
+must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat
 
@@ -48,11 +48,11 @@ and safe to develop.
 - Placeholders, defined here once:
   - `<project>`: the project name in lower case as in `nogat-<project>`:
     kartograf, obserwator, hydrolog, hydrograf, hydraulik, retman, archiwista,
-    goniec, latarnik;
+    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa, koga;
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
-    obserwator, hydrolog, retman, archiwista, hydraulik; `<TOOL>` is its upper
-    case;
+    obserwator, hydrolog, retman, archiwista, hydraulik, statystyk,
+    meteorolog, oceanolog; `<TOOL>` is its upper case;
   - `<package>`: the Python import name (`distribution.import_name`);
   - `<folder>`: a plugin's folder in QGIS (`distribution.qgis`).
 
@@ -88,6 +88,74 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.8 (published with Nogat `v0.8.0` on 2026-12-12, tag `std-1.8`):
+  - A GUI with a map keeps its controls in the map's corners: one legend
+    bottom-left, the kit's `<nogat-map-legend>` with the GUI's parts as its
+    sections; zoom and the base map's credit bottom-right; the base-map
+    switcher top-right in the dialog of the kit's control, a button „Podkład
+    mapy”, never in the legend or a layers panel. Kit `1.5.0` adds
+    `maplibreBasemapControl` to `nogat-basemaps.js` and the new
+    `nogat-map-legend.js` and `.css` with `maplibreLegendControl`;
+    `<nogat-basemaps>` keeps its behaviour (DEV-15.19, ECO-103).
+  - Copernicus Marine Service's in situ observations of the Baltic Sea are a
+    source: every product with them or results derived from them carries
+    CM, „Generated using E.U. Copernicus Marine Service Information;
+    https://doi.org/10.48670/moi-00032”, the credit of the licence's 2.4(a),
+    at order 9 of the table of provider lines (G, SG and Z at 10 to 12),
+    shown in full on a GUI's strip, with no terms line; a deployment serving
+    them keeps records of their use (its sync's version records and a daily
+    count per dataset of what it served, without any address), and the
+    regulamin's new block `cmems` names the licence's duty of records (2.6)
+    in its own words (DEV §20, DEV-20.5, DEV-20.7, DEV-20.14, ECO-104).
+  - Statystyk, Meteorolog and Oceanolog are computation tools beside
+    Hydrolog, for the general statistics of a series, the climatology of a
+    station and the sea, each a repository of its own and profile `tool`,
+    their dependencies one way through Statystyk; the name Hydrogeolog is
+    reserved for a groundwater tool built at its trigger (DEV §1, ECO-105).
+  - Szkarpawa (`szkarpawa`), the framework of the computation tools, is a
+    run-time dependency pinned by its tag, not a copy: it copies the
+    schemas, `error_registry.json` and the reference modules it uses, and a
+    tool on it takes them through it (DEV-15.6, ERR-3, AGI-4.1, CMP-8.1,
+    DEV-12.9); a library, a tool with no CLI, MCP or REST interface of its
+    own, has no command catalog or routes (DEV §1, HUB-2.9, ECO-106).
+  - Koga, a regional 2D hydrodynamic model of the Baltic Sea in D-Flow FM,
+    the source of boundary conditions for coastal models, is a project of
+    profile `tool` at `status: research`, registered with no interface
+    until the first phase of its plan (DEV §1, ECO-110).
+  - Hydraulik holds the hydrodynamic engines (SFINCS, SWMM, D-Flow FM next,
+    XBeach later), never bundled, installed or pulled, found by a setting,
+    `PATH` or a Docker image the user has, D-Flow FM by a build recipe the
+    user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
+    dependency one way. Hydraulik owns `hydraulik-boundary/1`, boundaries by
+    role in NetCDF CF (time series, profiles, Q(h), harmonic level), and
+    later `hydraulik-waves/1`; the registry gains the sources `c3s`,
+    `cmems-models`, `ehype` and `emodnet` (DEV §1, ECO-111).
+  - Koga's model fields take the lines OM (Copernicus Marine's Baltic
+    models, the credit of 2.4(a) with their DOIs), CS and CD (the Climate
+    Data Store's attribution to the Copernicus programme and each data
+    set's citation) and EH and EP (SMHI's E-HYPE from its two records on
+    Zenodo under CC BY 4.0, one EH per record with its citation, never
+    HypeWeb's CC BY-SA 4.0) at the orders 21 to 24, no earlier order
+    moving, with no short form or terms line (DEV §20, DEV-20.5, DEV-20.7,
+    DEV-20.14, DEV-20.15, DEV-20.16, ECO-112).
+  - Each command of a project that computes has `computation_version`, an
+    integer from 1 raised whenever its result or error for the same input
+    can change, published in `commands list`, `commands schema` and every
+    result envelope, where `command-list-1`, `commands-1` and `result-1`
+    gain the optional field, and guarded by a reference corpus whose
+    canonical results the gate compares exactly, a dependency update within
+    a relative 1e-12 the one bounded case; consumers carry stored results by
+    it (CMP-2.9, AGI-2.2, AGI-2.4, AGI-4.2, ECO-107).
+  - Hydrolog's `0.14.x` keeps the commands it moves to Statystyk and
+    Meteorolog as deprecated aliases, which `0.15.0` removes, a bounded
+    exception to principle 12 (ECO-108).
+  - SMHI, Syke and FMI, the national services of Sweden and Finland, are
+    sources under CC BY 4.0 with the lines H and HP, Y and YP, F and FP at
+    the orders 10 to 12, and the national registers of the state
+    borders that Kartograf downloads for Finland, Estonia, Lithuania,
+    Latvia and Slovakia with MM, MR, RC, VZ and GU at 16 to 20; G, SG and
+    Z take 13 to 15, their order unchanged; no new line has a short form or
+    a terms line (DEV §20, DEV-20.7, ECO-109).
 - 1.7 (published with Nogat `v0.7.1` on 2026-12-03, tag `std-1.7`):
   - A GUI's address (the path of a page or file it serves, its hash route
     and the parts of it the GUI names, a query parameter's name and value),

@@ -4,7 +4,7 @@
 # Validate and regenerate docs/ECOSYSTEM_MAP.md: `uv run scripts/ecosystem.py map`.
 
 schema: nogat-ecosystem/1
-standard_version: "1.7"
+standard_version: "1.8"
 
 data_sources:
   - id: gugik
@@ -47,11 +47,76 @@ data_sources:
     country: PL
     url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer
     licence: CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse
+  - id: cmems
+    name: Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)
+    country: EU
+    url: https://doi.org/10.48670/moi-00032
+    licence: Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required
+  - id: smhi
+    name: SMHI (Sveriges meteorologiska och hydrologiska institut, meteorological and hydrological observations)
+    country: SE
+    url: https://opendata.smhi.se
+    licence: CC BY 4.0
+  - id: syke
+    name: Syke (Suomen ympäristökeskus, Hydrologiarajapinta)
+    country: FI
+    url: https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata
+    licence: CC BY 4.0
+  - id: fmi
+    name: FMI (Ilmatieteen laitos, open data observations)
+    country: FI
+    url: https://opendata.fmi.fi
+    licence: CC BY 4.0
+  - id: mml
+    name: Maanmittauslaitos (INSPIRE Administrative Units, the state of Finland)
+    country: FI
+    url: https://inspire-wfs.maanmittauslaitos.fi/inspire-wfs/au/wfs
+    licence: CC BY 4.0
+  - id: maru
+    name: Maa- ja Ruumiamet (Haldus- ja asustusjaotus, municipalities with the maritime border)
+    country: EE
+    url: https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html
+    licence: Maa- ja Ruumiamet open data, source and validity date required
+  - id: rc-lt
+    name: VĮ Registrų centras (Adresų registras, counties)
+    country: LT
+    url: https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data
+    licence: CC BY 4.0
+  - id: vzd
+    name: Valsts zemes dienests (Valsts adrešu reģistra atvērtie dati)
+    country: LV
+    url: https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati
+    licence: CC BY 4.0
+  - id: gku
+    name: GKÚ Bratislava (INSPIRE Správne jednotky from ZBGIS)
+    country: SK
+    url: https://www.gku.sk/geoportal-en/inspire/download-services/
+    licence: CC BY 4.0
   - id: osm
     name: OpenStreetMap
     country: global
     url: https://www.openstreetmap.org
     licence: ODbL
+  - id: c3s
+    name: Copernicus Climate Change Service, Climate Data Store (ERA5, CERRA, GTSM-ERA5 water levels)
+    country: EU
+    url: https://cds.climate.copernicus.eu
+    licence: CC BY 4.0 (since 2025-07-02); the Copernicus programme's attribution and each data set's citation required
+  - id: cmems-models
+    name: Copernicus Marine Service (Baltic Sea models, BALTICSEA_MULTIYEAR_PHY_003_011, BALTICSEA_ANALYSISFORECAST_PHY_003_006, BALTICSEA_MULTIYEAR_WAV_003_015)
+    country: EU
+    url: https://doi.org/10.48670/moi-00013
+    licence: Copernicus Marine Service licence, credit 2.4(a) with the products' DOIs and records of use (2.6) required
+  - id: ehype
+    name: SMHI E-HYPE on Zenodo (modelled river discharge; v3.1.8 1961–2019, FLOWS2C-EH 2000–2024)
+    country: SE
+    url: https://doi.org/10.5281/zenodo.10185658
+    licence: CC BY 4.0 (the records 10.5281/zenodo.10185658 and 10.5281/zenodo.21874531, the latter under embargo until 2026-12-31); never HypeWeb (CC BY-SA 4.0)
+  - id: emodnet
+    name: EMODnet (European Marine Observation and Data Network, Bathymetry DTM and coastline)
+    country: EU
+    url: https://emodnet.ec.europa.eu/en/bathymetry
+    licence: CC BY 4.0 (EMODnet Digital Bathymetry DTM 2024, https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1); the coastline's terms checked in Kartograf's step K1
 
 projects:
   - name: Nogat
@@ -100,7 +165,7 @@ projects:
         command: kartograf gui serve
       - task: Write a bash or PowerShell script that downloads an area's data on another machine
         command: kartograf script generate
-    data_sources: [gugik, cuzk, clms, soilgrids, camels-pl]
+    data_sources: [gugik, cuzk, clms, soilgrids, camels-pl, mml, maru, rc-lt, vzd, gku, emodnet]
     provides:
       - id: kartograf-files
         kind: dataset
@@ -176,7 +241,7 @@ projects:
         command: obserwator current hydro
       - task: Get PMAXTP design precipitation of a point in Poland
         command: obserwator pmaxtp fetch
-    data_sources: [imgw, chmu, camels-pl, pig]
+    data_sources: [imgw, chmu, camels-pl, pig, cmems, smhi, syke, fmi]
     provides:
       - id: obserwator-store/1
         kind: store
@@ -260,6 +325,24 @@ projects:
         via: [cli, file]
         exchange: [hydrolog-result/1, hydrolog-series/1]
         note: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
+      - project: Statystyk
+        kind: optional
+        status: planned
+        via: [cli, file]
+        exchange: [statystyk-result/1]
+        note: Planned for Obserwator's step O1 of plan 2026-12-06-computation-tools (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
+      - project: Meteorolog
+        kind: optional
+        status: planned
+        via: [cli, file]
+        exchange: [meteorolog-result/1]
+        note: Planned for Obserwator's step O1 (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
+      - project: Oceanolog
+        kind: optional
+        status: planned
+        via: [cli, file]
+        exchange: [oceanolog-result/1]
+        note: Planned for Obserwator's step O3 (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 
   - name: Hydrolog
     summary: Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI.
@@ -350,6 +433,24 @@ projects:
         via: [file]
         exchange: [kartograf-files]
         note: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Hydrolog 0.13.0 (ECO-106, plan 2026-12-06-computation-tools step F2), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
+      - project: Statystyk
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [statystyk-python-api]
+        note: Planned for Hydrolog 0.14.0 (ECO-105, step H1); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
+      - project: Meteorolog
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [meteorolog-python-api]
+        note: Planned for Hydrolog 0.14.x only (ECO-108, step H1); the moved meteo commands are deprecated aliases that dispatch to Meteorolog, and 0.15.0 removes them and this dependency.
 
   - name: Hydrograf
     summary: Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs.
@@ -422,12 +523,12 @@ projects:
         note: Hydraulik as an external compute node fed with a catchment domain.
 
   - name: Hydraulik
-    summary: Builds and runs SFINCS flood models from terrain and design rain; optional EPA SWMM sewer coupling.
+    summary: "Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and, planned, D-Flow FM."
     profiles: [tool]
     status: research
     computes: true
     repo: https://github.com/Daldek/Hydraulik
-    branch: feature/sfincs-swmm
+    branch: develop
     python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: hydraulik}
@@ -452,6 +553,15 @@ projects:
       - id: hydraulik-job
         kind: contract
         summary: Planned hydraulik.spec contracts (JobSpec, InputBundle, RunStatus, ResultManifest) and web products.
+      - id: hydraulik-python-api
+        kind: library
+        summary: Planned for Hydraulik's step H0 (plan 2026-12-09-koga, ECO-111), the package hydraulik as the library a model built on its engines calls, pinned by tag (REL-5.1) — engine detection by a setting, then PATH, then a Docker image the user already has, never bundled, installed or pulled (its ADR-0003), hydraulik engines check [--require <command>] naming what a command still needs and a missing engine a missing_dependency; model writers, runs and result readers of SFINCS, SWMM and D-Flow FM 2D (mesh from bathymetry samples, .mdu, .ext, .pli, .bc, wind and pressure fields) with the MIT libraries hydrolib-core, meshkernel and xugrid and no GPL import; D-Flow FM's build recipe (a Dockerfile and a script, its own MIT code, no binaries), which the user runs, with the pinned version engines check compares.
+      - id: hydraulik-boundary/1
+        kind: document
+        summary: Planned for step H0 (plan 2026-12-09-koga, ECO-111), the boundary of a model by role, not by its dimension — NetCDF CF boundary places (points, or lines as series of points, with their CRS) and quantities from a closed vocabulary (water_level above a named datum with its epoch, discharge, depth-averaged u and v, salinity, temperature), UTC, provenance and the providers' lines; three kinds, timeSeries (1D nodes, 2D depth-averaged points along a line), timeSeriesProfile (3D, with an explicit vertical axis, z above a datum, depth below the surface or sigma layers) and a Q(h) relation, and water level as harmonic constituents (amplitude and phase); H0 implements timeSeries and the harmonic level, the others as consumers need them. A reader refuses a kind it does not support with missing_dependency and never mixes datums without an explicit shift. Koga writes it natively; Hydraulik's adapters read Hydrolog's hydrolog-hydrograph-csv, Obserwator's obserwator-series-csv with its catalog's datum and Oceanolog's tide harmonics and sealevel datum into it.
+      - id: hydraulik-waves/1
+        kind: document
+        summary: Later, with XBeach or SnapWave in phase 4b of plan 2026-12-09-koga (step H1, ECO-111), wave spectra or parameters in time at a model's boundary; specified when a consumer needs it, as are results (hydraulik-results/1) and initial conditions (hydraulik-initial/1).
     depends_on:
       - project: Kartograf
         kind: optional
@@ -464,16 +574,22 @@ projects:
         kind: optional
         status: active
         via: [library, file]
-        exchange: [obserwator-pmaxtp, obserwator-result/1]
+        exchange: [obserwator-pmaxtp, obserwator-result/1, obserwator-series-csv]
         uses: [fetch_pmaxtp]
-        note: rainfall build takes the PMAXTP depth from fetch_pmaxtp (extra rainfall) or from the document that obserwator pmaxtp fetch --json prints.
+        note: rainfall build takes the PMAXTP depth from fetch_pmaxtp (extra rainfall) or from the document that obserwator pmaxtp fetch --json prints. Planned for step H0 (plan 2026-12-09-koga, ECO-111), an adapter reads obserwator-series-csv, with the datum of Obserwator's catalog, into hydraulik-boundary/1.
       - project: Hydrolog
         kind: optional
         status: active
         via: [library, file]
         exchange: [hydrolog-python-api, hydrolog-result/1, hydrolog-hydrograph-csv, hydrolog-testing]
         uses: [BlockHietogram, TriangularHietogram, BetaHietogram, EulerIIHietogram]
-        note: rainfall build takes the hyetograph shape from the classes (extra rainfall) or from the document that hydrolog precip hietogram --json prints; swmm run --inflow and model couple --inflow read the tables <id>.csv of hydrolog route network --output-dir as the inflow of one node (ADR-0009); the contract tests read both formats as hydrolog.testing builds them (ADR-0010). These names are deprecated in Hydrolog 0.11.1 and removed in 0.12.0 (ECO-101); their new ones are BlockHyetograph, TriangularHyetograph, BetaHyetograph, EulerIIHyetograph and precip hyetograph.
+        note: rainfall build takes the hyetograph shape from the classes (extra rainfall) or from the document that hydrolog precip hietogram --json prints; swmm run --inflow and model couple --inflow read the tables <id>.csv of hydrolog route network --output-dir as the inflow of one node (ADR-0009); the contract tests read both formats as hydrolog.testing builds them (ADR-0010). These names are deprecated in Hydrolog 0.11.1 and removed in 0.12.0 (ECO-101); their new ones are BlockHyetograph, TriangularHyetograph, BetaHyetograph, EulerIIHyetograph and precip hyetograph. Planned for step H0 (plan 2026-12-09-koga, ECO-111), an adapter reads hydrolog-hydrograph-csv into hydraulik-boundary/1 as a discharge boundary.
+      - project: Oceanolog
+        kind: optional
+        status: planned
+        via: [file]
+        exchange: [oceanolog-result/1]
+        note: Planned for step H0 (plan 2026-12-09-koga, ECO-111), an adapter reads the documents of oceanolog tide harmonics (water level as harmonic constituents) and oceanolog sealevel datum (a datum shift) into hydraulik-boundary/1; no package dependency.
 
   - name: Retman
     summary: Polish natural-language command layer over Kartograf, Obserwator and Hydrolog.
@@ -625,3 +741,164 @@ projects:
         via: [rest]
         exchange: [archiwista-rest]
         note: Planned for Latarnik 0.1 (ECO-095); no package dependency. Passes Archiwista's own host whole, its sign-in, cookie and CSRF header included, once its trusted_proxies names Latarnik; never on Latarnik's shared host.
+
+  - name: Statystyk
+    summary: "General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST."
+    profiles: [tool]
+    status: research
+    computes: true
+    repo: https://github.com/Daldek/Statystyk
+    visibility: public
+    distribution: {pypi: null, import_name: statystyk}
+    interfaces:
+      cli: statystyk
+      mcp: statystyk mcp
+      rest: statystyk server (/api/v1)
+      python: statystyk
+    routes:
+      - task: "Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations"
+        command: statystyk commands list
+    data_sources: []
+    provides:
+      - id: statystyk-result/1
+        kind: document
+        summary: Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step S1), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias.
+      - id: statystyk-python-api
+        kind: library
+        summary: Planned for 0.1.0 (ECO-105, step S1), the general statistics cut from Hydrolog 0.12.0's statistics package with their git history — extreme-value fits and their intervals, trends, homogeneity, stationarity, harmonics, seasonality, events over a threshold, duration curves, daily and monthly aggregates.
+    depends_on:
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Statystyk 0.1.0 (ECO-106, step S1); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog.
+
+  - name: Meteorolog
+    summary: "Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST."
+    profiles: [tool]
+    status: research
+    computes: true
+    repo: https://github.com/Daldek/Meteorolog
+    visibility: public
+    distribution: {pypi: null, import_name: meteorolog}
+    interfaces:
+      cli: meteorolog
+      mcp: meteorolog mcp
+      rest: meteorolog server (/api/v1)
+      python: meteorolog
+    routes:
+      - task: "Find a climate index of a station: precipitation, temperature, SPI, spells, snow"
+        command: meteorolog commands list
+    data_sources: []
+    provides:
+      - id: meteorolog-result/1
+        kind: document
+        summary: Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step M1), the result envelope of every command with the command's computation_version (CMP-2.9).
+      - id: meteorolog-python-api
+        kind: library
+        summary: Planned for 0.1.0 (ECO-105, step M1), the climatology of a station cut from Hydrolog's statistics package (precipitation and temperature indices, SPI, spells, the hydrothermal coefficient, snow); design precipitation stays in Hydrolog.
+    depends_on:
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Meteorolog 0.1.0 (ECO-106, step M1); a git dependency pinned by tag (REL-5.1).
+      - project: Statystyk
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [statystyk-python-api]
+        note: Planned for Meteorolog 0.1.0 (ECO-105, step M1); dependencies go one way, so Meteorolog never depends on Hydrolog.
+
+  - name: Oceanolog
+    summary: "The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST."
+    profiles: [tool]
+    status: research
+    computes: true
+    repo: https://github.com/Daldek/Oceanolog
+    visibility: public
+    distribution: {pypi: null, import_name: oceanolog}
+    interfaces:
+      cli: oceanolog
+      mcp: oceanolog mcp
+      rest: oceanolog server (/api/v1)
+      python: oceanolog
+    routes:
+      - task: "Find a sea analysis: TEOS-10, stratification, currents, Baltic inflows, sea level, tides"
+        command: oceanolog commands list
+    data_sources: []
+    provides:
+      - id: oceanolog-result/1
+        kind: document
+        summary: Planned for 0.1.0 (ECO-105, plan 2026-12-06-computation-tools step X1), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves.
+    depends_on:
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Oceanolog 0.1.0 (ECO-106, step X1); a git dependency pinned by tag (REL-5.1).
+      - project: Statystyk
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [statystyk-python-api]
+        note: Planned for Oceanolog 0.1.0 (ECO-105, step X1), after Statystyk's tag.
+
+  - name: Szkarpawa
+    summary: "Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP."
+    profiles: [tool]
+    status: research
+    repo: https://github.com/Daldek/Szkarpawa
+    python_manifests: [pyproject.toml]
+    visibility: public
+    distribution: {pypi: null, import_name: szkarpawa}
+    interfaces: {cli: null, mcp: null, rest: null, python: szkarpawa}
+    data_sources: []
+    provides:
+      - id: szkarpawa
+        kind: library
+        summary: Planned for 0.1.0 (ECO-106, plan 2026-12-06-computation-tools step F1), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1).
+    depends_on: []
+
+  - name: Koga
+    summary: Model of a sea on Hydraulik's engines, the Baltic first; boundaries for coastal models.
+    profiles: [tool]
+    status: research
+    computes: true
+    repo: https://github.com/Daldek/Koga
+    visibility: public
+    distribution: {pypi: null, import_name: null}
+    interfaces: {cli: null, mcp: null, rest: null, python: null}
+    data_sources: [c3s, cmems-models, ehype]
+    provides:
+      - id: koga-meta/1
+        kind: sidecar
+        summary: Planned for 0.1.0 (plan 2026-12-09-koga step F0, ECO-111), the sidecar of every file of Koga's store and exports — the configuration, the code, Hydraulik's and the engine's versions, the domain, the forcing variant, the datum with its epoch, waves with or without setup, UTC and the providers' lines (DEV §20). The store (DEV §19), at [koga] root or <data_dir>/koga and never on a NAS, holds fields/<source>/ with each download's sidecar (ERA5, CERRA, GTSM-ERA5, Copernicus Marine's Baltic models, E-HYPE), domains/<id>/, models/<config>/, runs/<run-id>/ and exports/ in hydraulik-boundary/1; YAML holds a model's configuration, never paths; no DVC. The store, with its marker, and the interfaces, the CLI koga and the package koga on Szkarpawa, come with F0.
+    depends_on:
+      - project: Hydraulik
+        kind: runtime
+        status: planned
+        via: [library, file]
+        exchange: [hydraulik-python-api, hydraulik-boundary/1]
+        note: Planned for phase 0 (plan 2026-12-09-koga steps H0 and F0, ECO-111), pinned by tag (REL-5.1); Koga describes its domain, forcing and outputs independently of the engine and runs them on Hydraulik's engines (SFINCS first in the pilot, then D-Flow FM 2D), and writes its exports natively in hydraulik-boundary/1, which Hydraulik's child models read (step H1); dependencies go one way, so Hydraulik never depends on Koga.
+      - project: Szkarpawa
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [szkarpawa]
+        note: Planned for Koga 0.1.0 (plan 2026-12-09-koga step F0, ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs the author starts as user units (DEV-17.6).
+      - project: Obserwator
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [obserwator-store/1, obserwator-series/1]
+        note: Planned for phase 0 (plan 2026-12-09-koga step F0), pinned by tag (REL-5.1); tide-gauge sea level with its datum (step O1, done in Obserwator v3.9.4, and O2), IMGW-PIB's coastal and lagoon telemetry (O3), wind (O4) and river discharge (O5) from a store synced for each run, never the GUI's /api/; validation uses Obserwator's series, never GESLA directly.
+      - project: Kartograf
+        kind: runtime
+        status: planned
+        via: [cli]
+        exchange: [kartograf-files, kartograf-meta/1, kartograf-result/1]
+        note: Planned for phase 0 (plan 2026-12-09-koga steps K1 and F0, ECO-111); EMODnet's bathymetry (its DTM with its vertical reference, no national depth data) and coastline, and the catchments of the Baltic drainage basin, which Kartograf gains in K1.
