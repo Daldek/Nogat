@@ -1,6 +1,6 @@
 # Plan: Archiwista on Magazyn, the server that holds the data
 
-Approved: 2026-12-12, the author's request („Archiwista ma przejść na komputer «Magazyn», gdzie faktycznie są przechowywane wszystkie dane.”) and his answers to questions 1 to 3 the same day: 1. he prepares Magazyn himself from a written runbook („Sam, z instrukcją”); 2. Obserwator's data root reaches Magazyn as a copy pushed from the private host („Kopia wysyłana z tego komputera”); 3. Apache on Magazyn ends TLS for the home network („Apache na Magazynie”). His runbook, in Polish and private (addresses, accounts), is `~/data/edge-runbook/ARCHIWISTA-MAGAZYN.md` on the private host.
+Approved: 2026-12-12, the author's request („Archiwista ma przejść na komputer «Magazyn», gdzie faktycznie są przechowywane wszystkie dane.”) and his answers to questions 1 to 3 the same day: 1. he prepares Magazyn himself from a written runbook („Sam, z instrukcją”); 2. Obserwator's data root reaches Magazyn as a copy pushed from the private host („Kopia wysyłana z tego komputera”); 3. Apache on Magazyn ends TLS for the home network („Apache na Magazynie”). His runbook, in Polish and private (addresses, accounts), is `runbooki/ARCHIWISTA-MAGAZYN.md` on Magazyn's share `agent-tmp` (`/mnt/magazyn/agent-tmp/runbooki/` on the private host).
 
 Amends `2026-12-08-public-edge-host.md` decision E5 and step A5: Archiwista leaves the private host for Magazyn, and still answers on the home network only.
 
