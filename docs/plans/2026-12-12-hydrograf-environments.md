@@ -68,6 +68,8 @@ P1 and P2 can start after S3 of `2026-12-12-one-place-for-paths.md`; P3 is indep
 
 **Flood runs (P7, not yet approved).** The author lifted the pause of Hydraulik's integration on 2026-12-12 on one condition: „trzeba najpierw uniezaleznic Hydrografa od IMGW i ich licencji, oraz innych licencji, ktore nie pozwalaja na komercyjne wykorzystanie danych. Zakladam, ze Hydrograf bedzie produktem komercyjnym, nawet jezeli teraz dostep bedzie w pelni darmowy i bez kont (ale bedzie je trzeba niedlugo wprowadzic, w ramach calego ekosystemu Nogat).” SWMM is not offered yet but must be deployable at any moment, and the tests run on a much smaller area than the Kamiennik's 37 km² (10.9 h for 36 simulated hours at 5 m on 2 threads). P7 (Hydraulik's fixes of the Kamiennik findings and SFINCS v2.5.0, a Hydrograf command in the compute environment for a sub-catchment of H2 and a design rain, the result as a layer in the bundle of H4) is written as steps after the licence audit (`/home/claude-agent/data/tmp/hydrograf-licence-audit.md`, started 2026-12-12) and the author's decisions on it; `2026-11-14-independence-from-imgw.md` (PMAXTP only) is widened by the audit.
 
+The test area (the author, 2026-12-12: „Zlewnia 887. Liczymy na natywnej siatce Hydrografa, czyli 5m.”): the sub-catchment above segment 887 at threshold 100,000 m² of the current run, 2.39 km² in Złotoryja (centroid 15.9176° E, 51.1133° N), 34 % built up, Strahler order 3, about 96,000 cells at 5 m. Its identifier is re-made by H2's outlet point on a later run.
+
 ## Results
 
 (none yet)

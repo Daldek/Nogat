@@ -1,8 +1,10 @@
 # Plan: Hydrograf's design rainfall without IMGW-PIB, after the first joint release
 
-Approved: pending
+Approved: 2026-12-12, the author („Plan z 14 listopada zatwierdzam.”), as the first condition of Hydraulik's integration into Hydrograf (`2026-12-12-hydrograf-environments.md`, P7): Hydrograf is to be a commercial product, free and without accounts for now.
 
-Status: a to-do recorded on 2026-11-14 from the research [era5-instead-of-pmaxtp.md](2026-11-14-independence-from-imgw/era5-instead-of-pmaxtp.md) and the author's decisions of that day; not an approved plan, so no code starts (DEV-17.4). Work begins only after the first joint release (decision 2) and this plan's `Approved:` line. The first joint release is out (Nogat `v0.1.0`, 2026-11-17); the `Approved:` line is still pending.
+Status: approved; HG1 (path D) first. The licence audit of 2026-12-12 (`/home/claude-agent/data/tmp/hydrograf-licence-audit.md`) widens it to the other sources whose terms may forbid commercial use.
+
+The author's decisions of 2026-12-12: PMAXTP is cut out first, and the user enters the rainfall depth by hand („Najpierw wycinamy PMAXTP, ale umozliwiamy wpisanie wielkosci opadu recznie.”); the form suggests Obserwator as a place to look the depth up („Do tego sugestia, ze uzytkownik moze skorzystac z Obserwatora, zeby wiedzial skad brac dane w razie czego.”), a pointer only: Hydrograf neither calls Obserwator nor stores what the user takes from it (open question 3 stays for the lawyer). The SFINCS layer `sfincs-kamiennik-24h-p1`, whose rain came from PMAXTP, leaves production with HG1; P7's runs on sub-catchment 887 (Złotoryja, 2.39 km², 5 m) replace it.
 
 Requirements: DEV-17.4, DEV-17.5, HUB-2.7, HUB-5.2 (producers before consumers), DEV §20, ECO-059 (roles of Archiwista, Obserwator and Hydrolog for hydro-meteorological data).
 
