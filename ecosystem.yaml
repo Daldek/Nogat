@@ -528,7 +528,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Hydraulik
-    branch: feature/sfincs-swmm
+    branch: develop
     python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: hydraulik}
