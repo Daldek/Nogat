@@ -834,7 +834,7 @@ Every GUI answers the core API of DEV-15.13, each answer JSON with `Cache-Contro
 | `PATCH /api/admin/feedback/{id}` with `{"is_read": bool}` | the report |
 | `DELETE /api/admin/feedback/{id}` | `{"status": "deleted"}`; an unknown id answers `404 not_found` |
 | `GET /api/admin/stats?from=&to=` | `{days, totals}`: the lines of `stats.jsonl` (DEV-15.11) between the two UTC days, default the last 30, plus the current day as counted so far; `totals` sums every key but `visitors` |
-| `GET /api/admin/status` | `{app, version, started_at, uptime_s, data_dir, disk: {free_bytes, total_bytes}, checks: [{name, status, detail}]}`, `status` one of `ok`, `warning`, `failed`; each GUI names its checks in its README |
+| `GET /api/admin/status` | `{app, version, started_at, uptime_s, data_dir, disk: {free_bytes, total_bytes}, checks: [{name, status, detail}]}`, `status` one of `ok`, `warning`, `failed`; each GUI names its checks in its USAGE |
 
 A deployment protects exactly `/admin`, `/admin/*` and `/api*/admin/*`, the last covering every API version (Cloudflare Access on the test deployment, DEV-15.13, ECO-098); the rest of the GUI stays public.
 The key the prompt asks for lives in one place per deployment, `~/.config/nogat/keys/<project>-admin.key` (mode `0600`, or `0640` with a group a container's user belongs to); the app gets only its path in `<PREFIX>ADMIN_API_KEY_FILE`, never the value in `.env`, a unit file or compose (DEV-15.13).
