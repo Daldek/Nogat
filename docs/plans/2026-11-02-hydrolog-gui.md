@@ -30,7 +30,7 @@ already points.
 |---|---|---|---|---|---|
 | N1 | Nogat | `schemas/exchange/handoff-1.schema.json` as item 6 of the platform plan describes it (`schema`, `created_at`, `producer`, `subject`, `provenance`, a `payload` of `hydrolog-network/1`, an optional `result`), with its contract test; pulled forward from step 1 | 0.5 | `scripts/gate.sh`; a complete form of the example in Hydrolog's plan (D15) validates | Hydrolog's S6 |
 | H | Hydrolog | the GUI by its plan, in three waves: S0 catalog additions, S1 server, S2 and S2b frontend foundation and charts; S3 to S5 the sections; S6 hand-off, report and print, S7 guide and docs | 18.5-22.5 | Hydrolog's gate with Playwright tests; the smoke through the tunnel | – |
-| N2 | Nogat | registry: Hydrolog's interface `gui` (`hydrolog gui serve`) and a route „Open Hydrolog's GUI in the browser”, then `agents`; PROGRESS | 0.5 | `validate`, `agents --check` | after Hydrolog's S0 |
+| N2 | Nogat | registry: Hydrolog's interface `gui` (`hydrolog gui serve`) and a route „Open Hydrolog's GUI in the browser”, then `agents`; [PROGRESS](../PROGRESS.md) | 0.5 | `validate`, `agents --check` | after Hydrolog's S0 |
 | G | Hydrograf | „Przenieś do Hydrologa” and „Wczytaj z Hydrologa” with the field mapping (`Lc_km`, slope in %); step 12 of the platform plan, its own plan | its plan | the same request after a round trip | after N1 |
 
 Until G exists, Hydrolog's „Wczytaj z Hydrografa” reads hand-off files only

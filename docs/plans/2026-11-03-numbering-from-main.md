@@ -49,7 +49,7 @@ to the document ids `<tool>-<kind>/<n>`.
 
 ## Decision proposed
 
-A new ECO decision in `standards/DECISIONS.md`, numbers count from `main`:
+A new ECO decision in [`standards/DECISIONS.md`](../../standards/DECISIONS.md), numbers count from `main`:
 
 1. The first standard published to Nogat's `main` is 1.0, tagged `std-1.0`;
    the 2.1 changelog becomes the 1.0 changelog. HUB-6.1 gains: a version
@@ -65,7 +65,7 @@ A new ECO decision in `standards/DECISIONS.md`, numbers count from `main`:
 
 | # | Project | Change | Verified by |
 |---|---|---|---|
-| 1 | Nogat | the ECO decision, HUB-6.1 and AGI-4.1 texts; 2.1 to 1.0 in `standards/`, `ecosystem.yaml`, `error_registry.json`, `README.md`, `CLAUDE.md`, the registry tests; the legacy directory renamed; generated `AGENTS.md` and `docs/ECOSYSTEM_MAP.md` regenerated. Dated plans and past CHANGELOG entries keep their text as records | `scripts/gate.sh` (the version check of HUB-6.1) |
+| 1 | Nogat | the ECO decision, HUB-6.1 and AGI-4.1 texts; 2.1 to 1.0 in `standards/`, `ecosystem.yaml`, `error_registry.json`, `README.md`, `CLAUDE.md`, the registry tests; the legacy directory renamed; generated `AGENTS.md` and [`docs/ECOSYSTEM_MAP.md`](../ECOSYSTEM_MAP.md) regenerated. Dated plans and past CHANGELOG entries keep their text as records | `scripts/gate.sh` (the version check of HUB-6.1) |
 | 2 | Kartograf | references and any emitted `standard_version`; on the release-prep branch before v0.8.0 | its gate |
 | 3 | IMGWTools | references; the copy of `schemas/agent/` and `error_registry.json` (its B6) taken from `std-1.0` | its gate |
 | 4 | Hydrolog, Retman, Hydraulik, Hydrograf | references and emitted `standard_version` | each gate |
@@ -88,9 +88,9 @@ project's next merge into `main`.
 Step 1 (2026-11-03, merged into `develop` in `4bb6659`): ECO-056,
 amending ECO-004 and ECO-046; HUB-6.1 and AGI-4.1 carry the rule; the
 standard is 1.0 in `standards/`, `ecosystem.yaml`, `error_registry.json`,
-`CLAUDE.md`, `docs/PROGRESS.md` and the registry tests, with the 2.1
+`CLAUDE.md`, [`docs/PROGRESS.md`](../PROGRESS.md) and the registry tests, with the 2.1
 changelog as the 1.0 changelog; `standards/legacy/v1.0/` is
-`standards/legacy/shared-2026-01/`; `docs/ECOSYSTEM_MAP.md` regenerated
+`standards/legacy/shared-2026-01/`; [`docs/ECOSYSTEM_MAP.md`](../ECOSYSTEM_MAP.md) regenerated
 (`AGENTS.md` and the error tables unchanged). Branch names such as
 `chore/nogat-2.1` stay: they name existing refs.
 

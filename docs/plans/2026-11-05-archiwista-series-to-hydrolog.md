@@ -2,7 +2,7 @@
 
 Approved: 2026-11-05, the author („Hydrolog ma możliwość liczenia statystyk z szeregów rocznych maksimów lub dobowych. Trzeba zrobić mechanizm przekazywania danych z Archiwisty do Hydrologa analogiczny do tego, który jest pomiędzy Hydrografem a Hydrologiem. Daję ci autonomię w działaniu”); the decisions below by that delegated authority.
 
-Requirements: HUB-5.2 (producers before consumers), DEV-17.4, AGI-4.1; `schemas/exchange/handoff-1.schema.json` (`nogat-handoff/1`, item 6 of `2026-11-01-nogat-gui-platform.md`).
+Requirements: HUB-5.2 (producers before consumers), DEV-17.4, AGI-4.1; `schemas/exchange/handoff-1.schema.json` (`nogat-handoff/1`, item 6 of [`2026-11-01-nogat-gui-platform.md`](2026-11-01-nogat-gui-platform.md)).
 
 ## Goal
 

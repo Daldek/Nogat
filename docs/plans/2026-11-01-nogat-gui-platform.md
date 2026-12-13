@@ -310,7 +310,7 @@ research and waits for the author's approval.
    | `theme.js` | pre-paint init and the three-way switch, one storage key |
    | `info.js`, `form.js` | `<nogat-info>` tooltip with MathML, the texts the app's; number with unit and bounds, choice with meanings, series table with paste and CSV |
    | `command-form.js`, `schematic.js` | `<nogat-command-form>` (item 8) — made by step N1 of Kartograf's `docs/plans/2026-11-24-kartograf-gui.md`: the kit's `nogat-command-form.js` and `.css` (DEV-15.17, ECO-093); `<nogat-schematic>` drawing `hydrolog-network-schematic/1` in the tokens (ADR-0013 lets a consumer draw it) |
-   | `chart-theme.js`, `basemaps.json` | tokens as Chart.js defaults and SVG classes — for charts replaced by `2026-11-24-unified-charts.md`: the kit's `nogat-chart.js` and `.css` (DEV-15.16, ECO-090); shared basemaps, attribution and the origins a CSP must allow — for base maps replaced by `2026-11-24-shared-base-maps.md`: the kit's `nogat-basemaps.json`, `.js` and `.css` (DEV-15.15, ECO-089) |
+   | `chart-theme.js`, `basemaps.json` | tokens as Chart.js defaults and SVG classes — for charts replaced by [`2026-11-24-unified-charts.md`](2026-11-24-unified-charts.md): the kit's `nogat-chart.js` and `.css` (DEV-15.16, ECO-090); shared basemaps, attribution and the origins a CSP must allow — for base maps replaced by [`2026-11-24-shared-base-maps.md`](2026-11-24-shared-base-maps.md): the kit's `nogat-basemaps.json`, `.js` and `.css` (DEV-15.15, ECO-089) |
    | `embed.js` | both sides of the handshake (item 5); `nogat-handoff.js` of stage 1 gains `nogat:handoff` |
    | `nogat-app-menu.*`, `nogat-handoff.js`, `nogat-kit.json` | from stage 1 |
 
@@ -433,7 +433,7 @@ gate, ADR, CHANGELOG and PROGRESS. Sizes are estimates in sessions.
 |---|---|---|---|---|
 | 1 | Nogat | The ECO decision; HUB-1.1, DEV-15.3 and the new rule of DEV §15; AGI-2.3 and the option fields of commands-1; the schema of the handshake messages (`handoff-1` done ahead, N1 of Hydrolog's GUI); the identity headers and the role vocabulary; the registry's `gui` field | 1 | gate: `validate`, `standard`, schema tests |
 | 2 | Nogat | Kit, chrome: `tokens.css`, `base.css`, `shell.*` with the embedded switch, `theme.js`; the specimen rebuilt on it; browser tests | 1.5 | specimen in both themes, alone and in a frame |
-| 3 | Nogat | Kit, parts: `info.js`, `form.js`, `chart-theme.js`, `embed.js`, `nogat:handoff` in `nogat-handoff.js`, `basemaps.json` (made by `2026-11-24-shared-base-maps.md`, step 1) | 1.5 | handshake tests across two origins |
+| 3 | Nogat | Kit, parts: `info.js`, `form.js`, `chart-theme.js`, `embed.js`, `nogat:handoff` in `nogat-handoff.js`, `basemaps.json` (made by [`2026-11-24-shared-base-maps.md`](2026-11-24-shared-base-maps.md), step 1) | 1.5 | handshake tests across two origins |
 | 4 | Kartograf | Export option `i18n.pl`, its constraints, `section` and `format` in `kartograf-commands/1` | 1-2 | commands-1 contract test; Archiwista's adapter tests unchanged |
 | 5 | Obserwator | `commands list` and `commands schema` with `--json` in commands-1 shape, with option texts and dependencies; the JSON Schema stays the REST and MCP input schema | 1.5-2 | commands-1 contract test |
 | 6 | Hydrolog | Public `parse_command` and `format_command` where still missing; the schematic document without an output file (its routing branches are merged since) | 0.5-1 | gate; every catalog example read back into the same call |
@@ -453,7 +453,7 @@ gate, ADR, CHANGELOG and PROGRESS. Sizes are estimates in sessions.
 | 20 | the hub | Variant B: signed short-lived assertions (keys and their rotation; account, roles, audience, expiry) | own plan | before any trigger of B4 |
 | 21 | Archiwista | Variant B: the assertion verified instead of the headers | own plan | with step 20 |
 | 22 | Hydrograf | Variant B: the assertion verified before the admin routes, and before every page once apps leave the host | own plan | with step 20 |
-| 23 | Nogat | The hub's entry and the `gui` fields active, map, PROGRESS, CHANGELOG; the hub in a release set (question 12) | 0.5 | gate |
+| 23 | Nogat | The hub's entry and the `gui` fields active, map, [PROGRESS](../PROGRESS.md), CHANGELOG; the hub in a release set (question 12) | 0.5 | gate |
 
 Without steps 19 to 22, about 33 to 45 sessions; the first version (steps 1
 to 3 and 8 to 13) about 21 to 27. Later, outside this plan: Retman filling

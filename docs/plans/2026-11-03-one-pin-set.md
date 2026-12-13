@@ -68,7 +68,7 @@ commits" as one command per project.
 `chore/candidate-2`); `candidate-1` stays as it was. Retman is recorded too:
 the set holds each member (D1, REL-6.4), and the members of the first release
 set are Kartograf, Obserwator, Hydrolog and Retman (decision D3 of
-`2026-10-31-archiwista-projects.md`; Archiwista follows in its own session).
+[`2026-10-31-archiwista-projects.md`](2026-10-31-archiwista-projects.md); Archiwista follows in its own session).
 Like candidate-1 it has no `pyproject.toml` or `uv.lock` (D6), and
 `verify-candidate` does not exist yet (REL-6.5, ADOPTION_PLAN 5.2).
 

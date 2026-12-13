@@ -361,7 +361,7 @@ the steps A2, A3 and A4 of commit d2f17ac are now A3, A4 and A5.
 | H1 | Hydrograf, `feature/store-migration` | ADR-067, `--project`/`--set`, closed sets only, refusals, tests, documentation | agent | 1.5-2 | now, in parallel; its smoke after A5 |
 | H2 | Hydrograf, staging | mounts, ACL, image | agent | 0.25 | H1, A5 |
 | S5 | Hydrograf, staging | the bootstrap from the set, clip, results; S5's text in the migration plan | agent | 1 | H2, A5, SFINCS window (K1) |
-| N2 | Nogat | registry edges, the closed-set rule, Results, PROGRESS | agent | 0.25 | H1, A2 |
+| N2 | Nogat | registry edges, the closed-set rule, Results, [PROGRESS](../PROGRESS.md) | agent | 0.25 | H1, A2 |
 
 H1's code is written now, beside A1 and A2, against the file members A2
 defines; its smoke, H2 and S5 wait for A5. A5 needs A1 to A3 on :8090: the
@@ -754,7 +754,7 @@ The S5 section of Hydrograf's migration plan is rewritten in H2's session
   `pins_sha256` (A2's definition); consumers read only closed sets, refuse
   an open one, and check a recorded `pins_sha256` against the pins.
   Recorded for A2 (Archiwista's side) and H1 (the first consumer); `map`
-  and `agents` regenerated, this plan's Results, PROGRESS, CHANGELOG, the
+  and `agents` regenerated, this plan's Results, [PROGRESS](../PROGRESS.md), CHANGELOG, the
   gate.
 
 ## Pins
