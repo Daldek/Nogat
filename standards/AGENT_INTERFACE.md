@@ -1,6 +1,6 @@
 # Agent interface standard
 
-Part of standard 1.9 · IDs `AGI-…`
+Part of standard 1.10 · IDs `AGI-…`
 
 How a project exposes its functionality to programs and AI agents: Python
 library, CLI, MCP server, REST API, `llms.txt` and `AGENTS.md`. It applies to
@@ -261,7 +261,7 @@ and `to_json()`; the dictionary is identical to the CLI/MCP/REST result.
 HTTP transport only for `app` projects that already run a server; the console
 script `<tool>-mcp` starts the same server, so a one-off start is
 `uvx --from "nogat-<project>[mcp]" <tool>-mcp`. The MCP specification revision
-and the SDK version are pinned in `pyproject.toml` and recorded in README.
+and the SDK version are pinned in `pyproject.toml` and recorded in USAGE.
 *Why:* one entry per tool; the protocol changes between revisions
 (https://modelcontextprotocol.io/specification/2026-07-28/changelog).
 

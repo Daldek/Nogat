@@ -6,6 +6,14 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Added
+
+- ECO-115 and DOC-1.8, by the author's decision of 2026-12-13 („Zmień
+  standard”): README is the short page the projects took that day, its
+  links absolute on `main`, and each repository's `docs/` is an Obsidian
+  vault whose documents link each other with relative Markdown links, never
+  wikilinks, with `.obsidian/` in `.gitignore`.
+
 ### Changed
 
 - The registry follows the members' releases (HUB-2.3): the edges of
@@ -22,6 +30,21 @@ the standard are listed in [standards/README.md](standards/README.md).
 - `standard` no longer looks for a list of the projects in `README.md`,
   which names none since its rewrite; the generated `AGENTS.md` lists them
   from the registry.
+- DOC-2.1 describes the short README: the title line, `## What it is` in
+  2–4 sentences, `## Installation`, `## First use`, `## More` and the line
+  of licence and author, the current state only, within 80 lines (DOC-1.7,
+  DOC-2.2); its `## What it is` is the longest rung of the description
+  ladder (DOC-2.3). What the long sections held moves to USAGE, now a
+  required file (DOC-1.1, DOC-9.4); DEV-12.9, DEV-13.5, DEV-15.9,
+  DEV-15.11, DEV-15.13, DEV-18.3 to DEV-18.5 and AGI-5.1 name USAGE, and
+  REL-4.2's comment follows the last line. DOC-1.4 has README link the
+  repository's files as `https://github.com/Daldek/<Project>/blob/main/<path>`.
+- `AGENTS.md` links an app's USAGE instead of its README (HUB-4.3, ECO-052
+  amended); regenerated with `docs/ECOSYSTEM_MAP.md`.
+- `standard` checks the absolute links to Nogat's own files on GitHub as it
+  checks relative links (HUB-4.7).
+- Standard 1.10, unpublished: the version lines of `standards/`,
+  `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
 
 ## [0.9.0] - 2026-12-13
 

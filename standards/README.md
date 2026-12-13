@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.9 · published with Nogat `v0.9.0`, tagged `std-1.9` (HUB-6.1)
+Standard 1.10 · in preparation on `develop`; the published version is 1.9, tagged `std-1.9` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -62,7 +62,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 |---|---|
 | [DECISIONS.md](DECISIONS.md) | Decisions behind the standard, with reasons and rejected options (ECO-…) |
 | [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, frontend (visual identity, GUI kit, regulamin, admin panel, info texts, base maps, charts), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
-| [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md) | File set and size budgets, README for agents and people, CLAUDE.md, AGENTS.md, llms.txt, PROGRESS, CHANGELOG, ADR, PRD, ARCHITECTURE, USAGE, templates, ecosystem user documentation (DOC-…) |
+| [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md) | File set, links, the vault of `docs/` and size budgets, the short README, CLAUDE.md, AGENTS.md, llms.txt, PROGRESS, CHANGELOG, ADR, PRD, ARCHITECTURE, USAGE, templates, ecosystem user documentation (DOC-…) |
 | [AGENT_INTERFACE.md](AGENT_INTERFACE.md) | Command catalog, CLI, result and error documents, MCP, REST, Python library, generated guides, languages, discoverability (AGI-…) |
 | [COMPUTATIONS.md](COMPUTATIONS.md) | Formulas: tiers, ranges, preconditions, specs, errors and notices at the limits, input types and units, reference cases, oracles, generated range, type and property tests, the coverage of intervals, mutation testing, gross defects (CMP-…) |
 | [ERROR_REGISTRY.md](ERROR_REGISTRY.md) + [error_registry.json](error_registry.json) | Shared error codes, exit codes, HTTP statuses (ERR-…) |
@@ -88,6 +88,23 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.10 (on `develop`, unpublished):
+  - README is short and written for its reader: the title line,
+    `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
+    `## More`, then the licence and the author, within 80 lines; it
+    describes the current state only and cites no ADR, plan, requirement ID
+    or version of the standard. When to use and when not, capabilities,
+    errors, data and licensing, deployment, the material for AI agents and
+    development move to USAGE, now a required file; the rules that named
+    README for them name USAGE, and Nogat's AGENTS.md links an app's USAGE
+    (DOC-1.1, DOC-1.7, DOC-2.1 to DOC-2.5, DOC-9.4, DEV-12.9, DEV-13.5,
+    DEV-15.9, DEV-15.11, DEV-15.13, DEV-18.3 to DEV-18.5, AGI-5.1, REL-4.2,
+    HUB-4.3, ECO-115).
+  - README links a file of its repository as
+    `https://github.com/Daldek/<Project>/blob/main/<path>`, its anchor
+    kept; `docs/` is an Obsidian vault whose documents link each other with
+    relative Markdown links, never wikilinks, with `.obsidian/` in
+    `.gitignore` (DOC-1.4, DOC-1.8, ECO-115).
 - 1.9 (published with Nogat `v0.9.0` on 2026-12-13, tag `std-1.9`):
   - A deployment keeps every store, project and backup under one directory,
     `[nogat] data_dir`, each store under its fixed name of DEV-18.2's new

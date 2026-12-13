@@ -1644,7 +1644,7 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
     ]
     problems = [
         *standard.id_problems(ROOT),
-        *standard.link_problems(ROOT),
+        *standard.link_problems(ROOT, standard.own_files(registry)),
         *standard.budget_problems(ROOT),
         *standard.project_list_problems(ROOT, registry),
         *standard.marker_problems(ROOT, registry),
