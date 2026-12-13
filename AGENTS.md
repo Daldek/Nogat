@@ -47,9 +47,10 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Preview a network of subcatchments while placing control points (areas, reach lengths, outlines) | [Hydrograf][hydrograf] | `POST /api/v1/network/preview` |
 | Cut a terrain profile along a line | [Hydrograf][hydrograf] | `POST /api/v1/terrain/profile` |
 | Compute the PMAXTP design depth of a catchment for a duration and a probability | [Hydrograf][hydrograf] | `POST /api/v1/precipitation/depth` |
-| Check which engines (SFINCS, SWMM) this machine can run | [Hydraulik][hydraulik] (research) | `hydraulik engines check` |
+| Check which engines (SFINCS, SWMM, D-Flow FM) this machine can run | [Hydraulik][hydraulik] (research) | `hydraulik engines check` |
 | Fetch terrain, land cover and soil groups of a model area through Kartograf | [Hydraulik][hydraulik] (research) | `hydraulik terrain download` |
 | Write a design rain table from a Hydrolog shape and a PMAXTP depth | [Hydraulik][hydraulik] (research) | `hydraulik rainfall build` |
+| Write a sea level, tide or river discharge series as a model's boundary file | [Hydraulik][hydraulik] (research) | `hydraulik boundary build` |
 | Build a SFINCS flood model directory from terrain and rain | [Hydraulik][hydraulik] (research) | `hydraulik model build` |
 | Run a SFINCS flood model and read its maxima and water balance | [Hydraulik][hydraulik] (research) | `hydraulik model run` |
 | Couple a SFINCS model with an EPA SWMM sewer network | [Hydraulik][hydraulik] (research) | `hydraulik model couple` |
@@ -58,6 +59,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Browse a Kartograf store on a map in the browser | [Archiwista][archiwista] | `archiwista serve` |
 | Search the file catalog of a Kartograf store from a script | [Archiwista][archiwista] | `archiwista search` |
 | Export the input data of a project's set (one year, one purpose) as flat category folders or a ZIP | [Archiwista][archiwista] | `archiwista project-export` |
+| List the download schedule of Archiwista's host with each entry's next and last run | [Archiwista][archiwista] | `archiwista schedule list` |
 | List the services of a deployment with each one's API base, version, GUI and regulamin | [Latarnik][latarnik] (research) | `GET /api/v1/server` |
 | Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations | [Statystyk][statystyk] (research) | `statystyk commands list` |
 | Find a climate index of a station: precipitation, temperature, SPI, spells, snow | [Meteorolog][meteorolog] (research) | `meteorolog commands list` |
@@ -83,9 +85,9 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Obserwator | active | CLI `obserwator`, MCP `obserwator mcp`, REST `obserwator server (/api/v1)`, Python `obserwator`, GUI `obserwator gui serve` | IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series. |
 | Hydrolog | active | CLI `hydrolog`, MCP `hydrolog mcp`, REST `hydrolog server (/api/v1)`, Python `hydrolog`, GUI `hydrolog gui serve` | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
 | Hydrograf | active | REST `/api/v1` | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
-| Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and, planned, D-Flow FM. |
+| Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and D-Flow FM. |
 | Retman | active | CLI `retman`, Python `retman` | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
-| Archiwista | active | CLI `archiwista`, REST `/api/v1` | Web browser and manager of Kartograf and Obserwator stores. |
+| Archiwista | active | CLI `archiwista`, REST `/api/v1` | Web browser and manager of Kartograf and Obserwator stores and their download schedule. |
 | Goniec | research | QGIS plugin `goniec` | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
 | Latarnik | research | REST `/api/v1` | Optional access point and GUI hub of a deployment; routes, limits and caches the tools' servers. |
 | Statystyk | research | CLI `statystyk`, MCP `statystyk mcp`, REST `statystyk server (/api/v1)`, Python `statystyk` | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |
