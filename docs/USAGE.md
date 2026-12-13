@@ -26,8 +26,10 @@ Obserwator 3.10.0, Hydrolog 0.14.2 and Archiwista 0.8.0 at their release tags,
 with Statystyk 0.2.1, Meteorolog 0.1.1 and Szkarpawa 0.4.0, which Hydrolog
 pins, and every third-party package at one verified version; Hydrograf 0.8.4,
 an app, is released by its own tag at the same producers. It publishes
-standard 1.9. [Install the set as an environment](../README.md#installation);
-the installed members' commands are in `release-sets/v0.9.0/.venv/bin/`.
+standard 1.9. [Install the set as an environment](../README.md#installation)
+(it needs Python 3.12 or newer, which `uv sync --python 3.12` fetches when the
+host lacks it); the installed members' commands are in
+`release-sets/v0.9.0/.venv/bin/`.
 
 Nogat will also be the `nogat` package that installs every tool with one
 command ([HUB §7](../standards/ECOSYSTEM_HUB.md)); it does not exist yet.
