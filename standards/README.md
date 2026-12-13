@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.9 · in preparation on `develop`; the published version is 1.8, tagged `std-1.8` (HUB-6.1)
+Standard 1.9 · published with Nogat `v0.9.0`, tagged `std-1.9` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -88,7 +88,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.9 (on `develop`, unpublished):
+- 1.9 (published with Nogat `v0.9.0` on 2026-12-13, tag `std-1.9`):
   - A deployment keeps every store, project and backup under one directory,
     `[nogat] data_dir`, each store under its fixed name of DEV-18.2's new
     table (`kartograf`, `obserwator-raw`, `obserwator`, `projects`, `koga`,
