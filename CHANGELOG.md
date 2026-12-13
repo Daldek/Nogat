@@ -43,6 +43,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   amended); regenerated with `docs/ECOSYSTEM_MAP.md`.
 - `standard` checks the absolute links to Nogat's own files on GitHub as it
   checks relative links (HUB-4.7).
+- `README.md` links Nogat's files by their address on `main` (DOC-1.4), and
+  `standard` reports a relative link in it or one to another branch
+  (HUB-4.7); `CLAUDE.md` drops its deviation from DOC-2.1 and DOC-1.4.
 - Standard 1.10, unpublished: the version lines of `standards/`,
   `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
 

@@ -31,9 +31,9 @@ From the repository root (`cd ../..`):
 
 ## More
 
-- [Usage](docs/USAGE.md)
-- [Changelog](CHANGELOG.md)
-- [Licence](LICENSE)
+- [Usage](https://github.com/Daldek/Nogat/blob/main/docs/USAGE.md)
+- [Changelog](https://github.com/Daldek/Nogat/blob/main/CHANGELOG.md)
+- [Licence](https://github.com/Daldek/Nogat/blob/main/LICENSE)
 
 MIT licence · Author: [Piotr de Bever](https://debever.pl/)
 ([LinkedIn](https://www.linkedin.com/in/piotr-de-bever/))

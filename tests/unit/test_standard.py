@@ -110,12 +110,17 @@ def test_link_problems(tmp_path: Path) -> None:
                 f"[own]({OWN}docs/b.md#local) [dir]({OWN}docs)\n"
                 f"[gone]({OWN}c.md) [bad]({OWN}a.md#part-three)\n"
                 "[other](https://github.com/Daldek/Other/blob/main/c.md)\n"
+                "[rel](docs/b.md) [top](#top)"
+                " [dev](https://github.com/Daldek/Nogat/blob/develop/a.md)\n"
             ),
         },
     )
     assert standard.link_problems(root, OWN) == [
         f"README.md:2: {OWN}c.md does not exist",
         "README.md:2: no heading for #part-three",
+        "README.md:4: docs/b.md is relative (DOC-1.4)",
+        "README.md:4: #top is relative (DOC-1.4)",
+        "README.md:4: https://github.com/Daldek/Nogat/blob/develop/a.md is not on main",
         "docs/b.md:2: ../c.md does not exist",
         "docs/b.md:2: no heading for #part-three",
     ]

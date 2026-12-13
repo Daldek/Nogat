@@ -164,11 +164,15 @@ def link_problems(root: Path, own: str | None = None) -> list[str]:
 
     Relative links resolve from their file; a link that starts with `own`, the
     address of Nogat's files on GitHub, resolves from the root. Other absolute
-    URLs are not followed.
+    URLs are not followed. Given `own`, README.md, which PyPI shows, may link
+    neither by a relative link nor to Nogat's files on another branch (DOC-1.4).
     """
+    repository = own.removesuffix("blob/main/") if own else ""
+    other_branch = re.compile(re.escape(repository) + "(blob|tree)/")
     problems = []
     for path in _files(root, {".md"}):
         rel = path.relative_to(root).as_posix()
+        readme = rel == "README.md" and bool(own)
         text = path.read_text(encoding="utf-8")
         for number, line in enumerate(_strip_code(text).splitlines(), 1):
             for m in LINK.finditer(line):
@@ -177,6 +181,11 @@ def link_problems(root: Path, own: str | None = None) -> list[str]:
                     file_part, _, anchor = target.removeprefix(own).partition("#")
                     dest = (root / file_part).resolve()
                 elif re.match(r"^[a-z][a-z+.-]*:", target):
+                    if readme and other_branch.match(target):
+                        problems.append(f"{rel}:{number}: {target} is not on main")
+                    continue
+                elif readme:
+                    problems.append(f"{rel}:{number}: {target} is relative (DOC-1.4)")
                     continue
                 else:
                     file_part, _, anchor = target.partition("#")
