@@ -1,84 +1,54 @@
 # Nogat
 
-Hub of an ecosystem of tools for hydrology, meteorology and geodata in
-Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
-Retman and Archiwista.
+Nogat is the hub of tools for hydrology, meteorology and geodata in Poland
+and Czechia. It is for people installing the released tools together or
+checking their shared standard, project registry and host directories.
 
-Nogat holds:
+## Installation
 
-- the shared standard for all projects, 1.0 (tag `std-1.0`):
-  [`standards/`](standards/README.md);
-- the project registry: [`ecosystem.yaml`](ecosystem.yaml), validated by
-  [`schemas/ecosystem.schema.json`](schemas/ecosystem.schema.json);
-- the map of dependencies and exchanged data, generated from the registry:
-  [`docs/ECOSYSTEM_MAP.md`](docs/ECOSYSTEM_MAP.md);
-- the routing table for agents, task to tool to entry command with a link to
-  each tool's guide, generated from the registry: [`AGENTS.md`](AGENTS.md);
-- cross-project plans: [`docs/plans/`](docs/plans/);
-- the visual identity of every GUI (tokens, marks, guidelines) and the GUI
-  kit every GUI copies: [`design/`](design/README.md);
-- the reference module of server logs every Python server copies:
-  [`standards/reference/`](standards/reference/nogat_logging.py);
-- the reference module of formulas every project that computes copies, with
-  the schema of its formula cards:
-  [`standards/reference/nogat_formulas.py`](standards/reference/nogat_formulas.py),
-  [`schemas/formula/`](schemas/formula/card-1.schema.json).
+1. Install Git, Python 3.12 or newer, and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. Install release set `v0.9.0` as an environment (not as a `nogat` command):
 
-The ecosystem's first release, `v0.1.0`, is the release set
-[`release-sets/v0.1.0/`](release-sets/v0.1.0/README.md): Kartograf,
-Obserwator, Hydrolog and Archiwista at their release tags, with every
-third-party package at one verified version; Hydrograf, an app, is
-released by its own tag at the same producers. Install it as an
-environment:
+   ```bash
+   git clone --branch v0.9.0 https://github.com/Daldek/Nogat.git
+   cd Nogat/release-sets/v0.9.0
+   uv sync --locked --no-dev --python 3.12
+   ```
+
+3. Check that a member's command is available:
+
+   ```bash
+   ./.venv/bin/kartograf --help
+   ```
+
+The set installs Kartograf 0.12.0, Obserwator 3.10.0, Hydrolog 0.14.2,
+Archiwista 0.8.0, Statystyk 0.2.1, Meteorolog 0.1.1 and Szkarpawa 0.4.0
+at their release tags. Hydrograf 0.8.4 is released separately, on its own
+lock. Nogat publishes standard 1.9 (`std-1.9`).
+
+## First use
+
+From `Nogat/release-sets/v0.9.0`, return to the repository root and check
+the host's directories, registry and generated map:
 
 ```bash
-git clone --branch v0.1.0 https://github.com/Daldek/Nogat
-cd Nogat/release-sets/v0.1.0
-uv sync --locked --no-dev --python 3.12
+cd ../..
+uv run --locked --no-dev scripts/doctor.py
+uv run --locked --no-dev scripts/ecosystem.py validate
+uv run --locked --no-dev scripts/ecosystem.py map --check
 ```
 
-The members' commands are then in `.venv/bin/`.
+The doctor reports directory paths and their sources, paths set in systemd
+units, stores outside `data_dir` and SMB shares without POSIX support. It
+lists credential environment files by path without opening them; it writes
+nothing. Use `uv run --locked --no-dev scripts/doctor.py --json` for a
+`nogat-result/1` document.
 
-Nogat will also be the `nogat` package that installs every tool with one
-command ([HUB §7](standards/ECOSYSTEM_HUB.md)); it does not exist yet.
+## More
 
-Templates for every project's quality gate and CI are in
-[`standards/ci/`](standards/ci/README.md).
-
-## Registry tooling
-
-```
-uv run scripts/ecosystem.py validate         # check ecosystem.yaml
-uv run scripts/ecosystem.py map              # regenerate docs/ECOSYSTEM_MAP.md
-uv run scripts/ecosystem.py map --check      # fail when the map is stale
-uv run scripts/ecosystem.py agents           # regenerate AGENTS.md, the routing table
-uv run scripts/ecosystem.py agents --check   # fail when AGENTS.md is stale
-uv run scripts/ecosystem.py deps             # compare third-party dependencies across checkouts
-uv run scripts/ecosystem.py drift            # compare consumers' pins with producers' latest tags, and copies of Nogat's files
-uv run scripts/ecosystem.py standard         # check the standard's IDs, links, budgets, generated tables
-uv run scripts/ecosystem.py set check        # compare consumers' pins with the release set candidate
-```
-
-`deps` and `drift` read the projects' checkouts next to Nogat, or under
-`NOGAT_WORKSPACE`. Once the `nogat` package exists they are
-`nogat ecosystem deps` and `nogat ecosystem drift` (HUB-7.3). The registry
-holds structure only; versions and pins are read from the repositories.
-
-`scripts/gate.sh` sets up the environment from `uv.lock` and checks the
-scripts (ruff, mypy, pytest with coverage), the registry, the map,
-AGENTS.md and the release set's README, the standard, the CI templates
-(shellcheck, actionlint) and commit messages; CI runs it on every push and
-pull request. Working on Nogat itself: [CLAUDE.md](CLAUDE.md).
-
-## Issues
-
-Report problems in [Issues](https://github.com/Daldek/Nogat/issues).
-
-## Licence
-
-MIT, see [LICENSE](LICENSE).
-
-## Author
-
-[Piotr de Bever](https://debever.pl/) ·
-[LinkedIn](https://www.linkedin.com/in/piotr-de-bever/)
+- [Usage and registry tooling](docs/USAGE.md)
+- [Release set and member tags](release-sets/v0.9.0/README.md)
+- [Shared standard](standards/README.md) · [Changelog](CHANGELOG.md)
+- [Issues](https://github.com/Daldek/Nogat/issues) · [MIT licence](LICENSE)
+- Author: [Piotr de Bever](https://debever.pl/) ·
+  [LinkedIn](https://www.linkedin.com/in/piotr-de-bever/)

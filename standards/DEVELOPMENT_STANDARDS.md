@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.1 · IDs `DEV-…`
+Part of standard 1.9 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -15,11 +15,17 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik |
-| `app` | Deployed service (web UI, server) | Obserwator (web GUI), Hydrograf, Archiwista |
+| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, no interface yet) |
+| `app` | Deployed service (web UI, server) | Obserwator (web GUI), Hydrograf, Archiwista, Latarnik (access point and GUI hub) |
 | `hub` | Registry, standard and user package | Nogat |
+| `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |
 
-A project may have several profiles; `ecosystem.yaml` is authoritative.
+A project may have several profiles; `ecosystem.yaml` is authoritative. A
+plugin has no package on PyPI, CLI, MCP, REST interface or command catalog,
+so no requirement about them applies to it, and uv runs its development
+tools only (ECO-094). A library, a tool with no CLI, MCP or REST interface
+of its own (Szkarpawa, ECO-106), has no command catalog or routes either, so
+no requirement about them applies to it.
 
 **DEV-1.1** Each project MUST declare its profiles in `ecosystem.yaml` and in
 the first section of `CLAUDE.md`.
@@ -63,6 +69,32 @@ used as identifiers when they are the official name of a dataset or system.
 Common words MUST be translated (`road_class`, not `klasa`).
 *Why:* official names are what users and agents search for.
 
+**DEV-2.5** An identifier naming a data provider (a provider id, a dataset
+key, a slug, a registry id, a block, a module or test name, a part of a file
+name) uses the provider's national acronym without diacritics and without
+its legal suffix, in the identifier's case: IMGW-PIB as `IMGW`, `pl.imgw.*`,
+`imgw`; ČHMÚ as `CHMU`, `cz.chmu.*`, `chmu`. A slug or a store directory of
+one provider's data starts with that acronym (`imgw_hydro_daily`,
+`chmu_hydro_daily`, `imgw_stations`). Text for people keeps the full
+name with diacritics („IMGW-PIB”, „ČHMÚ”), and the provider's own addresses
+stay as it publishes them (`opendata.chmi.cz`).
+*Why:* one naming for every provider; the English acronym of one beside the
+national one of the other, and `IMGW-PIB` beside `pl.imgw.*`, were second
+conventions (ECO-082).
+
+**DEV-2.6** A GUI's address (the path of a page or file it serves, its hash
+route and each part of it the GUI names, a query parameter's name and
+value), an anchor of its guide, and the name of a folder or file that a tool
+writes or hands to a person are English, Polish proper names excepted
+(DEV-2.4); a name a person gives and a provider's own name stay as given
+(DEV-19.5). An address that a release served stays valid: the GUI maps an
+old form to the current one as a permanent alias and rewrites it with
+`history.replaceState`, an old path answers `308` to the new one, and a
+folder renamed in a released layout is read under both names and moved only
+by a command that `--check` plans (DEV-19.10).
+*Why:* published links outlive releases, and identifiers have one language
+(ECO-101).
+
 ---
 
 ## 3. Git
@@ -90,15 +122,16 @@ dedicated branch of the target repository and follows the target's
 rewrites and branch renames.
 
 **DEV-3.6** `main` and `develop` are protected on GitHub by a ruleset: pull
-request required, 0 approvals, required checks = the three non-experimental
-`gate` jobs (and `db` where the project has that job, DEV-7.7), force push and
-deletion blocked, no bypass actors. Every pull request (topic → `develop`,
-`develop` → `main`, hotfix → `main`, `main` → `develop`) is merged with a
-merge commit, the only merge method the ruleset allows. A tag ruleset blocks
-update and deletion of `v*` tags. For a history rewrite the author disables
-the ruleset, rewrites, re-enables it and notes it in PROGRESS.
-*Why:* ECO-030, ECO-037; nothing reaches `main` or `develop` without a pull
-request and a green gate. Merges and tags still rest on DEV-3.3.
+request required, 0 approvals, required checks = the non-experimental Linux
+and macOS `gate` jobs, not Windows (and `db` where the project has that job,
+DEV-7.7), force push and deletion blocked, no bypass actors. Every pull
+request (topic → `develop`, `develop` → `main`, hotfix → `main`, `main` →
+`develop`) is merged with a merge commit, the only merge method the ruleset
+allows. A tag ruleset blocks update and deletion of `v*` tags. For a history
+rewrite the author disables the ruleset, rewrites, re-enables it and notes it
+in PROGRESS.
+*Why:* ECO-030, ECO-037, ECO-097; nothing reaches `main` or `develop` without
+a pull request and a green gate. Merges and tags still rest on DEV-3.3.
 
 ---
 
@@ -141,8 +174,11 @@ checked again.
 ## 5. Repository layout
 
 **DEV-5.1** (`tool`, `hub`) Package code MUST be in `src/<package>/`. (`app`)
-Another layout MAY be used and is described in `CLAUDE.md`.
-*Why:* ECO-011.
+Another layout MAY be used and is described in `CLAUDE.md`. (`plugin`) Its
+code MUST be in `<folder>/` at the root, the folder QGIS loads, released as a
+ZIP of that folder.
+*Why:* ECO-011; QGIS loads a plugin from its folder, and plugins.qgis.org
+takes a ZIP of it (ECO-094).
 
 **DEV-5.2** Standard top level:
 
@@ -246,12 +282,14 @@ which needs no approval.
 be checked before the commit exists.
 
 **DEV-7.7** CI (GitHub Actions) MUST run the gate on push and pull request to
-`main` and `develop`: on Linux, macOS and Windows for `tool` projects; an
-`app` project MAY run the platform matrix without `db` tests plus a Linux `db`
-job; the `hub` runs on Linux until the `nogat` package exists. Templates:
-`standards/ci/ci.yml` (gate on the three systems) and `standards/ci/live.yml`
-(weekly `live` tests).
-*Why:* file-system and path bugs appear only on the platform that has them.
+`main` and `develop`: on Linux, macOS and Windows for `tool` projects, Linux
+and macOS blocking, Windows run and reported but not blocking (its failure
+fails neither the workflow nor a merge); an `app` project MAY run the platform
+matrix without `db` tests plus a Linux `db` job; the `hub` runs on Linux until
+the `nogat` package exists. Templates: `standards/ci/ci.yml` (gate on the
+three systems) and `standards/ci/live.yml` (weekly `live` tests).
+*Why:* file-system and path bugs appear only on the platform that has them;
+Linux is the priority platform (ECO-097).
 
 ---
 
@@ -427,7 +465,8 @@ included (ECO-066).
 
 **DEV-12.9** A Python server does all of this with Nogat
 [standards/reference/nogat_logging.py](reference/nogat_logging.py), copied byte
-for byte (DEV-15.6): `ServerLog` for the files, the deletion, standard error
+for byte (DEV-15.6; a tool on Szkarpawa takes it through Szkarpawa):
+`ServerLog` for the files, the deletion, standard error
 and the application log, `AccessLog` for the ASGI middleware. Its README gives,
 with its path, the command that reads its logs:
 `jq -cs 'sort_by(.time)[] | select(.kind != "access" or .status >= 500)' <state_dir>/<project>/logs/*.jsonl`;
@@ -502,8 +541,13 @@ No build step is required; vendored libraries keep their licence files.
 [design/](../design/README.md): a copy of `tokens.css` that names the Nogat
 commit it came from and no colour, font or size outside its tokens, the light
 and the dark theme, the project's mark as favicon and in the top bar, and the
-shell of the guidelines (top bar, navigation rail, resizable side panel).
-*Why:* the GUIs serve one user as one family of tools (ECO-055).
+shell of the guidelines (top bar, navigation rail, resizable side panel). An
+instance that an operator other than the author runs MAY show the operator's
+logo and name in the top bar beside the project's mark, never in its place or
+as the favicon; the logo is served from the GUI's own origin.
+*Why:* the GUIs serve one user as one family of tools (ECO-055); the
+operator's mark names who runs an instance, the project's names the software
+(ECO-079).
 
 **DEV-15.4** A GUI shows the kit's app menu, `<nogat-app-menu>` from Nogat
 `design/kit/`, in its top bar left of the theme switch, on every page but its
@@ -517,30 +561,41 @@ the menu is not drawn. An entry opens its GUI in the tab named
 **DEV-15.5** A GUI hands data to another as `nogat-handoff/1` (Nogat
 `schemas/exchange/handoff-1.schema.json`) through the kit's `nogat-handoff.js`.
 The producer offers „Kopiuj do <GUI in genitive>” and „Plik przekazania”; the
-file is `<subject>.handoff.json` in 2-space JSON with a final newline. The
-consumer offers „Wczytaj z <GUI in genitive>” with „Plik przekazania…” and
-„Wklej ze schowka”, checks the envelope against its copy of the schema and
-the payload against its owner's schema, and names each problem in Polish.
+file is `<producer>_handoff_<subject>.json` (DEV-19.21) in 2-space JSON with
+a final newline. The consumer offers „Wczytaj z <GUI in genitive>” with
+„Plik przekazania…” and „Wklej ze schowka”, checks the envelope against its
+copy of the schema and the payload against its owner's schema, and names each
+problem in Polish.
 Copying falls back to a selected text field where the Clipboard API is
 missing or refused.
 *Why:* three implementations differed in file name, text and clipboard
 (ECO-058).
 
-**DEV-15.6** Files of Nogat's kit, tokens, marks, schemas and reference module
-(DEV-12.9) are copied byte for byte and never edited in the project (a token
+**DEV-15.6** Files of Nogat's kit, tokens, marks, social image (DEV-15.18),
+schemas and reference module (DEV-12.9) are copied byte for byte and never
+edited in the project (a token
 copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
-(HUB-4.1).
-*Why:* copies that drift unseen split the shared look and contracts again.
+(HUB-4.1). Szkarpawa, the framework of the computation tools, is no copy but
+a run-time dependency pinned by its tag (REL-5.1): it copies the schemas,
+`error_registry.json` and the reference modules it uses, and a tool on it
+takes them through it instead of copies of its own (ECO-106).
+*Why:* copies that drift unseen split the shared look and contracts again;
+four copies of one framework would be four fixes per defect, and two copies
+of one module in a process two versions of it (ECO-106).
 
 **DEV-15.7** A public GUI, one that a deployment with `[nogat.operator]`
 (DEV-18.1) opens to anyone without signing in, serves its terms at
-`regulamin.html` beside its start page: the kit's `nogat-terms.html`, filled
+`terms.html` beside its start page (its former path `regulamin.html` answers
+`308` to it): the kit's `nogat-terms.html`, filled
 as `design/README.md` says from `[nogat.operator]`, `[nogat.gui]` and the
 project's own values, with the blocks of its data sources kept, and refilled
-with each copy of the kit. It links „Regulamin” to it in exactly
-these places, each link opening a new tab (`target="_blank"`,
-`rel="noopener"`): the end of the app menu, through its `terms` attribute;
+with each copy of the kit; on an instance that an operator other than the
+author runs, the operator's own regulamin in its place, which the kit's draft
+`nogat-terms-operator.md` starts, built and filled the same way. It links
+„Regulamin” to it in exactly these places, each link opening a new tab
+(`target="_blank"`, `rel="noopener"`): the end of the app menu, through its
+`terms` attribute;
 the foot of the GUI's left navigation rail, or of its left navigation where
 it has no rail, as a small, quiet link in the rail's muted text, which on a
 phone, where the rail becomes a bottom bar or sheet, stays as its last small
@@ -553,15 +608,17 @@ admin page (DEV-15.13) has none. `<nogat-sources>` also passes it in its
 neither page nor link. A GUI loads no script, style or font from another
 server: only basemaps and map layers come from their providers' servers.
 *Why:* one text tells everyone who uses a public GUI its rules and what
-happens to their data (RODO art. 13; ECO-061, ECO-062); the rail is in every
-view and the menu is not drawn without another GUI, so the rail carries the
-link the menu cannot, while a footer took space the views need (ECO-070); a
+happens to their data (RODO art. 13; ECO-061, ECO-062), and regulamin 1.0
+names the author as the operator, which another operator is not (ECO-079);
+the rail is in every view and the menu is not drawn without another GUI, so
+the rail carries the link the menu cannot, while a footer took space the
+views need (ECO-070); a
 link that replaced the GUI's tab would end its session and lose the user's
 work; § 8 ust. 5 names only the providers of map layers as receiving the
 visitor's IP address (ECO-068).
 
-**DEV-15.8** The terms of a public GUI open § 3 with the statement
-„Serwis jest niekomercyjny i bezpłatny, nie zawiera reklam i nie służy
+**DEV-15.8** The terms of a public GUI that the author runs open § 3 with the
+statement „Serwis jest niekomercyjny i bezpłatny, nie zawiera reklam i nie służy
 działalności gospodarczej operatora. Służy celom badawczym i edukacyjnym.
 Dane IMGW-PIB są w nim wykorzystywane do celów niezarobkowych, zgodnie z
 regulaminami IMGW-PIB.”; no view repeats it in a footer or status bar.
@@ -639,7 +696,8 @@ deletes each once handled.
 `/api/admin/`, an app whose API has a prefix of its own keeping it
 (`/api/v1/admin/`); `/admin` answers `308` to `/admin/`, and no other admin
 path exists, so a deployment protects exactly `/admin`, `/admin/*` and
-`/api/admin/*`. Every admin route checks the header `X-Admin-Key` in
+`/api*/admin/*`, one pattern for the unprefixed admin API and every
+versioned one (`/api/v1/admin/`, `/api/v2/admin/`). Every admin route checks the header `X-Admin-Key` in
 constant time against the credential `admin_api_key`, read per request from
 the environment variable `<PREFIX>ADMIN_API_KEY` or the file named by
 `<PREFIX>ADMIN_API_KEY_FILE` (DEV-18.4), `<PREFIX>` being the prefix of the
@@ -669,10 +727,15 @@ the key in `sessionStorage` under `<project>/admin-key/1`, which „Wyloguj”
 forgets. It is the operator's, not a public view: no regulamin link, app
 menu or stats count (DEV-15.4, DEV-15.7 and DEV-15.11 do not apply to it);
 `<meta name="robots" content="noindex">`;
-every admin answer `Cache-Control: no-store`; CSP `'self'`; its requests stay
-under the rate limit (DEV-15.9).
+every admin answer `Cache-Control: no-store`; CSP `'self'`, whose `img-src`
+and `connect-src` add only the origin of the one base map an admin page's
+map draws without the switcher, the first allowed raster entry of
+DEV-15.15 (none without one); its requests stay under the rate limit
+(DEV-15.9).
 *Why:* the operator handles every GUI in one place and one way, and a
-deployment protects three paths (ECO-067).
+deployment protects three paths (ECO-067), the third covering every API
+version so that a new prefix needs no new rule (ECO-098); an admin map, such as a box
+drawn over the base map, asks one provider only (ECO-089).
 
 **DEV-15.14** An info text, behind „(i)”, in a help popover or in a
 section's „Objaśnienie metod”, explains to the GUI's user what a value or
@@ -691,10 +754,96 @@ file, library or palette that computes or draws the value, the server's
 capabilities) unless a licence requires naming it, and no long list of
 output fields or file contents. Without its formula and sources it has at
 most about 400 characters; a longer explanation of a method belongs in the
-GUI's guide (instrukcja), which the info text links; an example is in
+GUI's guide (at `guide/`), which the info text links; an example is in
 [design/](../design/README.md#info-texts).
 *Why:* every GUI explains its values one way, short enough to read beside
 them (ECO-069).
+
+**DEV-15.15** A GUI with a map draws its base map only from the entries of
+the kit's catalogue `nogat-basemaps.json` (DEV-15.6) that the setting
+`basemaps` (DEV-18.1) allows, every entry by default, each from its provider
+or from the deployment's copy of it in `basemap_mirrors`, and from the
+deployment's own base maps in its setting `basemap_extra`, through the kit's
+`nogat-basemaps.js`, and offers them in the kit's `<nogat-basemaps>`, the
+catalogue's in its order, then the deployment's, with „bez podkładu” last,
+remembering the choice in the browser and opening by default on the first
+allowed entry the catalogue marks as a default; it has no other base map,
+list or switcher, and takes no base map from a visitor. Each base map
+carries its credit in the map's own attribution, shown when the map opens:
+the catalogue's, or the one the deployment gives its own (DEV-20.9). Its CSP
+names in `img-src` and `connect-src` no remote origin but those of the
+allowed entries or their copies, of the deployment's own base maps and of
+its own map layers, and no scheme source, and its regulamin keeps the blocks
+the allowed entries name (DEV-15.7). A new base map for the GUIs to share
+enters the catalogue first.
+*Why:* the author's direction of 2026-11-24: one set, one switcher and one
+credit wherever a map is shown; the catalogue is the shared default set,
+which a deployment's own base maps extend without changing it, and a CSP
+that names each origin keeps an injected script from sending data to any
+server (ECO-089).
+
+**DEV-15.16** A GUI draws its charts over axes with the kit's chart module
+(`nogat-chart.js` and `nogat-chart.css`, DEV-15.6), never with a chart
+library or a drawing of its own; a figure the module does not draw (a
+circular chart, warming stripes) MAY be the GUI's own. A chart whose x is a
+time or a value shows a range of it, not a chart of a year's months or days,
+of named bars or of probabilities: a drag over the plot selects the range of
+x, of x and y on a chart of points; Ctrl with the wheel zooms around the
+cursor and the wheel alone scrolls the page; Shift with a drag, or a drag
+with the middle button, pans; a double click, the key 0 and „Cały zakres”
+show the whole. On a touch screen two fingers pinch and pan, one finger
+scrolls the page and reads the values. A chart not yet zoomed shows „+”
+under it; a zoomed chart shows under it „−”, „+”, „Cały zakres” and the
+range shown, and its y axis fits the values shown. A PNG of a chart is the
+chart as shown with the lines of DEV-20.5; a CSV holds the whole series.
+*Why:* one person moves between the GUIs, and four implementations had three
+sets of gestures (ECO-090).
+
+**DEV-15.17** A GUI that lets a person build a call of a tool's catalog
+command in a form, to run it, to plan it or to copy its line, builds the
+form with the kit's command builder (`nogat-command-form.js` and
+`nogat-command-form.css`, DEV-15.6): the element `<nogat-command-form>`
+generated from the command's commands-1 entry (AGI-2.3), never a form of
+the GUI's own per command. It shows a field per option by its type, in the
+option's section and in Polish where the catalog is, the optional ones
+without a default under „Opcje dodatkowe”; a choice per `one_of`; the
+fields the rules show, disable and require; no path option where the app
+owns the paths. Its line is the tool's `format_command` with „Kopiuj”, a
+line pasted under „Wklej polecenie” is read by the tool's `parse_command`,
+each through the GUI's server or the GUI's own binding, and a message of
+the tool stands under the field its `details.option` names.
+*Why:* a new option of a command reaches every GUI without GUI work, and a
+person meets one editor in every GUI that builds commands (ECO-093).
+
+**DEV-15.18** A public GUI's start page carries a `description` and the
+Open Graph tags: `og:type` `website`, `og:site_name` and `og:title` (the
+project's name), `og:description` (its tagline), `og:url`, `og:image` with
+`og:image:type` `image/png`, `og:image:width` `1200`, `og:image:height`
+`630` and `og:image:alt`, and `twitter:card` `summary_large_image`; their
+text is the image's own, in English, and the guide and the regulamin carry
+none. The image is the project's `og-image.png` from Nogat `design/social/`,
+copied as `nogat/og-image.png` into the GUI's copy of Nogat's files
+(DEV-15.6) and listed in its `nogat/nogat.json` with `from` and `sha256`.
+When it serves the page, the server fills `og:image`, the GUI's own address
+in `[nogat.gui]` (DEV-15.4) joined with the copy's path, and `og:url`, that
+address joined with the request's path and query; without that address it
+leaves out both and the image's sub-properties. A repository's social
+preview is its `github-social-preview.png` from the same folder, uploaded by
+hand. The tags' block is in [design/](../design/README.md#social-preview).
+*Why:* a link to a tool on LinkedIn or GitHub shows the tool, not a bare
+address (ECO-102).
+
+**DEV-15.19** A GUI with a map keeps its controls in the map's corners: one
+legend bottom-left, the kit's `<nogat-map-legend>` with the GUI's parts as
+its sections; zoom and the base map's credit bottom-right; and top-right the
+kit's base-map control, a button „Podkład mapy” whose dialog holds
+`<nogat-basemaps>` (DEV-15.15), which no legend or layers panel holds. On
+MapLibre GL JS the kit's `maplibreLegendControl` and
+`maplibreBasemapControl` place them (`nogat-map-legend.js`,
+`nogat-basemaps.js`, DEV-15.6); the corners are in
+[design/](../design/README.md#layout).
+*Why:* the author's request of 2026-12-05: the switcher took a third of
+Obserwator's legend, and Hydrograf drew a card per layer (ECO-103).
 
 ---
 
@@ -775,7 +924,14 @@ on that processor's transfers outside the EEA, empty without them,
 `processor_cookie`, the sentence on its cookie against bots, empty without
 one, `mail_provider`, the service holding the operator's mailbox, and
 `mail_transfer`, the sentence on its processing outside the EEA, empty
-without it);
+without it; and the base maps of a GUI with a map, DEV-15.15: `basemaps`,
+the ids of the kit's entries it allows, every entry by default and `[]`
+none, joined by `,` in an environment variable, `basemap_mirrors`, a table
+of an allowed entry's id and the address of the deployment's copy of it,
+and `basemap_extra`, the deployment's own base maps, a list of tables with
+`id`, `name`, `kind` (`xyz`, `wms` or `vector`), `url`, `attribution` and
+`grayscale`; an unknown id or a bad table stops the server at start with an
+error document naming the key and the value);
 section `[<tool>]` holds the tool's own keys. A value
 comes from the first of: command-line option, environment variable
 (`<TOOL>_<KEY>` before `NOGAT_<KEY>`), `nogat.toml` (`[<tool>]` before
@@ -784,9 +940,22 @@ works without it and without the `nogat` package.
 *Why:* ECO-028.
 
 **DEV-18.2** Data stores live under `data_dir` (default
-`platformdirs.user_data_path("nogat")`), one directory per tool,
-`<data_dir>/<tool>`, unless the user sets a store root (`--root`,
-`<TOOL>_ROOT`, `[<tool>] root`; DEV-19.2). Caches live in `<cache_dir>/<tool>`
+`platformdirs.user_data_path("nogat")`), each under its fixed name, unless
+the user sets a store root (`--root`, `<TOOL>_ROOT`, `[<tool>] root`;
+DEV-19.2; in a deployment DEV-18.7 limits this):
+
+| Store | Path under `data_dir` |
+|---|---|
+| Kartograf | `kartograf` |
+| Obserwator, raw root | `obserwator-raw` |
+| Obserwator, data root (its copy; the building host keeps the working one, DEV-18.7) | `obserwator` |
+| Archiwista's projects | `projects` |
+| Koga | `koga` |
+| Hydraulik's models | `models` |
+| backups | `backup/<tool>` |
+| any other tool's store | `<tool>` |
+
+Caches live in `<cache_dir>/<tool>`
 (`cache_dir` default `platformdirs.user_cache_path("nogat")`), and state kept
 between runs, such as a server's logs (DEV-12.6), in `<state_dir>/<tool>`
 (`state_dir` default `platformdirs.user_state_path("nogat")`); tools do not
@@ -812,6 +981,51 @@ value and source, each credential name with present or missing, the store root
 with its source (DEV-19.2) and its size. `nogat doctor` uses only this command.
 *Why:* `nogat` learns a tool's settings from the tool, not from a copy of its
 rules.
+
+**DEV-18.7** One place for the data, one file for its paths. A deployment,
+the servers and timers an operator runs, keeps four parts:
+
+1. *One place for the data.* Every store, every project and every backup
+   lies under one directory, `[nogat] data_dir`, on the storage that holds
+   the data (a NAS or a server's disk), and nowhere else. One exception: a
+   store built from others (Obserwator's data root) lives on the disk of the
+   host that builds and serves it, under `[obserwator] root`, and its one
+   copy under `data_dir` (DEV-18.2) is both its backup and Archiwista's view
+   of it. On a host only what can be rebuilt lies outside `data_dir`, under
+   `cache_dir` and `state_dir` on a local disk: caches, indexes, databases
+   (PostGIS, Archiwista's index), scratch (`TMPDIR`), container images; and
+   the spool of the captures of current data that ECO-113 leaves on the
+   capturing host, copied daily to `<data_dir>/backup/obserwator-spool`.
+2. *Fixed names.* Every store has its name of DEV-18.2 under `data_dir`. A
+   `[<tool>] root` in the same file moves one store elsewhere; it is the
+   exception, and `nogat doctor` lists it.
+3. *One file per host, the same path on every host.* A host's `nogat.toml`
+   sets `data_dir`, and nothing else names a data directory: units, scripts,
+   compose files and the apps' own settings name none, and a unit passes
+   only `NOGAT_CONFIG` when the file is not in its default place. Every host
+   that reaches the storage mounts it at the same absolute path, so a
+   project file, a sidecar or a log written on one host names a file the
+   other host finds. The `<TOOL>_<KEY>` variables and the options stay for a
+   person's one-off command, for tests and for containers.
+4. *Visible.* `<tool> config show --json` reports each directory with its
+   source (DEV-18.6). `nogat doctor` prints one table of the host's
+   directories, reports as a deviation a directory set outside `nogat.toml`
+   in a service's unit and a store outside `data_dir` (but for part 1's
+   exception), and notes a store on a share where SQLite cannot write: from
+   Linux, an SMB mount without POSIX extensions (the option `posix`), on
+   which the client cannot upgrade a shared byte-range lock to an exclusive
+   one.
+
+A tool installed alone needs no `nogat.toml` (DEV-18.1): without the file
+`data_dir` is its default, so Obserwator alone keeps
+`<data_dir>/obserwator-raw` and `<data_dir>/obserwator` there, and a person
+who wants another place writes a file with the one table `[<tool>]` (or
+`[nogat] data_dir`), or gives the option or the variable to one command.
+DEV-18.7 binds a deployment, not a person's own command line. No tool
+depends on another for its paths: Archiwista reads its producers' roots
+only because it imports those producers anyway.
+*Why:* one place to back up and to look for data, one line to change when
+the storage moves, and a project that survives the move (ECO-114).
 
 ---
 
@@ -839,7 +1053,8 @@ options and from no other (not `--store`, not `--path`):
 *Why:* one name per target in every tool and interface (AGI-1.2, AGI-3.4).
 
 **DEV-19.2** The store root is the first of `--root`, `<TOOL>_ROOT`,
-`[<tool>] root` in `nogat.toml` and `<data_dir>/<tool>` (DEV-18.1, DEV-18.2).
+`[<tool>] root` in `nogat.toml` and the store's fixed name under `data_dir`
+(DEV-18.1, DEV-18.2).
 A command with neither `output_dir` nor `output` uses the store at that root,
 so no option is required to write; `<tool> config show --json` reports the
 root and its source (DEV-18.6). A producer's library names the read-only accessor
@@ -988,6 +1203,25 @@ streamed. `status` is `written` or `replaced` in plain mode and `new`,
 files and is no store). A tool adds no registry code for the convention
 (ERR-1).
 
+**DEV-19.21** (`tool`, `app`) A file whose name a project chooses for a user,
+a GUI's download, a REST attachment (`Content-Disposition`) or a file a command
+writes into `output_dir` under a name it picks, is named
+`<tool>_<content>_<qualifiers>.<extension>`:
+
+| Part | Value |
+|---|---|
+| `<tool>` | the project's name in the registry, `obserwator`, `hydrograf` |
+| `<content>` | what the file holds, in English, lower case, words joined by `-`: `stations`, `series`, `network-nodes`, `stats`, `handoff` |
+| `<qualifiers>` | what tells two such files apart, each after `_`: identifiers as they are (a dataset key `pl.imgw.meteo_precip_daily`, a station code, a method), a provider's id in lower case (`imgw`, `chmu`), dates `YYYY-MM-DD` (a moment adds `_HHMMSSZ` in UTC), and a text a person gave (a project's or a subject's name) in lower-case ASCII without diacritics, each run of other characters one `-` and none at either end, left out when nothing remains; none when `<content>` alone names the file |
+| `<extension>` | the format's own, lower case: `csv`, `json`, `geojson`, `zip` |
+
+The name holds only ASCII letters, digits, `.`, `-` and `_`. Not named so: a
+file that keeps the name of its unit in a store, often the provider's
+(DEV-19.5), a store's own files, `ATTRIBUTION.txt` (DEV-20.5) and a file the
+caller names (`output` or another option that gives the name).
+*Why:* the name tells which tool wrote a file and what it holds, the same way
+in every tool (ECO-083).
+
 ---
 
 ## 20. Provider attribution
@@ -998,42 +1232,159 @@ are quoted byte for byte: Polish quotation marks „ ”, en dashes –, no fina
 full stop, never paraphrased or translated away; in an English context the
 Polish line stays and an English gloss MAY follow it.
 
-| Mark | Line |
-|---|---|
-| S | Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy |
-| P | Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone |
-| PS | Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne |
-| PP | Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne zostały przetworzone |
-| M | „Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa 2022 |
-| C | Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| CK | Źródło: ČHMÚ, CC BY 4.0 |
-| CP | Dane ČHMÚ zostały przetworzone |
-| G | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); dane przetworzone |
-| GK | Źródło: GUGiK (`<products>`) |
-| SG | Źródło: ISRIC – World Soil Information, SoilGrids, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone |
-| SK | Źródło: ISRIC SoilGrids, CC BY 4.0 |
-| Z | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone |
-| ZK | Źródło: ČÚZK, CC BY 4.0 |
-| RD | Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations |
-| RH | Regulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin |
-| RK | Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne |
+Each row of the table of provider lines is a line a provider requires with
+its data: the code of its text and, after it, that of its processed text;
+the text; the processed text, which a product adds once the data were
+processed („—” where the text says so itself or none is required); and its
+order (DEV-20.4). A new provider is a new row, not a new rule.
 
-CK, GK, SK and ZK are the short forms of C, G, SG and Z for the strip of a
-GUI view only (DEV-20.5) and are never written into a product: CK with
-„ČHMÚ” linked to https://opendata.chmi.cz and „CC BY 4.0” to the licence, SK
-and ZK with „CC BY 4.0” linked to the licence, and one GK naming the
-products of every G of the view, each once.
+| Code | Text | Processed text | Order |
+|---|---|---|---|
+| S, P | Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy | Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone | 1 |
+| PS, PP | Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne | Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne zostały przetworzone | 2 |
+| M | „Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa 2022 | — | 3 |
+| C, CP | Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane ČHMÚ zostały przetworzone | 4 |
+| L, LP | Źródło danych: `<authors>` (`<year>`). `<title>` (Version `<version>`) [Dataset]. Zenodo. https://doi.org/`<doi>`, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane CAMELS-PL zostały przetworzone | 5 |
+| E | We acknowledge the E-OBS dataset and the data providers in the ECA&D project (https://www.ecad.eu). Cornes, R., G. van der Schrier, E.J.M. van den Besselaar, and P.D. Jones. 2018: An Ensemble Version of the E-OBS Temperature and Precipitation Datasets, J. Geophys. Res. Atmos., 123. doi:10.1029/2017JD028200 | — | 6 |
+| D | Źródło danych: G2DC-PL+ (Piniewski i in., 2020), https://doi.org/10.4121/uuid:a3bed3b8-e22a-4b68-8d75-7b87109c9feb, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | — | 7 |
+| W, WP | Źródło danych: Państwowy Instytut Geologiczny – Państwowy Instytut Badawczy (PIG-PIB), Monitoring Wód Podziemnych państwowej służby geologicznej (wytworzono `<period>`, pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane PIG-PIB zostały przetworzone | 8 |
+| CM | Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00032 | — | 9 |
+| H, HP | Źródło danych: Sveriges meteorologiska och hydrologiska institut (SMHI), https://opendata.smhi.se, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane SMHI zostały przetworzone | 10 |
+| Y, YP | Źródło danych: Suomen ympäristökeskus (Syke), Hydrologiarajapinta, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane Syke zostały przetworzone | 11 |
+| F, FP | Źródło danych: Ilmatieteen laitos (FMI), https://opendata.fmi.fi, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane FMI zostały przetworzone | 12 |
+| G | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); dane przetworzone | — | 13 |
+| SG | Źródło: ISRIC – World Soil Information, SoilGrids, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 14 |
+| Z | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 15 |
+| MM | Źródło: Maanmittauslaitos, `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 16 |
+| MR | Źródło: Maa- ja Ruumiamet, Haldus- ja asustusjaotus (stan na `<validity>`, pozyskano `<date>`), dane otwarte (https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html); dane przetworzone | — | 17 |
+| RC | Źródło: VĮ Registrų centras, `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 18 |
+| VZ | Źródło: Valsts zemes dienests (VZD), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 19 |
+| GU | Źródło: Geodetický a kartografický ústav Bratislava (GKÚ), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 20 |
+| OM | Generated using E.U. Copernicus Marine Service Information; `<dois>` | — | 21 |
+| CS | Contains modified Copernicus Climate Change Service information `<year>`. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains | — | 22 |
+| CD | Źródło danych: `<citation>` (Accessed on `<accessed>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | — | 23 |
+| EH, EP | Źródło danych: `<citation>`, Sveriges meteorologiska och hydrologiska institut (SMHI), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane E-HYPE zostały przetworzone | 24 |
 
-In G and Z, `<products>` names the products used, joined by „, ” (e.g.
-„NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK); `<period>` the year in which the
+In G, Z, MM, RC, VZ and GU, `<products>` names the products used, joined by
+„, ” (e.g. „NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK, „INSPIRE
+Administrative Units” of Maanmittauslaitos, „Adresų registras” of Registrų
+centras); `<period>` the year in which the
 data used were created, or the first and the last joined by an en dash
 („2020–2025”); `<date>` the day they were downloaded, `YYYY-MM-DD`, or the
 first and the last joined by a spaced en dash („2026-03-24 – 2026-10-29”);
-both from the Kartograf metadata of the files.
+both from the Kartograf metadata of the files. In MR, `<validity>` is the
+day the division is valid for, `DD.MM.YYYY` as Maa- ja Ruumiamet writes it,
+from the file.
 
-RD, RH and RK, the terms lines, each name the terms they link and have the
-form „Regulamin <whose terms>: <address>”, so a reader of `ATTRIBUTION.txt`
-or of a CSV column tells them from the attribution lines.
+In W, `<period>` and `<date>` take G's forms: `<period>` the year of the
+readings or hours in the product, or the first and the last joined by an
+en dash („2026”, „2025–2026”; for the points alone, the year of their
+capture); `<date>` the day of the capture the product's data come from,
+`YYYY-MM-DD`, or the first and the last joined by a spaced en dash; both
+from the captures the product read.
+
+In L, the fields are those of the citation that the data description of
+the release the data come from asks for („When using the data please
+cite”), each as it gives it: `<authors>` the authors in its order and form,
+`<year>` its year, `<title>` the data set's title, `<version>` the release
+(`2.1.0`) and `<doi>` that release's DOI (`10.5281/zenodo.23275336`), never
+the concept DOI, which names no release. For release 2.1.0, L reads:
+„Źródło danych: Brzezińska, W., Marcinkowski, P., Dolich, A., Perz, A. E.,
+Maharjan, A., Piniewski, M., Kardel, I., Loritz, R., & Wrzesiński, D.
+(2026). CAMELS-PL: hydro-meteorological time series and landscape
+attributes for 869 catchments in Poland (Version 2.1.0) [Dataset]. Zenodo.
+https://doi.org/10.5281/zenodo.23275336, licencja CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/)”, one line, each break here
+a space; its authors keep the description's order, not that of the
+record's creators, which puts Maharjan before Perz.
+E is the acknowledgement of E-OBS that the data policy RE links prescribes,
+quoted in its own English words. D cites G2DC-PL+, which its record
+dedicates to the public domain (CC0 1.0): no licence asks for the line, and
+it is kept as the citation of the data set. CM is the credit that the
+Copernicus Marine Service licence's 2.4(a) prescribes for value added
+products and derivative works, in its own English words, with the DOI of
+the Baltic Sea's in situ product `INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`;
+it says itself that the data were processed, and it has no short form.
+H, Y and F name the services of Sweden and Finland whose observations
+Obserwator serves, each under CC BY 4.0; SMHI asks to be named as the
+source and that a change be stated, Syke that the licensor and the data
+set be named. MM, MR, RC, VZ and GU name the national registers of the
+state borders that Kartograf downloads (Finland, Estonia, Lithuania,
+Latvia, Slovakia), each as its register asks: Maanmittauslaitos the
+licensor, the data set and the time of delivery, Maa- ja Ruumiamet itself
+and the day the division is valid for under its open-data terms, the
+others authorship and the CC BY 4.0 licence. None of them has a short
+form; a GUI shows them in full where it declares them.
+
+In OM, `<dois>` are the links https://doi.org/`<doi>` of the Copernicus
+Marine model products the data come from, joined by „, ” in the ascending
+order of their DOIs: the Baltic Sea's analysis and forecast
+`BALTICSEA_ANALYSISFORECAST_PHY_003_006` (10.48670/moi-00010), its physics
+reanalysis `BALTICSEA_MULTIYEAR_PHY_003_011` (10.48670/moi-00013) and its
+wave hindcast `BALTICSEA_MULTIYEAR_WAV_003_015` (10.48670/moi-00014); a
+product whose lines merge carries one OM naming each of their DOIs once. OM
+is the credit of 2.4(a), which asks for the DOIs of the products used; CM
+keeps the one DOI of the in situ product. In CS, `<year>` is the year the
+data were downloaded from the Climate Data Store, or the first and the last
+joined by an en dash; CS is the attribution to the Copernicus programme that
+the store asks for, in its own English words, in its form „Contains
+modified”, since every product changes the data. In CD, `<citation>` is the
+citation of the data set („Citing the data”) as its catalogue entry gives
+it, up to its DOI, written „DOI: 10.24381/cds.`<suffix>`”, and `<accessed>`
+the day of the download as the entry writes it, `DD-MMM-YYYY`
+(„10-DEC-2026”), or the first and the last joined by a spaced en dash; a
+product carries one CD per data set. For ERA5's hourly data on single
+levels downloaded on 10 December 2026, CD reads: „Źródło danych: Hersbach,
+H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabater, J.,
+Nicolas, J., Peubey, C., Radu, R., Rozum, I., Schepers, D., Simmons, A.,
+Soci, C., Dee, D., Thépaut, J-N. (2023): ERA5 hourly data on single levels
+from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data
+Store (CDS), DOI: 10.24381/cds.adbb2d47 (Accessed on 10-DEC-2026), licencja
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)”, one line, each
+break here a space. EH and EP name SMHI's E-HYPE, the river discharge of its
+records on Zenodo under CC BY 4.0, never HypeWeb's (CC BY-SA 4.0). In EH,
+`<citation>` cites the record the data come from in CD's form, from the
+record's metadata: its creators, year, title and version, then „Zenodo,
+DOI:” and its DOI; a product with data of both records carries one EH per
+record. For v3.1.8 (1961–2019) it reads „Ruvalcaba Baroni, I. (2024): Daily
+runoff and nutrient loads for the North Sea and the Baltic Sea based on
+modelling and observations for the period 1961 to 2019 and adapted to
+NEMO-SCOBI (0.1). Zenodo, DOI: 10.5281/zenodo.10185658”, for FLOWS2C-EH
+(2000–2024) „Terskii, P., Bartosova, A., Du, Y., Pechlivanidis, I. (2026):
+FLOWS2C-EH: E-HYPE (v4.3.2) dataset 2000-2024 - daily river water,
+nutrient, sediment flows and water temperature at Europe's coastal outlets
+(4.3.2). Zenodo, DOI: 10.5281/zenodo.21874531”, each one line, each break
+here a space. None of them has a short form.
+
+The short forms are for the strip of a GUI view only (DEV-20.5) and are
+never written into a product: CK with „ČHMÚ” linked to
+https://opendata.chmi.cz and „CC BY 4.0” to the licence, LK with
+„CAMELS-PL `<version>`” linked to https://doi.org/`<doi>` and „CC BY 4.0” to
+the licence, `<version>` and `<doi>` those of its L, WK with „PIG-PIB”
+linked to https://www.pgi.gov.pl/psh and „CC BY 4.0” to the licence, SK and
+ZK with „CC BY 4.0” linked to the licence, and one GK naming the products
+of every G of the view, each once.
+
+| Code | Short form | Of |
+|---|---|---|
+| CK | Źródło: ČHMÚ, CC BY 4.0 | C |
+| LK | Źródło: CAMELS-PL `<version>`, CC BY 4.0 | L |
+| WK | Źródło: PIG-PIB, CC BY 4.0 | W |
+| GK | Źródło: GUGiK (`<products>`) | G |
+| SK | Źródło: ISRIC SoilGrids, CC BY 4.0 | SG |
+| ZK | Źródło: ČÚZK, CC BY 4.0 | Z |
+
+The terms lines (DEV-20.7) each name the terms they link and have the form
+„Regulamin <whose terms>: <address>”, so a reader of `ATTRIBUTION.txt` or of
+a CSV column tells them from the attribution lines.
+
+| Code | Terms line |
+|---|---|
+| RD | Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations |
+| RH | Regulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin |
+| RK | Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne |
+| RE | Regulamin danych E-OBS: https://www.ecad.eu/documents/ECAD_datapolicy.pdf |
+| RW | Regulamin danych PIG-PIB: https://www.pgi.gov.pl/rejestry-i-bazy-danych-geologicznych/zasady-korzystania-z-isp.html |
 
 **DEV-20.1** A product with IMGW-PIB data other than PMAXTP (archives and
 current data of danepubliczne.imgw.pl, operational data and station
@@ -1059,12 +1410,22 @@ English equivalents of C and CP with the same elements.
 *Why:* ČHMÚ open data are under CC BY 4.0, §3(a)(1) (ECO-060).
 
 **DEV-20.4** A product with data of several providers carries every applicable
-line once, in the order S, P, PS, PP, M, C, CP, G, SG, Z; when reading an old
-product, any line „Dane ČHMÚ zostały przetworzone (…)” is CP for recognition
-and deduplication, and new products use the canonical CP without parentheses.
-A project keeps the lines in one place in its code, and every surface takes
-them from there.
-*Why:* lines equal byte for byte merge across tools without duplicates.
+line once, in the order of the table of provider lines, each text before its
+processed text; the line of a provider the table does not hold, which a
+deployment declares for its own network (an operator's instance), follows
+them, in the order the deployment declares, its text before its processed
+text. When reading an old product, any line „Dane ČHMÚ zostały przetworzone
+(…)” is CP for recognition and deduplication, and new products use the
+canonical CP without parentheses. Likewise any line „Źródło danych:
+CAMELS-PL `<version>` (Brzezińska i in., `<year>`), https://doi.org/`<doi>`,
+licencja CC BY 4.0 (…)” of standards 1.2 to 1.5 is L of the release its DOI
+names, a product holding both forms of one release carries L once, in full,
+and new products use the full L. A project keeps the lines in one place in
+its code, and every surface takes them from there.
+*Why:* lines equal byte for byte merge across tools without duplicates; a
+new provider takes a row of the table and its order, not a rule (ECO-087);
+a line whose wording changes still merges with the products that carry its
+old form (ECO-100).
 
 **DEV-20.5** The lines are visible and legible, never in a tooltip only, on
 every surface with the data or results derived from them:
@@ -1072,7 +1433,7 @@ every surface with the data or results derived from them:
 | Surface | Where the lines go |
 |---|---|
 | GUI | the strip of the view and the dialog behind it (below) |
-| CSV | trailing columns `attribution` and `terms_notice`, one line per cell from the first data row down, empty below; a table with fewer rows than lines joins the rest into its last cell with a newline. Columns a project already has stay (DEV-20.6) |
+| CSV | trailing columns `attribution` and `terms_notice` only, one line per cell from the first data row down, empty below; a table with fewer rows than lines joins the rest into its last cell with a newline; no other column repeats the lines (ECO-082) |
 | JSON | the fields `attribution` and `terms_notice` (DEV-20.6, DEV-20.7) |
 | Parquet | the file metadata keys `attribution` and `terms_notice`, each a JSON array of the lines |
 | ZIP | `ATTRIBUTION.txt` at the root of the archive |
@@ -1082,6 +1443,8 @@ every surface with the data or results derived from them:
 | API, REST, MCP | the fields `attribution` and `terms_notice` of the response (DEV-20.6, DEV-20.7) |
 | CLI | the human-readable output that prints data or results |
 | model inputs | a header comment of the file, or `ATTRIBUTION.txt` beside it where the format has no comments |
+| clipboard copy | none in the clipboard, which holds the values only; the lines stay visible beside the copy button, and every file saved of the same data carries them |
+| desktop GIS layer | the layer's metadata: the abstract and licences that its service gives (an OGC API collection's `description` and `rel="license"` links), the rights and attribution that the client adding it sets; the client's panel with the data shows the lines as a GUI's strip does |
 
 `ATTRIBUTION.txt` is UTF-8 with one line per line, the attribution lines and
 then the terms lines of DEV-20.7, in order; a later write to the same place
@@ -1090,58 +1453,104 @@ merges its lines in, each once and in order.
 A GUI view shows one strip for all its data, the kit's `<nogat-sources>`,
 not one per panel, card, chart or popup: 12 px in the muted text colour, at
 most two lines at 1440 px for one IMGW-PIB family (S and P, or PS and PP)
-with the short forms, a third allowed when the view shows both, wrapping on
-phones. It holds the on-screen lines S, P, PS, PP, CK, GK, SK and ZK, those
-the view's data need, each once in the order of DEV-20.4, a short form in
-the place of its full line, and ends with „Źródła i warunki”, which opens a
-dialog with every line (S, P, PS, PP, M, C, CP, G, SG, Z) and the terms of
-DEV-20.7 (RD, RH, RK), and with „Regulamin” where the GUI serves one
-(DEV-15.7). A GUI with a welcome window shows the same full content there on
-the first visit; one without it reaches the dialog from the strip. Files,
-exports, PNG and SVG images, print views, hand-offs and the
-fields `attribution` and `terms_notice` keep the full lines.
+with the short forms, a third allowed when the view shows both. On a screen
+up to 860 px wide it is one line: the lines start on it, cut with an
+ellipsis, and „więcej” unfolds them in place (ECO-080). It holds the
+on-screen lines S, P, PS, PP, CK, WK, GK, SK and ZK, those the view's data
+need, each once in the order of DEV-20.4, a short form in the place of its
+full line; then the lines the GUI declares for it (the kit's
+`screen-lines`), each once in the order declared: another line of the
+view's data in full or in its short form of the table (L as LK, CM and OM
+in full), or the line of a provider the table does not hold that the
+deployment declares (an operator's own network), in full or in the short
+form the deployment gives it. It ends with „Źródła i warunki”, which
+opens a dialog with every line of the view's data and the terms lines of
+DEV-20.7, and with „Regulamin” where the GUI serves one (DEV-15.7). A GUI
+with a welcome window shows the same full content there on the first
+visit; one without it reaches the dialog from the strip. Files, exports,
+PNG and SVG images, print views, hand-offs and the fields `attribution` and
+`terms_notice` keep the full lines.
 
 *Why:* the terms bind every product made with the data (ECO-060); the
 IMGW-PIB and PMAXTP terms require their sentences on the product, while CC
-BY 4.0 lets a link carry ČHMÚ's details (ECO-064); GUGiK, ISRIC and ČÚZK
-are named the same way, their full lines one click away (ECO-068).
+BY 4.0 lets a link carry ČHMÚ's details (ECO-064) and PIG-PIB's (ECO-092);
+GUGiK, ISRIC and ČÚZK are named the same way, their full lines one click
+away (ECO-068); a line the kit does not know reaches the strip only as the
+GUI declares it (ECO-087), CAMELS-PL's citation as LK, its DOI and licence
+linked (ECO-100), and Copernicus Marine's credit in full, since its licence
+asks it visible on the page giving access to the data (ECO-104); a paste
+target such as HEC-RAS's table takes values only, so the lines of a copy
+stay beside its button (ECO-094).
 
 **DEV-20.6** A JSON document, result or hand-off (DEV-15.5) with such data has
 `attribution`, an array of the lines as strings. A consumer shows the lines it
 receives with the data and carries them into its own products and further
 hand-offs, merged without duplicates; a field a project already has for them
-(a CSV column, `license.attribution` of a sidecar, DEV-19.16) stays.
+outside a CSV (`license.attribution` of a sidecar, DEV-19.16) stays.
 *Why:* the obligation follows the data through every tool (ECO-060).
 
-**DEV-20.7** Every GUI view and every exported product with IMGW-PIB data
-also carries the links to the terms that apply, one line each in the order
-RD (danepubliczne.imgw.pl), RH (hydro.imgw.pl), RK (PMAXTP), right after the
+**DEV-20.7** Every GUI view and every exported product with IMGW-PIB,
+E-OBS or PIG-PIB data also carries the links to the terms that apply, one
+line each in the order of their table, RD (danepubliczne.imgw.pl), RH
+(hydro.imgw.pl), RK (PMAXTP), RE (E-OBS), RW (PIG-PIB), right after the
 attribution lines and on the surfaces of DEV-20.5, in a GUI view in the
 dialog behind its strip; a JSON document, result or hand-off has them in
 `terms_notice`, an array of strings carried on like `attribution`. No
 product restates, summarises or paraphrases a provider's terms: it carries
-the lines of the table and links the rest. ČHMÚ, ISRIC and ČÚZK data take
-no terms line, since C, SG and Z name the licence with its link, nor do
-GUGiK data, whose conditions of reuse a regulamin links in its § 5.
+the lines of the table and links the rest. ČHMÚ, G2DC-PL+, ISRIC, ČÚZK,
+SMHI, Syke, FMI, the border registers', the Climate Data Store's and
+E-HYPE's data take no terms line, since C, D, SG, Z, H, Y, F, MM, MR, RC,
+VZ, GU, CD and EH name the licence or terms
+with their link, nor does the rest of CAMELS-PL's data, whose licence L
+names (what it
+took from IMGW-PIB carries RD and what is derived from E-OBS RE,
+DEV-20.12), nor do GUGiK data, whose conditions of reuse a regulamin links
+in its § 5, nor do Copernicus Marine's, whose licence asks the product for
+its credit alone, CM or OM, and its users for records of use, which the
+regulamin's block `cmems` names (DEV-20.14); PIG-PIB's data carry RW beside
+the licence W names (DEV-20.13).
 *Why:* the providers' own terms are the only binding text, and a summary
 can mis-state them; products carry only what the providers require (the
-author's principle of 2026-11-13, ECO-065); a dialog one click from the data
-keeps the screen for the data (ECO-064).
+author's principle of 2026-11-13, ECO-065), and a provider's terms follow
+its data through a data set that redistributes them under its own licence
+(ECO-088); PIG-PIB's terms of reuse ask that the recipients be told their
+full text (ECO-092), Copernicus Marine's licence that its duty of records
+be passed on to every licensee below it (ECO-104); a dialog one click from
+the data keeps the screen for the data (ECO-064).
 
-**DEV-20.8** Operational data of hydro.imgw.pl (water states and their
-classes, measurements, warnings) are shown as current with their time and
-never stored or presented as archive; station locations from it MAY be kept
-as reference data with their lines (DEV-20.1).
-*Why:* operational data are not the verified archive of danepubliczne.imgw.pl,
-and no project keeps them (ECO-060).
+**DEV-20.8** Operational data of hydro.imgw.pl and its backend (water states
+and their classes, measurements, warnings, forecasts), of IMGW-PIB's
+current-data API and telemetry (`Arch/Telemetria`), of ČHMÚ's `now` and
+`recent` and PIG-PIB's automatic measurements without validation
+(`mwp_auto`) are shown as current with their time. What a tool receives of
+them is kept as it came, as a capture in its raw root (ECO-084) or, in a
+deployment where ECO-113 leaves the captures on the capturing host, whole in
+that host's spool, in a dataset whose `tier` is `operational` (or
+`telemetry`), never inferred from the values, and is stored, shown and
+exported only as that tier — with the
+words „dane operacyjne, niezweryfikowane” where it meets a person — never
+as or within the verified archive of danepubliczne.imgw.pl, ČHMÚ's
+`historical` sets or PIG-PIB's MWP database, and never aggregated into a
+verified series. Whether a stored capture, or a series built from it, is
+served to the public is the operator's setting per source (Obserwator's
+`[obserwator.capture]`), whose default follows the source's terms; the
+code never serves it on its own. Station locations from these data MAY be
+kept as reference data with their lines (DEV-20.1).
+*Why:* the author's decisions of 2026-11-22 (ECO-084): a capture is the only
+copy of what a source forgets, and the operator, not the software, answers
+for serving it; operational data are not the verified archive, so the tier
+stays visible on every surface (ECO-060); PIG-PIB calls `mwp_auto` „bez
+walidacji” and checks the readings of its MWP database before they enter
+it (ECO-092).
 
 **DEV-20.9** A product with GUGiK data (NMT, BDOT10k, PRG and the other data
 of geoportal.gov.pl) or results derived from them carries G; a basemap a GUI
-loads live from GUGiK's services is credited in the map's own attribution
-instead, the orthophoto as „Ortofotomapa © GUGiK”.
+loads live from GUGiK's services is credited instead in the map's own
+attribution with the credit of its entry in the kit's catalogue
+(DEV-15.15), the orthophoto as „Ortofotomapa © GUGiK”.
 *Why:* pkt 1 and 2 of GUGiK's conditions of reuse: its full name, the time
 the data were created and acquired, and a note that they were processed
-(ECO-068).
+(ECO-068); one credit per base map in every GUI (ECO-089).
 
 **DEV-20.10** A product with ISRIC SoilGrids data or results derived from
 them carries SG.
@@ -1150,3 +1559,74 @@ them carries SG.
 **DEV-20.11** A product with ČÚZK data (RÚIAN and the other data of ČÚZK) or
 results derived from them carries Z.
 *Why:* ČÚZK's open data are under CC BY 4.0, §3(a)(1) (ECO-068).
+
+**DEV-20.12** A product with CAMELS-PL data carries L for the release they
+come from, and LP once they were processed (DEV-20.1). What CAMELS-PL took
+from IMGW-PIB (discharge, water levels, catchment boundaries) and what is
+derived from it carry S and P as well, and the terms line RD (DEV-20.7);
+what is derived from E-OBS carries E and RE, and its catchment time series,
+which CAMELS-PL's licence leaves out, follow the E-OBS data policy instead
+of CC BY 4.0, so a GUI or a REST API serves them only where its deployment
+turns them on; what is derived from G2DC-PL+ carries D. The licence is that
+of the release's Zenodo record. L stands in full, the citation its
+release's data description asks for, wherever a product carries its lines:
+in files and their `ATTRIBUTION.txt`, the fields `attribution`, a
+GeoPackage layer's description, the dialog behind the strip and a guide
+that cites the data; only the strip of a GUI view shows it as LK (DEV-20.5).
+*Why:* CC BY 4.0, §3(a)(1); the record names IMGW-PIB as the source of these
+data and leaves the E-OBS series to the E-OBS policy, which allows
+non-commercial research and education only (ECO-086); the record governs,
+not the data description's „1 License”, which also lists CC BY-NC 4.0, and
+CAMELS-PL's CC BY 4.0 cannot lift IMGW-PIB's terms, which the same series
+taken straight from IMGW-PIB carry as RD (the author's decisions of
+2026-11-24, ECO-088); the data description's „2 Citation” asks for its
+citation of the exact release, which the author took for L wherever a
+product has room (2026-11-29, ECO-100).
+
+**DEV-20.13** A product with PIG-PIB data (the points, readings and
+automatic measurements of its Monitoring Wód Podziemnych) or results
+derived from them carries W, and WP once they were processed, and the terms
+line RW (DEV-20.7).
+*Why:* the CC BY 4.0 of dane.gov.pl's dataset 170, which lists the service,
+governs, §3(a)(1); PIG-PIB's terms of reuse ask for the source with the
+times of creation and acquisition, the fact of processing and their own
+text passed on, which W, WP and RW carry, while the extent of processing
+is told where formulas are (DEV-15.14), never in a line (ECO-071,
+ECO-092).
+
+**DEV-20.14** A product with Copernicus Marine Service data or results
+derived from them carries CM for the in situ observations of the Baltic Sea
+(`INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`) and OM for its model products
+(physics reanalysis, analysis and forecast, wave hindcast), never the
+licence's credit for a redistribution, and a GUI view shows CM and OM on its
+strip in full (DEV-20.5). A
+deployment that serves them keeps records of their use, the version records
+of its sync (each file taken, when, its digest) and a count per dataset and
+UTC day of the series, files and analyses served, kept with its statistics
+(DEV-15.11) and without any address, and its regulamin keeps the block
+`cmems`, which names that duty of the licence's 2.6 in the licence's words.
+*Why:* 2.4(a) credits value added products and derivative works, and every
+product changes the data's format, which a redistribution keeps; 2.4 asks
+the credit to be visible on the page giving access to the data; 2.6 asks
+the licensee to keep records of use and to pass the duty on to every
+licensee below it (ECO-104, ECO-112).
+
+**DEV-20.15** A product with data of the Copernicus Climate Change
+Service's Climate Data Store (ERA5, CERRA, the GTSM-ERA5 water levels and
+its other data sets) or results derived from them carries CS and, for each
+data set they come from, its CD.
+*Why:* the store's data are under CC BY 4.0 since 2025-07-02, and each of
+its catalogue entries asks, beyond the licence, to cite the data set and to
+give clear and visible attribution to the Copernicus programme and to each
+data product used (ECO-112).
+
+**DEV-20.16** A product with SMHI's E-HYPE data (the river discharge of its
+records on Zenodo, v3.1.8 for 1961–2019 and FLOWS2C-EH for 2000–2024) or
+results derived from them carries, for each record they come from, its EH,
+and EP once they were processed (DEV-20.1).
+*Why:* both records are under CC BY 4.0, whose §3(a)(1) asks for the
+creator, the licence with its link and an indication of changes: EH names
+SMHI with the record's citation and the licence, EP the changes. E-HYPE is
+taken from them only, never from HypeWeb, whose CC BY-SA 4.0 would bind
+every product adapted from it to share alike (the author's decision of
+2026-12-10, ECO-112).

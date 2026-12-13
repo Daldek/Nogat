@@ -1,10 +1,11 @@
 # Ecosystem standard
 
-Standard 1.1 · in preparation on `develop`; the published version is 1.0, tagged `std-1.0` (HUB-6.1)
+Standard 1.9 · published with Nogat `v0.9.0`, tagged `std-1.9` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
-Retman, Archiwista and Nogat. AI agents are their primary operators, so the
-tools must be easy to discover, judge and call correctly, and safe to develop.
+Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
+Szkarpawa, Koga and Nogat. AI agents are their primary operators, so the tools
+must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat
 
@@ -41,27 +42,29 @@ tools must be easy to discover, judge and call correctly, and safe to develop.
   disappears and the changelog lists it. Cite IDs in ADRs, plans and commit
   bodies.
 - Profiles are `tool` (installable Python package; CLI, MCP and REST
-  optional), `app` (deployed service) and `hub` (Nogat), defined in DEV §1. A
-  requirement or section that names a profile applies only to projects that
-  have it.
+  optional), `app` (deployed service), `hub` (Nogat) and `plugin` (QGIS
+  plugin), defined in DEV §1. A requirement or section that names a profile
+  applies only to projects that have it.
 - Placeholders, defined here once:
   - `<project>`: the project name in lower case as in `nogat-<project>`:
-    kartograf, obserwator, hydrolog, hydrograf, hydraulik, retman, archiwista;
+    kartograf, obserwator, hydrolog, hydrograf, hydraulik, retman, archiwista,
+    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa, koga;
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
-    obserwator, hydrolog, retman, archiwista, hydraulik; `<TOOL>` is its upper
-    case;
-  - `<package>`: the Python import name (`distribution.import_name`).
+    obserwator, hydrolog, retman, archiwista, hydraulik, statystyk,
+    meteorolog, oceanolog; `<TOOL>` is its upper case;
+  - `<package>`: the Python import name (`distribution.import_name`);
+  - `<folder>`: a plugin's folder in QGIS (`distribution.qgis`).
 
 ## Documents
 
 | Document | Covers |
 |---|---|
 | [DECISIONS.md](DECISIONS.md) | Decisions behind the standard, with reasons and rejected options (ECO-…) |
-| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, frontend (visual identity, GUI kit, regulamin, admin panel, info texts), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
+| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, frontend (visual identity, GUI kit, regulamin, admin panel, info texts, base maps, charts), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
 | [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md) | File set and size budgets, README for agents and people, CLAUDE.md, AGENTS.md, llms.txt, PROGRESS, CHANGELOG, ADR, PRD, ARCHITECTURE, USAGE, templates, ecosystem user documentation (DOC-…) |
 | [AGENT_INTERFACE.md](AGENT_INTERFACE.md) | Command catalog, CLI, result and error documents, MCP, REST, Python library, generated guides, languages, discoverability (AGI-…) |
-| [COMPUTATIONS.md](COMPUTATIONS.md) | Formulas: tiers, ranges, preconditions, specs, errors and notices at the limits, input types and units, reference cases, oracles, generated range, type and property tests, mutation testing, gross defects (CMP-…) |
+| [COMPUTATIONS.md](COMPUTATIONS.md) | Formulas: tiers, ranges, preconditions, specs, errors and notices at the limits, input types and units, reference cases, oracles, generated range, type and property tests, the coverage of intervals, mutation testing, gross defects (CMP-…) |
 | [ERROR_REGISTRY.md](ERROR_REGISTRY.md) + [error_registry.json](error_registry.json) | Shared error codes, exit codes, HTTP statuses (ERR-…) |
 | [RELEASE_AND_DISTRIBUTION.md](RELEASE_AND_DISTRIBUTION.md) | Versioning, release procedure, channels (PyPI, GitHub Releases, MCP Registry), MCP Registry entry, dependencies between projects, release sets, support (REL-…) |
 | [ECOSYSTEM_HUB.md](ECOSYSTEM_HUB.md) | Nogat role, `ecosystem.yaml`, local workspace, generated outputs, cross-project plans and requests, standard versioning, the `nogat` package (HUB-…) |
@@ -85,7 +88,328 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.1 (in preparation on `develop`):
+- 1.9 (published with Nogat `v0.9.0` on 2026-12-13, tag `std-1.9`):
+  - A deployment keeps every store, project and backup under one directory,
+    `[nogat] data_dir`, each store under its fixed name of DEV-18.2's new
+    table (`kartograf`, `obserwator-raw`, `obserwator`, `projects`, `koga`,
+    `models`, `backup/<tool>`); a store built from others, Obserwator's data
+    root, stays on the host that builds it with one copy under `data_dir`.
+    A host's `nogat.toml` is the only place that names a data directory,
+    every host mounts the storage at the same path, and `nogat doctor`
+    reports what deviates; a tool installed alone needs no file. DEV-19.2
+    takes a store's default root from the table (DEV-18.2, DEV-18.7,
+    DEV-19.2, ECO-114).
+  - Archiwista, on the host of the data, is the only writer of a
+    deployment's raw roots, Kartograf's store and Obserwator's raw root:
+    every download, scheduled or by hand, is its `download` job calling the
+    producer's command, from a schedule in its `config.toml` that its GUI
+    shows and edits; the logic of a download is the producer's command,
+    the clock Archiwista's. The captures of current data stay on the
+    computing host's spool until the author decides on them; ECO-059 and
+    ECO-084 are amended (DEV-20.8, ECO-113).
+- 1.8 (published with Nogat `v0.8.0` on 2026-12-12, tag `std-1.8`):
+  - A GUI with a map keeps its controls in the map's corners: one legend
+    bottom-left, the kit's `<nogat-map-legend>` with the GUI's parts as its
+    sections; zoom and the base map's credit bottom-right; the base-map
+    switcher top-right in the dialog of the kit's control, a button „Podkład
+    mapy”, never in the legend or a layers panel. Kit `1.5.0` adds
+    `maplibreBasemapControl` to `nogat-basemaps.js` and the new
+    `nogat-map-legend.js` and `.css` with `maplibreLegendControl`;
+    `<nogat-basemaps>` keeps its behaviour (DEV-15.19, ECO-103).
+  - Copernicus Marine Service's in situ observations of the Baltic Sea are a
+    source: every product with them or results derived from them carries
+    CM, „Generated using E.U. Copernicus Marine Service Information;
+    https://doi.org/10.48670/moi-00032”, the credit of the licence's 2.4(a),
+    at order 9 of the table of provider lines (G, SG and Z at 10 to 12),
+    shown in full on a GUI's strip, with no terms line; a deployment serving
+    them keeps records of their use (its sync's version records and a daily
+    count per dataset of what it served, without any address), and the
+    regulamin's new block `cmems` names the licence's duty of records (2.6)
+    in its own words (DEV §20, DEV-20.5, DEV-20.7, DEV-20.14, ECO-104).
+  - Statystyk, Meteorolog and Oceanolog are computation tools beside
+    Hydrolog, for the general statistics of a series, the climatology of a
+    station and the sea, each a repository of its own and profile `tool`,
+    their dependencies one way through Statystyk; the name Hydrogeolog is
+    reserved for a groundwater tool built at its trigger (DEV §1, ECO-105).
+  - Szkarpawa (`szkarpawa`), the framework of the computation tools, is a
+    run-time dependency pinned by its tag, not a copy: it copies the
+    schemas, `error_registry.json` and the reference modules it uses, and a
+    tool on it takes them through it (DEV-15.6, ERR-3, AGI-4.1, CMP-8.1,
+    DEV-12.9); a library, a tool with no CLI, MCP or REST interface of its
+    own, has no command catalog or routes (DEV §1, HUB-2.9, ECO-106).
+  - Koga, a regional 2D hydrodynamic model of the Baltic Sea in D-Flow FM,
+    the source of boundary conditions for coastal models, is a project of
+    profile `tool` at `status: research`, registered with no interface
+    until the first phase of its plan (DEV §1, ECO-110).
+  - Hydraulik holds the hydrodynamic engines (SFINCS, SWMM, D-Flow FM next,
+    XBeach later), never bundled, installed or pulled, found by a setting,
+    `PATH` or a Docker image the user has, D-Flow FM by a build recipe the
+    user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
+    dependency one way. Hydraulik owns `hydraulik-boundary/1`, boundaries by
+    role in NetCDF CF (time series, profiles, Q(h), harmonic level), and
+    later `hydraulik-waves/1`; the registry gains the sources `c3s`,
+    `cmems-models`, `ehype` and `emodnet` (DEV §1, ECO-111).
+  - Koga's model fields take the lines OM (Copernicus Marine's Baltic
+    models, the credit of 2.4(a) with their DOIs), CS and CD (the Climate
+    Data Store's attribution to the Copernicus programme and each data
+    set's citation) and EH and EP (SMHI's E-HYPE from its two records on
+    Zenodo under CC BY 4.0, one EH per record with its citation, never
+    HypeWeb's CC BY-SA 4.0) at the orders 21 to 24, no earlier order
+    moving, with no short form or terms line (DEV §20, DEV-20.5, DEV-20.7,
+    DEV-20.14, DEV-20.15, DEV-20.16, ECO-112).
+  - Each command of a project that computes has `computation_version`, an
+    integer from 1 raised whenever its result or error for the same input
+    can change, published in `commands list`, `commands schema` and every
+    result envelope, where `command-list-1`, `commands-1` and `result-1`
+    gain the optional field, and guarded by a reference corpus whose
+    canonical results the gate compares exactly, a dependency update within
+    a relative 1e-12 the one bounded case; consumers carry stored results by
+    it (CMP-2.9, AGI-2.2, AGI-2.4, AGI-4.2, ECO-107).
+  - Hydrolog's `0.14.x` keeps the commands it moves to Statystyk and
+    Meteorolog as deprecated aliases, which `0.15.0` removes, a bounded
+    exception to principle 12 (ECO-108).
+  - SMHI, Syke and FMI, the national services of Sweden and Finland, are
+    sources under CC BY 4.0 with the lines H and HP, Y and YP, F and FP at
+    the orders 10 to 12, and the national registers of the state
+    borders that Kartograf downloads for Finland, Estonia, Lithuania,
+    Latvia and Slovakia with MM, MR, RC, VZ and GU at 16 to 20; G, SG and
+    Z take 13 to 15, their order unchanged; no new line has a short form or
+    a terms line (DEV §20, DEV-20.7, ECO-109).
+- 1.7 (published with Nogat `v0.7.1` on 2026-12-03, tag `std-1.7`):
+  - A GUI's address (the path of a page or file it serves, its hash route
+    and the parts of it the GUI names, a query parameter's name and value),
+    an anchor of its guide, and the name of a folder or file a tool writes
+    or hands to a person are English, Polish proper names excepted; an
+    address a release served stays valid, an old id as a permanent alias
+    rewritten with `history.replaceState`, an old path by a `308`, and a
+    folder renamed in a released layout is read under both names and moved
+    only by a command that `--check` plans (DEV-2.6, ECO-101).
+  - A public GUI serves its terms at `terms.html`, its former path
+    `regulamin.html` answering `308` to it (DEV-15.7), and its guide at
+    `guide/` (DEV-15.14); kit `1.4.2` names the dialog's class
+    `nogat-sources-terms` (ECO-061 amended).
+  - Archiwista's project folders take English names within
+    `archiwista-project/1` by the author's decision, a bounded exception to
+    ECO-085 (ECO-085 amended); public names renamed in this round's patches
+    keep their old names as deprecated aliases until each member's next
+    minor, a bounded exception to principle 12 (ECO-101).
+  - A public GUI's start page carries a `description`, the Open Graph tags
+    and `twitter:card` `summary_large_image`, in English, its image the
+    project's `og-image.png` from Nogat `design/social/` copied beside its
+    marks; the server fills `og:image` and `og:url` from the GUI's own
+    address in `[nogat.gui]`, `og:url` with the request's path and query,
+    and leaves both out without it. A repository's social preview is its
+    `github-social-preview.png`, uploaded by hand; both images come from one
+    template, `uv run scripts/ecosystem.py social` (DEV-15.18, ECO-102). No
+    kit file changes.
+- 1.6 (published with Nogat `v0.7.0` on 2026-12-02, tag `std-1.6`):
+  - CAMELS-PL's line L is the citation that the data description of the
+    release asks for, „Źródło danych: `<authors>` (`<year>`). `<title>`
+    (Version `<version>`) [Dataset]. Zenodo. https://doi.org/`<doi>`,
+    licencja CC BY 4.0 (…)”, its authors, year and title filled per release
+    like its version and DOI, in full on every surface but the strip; the
+    strip shows it as the new short form LK „Źródło: CAMELS-PL `<version>`,
+    CC BY 4.0”, declared by the GUI in `screen-lines`; the L of 1.2 to 1.5
+    („Brzezińska i in., `<year>`”) reads as L of its release (DEV §20,
+    DEV-20.4, DEV-20.5, DEV-20.12, ECO-100). The kit and the regulamin do
+    not change.
+- 1.5 (published with Nogat `v0.6.0` on 2026-11-29, tag `std-1.5`):
+  - A deployment protects `/admin`, `/admin/*` and `/api*/admin/*`, one
+    pattern for the unprefixed admin API and every versioned one
+    (`/api/v1/admin/`), instead of `/api/admin/*` (DEV-15.13, ECO-067,
+    ECO-098).
+  - The readout of the kit's chart module steps over the x values of all
+    the series it reads together, unless `readout.series` names one: at an
+    x each series shows its point there, else its value as drawn, and no
+    row beyond its first and last point or in a gap; a zoom in stops at four
+    of those x values; `onReadout` also gives x, and over several series its
+    index is that of x among their distinct x values. The GUI kit becomes
+    version 1.4.0, with this change, the readout's box placed by its
+    measured width, never past a narrow chart's right edge, and the K1 fix
+    of `nogat-command-form.js` (DEV-15.16, ECO-090, ECO-099).
+- 1.4 (published with Nogat `v0.5.0` on 2026-11-28, tag `std-1.4`):
+  - The source classes of a provider are `state`, a state service set up
+    by statute (IMGW-PIB, ČHMÚ, PIG-PIB), and `other`, every other operator;
+    `nmhs`, defined by WMO membership, is gone, and PIG-PIB moves to `state`
+    (ECO-092, ECO-096).
+  - Windows is not blocking in any repository: its CI jobs, in the template
+    `ci.yml` and in `verify-candidate`, run and are reported, but a failure
+    fails neither the workflow nor a merge, a release or a release set, and
+    the rulesets require the Linux and macOS `gate` jobs only; Linux is the
+    priority platform, macOS stays blocking, and Windows support is best
+    effort (DEV-3.6, DEV-7.7, REL-6.5, REL-7.1, ECO-035, ECO-097).
+- 1.3 (published with Nogat `v0.4.0` on 2026-11-25, tag `std-1.3`):
+  - A GUI with a map draws its base maps only from the kit's catalogue
+    `nogat-basemaps.json`, through `nogat-basemaps.js`, and offers them in
+    `<nogat-basemaps>`: the catalogue's entries in its order, the
+    deployment's own base maps after them, „bez podkładu” last, the choice
+    kept in the browser and never a GUGiK entry as the default; each base
+    map carries its credit in the map's own attribution; the shared keys
+    `basemaps`, `basemap_mirrors` and `basemap_extra` set which entries a
+    deployment allows, its copies of them and its own base maps; the CSP
+    names each origin and no scheme source, and an admin page's map adds
+    only its one base map's origin (DEV-15.15, DEV-15.13, DEV-18.1,
+    DEV-20.9, ECO-089).
+  - A GUI draws its charts over axes with the kit's chart module
+    `nogat-chart.js` and `nogat-chart.css`, never with a chart library or a
+    drawing of its own, a circular chart or warming stripes excepted; a
+    chart whose x is a time or a value, not one of a year's months or days,
+    of named bars or of probabilities, zooms and pans alike in every GUI: a
+    drag selects the range (of x and y on a chart of points), Ctrl with the
+    wheel zooms around the cursor while the wheel alone scrolls the page,
+    Shift with a drag or the middle button pans, a double click, the key 0
+    and „Cały zakres” show the whole, two fingers pinch and pan; „+” under
+    a chart not yet zoomed, „−”, „+”, „Cały zakres” and the range under a
+    zoomed one, whose y axis fits the values shown; a PNG is the chart as
+    shown with the providers' lines, a CSV the whole series (DEV-15.16,
+    ECO-090).
+  - A spec lists the side and confidence level of an interval and its
+    method among its conventions; an interval estimator's coverage is
+    simulated, seeded, from the distributions the formula fits at 30 and 60
+    values with at least 1,000 samples, nightly and before each release,
+    reported in `docs/FORMULAS.md` and asserted per level and element within
+    three Monte Carlo standard errors for an exact method, as its source
+    reports it or above a stated bound for an approximate one, with lower ≤
+    upper and the intervals of the levels nested; the reference module
+    gains `assert_coverage` and `assert_interval_properties`. Intervals
+    beside point estimates are computed by Hydrolog and shown by
+    Obserwator, which stores the levels 0.95 and 0.68 (CMP-2.3, CMP-6.11,
+    ECO-091).
+  - PIG-PIB's Monitoring Wód Podziemnych is a data source of the
+    ecosystem: a product with its points, readings or automatic
+    measurements carries W (PIG-PIB, the times of creation and acquisition,
+    CC BY 4.0 by dane.gov.pl's dataset 170), WP once processed and the
+    terms line RW, which links PIG-PIB's terms of reuse; a GUI view's strip
+    shows W as WK; the automatic measurements without validation
+    (`mwp_auto`) are operational data and the readings of the MWP database
+    verified ones; G, SG and Z take the orders 9 to 11, their order
+    unchanged; the regulamin's template gains the block `pig`, in place
+    (DEV §20, DEV-20.5, DEV-20.7, DEV-20.8, DEV-20.13, ECO-092).
+  - A GUI that lets a person build a call of a catalog command in a form
+    builds it with the kit's command builder `<nogat-command-form>`
+    (`nogat-command-form.js` and `.css`), generated from the command's
+    commands-1 entry: a field per option by its type, section and Polish
+    text, a choice per `one_of`, the fields its rules show, disable and
+    require, no path option where the app owns the paths, the line of the
+    tool's `format_command` with „Kopiuj”, a line read by its
+    `parse_command` and a message of the tool under the field
+    `details.option` names. commands-1 and AGI-2.3 gain the optional fields
+    the form reads: an option's `items`, `exclusive_minimum`,
+    `exclusive_maximum`, `format`, `section`, `requires`, `excludes`,
+    `applies_to`, `required_when` and `i18n.pl`, and a command's `one_of`,
+    alternatives of which exactly one is given; `nogat-server/1` names
+    Kartograf's capabilities (DEV-15.17, AGI-2.3, ECO-093).
+  - Goniec, a QGIS plugin over the tools' servers under GPL-2.0-or-later,
+    is a project of the ecosystem, of the new profile `plugin`: no PyPI
+    package, CLI, MCP, REST interface, command catalog or routes, its code
+    in `<folder>/` at the root, released as a ZIP of it through
+    plugins.qgis.org, the folder `distribution.qgis` in the registry; a
+    server says what it serves in `nogat-server/1` at `GET /api/v1/server`,
+    on a tool's own server and on Latarnik alike; a clipboard copy holds the
+    values only, the lines beside its button, and a desktop GIS layer
+    carries them in its metadata (DEV §1, DEV-5.1, DEV-20.5, HUB-1.1,
+    HUB-2.1, HUB-2.9, ECO-094).
+  - Latarnik, an optional `app`, is the access point of a deployment and its
+    GUI hub: in front of the tools' servers on 127.0.0.1, it reaches them
+    over HTTP, routes each tool's `/api/v1/…` at `/<tool>/v1/…`, limits,
+    caches, logs and chains their calls and computes nothing; stage 2 of the
+    GUI platform and the entry point group `nogat.gui` retire, and
+    Obserwator calls Hydrolog's program or server. A server's REST API:
+    `POST` also for a read-only command whose inputs a URL cannot carry,
+    `server` and `jobs` reserved groups, OpenAPI at `/api/v1/openapi.json`
+    with a relative `servers` URL, `nogat-server/1` at `GET /api/v1/server`
+    and the command list at `/api/v1/commands/list`, access and caching by
+    the catalog (the tool's key `X-API-Key` on a run whose `rest.key` is
+    true), the client's address only from a trusted proxy's
+    `X-Forwarded-For`, relative links but OGC API's, and a long run as a job,
+    `nogat-job/1` (`schemas/exchange/job-1.schema.json`); commands-1 gains
+    the optional `rest` (`{method, path, key}`) and `long`, a command list
+    `effects`, `check` and `rest`; a catalog group is never `server` or
+    `jobs`; the registry's `conflict` names the reasons `job_running`,
+    `run_as_job` and `other_version`, and `not_found` `job_expired`
+    (AGI-2.2, AGI-2.4, AGI-6.1, AGI-6.2, AGI-6.5, AGI-6.7 to AGI-6.10, ERR-1,
+    HUB-1.1, DEV §1, ECO-095).
+  - The GUI kit becomes version 1.3.0: the base maps `nogat-basemaps.json`,
+    `.js` and `.css`, the chart module `nogat-chart.js` and `nogat-chart.css`,
+    the command builder `nogat-command-form.js` and `.css`, the lines W, WP
+    and WK of `<nogat-sources>`, and regulamin 1.1, whose § 8 ust. 7 names
+    the base map among the settings the browser keeps, whose § 5 holds the
+    block `pig` and whose § 4 ust. 2 and § 6 ust. 2 name a service's API and
+    the programs using it, Goniec among them, the API within the limit of
+    requests being the way for programs (ECO-089, ECO-090, ECO-092 to
+    ECO-094).
+- 1.2 (published with Nogat `v0.3.0` on 2026-11-25, tag `std-1.2`):
+  - A released document, store layout or identifier grammar stays at its
+    `/N` when a change adds a new value of an existing field or a new form
+    of an identifier that a reader not knowing it can skip, and every
+    consumer that distinguishes by the field is changed in the same plan
+    and deployed on a shared store before the producer writes the addition
+    there (AGI-4.1, ECO-085).
+  - Operational data (hydro.imgw.pl and its backend, IMGW-PIB's
+    current-data API and telemetry, ČHMÚ's `now` and `recent`) are kept as
+    they came, as captures in the raw root, in a dataset of the tier
+    `operational` or `telemetry`, stored, shown and exported only as that
+    tier with „dane operacyjne, niezweryfikowane”, never as or within the
+    verified archive; whether they are served to the public is the
+    operator's setting per source. Obserwator's commands run by the
+    deployment's timers write the raw root, and the backup of the raw and
+    data roots is the deployment's `rsync` timer, not an Archiwista job
+    (DEV-20.8, ECO-084, ECO-059).
+  - A data provider's credential missing or rejected is `forbidden` with
+    `details.reason` `missing_credentials` or `invalid_credentials` (ERR-1,
+    `error_registry.json`).
+  - DEV §20 gives the providers' lines in one table of provider lines
+    (codes, text, processed text, order) that DEV-20.4 orders, a new
+    provider a row of it, with the short forms and the terms lines in
+    tables of their own; every line keeps its code and its wording. The
+    line of a provider the table does not hold, declared by a deployment
+    (an operator's own network), follows the table's lines, and a GUI
+    view's strip shows, after the kit's own lines, the lines the GUI
+    declares for it (`screen-lines` of `<nogat-sources>`) (DEV §20,
+    DEV-20.4, DEV-20.5, ECO-087).
+  - CAMELS-PL is a data source of the ecosystem: a product with its data
+    carries L, naming the exact release with its DOI and CC BY 4.0, and LP
+    once processed; what it took from IMGW-PIB carries S and P, what is
+    derived from E-OBS the acknowledgement E and the terms line RE (the
+    E-OBS data policy: non-commercial research and education), its E-OBS
+    series served by a GUI or a REST API only where the deployment turns
+    them on, and what is derived from G2DC-PL+ (CC0 1.0) its citation D;
+    the regulamin's template gains the blocks `camels-pl` and `e-obs`, in
+    place, and the reference cases of a published data set are pinned to
+    its release (DEV §20, DEV-20.7, DEV-20.12, CMP-6.10, ECO-086).
+  - What CAMELS-PL took from IMGW-PIB and what is derived from it carry the
+    terms line RD as well as S and P; its other data take no terms line,
+    except RE on what is derived from E-OBS. CAMELS-PL's licence is that of
+    its release's Zenodo record; the data description's CC BY-NC 4.0 is
+    disregarded (DEV-20.7, DEV-20.12, ECO-088).
+  - The GUI kit becomes version 1.2.0: `screen-lines` of `<nogat-sources>`
+    and the blocks `camels-pl` and `e-obs` of the regulamin (ECO-086,
+    ECO-087).
+- 1.1 (published with Nogat `v0.2.0`, tag `std-1.1`):
+  - A file a tool names for a user (a GUI's download, a REST attachment, a
+    file a command writes into `output_dir` under a name it picks) is
+    `<tool>_<content>_<qualifiers>.<extension>`: the registry name, English
+    content words, identifiers unchanged, ISO dates and a person's text in
+    lower-case ASCII with `-`; the hand-off file is
+    `<producer>_handoff_<subject>.json` (DEV-19.21, DEV-15.5, ECO-083).
+  - An identifier naming a data provider uses its national acronym without
+    diacritics and without its legal suffix (`IMGW`, `pl.imgw.*`, `imgw` for
+    IMGW-PIB; `CHMU`, `cz.chmu.*`, `chmu` for ČHMÚ), a slug or a store
+    directory of one provider's data starts with it (`imgw_hydro_daily`,
+    `imgw_stations`), and a CSV carries the lines in `attribution` and
+    `terms_notice` only (DEV-2.5, DEV-20.5, DEV-20.6, ECO-082).
+  - On a screen up to 860 px wide the GUI sources strip folds to one line,
+    the lines cut with an ellipsis and unfolded in place by „więcej”
+    (DEV-20.5, ECO-080).
+  - The GUI kit becomes version 1.1.0: the draft regulamin for operators and
+    the strip folded on a phone (ECO-081).
+  - An instance that an operator other than the author runs may show the
+    operator's logo and name beside the project's mark, which stays as the
+    favicon and in the top bar, with the logo served from the GUI's own
+    origin; it serves the operator's own regulamin, drafted from the kit's
+    `nogat-terms-operator.md`, in place of regulamin 1.0, whose statement of
+    § 3 belongs to the author's instances (DEV-15.3, DEV-15.7, DEV-15.8,
+    ECO-079).
   - New topic document COMPUTATIONS.md with the prefix `CMP`: every formula
     of a project that computes (`computes: true` in the registry) is
     declared once by a spec, refuses physically impossible input and failed

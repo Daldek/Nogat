@@ -68,15 +68,19 @@ and a committed `uv.lock`.
 
 `ci.yml` runs the gate on Linux, macOS and Windows with Python 3.12 (required)
 and the newest stable Python (reported; a failure does not fail the workflow,
-because wheels of geospatial dependencies often arrive later). Raise the
-newest version when a new Python is released.
+because wheels of geospatial dependencies often arrive later). Windows jobs
+are run and reported, but a Windows failure does not fail the workflow nor
+block a merge or a release; Linux is the priority platform (ECO-097). Raise
+the newest version when a new Python is released.
 
 The `audit` job exports the locked dependencies with hashes, leaves out the
 ecosystem's own distributions (`kartograf`, `obserwator`, `hydrolog`, `retman`,
-`archiwista`, `hydraulik`, `hydrograf` and their `nogat-<project>` names: they
-come from git tags until they are on PyPI and carry no hashes) and runs
-`pip-audit` on push, on pull requests and weekly. It informs and is not a
-required check. An accepted finding gets `--ignore-vuln <ID>` and a comment.
+`archiwista`, `hydraulik`, `hydrograf`, `latarnik`, `statystyk`, `meteorolog`,
+`oceanolog`, `szkarpawa`, `koga` and their `nogat-<project>` names: they come
+from git tags until they are on PyPI and carry no hashes) and runs `pip-audit` on
+push, on pull requests and weekly.
+It informs and is not a required check. An accepted finding gets
+`--ignore-vuln <ID>` and a comment.
 
 Actions are pinned by commit SHA with the version in a comment; Dependabot
 updates them weekly. Python vulnerabilities come from GitHub's "Dependabot
@@ -88,9 +92,9 @@ security updates" (DEV-13.6).
   `main` and `develop`, enforcement Active, no bypass actors (DEV-3.6):
   - require a pull request before merging, approvals 0, allowed merge
     methods: merge commit only;
-  - require status checks: the three `gate (…, Python 3.12)` jobs (they appear
-    in the list after the first CI run), and `db` in an `app` project; not
-    `dependency audit`;
+  - require status checks: the Linux and macOS `gate (…, Python 3.12)` jobs
+    (they appear in the list after the first CI run), and `db` in an `app`
+    project; not the Windows jobs (ECO-097) nor `dependency audit`;
   - block force pushes, restrict deletions.
 - Tag ruleset: target tags `v*`, restrict updates and deletions.
 - Code security: enable Dependabot security updates (DEV-13.6) and private
@@ -120,7 +124,7 @@ service:
       DATABASE_URL: postgresql://test:test@localhost:5432/test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with: {python-version: "3.12", enable-cache: true}
       - run: uv sync --locked --all-extras
       - run: uv run --no-sync pytest tests -m db -q

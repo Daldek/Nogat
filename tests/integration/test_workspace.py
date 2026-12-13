@@ -567,6 +567,39 @@ def test_set_bump_moves_the_commit_and_the_rev_and_drops_the_runs(
     assert caught.value.code == "conflict"
 
 
+def _overridden_pyproject(commit: str) -> str:
+    return _candidate_pyproject(commit) + (
+        "[tool.uv]\noverride-dependencies = [\n"
+        "    # the member at the set's commit\n"
+        '    "producer[extra] @ git+https://github.com/Daldek/Producer@'
+        f'{commit}",\n'
+        '    "pytest>=8",\n]\n'
+    )
+
+
+def test_set_bump_moves_the_overrides_of_the_member(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed = _published(workspace, "Producer", {"a.txt": "1\n"})
+    first = _git(seed, "rev-parse", "HEAD")
+    registry = {"projects": [_project("Producer")]}
+    directory = workspace / "release-sets" / "candidate-1"
+    directory.mkdir(parents=True)
+    monkeypatch.setattr(ecosystem, "RELEASE_SETS", workspace / "release-sets")
+    _write(
+        directory / "members.toml",
+        ecosystem.render_members(directory, {"Producer": first}),
+    )
+    _write(directory / "pyproject.toml", _overridden_pyproject(first))
+
+    second = _commit(seed, {"a.txt": "2\n"}, "develop")
+    ecosystem.bump(registry, directory, "Producer", None)
+
+    assert (directory / "pyproject.toml").read_text(
+        encoding="utf-8"
+    ) == _overridden_pyproject(second)
+
+
 @pytest.mark.parametrize(
     ("pyproject", "lock", "problems"),
     [
@@ -842,3 +875,49 @@ def test_copies_of_nogat_files_are_current_behind_or_modified(
         ("Plain", "—", "—", "no checkout"),
         ("Absent", "—", "—", "no checkout"),
     ]
+
+
+def test_a_social_image_is_compared_with_its_own_projects_only(
+    workspace: Path,
+) -> None:
+    nogat = workspace / "_nogat"
+    alpha, beta = "design/social/alpha/og-image.png", "design/social/beta/og-image.png"
+    first = _repository(
+        nogat,
+        {
+            alpha: "alpha 1\n",
+            beta: "beta 1\n",
+            "design/social/alpha/github-social-preview.png": "preview\n",
+        },
+    )
+    _repository(nogat, {alpha: "alpha 2\n"})
+    _repository(
+        workspace / "Alpha",
+        {
+            "web/nogat/og-image.png": "alpha 2\n",
+            "github-social-preview.png": "preview\n",
+        },
+    )
+    # Beta's copy of Alpha's old image is modified, not behind Alpha's.
+    _repository(workspace / "Beta", {"nogat/og-image.png": "alpha 1\n"})
+    # Gamma has no image in Nogat: its file of that name is no copy.
+    _repository(workspace / "Gamma", {"nogat/og-image.png": "beta 1\n"})
+    registry = {
+        "projects": [
+            _project("Nogat", profiles=["hub"]),
+            _project("Alpha"),
+            _project("Beta"),
+            _project("Gamma"),
+        ]
+    }
+    assert ecosystem.copy_rows(registry, nogat) == [
+        ("Alpha", "web/nogat/og-image.png", alpha, "current"),
+        ("Beta", "nogat/og-image.png", beta, "modified"),
+    ]
+    _repository(workspace / "Alpha", {"web/nogat/og-image.png": "alpha 1\n"})
+    assert ecosystem.copy_rows(registry, nogat)[0] == (
+        "Alpha",
+        "web/nogat/og-image.png",
+        alpha,
+        f"behind {first[:7]}",
+    )

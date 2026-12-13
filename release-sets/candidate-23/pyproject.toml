@@ -1,0 +1,132 @@
+# Release set candidate-23 (REL-6.4): what `nogat` would install, verified by
+# the workflow verify-candidate (REL-6.5). Each installable member at its
+# commit of members.toml (`set bump` moves the `rev` below), with the extras its
+# gate installs (`--all-extras`); the `dev` group is the union of the members'
+# `dev` groups, verbatim. Hydrograf, an app without a package, is not installed
+# (REL-6.1, ECO-074): verify-candidate runs it on its own lock.
+#
+# The round of Nogat v0.8.0 with standard 1.8: candidate-22 with the patches
+# that its verify-candidate run 48816477089 asked for (Obserwator's browser
+# test of „Morskie” on macOS), each member at its release tag of 2026-12-11:
+# Kartograf v0.12.0, Obserwator v3.9.8, Hydrolog v0.14.2, Hydrograf v0.8.3
+# and Archiwista v0.7.3, with the projects Hydrolog pins, Statystyk v0.2.1,
+# Meteorolog v0.1.1 and Szkarpawa v0.4.0 (REL-6.4; one Szkarpawa in a set,
+# ECO-106), installed and verified as members are. Every member pins the
+# others at these tags (`set check`): Obserwator Kartograf v0.12.0, Hydrolog
+# Obserwator v3.9.8, Archiwista Kartograf v0.12.0 and Obserwator v3.9.8, and
+# Hydrograf all three on its own lock. Retman, Hydraulik, Koga and Oceanolog
+# are not in the set: no member pins them.
+[project]
+name = "nogat"
+version = "0.1.0.dev0"
+requires-python = ">=3.12"
+dependencies = [
+    "kartograf[gui,mcp,server]",
+    "obserwator[full]",
+    "hydrolog[all]",
+    "archiwista[obserwator]",
+    "statystyk[all]",
+    "meteorolog[all]",
+    "szkarpawa[all]",
+]
+
+[dependency-groups]
+dev = [
+    # Kartograf
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "jsonschema>=4.18",
+    "httpx2>=2.16,<3",
+    "playwright>=1.64,<2",
+    # Obserwator
+    "jsonschema>=4.18",
+    "mypy>=1.19",
+    "pandas-stubs>=2.0",
+    "playwright>=1.64,<2",
+    "pytest>=8",
+    "pytest-asyncio>=0.21",
+    "pytest-cov>=6",
+    "respx>=0.20",
+    "ruff>=0.15",
+    # Hydrolog
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "jsonschema>=4.18",
+    "httpx2>=2.16,<3",
+    "playwright>=1.64,<2",
+    "hypothesis>=6.170.15",
+    "mutmut>=3.8.1",
+    # Archiwista
+    "pytest>=8,<10",
+    "pytest-cov>=5,<8",
+    "ruff>=0.8,<1",
+    "mypy>=1.13,<2",
+    "httpx>=0.27,<1",
+    "playwright>=1.50,<2",
+    "jsonschema>=4.18,<5",
+    "trustme>=1.2,<2",
+    # Statystyk
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "jsonschema>=4.18",
+    "httpx2>=2.16,<3",
+    "hypothesis>=6.170.15",
+    "mpmath>=1.4.1",
+    # Meteorolog
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "jsonschema>=4.18",
+    "httpx2>=2.16,<3",
+    "hypothesis>=6.170.15",
+    "mpmath>=1.4.1",
+    # Szkarpawa
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "jsonschema>=4.18",
+    "httpx2>=2.16,<3",
+    "hypothesis>=6.170.15",
+]
+
+[tool.uv]
+# No `nogat` package yet (HUB §7): the set is installed, not built.
+package = false
+environments = [
+    "sys_platform == 'linux'",
+    "sys_platform == 'darwin'",
+    "sys_platform == 'win32'",
+]
+# Obserwator pins Kartograf as `tag = "v0.12.0"` on `Kartograf.git`, Hydrolog
+# Obserwator as `tag = "v3.9.8"` on `Obserwator.git`, Archiwista both as
+# `git+…/Kartograf@v0.12.0` and `git+…/Obserwator@v3.9.8`;
+# Hydrolog, Statystyk and Meteorolog pin Szkarpawa, Statystyk and Meteorolog
+# as `git+…@<tag>`; uv refuses two forms of one ref as conflicting URLs, and
+# Obserwator's extra `catchments` requires Kartograf, which uv would otherwise
+# lock from those. The overrides name each shared project once, with the
+# extras of `dependencies` (as in release set v0.1.0), so that its `rev` below
+# decides the commit installed.
+override-dependencies = [
+    "kartograf[gui,mcp,server] @ git+https://github.com/Daldek/Kartograf@6445d9b171ecafe38c7ed0d68942692dd01447b3",
+    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@797e79688b95bc84a4a88636058207eecc880082",
+    "statystyk[all] @ git+https://github.com/Daldek/Statystyk@2a76a29702fb500f75f233180b47c352731d574a",
+    "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog@7c7b22cdb18043c8467741861b57f019b000460f",
+    "szkarpawa[all] @ git+https://github.com/Daldek/Szkarpawa@09a27adc32558123b83ad524c7767f65d1e9da7a",
+]
+
+[tool.uv.sources]
+kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "6445d9b171ecafe38c7ed0d68942692dd01447b3" }
+obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "797e79688b95bc84a4a88636058207eecc880082" }
+hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "d4a6cee4f24b7fd563802372334480a693aa0136" }
+archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "4e5605f00a93841f02e312d0467d701b6e8886d0" }
+statystyk = { git = "https://github.com/Daldek/Statystyk", rev = "2a76a29702fb500f75f233180b47c352731d574a" }
+meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "7c7b22cdb18043c8467741861b57f019b000460f" }
+szkarpawa = { git = "https://github.com/Daldek/Szkarpawa", rev = "09a27adc32558123b83ad524c7767f65d1e9da7a" }

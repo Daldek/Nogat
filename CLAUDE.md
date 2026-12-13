@@ -37,36 +37,53 @@ uv run scripts/ecosystem.py deps|drift   # read sibling checkouts (HUB §3)
 uv run scripts/ecosystem.py standard     # IDs, links, budgets; --write regenerates
 uv run scripts/ecosystem.py set check    # consumers' pins against the release set
 uv run scripts/ecosystem.py set apply --project P [--path DIR]   # pin P to the set
-uv run scripts/ecosystem.py set bump P [--rev REF]   # move P, regenerate the README
+uv run scripts/ecosystem.py set bump P [--rev REF]   # move P's commit, rev and override; the README
 uv run scripts/ecosystem.py set readme [--check]     # release-sets/candidate-<N>/README.md
 uv run scripts/ecosystem.py set verify --workdir DIR [--member P]   # suites of REL-6.5
+uv run scripts/ecosystem.py social [--project P]   # design/social/: og-image.png, github-social-preview.png
+uv run scripts/doctor.py [--json]       # this host's directories against DEV-18.7 (`nogat doctor` later)
 ```
 
 Checkouts of the other projects are siblings of Nogat or under
 `NOGAT_WORKSPACE`; `deps`, `drift` and `set check` only read them (`set check`
-and `set bump` fetch first); `set apply` writes one consumer's manifests.
+and `set bump` fetch first); `set apply` writes one consumer's manifests. A new
+candidate is a copy of the last one (`release-sets/candidate-<N+1>/`), then
+`set bump` per member, `uv lock --project` it, `set readme`; a release set
+(`release-sets/vX.Y.Z/`) is written by hand at the members' tags, as `v0.6.0`.
+
+On this host: `systemctl --user` needs `XDG_RUNTIME_DIR=/run/user/$(id -u)`,
+Docker `DOCKER_HOST=unix:///var/run/docker.sock`; there is no `gh`, so the
+GitHub API (issues, `verify-candidate`'s `workflow_dispatch` on the
+candidate's branch) is called with the token of `git credential fill`. A
+member's full gate runs as a user unit (`systemd-run --user`) with `TMPDIR` on
+the local disk, one at a time (Archiwista about 55 min, Hydrolog 25 plus 27
+for `-m nightly`); delete its temporary data after it (`chmod -R u+w` first):
+tests that check free space fail when `/` drops under 15 %. A commit of
+Dependabot fails `check-commits.sh` (DEV-4.2): apply its change as our own.
 
 ## Code map
 
 ```
-scripts/ecosystem.py   registry: validate, map, agents, deps, drift, standard, set
+scripts/ecosystem.py   registry: validate, map, agents, deps, drift, standard, set, social
+scripts/doctor.py      the directories of this host and their deviations from DEV-18.7; never writes
 scripts/guide.py       AGENTS.md: the routing table, from the registry's routes
 scripts/standard.py    checks of the standard: IDs, links, budgets, copies
 scripts/terms.py       the regulamin of the GUI kit: HTML from its Markdown, the reference filling
+scripts/social.py      the social preview images of design/social/, rendered in Playwright's Chromium
 scripts/gate.sh        quality gate (standards/ci/gate.sh plus hub steps)
 schemas/               JSON Schema of ecosystem.yaml
 schemas/agent/         result, error (generated) and catalog schemas (AGI-4.1)
-schemas/exchange/      nogat-handoff/1, the envelope of data handed between GUIs
+schemas/exchange/      nogat-handoff/1, the envelope of data handed between GUIs; nogat-server/1, what a server serves; nogat-job/1, a server's job
 schemas/formula/       nogat-formula-card/1, the card of a formula (CMP-2.6)
 schemas/log/           nogat-log/1, one record of a server's logs (DEV-12.4)
 standards/             the standard; ci/ holds the templates projects copy
 standards/reference/   modules projects copy: nogat_logging.py, server logs (DEV-12.9); nogat_formulas.py, formula specs, checks and generated tests (CMP-8.1)
 design/                visual identity of every GUI: tokens.css, marks/, guidelines, mockups (DEV-15.3)
-design/kit/            the GUI kit GUIs copy: app menu, sources strip, hand-off, regulamin, admin panel
+design/kit/            the GUI kit GUIs copy: app menu, sources strip, hand-off, base maps, charts, command builder, regulamin, admin panel
 tests/formula_toys.py  toy formulas, a right one and wrong ones, for the tests of nogat_formulas (CMP-8.2)
 tests/unit/            offline, single functions
 tests/integration/     throwaway workspaces and git repositories
-tests/contract/        the agent, hand-off, log and formula-card schemas, AGENTS.md, Nogat's own error documents, design/ and the kit
+tests/contract/        the agent, hand-off, server, job, log and formula-card schemas, AGENTS.md, Nogat's own error documents, design/ and the kit
 tests/browser/         the kit's elements in Playwright
 ```
 
@@ -86,6 +103,22 @@ tests/browser/         the kit's elements in Playwright
 Start: this file, `docs/PROGRESS.md`, `git status`, `git log --oneline -10`.
 Work on a topic branch from `develop` (DEV-3.1). End: update
 `docs/PROGRESS.md` and `CHANGELOG.md` (DEV-17.3, DOC-7.2).
+
+## Delegating to subagents (the author's rule of 2026-12-08)
+
+- A delegated task fits one subagent's limited context and finishes without
+  waiting: one slice (a module, a doc set, one release), never a whole step
+  of a plan. A subagent's cache stays warm for about 5 minutes, so nothing in
+  its task waits on a long job.
+- A subagent that resumes work gets only the minimum to continue: the
+  branch and head, the files left and the decisions taken; never the
+  previous report whole. Resuming is expensive: size slices so that it is
+  rare.
+- Long jobs that must be waited for (full gates, nightly tests, syncs,
+  builds, CI) run in the main agent's context as user systemd units
+  (`systemd-run --user`, DEV-17.6), so the limits on the agent's own
+  processes do not kill them; a subagent stops before such a job and the
+  main agent starts it and reads its result.
 
 ## Cross-project context
 

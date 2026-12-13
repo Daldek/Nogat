@@ -1,12 +1,13 @@
 [project]
 name = "nogat"
-version = "0.1.0"
+version = "0.9.0"
 description = "Hub of the Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman and Archiwista ecosystem: shared standard, project registry and registry tooling."
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
     "jsonschema>=4.23",
     "packaging>=24",
+    "platformdirs>=4",
     "pyyaml>=6",
 ]
 

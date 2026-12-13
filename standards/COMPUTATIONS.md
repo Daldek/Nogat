@@ -1,6 +1,6 @@
 # Computations: formulas, their limits and their verification
 
-Part of standard 1.1 · IDs `CMP-…`
+Part of standard 1.9 · IDs `CMP-…`
 
 The tools compute hydrological, meteorological and geographical quantities
 that engineers and researchers rely on, and academics audit the formulas. A
@@ -92,7 +92,11 @@ convention it implements.
 wherever a choice exists: system of units, exceedance or non-exceedance
 probability, the sign of the GEV shape, plotting position, the estimator of
 moments or L-moments, `λ` of SCS-CN, the hydrological year and half-years, the
-measurement day and time zone, the treatment of gaps, ties and zero values.
+measurement day and time zone, the treatment of gaps, ties and zero values,
+and the side and confidence level of an interval and its method: the delta
+method with its information (observed or expected), its scale and the
+parameters it holds at their estimates; a bootstrap with its kind, sample
+count, seed and empirical-quantile rule; order statistics.
 
 **CMP-2.4** A source confirms a constant, exponent or table entry only as the
 primary source or as two independent secondary sources, cited with equation,
@@ -127,6 +131,26 @@ a formula's results. Every result a project stores or exports carries the
 project's version and the `formula_version` of each Tier A formula it depends
 on.
 *Why:* after a defect, the affected stored results must be found by query.
+
+**CMP-2.9** Each command of the catalog (AGI §2) has `computation_version`,
+an integer from 1, raised whenever the command's result or error for the
+same input and options can change (a formula, a default, input handling, a
+dependency's numerics, a new output field; not a new option whose default
+keeps the result), kept when the command moves to another tool and
+published in `commands list`, `commands schema` and every result envelope
+beside `formula_versions` (`command-list-1`, `commands-1`, `result-1`). Its
+reference corpus, `tests/reference/`, holds recorded inputs and options
+that reach each of the command's branches (CMP §6), each with the canonical
+`result`, or the error's code and `details`, stored beside its SHA-256,
+notices' text and the lines of DEV §20 left out: the gate fails, naming the
+command, when a result differs under an unchanged version; a raised version
+re-records the command in the same commit; and only a dependency update
+whose differences are all floating values within a relative 1e-12
+re-records it without a raise, in a commit that names the dependency and
+the largest difference, which the gate prints.
+*Why:* a consumer carries a stored result across releases while the
+command's version holds, so only an exact check of the results keeps the
+version true; a dependency's last digits are the one bounded case (ECO-107).
 
 ---
 
@@ -270,6 +294,37 @@ Formula tests carry the marker `formula`.
 and `nightly` (20,000 examples). Every counterexample found is pinned with
 `@example` beside its property.
 
+**CMP-6.10** *Published data sets.* A data set that publishes both the
+inputs of a formula and its authors' outputs (CAMELS-PL's daily discharge
+and its hydrological signatures) gives reference cases pinned to one
+release: its record, version, DOI and the SHA-256 of each file read are
+stored with the cases, each case names the authors' conventions (CMP-2.3),
+and a newer release changes the cases only by a deliberate change of the
+tests. Such outputs are computed, not measured, so a difference is checked
+against a second source before it counts against the formula (CMP-5.2).
+*Why:* a release may correct values of the one before it (ECO-086).
+
+**CMP-6.11** *Interval estimators.* Besides its reference cases and oracles,
+an interval's coverage, the share of intervals that hold the true value, is
+simulated, seeded, from the distributions the formula fits, at the sample
+sizes of the ecosystem's use (30 and 60 values for annual series) with at
+least 1,000 samples per setting, nightly and before each release, never in
+the gate (as CMP-7.1), and reported per setting in `docs/FORMULAS.md`. A test
+asserts, per level and per element, an exact method's coverage c (order
+statistics, Student's t on normal samples; for order statistics their
+binomial coverage) within the Monte Carlo error 3√(c(1 − c)/m) of its m
+samples, and an approximate method's as its source reports it for the
+setting, or above a stated bound with its reason (CMP-6.8); its seed is fixed
+once in the test and recorded, never chosen to pass. The generated properties
+are lower ≤ upper and the interval of a smaller c inside that of a larger one
+on the same sample. The reference module's `assert_coverage` and
+`assert_interval_properties` make these checks.
+*Why:* an interval can be right digit by digit and still not cover what it
+says; an approximate method's coverage at 30 values is the method's, not the
+code's, so it is reported, not forced to c. Two standard errors would fail a
+right interval in about one assertion of 22, whatever m, and a formula asserts
+one per return period and level (ECO-091).
+
 ---
 
 ## 7. Strength of the tests
@@ -291,7 +346,8 @@ names the change the tests would not notice.
 [standards/reference/nogat_formulas.py](reference/nogat_formulas.py) byte for
 byte into its package and the schema of generated cards
 [schemas/formula/card-1.schema.json](../schemas/formula/card-1.schema.json)
-into `schemas/nogat/`; `drift` names every copy that is behind or edited. The
+into `schemas/nogat/`; `drift` names every copy that is behind or edited; a
+tool on Szkarpawa takes both through it (DEV-15.6). The
 module provides `FormulaSpec`, `TierBSpec`, `validate`, `check_outputs`, the
 units table, the generators of CMP-6.5, the Hypothesis profiles and
 strategies, the trap checklist, the assertions with reasons, the frozen-oracle

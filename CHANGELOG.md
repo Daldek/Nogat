@@ -6,8 +6,1015 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Changed
+
+- The registry follows the members' releases (HUB-2.3): the edges of
+  Hydrolog to Szkarpawa, Statystyk and Meteorolog, of Statystyk, Meteorolog
+  and Oceanolog to Szkarpawa and Statystyk, of Hydraulik to Oceanolog and of
+  Obserwator to Archiwista's raw root are `active`; the provides of
+  Obserwator `v3.6.0` (`/ogcapi/`, `series hec`), Hydraulik `v0.1.0`
+  (`hydraulik-boundary/1`, D-Flow FM) and the computation tools' `0.1.0` say
+  since which version; the notes give Obserwator `v3.10.0`'s scheduled
+  downloads, Archiwista `v0.8.0`'s schedule and default store and Hydrograf
+  `v0.8.4`'s project store without `root`; routes for `hydraulik boundary
+  build` and `archiwista schedule list`. `docs/ECOSYSTEM_MAP.md` and
+  `AGENTS.md` regenerated.
+- `standard` no longer looks for a list of the projects in `README.md`,
+  which names none since its rewrite; the generated `AGENTS.md` lists them
+  from the registry.
+
+## [0.9.0] - 2026-12-13
+
 ### Added
 
+- Release set `v0.9.0` (`release-sets/v0.9.0/`, REL-6.6, HUB-7.2), the round
+  of standard 1.9, approved by the author on 2026-12-13 („jest zgoda na
+  scalenie i wydania”, each merge into `main` and each annotated tag):
+  candidate-24, verified by the workflow `verify-candidate` (run
+  49056540145; its result and the Windows failures in the set's README),
+  with every member at its annotated release tag, Kartograf `v0.12.0`,
+  Obserwator `v3.10.0`, Hydrolog `v0.14.2`, Hydrograf `v0.8.4` (an app on
+  its own lock, not installed by the set) and Archiwista `v0.8.0`, and the
+  projects Hydrolog pins, Statystyk `v0.2.1`, Meteorolog `v0.1.1` and
+  Szkarpawa `v0.4.0`, installed as members are (REL-6.4, ECO-106).
+  Obserwator 3.10.0 runs every scheduled download as one `store sync` call
+  (step O1 of `2026-12-12-archiwista-download-schedule.md`), Archiwista
+  0.8.0 starts them from its schedule (A1) and takes its default store and
+  project directory from `nogat.toml`, writing a project's store without
+  `root` (S2 of `2026-12-12-one-place-for-paths.md`), and Hydrograf 0.8.4
+  reads such a project as its host's store (S3). Archiwista and Hydrograf
+  pinned Obserwator's commit `efda7db` while its release was pending
+  (REL-5.3); their releases pin its tag `v3.10.0`. Hydrolog `v0.14.2` still
+  pins Obserwator `v3.9.8`, whose range `obserwator>=3.1.0,<4` admits the
+  3.10.0 the set installs. The lock keeps candidate-24's third-party
+  versions (`uv lock` without upgrades). The release is a minor (HUB-7.4):
+  Archiwista's minor moved since `v0.8.0`. As before, the set is installed
+  as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.9.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.9 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.9` (HUB-6.1); its changes (ECO-113 and
+  ECO-114) are listed in `standards/README.md`. No kit file changed: the
+  GUI kit stays 1.5.0.
+- DEV-18.7 and ECO-114, one place for the data and one file for its paths,
+  by the author's requests of 2026-12-12 („Chcę mieć to maksymalnie proste
+  i przejrzyste”, „zależy mi na 1 centralnej lokalizacji na wszystkie
+  dane”) and the plan `docs/plans/2026-12-12-one-place-for-paths.md`,
+  approved that day with questions 1 to 4 as recommended (step S1): a
+  deployment keeps every store, project and backup under `[nogat]
+  data_dir`, a store built from others (Obserwator's data root) on its
+  building host with one copy there; a host's `nogat.toml` is the only
+  place that names a data directory, the storage is mounted at the same
+  path on every host, and `nogat doctor` reports a directory set in a
+  service's unit and a store outside `data_dir`, and notes a store on a
+  share where SQLite cannot write (from Linux, an SMB mount without POSIX
+  extensions, S0); a tool installed alone needs no file.
+- `uv run scripts/doctor.py [--json]`, the part of `nogat doctor` that
+  DEV-18.7 part 4 asks for (step S4 of the plan; `nogat doctor` once the
+  package exists): one table of the host's `data_dir`, `cache_dir`,
+  `state_dir` and each store of DEV-18.2 with its path and source (`env`,
+  `file`, `default`, or the tool's own `config show --json`), the
+  directories systemd's service units set (user and system, `systemctl
+  show -p Environment -p EnvironmentFiles`, the files read), and the
+  deviations: a `<TOOL>_…_ROOT` or `…_DIR` variable in a unit, a store
+  outside `data_dir` (Obserwator's data root excepted), and as a note a
+  store on a `cifs` or `smb3` mount without the option `posix`. `--json`
+  is `nogat-result/1` around `nogat-doctor/1`. It writes nothing, and never
+  opens an environment file of credentials (under `nogat/secrets`, or
+  `*.key`, `*.token`), which it lists by path.
+- ECO-113, Archiwista's host is the only writer of the raw roots, by the
+  author's decisions of 2026-12-12 and the plan
+  `docs/plans/2026-12-12-archiwista-download-schedule.md`, approved that
+  day (step N1): Kartograf's store and Obserwator's raw root are written
+  only by Archiwista's `download` jobs on the host of the data, every
+  scheduled provider download from a schedule in Archiwista's `config.toml`
+  that its GUI shows and edits, each one call of the producer's command
+  checked against its `commands schema`; Obserwator and Hydrolog build on
+  the computing host and push the data root's one copy to
+  `<data_dir>/obserwator`. The captures of current data stay in the
+  computing host's spool until the author decides on them.
+
+### Changed
+
+- DEV-18.2 names every store's directory under `data_dir` in a table
+  (`kartograf`, `obserwator-raw`, `obserwator`, `projects`, `koga`,
+  `models`, `backup/<tool>`, `<tool>` for any other), and DEV-19.2 and
+  AGI-3.4 take a store's default root from it. DEV-20.8 keeps a capture in
+  the capturing host's spool where ECO-113 leaves it there; ECO-059 and
+  ECO-084 are amended.
+- The registry: Archiwista's raw root is written only by its download jobs,
+  by hand or from its schedule (step A1), and the data root's copy under
+  `<data_dir>/obserwator` is its `obserwator_data`; Archiwista's edges to
+  Kartograf and Obserwator carry `kartograf-commands/1` and
+  `obserwator-commands/1`, against which a schedule entry is checked, and
+  their notes, as Obserwator's reading of the raw root, say who writes
+  what. `docs/ECOSYSTEM_MAP.md` regenerated.
+- Standard 1.9; the version lines of `standards/`,
+  `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
+
+## [0.8.0] - 2026-12-12
+
+### Added
+
+- Release set `v0.8.0` (`release-sets/v0.8.0/`, REL-6.6, HUB-7.2), the round
+  of standard 1.8, started and approved by the author on 2026-12-11 („Ok,
+  wszystko wg rekomendacji”, „Tak, przejdz do Nogata”; the plans of patches
+  after candidate-21 and candidate-22 approved the same day): candidate-23,
+  verified by the workflow `verify-candidate` (run 48862989013; its result in
+  the set's README), with every member at its annotated release tag,
+  Kartograf `v0.12.0`, Obserwator `v3.9.8`, Hydrolog `v0.14.2`, Hydrograf
+  `v0.8.3` (an app on its own lock, not installed by the set) and Archiwista
+  `v0.7.3`, and the projects Hydrolog pins, Statystyk `v0.2.1`, Meteorolog
+  `v0.1.1` and Szkarpawa `v0.4.0`, installed as members are (REL-6.4,
+  ECO-106). candidate-21 (the members at their tags of the morning) failed
+  its run 48759448156 in Obserwator (a fixture under pytest 9.2), Hydrolog
+  (two scaling properties at subnormal areas) and Kartograf (a macOS race of
+  a parallel download), and the members pinned each other at older tags; the
+  patches Kartograf `0.12.0`, Obserwator `3.9.7`, Hydrolog `0.14.1`,
+  Archiwista `0.7.2` and Hydrograf `0.8.2` fixed both. candidate-22 failed
+  its run 48816477089 on macOS in Obserwator's browser test of „Morskie”,
+  which read the map's source before the map had set it (a race of the
+  test); Obserwator `3.9.8` waits for the source, and the pin-only patches
+  Hydrolog `0.14.2`, Archiwista `0.7.3` and Hydrograf `0.8.3` follow it. The
+  lock keeps `v0.7.1`'s third-party versions (`uv lock` without upgrades) and
+  adds `cftime`, `hecdss` and `netcdf4` (Obserwator's extras `hec` and
+  `cmems`) and the three projects, 143 packages. The release is a minor
+  (HUB-7.4): its members' minors moved since `v0.7.1`. As before, the set is
+  installed as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.8.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.8 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.8` (HUB-6.1); its changes (ECO-103 to
+  ECO-112) are listed in `standards/README.md`. The GUI kit 1.5.0 is
+  released with it.
+- Koga, a model of a sea on Hydraulik's engines, the Baltic first, at the
+  author's request of 2026-12-09: the plan `docs/plans/2026-12-09-koga.md`,
+  approved and revised by the author on 2026-12-10 (decisions 1 to 15, the
+  fifteenth dropping the drainage-basin outline). Its
+  sources are kept in `docs/plans/2026-12-09-koga/`: the author's card and
+  Fable's review, verbatim, and the checks of 2026-12-09. The plan has steps
+  N, K1, O1 to O5, X, H0, F0, P1, F2, F3 and H1, producers first. Koga is in
+  `ecosystem.yaml` as a `research` tool with no interfaces yet (ECO-110,
+  ECO-003 amended); DEV §1, README.md, standards/README.md (1.8) and the CI
+  template's audit list (`standards/ci/ci.yml`, its README) name Koga.
+  `design/marks/koga.svg` (a Hanseatic cog with its square sail) and
+  `--tool-koga` (`#a82455` light, `#f0799a` dark) are in `design/`. Step N
+  (ECO-111, ECO-110 amended): Hydraulik holds the engines (SFINCS, SWMM,
+  D-Flow FM next, XBeach later), never bundled, installed or pulled, and
+  provides the planned `hydraulik-python-api`, `hydraulik-boundary/1`
+  (boundaries by role in NetCDF CF: time series, profiles, Q(h), harmonic
+  level) and, later, `hydraulik-waves/1`, with a planned edge to Oceanolog;
+  Koga provides the planned `koga-meta/1` instead of `koga-boundary/1`,
+  depends on Hydraulik, Szkarpawa, Obserwator and Kartograf (all planned)
+  and takes the new sources `c3s` (ERA5, CERRA, GTSM-ERA5), `cmems-models`
+  (Copernicus Marine's Baltic models) and `ehype` (SMHI's E-HYPE, only its
+  two CC BY 4.0 records on Zenodo, never HypeWeb's CC BY-SA 4.0: the
+  author's decision of 2026-12-10); `emodnet` is Kartograf's, ahead of its
+  step K1. DEV §20 gains OM, CS, CD, EH and EP at the orders 21 to 24, their
+  texts approved by the author on 2026-12-11, EH citing each E-HYPE record
+  under CC BY 4.0, one per record, with DEV-20.15 and DEV-20.16 (no
+  share-alike), and DEV-20.5, DEV-20.7 and DEV-20.14 amended (ECO-112,
+  ECO-104 amended); `AGENTS.md` and the map are regenerated.
+- GUI kit 1.5.0, the map's controls (ECO-103, DEV-15.19), by the author's
+  request of 2026-12-05 and the plan `docs/plans/2026-12-05-map-controls.md`,
+  approved that day with its five questions answered as recommended (step
+  N1): `maplibreBasemapControl(switcher, options)` in `nogat-basemaps.js` and
+  `.css`, a MapLibre GL JS control in the map's top-right corner, a 36 px
+  button „Podkład mapy” with the layers icon whose title names the base map
+  shown and whose modal dialog beside it holds `<nogat-basemaps>` unchanged
+  (Esc, a click outside and a choice close it and return the focus to the
+  button, the arrows only move, a sheet from the bottom up to 860 px, no
+  button without an entry; `BASEMAP_TEXTS.control` and `close`); and the new
+  `nogat-map-legend.js` and `.css`, the element `<nogat-map-legend>`: one card
+  bottom-left, 196 px wide or 280 px for a part with `data-wide`, the heading
+  „Legenda” folding it (`aria-expanded`), the fold kept under the GUI's
+  `storage-key`, folded at the start up to 860 px, scrolling inside, the GUI's
+  parts as `<section data-part data-label>` with the kit's rows
+  (`.nogat-legend-row`, `.nogat-legend-swatch` fill, line or point,
+  `.nogat-legend-ramp`, `.nogat-legend-note`), and `maplibreLegendControl` for
+  the bottom-left corner. `nogat-kit.json` carries `1.5.0` and the hashes;
+  `tests/browser/test_map_controls.py` runs both on MapLibre 6.14.0 under CSP
+  `'self'` at 1440 and 390 px in both themes. `design/README.md` documents the
+  map's corners and both elements, the specimen shows them on a drawn map
+  with a legend shaped like Obserwator's, and Nogat's mockup of Hydrograf
+  takes the control and one legend, its base maps leaving the layers panel.
+- DEV-15.19 and ECO-103: a GUI with a map keeps its controls in the map's
+  corners, one legend bottom-left in `<nogat-map-legend>`, zoom and the base
+  map's credit bottom-right, the base-map switcher top-right in the dialog of
+  the kit's control, never in the legend or a layers panel. Standard 1.8;
+  the version lines of `standards/`, `ecosystem.yaml` and
+  `error_registry.json` agree (HUB-6.1).
+- DEV-20.14 and ECO-104, Copernicus Marine Service's in situ observations of
+  the Baltic Sea (`INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032`) as a
+  source, by the author's request of 2026-12-06 and the plan
+  `docs/plans/2026-12-06-computation-tools.md` (O-b, question 9 decided by
+  Fable for the author, step N1): DEV §20 gains the line CM „Generated using
+  E.U. Copernicus Marine Service Information;
+  https://doi.org/10.48670/moi-00032”, the credit of the licence's 2.4(a),
+  at order 9 (G, SG and Z at 10 to 12), with no processed text, no short
+  form and no terms line; a GUI's strip shows it in full, declared in
+  `screen-lines` (DEV-20.5), and a deployment serving the data keeps the
+  records of use of the licence's 2.6, its sync's version records and a
+  count per dataset and UTC day of the series, files and analyses served,
+  without any address. DEV-20.7 says why CMEMS takes no terms line, and
+  ECO-060, ECO-064 and ECO-065 are amended. The regulamin's template and
+  the operator's draft gain the block `cmems` after `pig` (CM, the duty of
+  2.6 in the licence's words, the licence's link), `nogat-terms.html`
+  regenerated and `nogat-kit.json` with the new hashes, within kit `1.5.0`,
+  and the regulamin becomes 1.2 for it, since 1.1 is released (REL-1.4; the
+  author's consent by his delegation to Fable of 2026-12-06);
+  `scripts/terms.py` knows the block and the contract tests read CM in it.
+  The registry gains the data source `cmems` and `cmems` in Obserwator's
+  sources; the map is regenerated.
+- ECO-105 to ECO-108, the computation tools, by the author's requests of
+  2026-12-06 and the plan `docs/plans/2026-12-06-computation-tools.md`,
+  approved that day by Fable for the author (step N1): Statystyk, Meteorolog
+  and Oceanolog beside Hydrolog, the name Hydrogeolog reserved without a
+  registry row (ECO-105); Szkarpawa (`szkarpawa`), named by the author, the
+  framework of the computation tools, a run-time dependency pinned by tag in
+  its own repository, its copies of the schemas, the error registry and the
+  reference modules standing for the tools on it (ECO-106, DEV-15.6 amended
+  and ERR-3, AGI-4.1, CMP-8.1 and DEV-12.9 with it); a computation version
+  per command guarded by a reference corpus, by which consumers carry
+  stored results (ECO-107, CMP-2.9); Hydrolog's moved commands as deprecated
+  aliases through `0.14.x`, a bounded exception to principle 12 (ECO-108).
+  ECO-003, ECO-050, ECO-052, ECO-066 and ECO-078 are amended.
+- `computation_version` in the agent schemas, additive within `/1`
+  (AGI-4.1, ECO-085): `commands-1` defines it, an optional integer from 1,
+  a command's field, which `command-list-1`'s entry and `result-1` refer to;
+  AGI-2.2, AGI-2.4 and AGI-4.2 name it, and contract tests take 1 and 7 and
+  refuse 0, a negative, a fraction, a text, a boolean and null in all three.
+- The registry gains Statystyk, Meteorolog and Oceanolog (`status: research`,
+  `computes: true`, each routed to its `commands list`) and Szkarpawa
+  (`status: research`, `https://github.com/Daldek/Szkarpawa`, the
+  repository not created yet), with their planned edges: each tool to
+  Szkarpawa, Meteorolog and Oceanolog to Statystyk, Hydrolog to Szkarpawa
+  (`0.13.0`), Statystyk and Meteorolog (`0.14.x`), Obserwator to the three
+  tools; the map and `AGENTS.md` are regenerated. `design/` gives the four a
+  mark (histogram, cloud with rain, buoy, braces) and a `--tool-<name>` pair
+  in both themes, in `tokens.css`, the specimen and `design/README.md`.
+- DEV §1 lists the new projects and says that a library, a tool with no
+  CLI, MCP or REST interface of its own, has no command catalog or routes;
+  HUB-2.9 exempts it from routes, as `validate` does (`scripts/guide.py`,
+  with a unit test). The lists of projects in `README.md`,
+  `standards/README.md`, `standards/ci/ci.yml` and `standards/ci/README.md`
+  name the new projects, the CI audit leaving out `szkarpawa`.
+
+### Changed
+
+- The registry's `branch` of Hydraulik is `develop`: `feature/sfincs-swmm`
+  is merged into it (step H0), so `deps`, `drift` and `set check` read
+  Hydraulik's `develop`. `AGENTS.md` and the map are regenerated
+  (unchanged).
+
+## [0.7.1] - 2026-12-03
+
+### Added
+
+- Release set `v0.7.1` (`release-sets/v0.7.1/`, REL-6.6, HUB-7.2), the
+  patches of the English identifiers round (plan
+  `docs/plans/2026-12-02-english-identifiers.md`, approved by the author on
+  2026-12-02; the merges, tags and deployments approved on 2026-12-03):
+  candidate-20, verified by the workflow `verify-candidate` (run
+  47047224108, Linux green on Python 3.12 and 3.15 and macOS 3.15, its
+  macOS 3.12 job on a second attempt after a Hydrolog browser-test race;
+  Windows reported and not blocking, ECO-097; each failure in the set's
+  README), with each member's commit moved by `set bump --rev` to its
+  annotated release tag, Kartograf `v0.10.1`, Obserwator `v3.5.1`, Hydrolog
+  `v0.11.1`, Hydrograf `v0.8.1` (an app on its own lock, not installed by
+  the set) and Archiwista `v0.5.1`. Each tag is the merge of its patch into
+  the member's `main`, adding to the commit candidate-20 verified only the
+  version, the CHANGELOG and docs, and the pins of the other members' new
+  tags. The patches carry the English addresses and written names (DEV-2.6,
+  ECO-101), `terms.html` (DEV-15.7), `guide/` (DEV-15.14) and kit 1.4.2,
+  the Open Graph tags of standard 1.7 (DEV-15.18, ECO-102), Hydrolog's and
+  Hydrograf's public names with their deprecated aliases (E17), Archiwista's
+  English project folders with `layout` and `project-migrate` within
+  `archiwista-project/1`, and Hydrolog's macOS test-race fixes. The lock
+  keeps v0.7.0's 137 packages and third-party versions (`uv lock` without
+  upgrades), so the release is a patch (HUB-7.4). As before, the set is
+  installed as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.7.1/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.7 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.7` (HUB-6.1); its changes (ECO-101,
+  ECO-102) are listed in `standards/README.md`. The GUI kit 1.4.2 is
+  released with it.
+- Social preview images of every project, by the author's request of
+  2026-12-02 and the plan `docs/plans/2026-12-02-social-preview-images.md`,
+  approved that day („Sztos. Jest super.”):
+  `uv run scripts/ecosystem.py social` renders `design/social/social-image.html`
+  per project in Playwright's Chromium into `design/social/<project>/`:
+  `og-image.png` (1200×630, a page's `og:image`) and
+  `github-social-preview.png` (1280×640, a repository's social preview),
+  each under 1 MB, from the dark tokens, the project's accent and mark,
+  and Lato 2.015 vendored unmodified in `design/fonts/` with its OFL. It
+  refuses a tagline over two lines and a file of 1 MB or more, and writes
+  a contact sheet and mocks of LinkedIn's feed and small thumbnails into
+  `design/social/review/` (not committed).
+- DEV-15.18 and ECO-102, a public GUI's start page carries a
+  `description`, the Open Graph tags and `twitter:card`
+  `summary_large_image`, in English, the image's name and tagline: its
+  image is the project's `og-image.png`, copied beside its marks, and the
+  server fills `og:image` and `og:url` from the GUI's own address in
+  `[nogat.gui]`, `og:url` with the request's path and query, leaving both
+  out without it; `github-social-preview.png` stays in Nogat and is
+  uploaded by hand. The tags' block is in `design/README.md` („Social
+  preview”). The author's answers of 2026-12-02: archiwista-test stays
+  behind Cloudflare Access, and Archiwista's favicon becomes its kit mark
+  in `0.5.1` (DEV-15.3). Standard 1.7; no kit file changes,
+  so the kit stays `1.4.2`.
+- DEV-2.6 and ECO-101, English identifiers in addresses, written names and
+  public names, by the author's decision of 2026-12-02 („Ujednolicamy do
+  angielskiego … Wydajemy to jako fixy.”) and the plan
+  `docs/plans/2026-12-02-english-identifiers.md`, approved that day: a
+  GUI's address, its guide's anchors and the folders and files a tool
+  writes or hands to a person are English, Polish proper names excepted;
+  an address a release served stays valid, an old id as a permanent alias
+  rewritten with `history.replaceState`, an old path by a `308`, and a
+  folder renamed in a released layout is read under both names and moved
+  only by a command that `--check` plans. ECO-101 records two bounded
+  exceptions: Archiwista's project folders take English names within
+  `archiwista-project/1` (to ECO-085, amended), and the public names this
+  round renames keep their old names as deprecated aliases until each
+  member's next minor (to principle 12). Standard 1.7; the
+  version lines of `standards/`, `ecosystem.yaml` and
+  `error_registry.json` read 1.7 (HUB-6.1).
+- The registry's edge Hydrograf → Archiwista (`data`, `active`, `via:
+  [file]`, `archiwista-project/1`): Hydrograf's bootstrap `--set` reads
+  Archiwista's project file, which the registry did not show;
+  `docs/ECOSYSTEM_MAP.md` regenerated.
+
+### Changed
+
+- A public GUI serves its terms at `terms.html`, its former path
+  `regulamin.html` answering `308` to it (DEV-15.7, ECO-061 amended), and
+  its guide at `guide/` (DEV-15.14). The examples of `nogat-server/1`
+  name `/terms.html`, and `design/README.md` names `terms.html` throughout.
+- The GUI kit becomes `1.4.2` (`1.4.1` is released with `v0.7.0`; REL-1.4,
+  ECO-081): the class of the regulamin's line in the dialog and the welcome
+  window is `nogat-sources-terms`, not `nogat-sources-regulamin`, and the
+  comments of `nogat-sources.js` and `nogat-app-menu.js` name `terms.html`;
+  nothing else changes. A GUI that styles the old class (Hydrograf's
+  `frontend/css/app.css`) renames its selector when it copies the kit.
+- `ecosystem.py drift` reports each member's copy of its own project's
+  `og-image.png` from `design/social/` (DEV-15.18), and compares it with no
+  other project's image.
+- The registry and the hand-off's examples take the names the patches of
+  the English identifiers round released (step N2 of
+  `docs/plans/2026-12-02-english-identifiers.md`, E7, E15, E16): Hydrolog's
+  route for agents is `hydrolog precip hyetograph`, its summaries name the
+  four hyetographs and the `precip hyetograph` envelope, and Hydrograf's
+  edge uses `BetaHyetograph`, `BlockHyetograph` and `EulerIIHyetograph`
+  (Hydrolog `0.11.1`; the old names are deprecated aliases until `0.12.0`,
+  which Hydraulik's edge notes). `archiwista-project/1`'s summary names
+  Archiwista `0.5.1`'s folders `areas/`, `exports/` and `data/` with
+  `.versions/` and `snapshot.json`, the member `layout` `"en"`, the old
+  names it still reads and `archiwista project-migrate`; Hydrograf's edge
+  to Archiwista reads the area under either name since `0.8.1`. The
+  examples of `handoff-1.schema.json` write `hyetograph_type`.
+  `docs/ECOSYSTEM_MAP.md` and `AGENTS.md` regenerated.
+
+## [0.7.0] - 2026-12-02
+
+### Added
+
+- Release set `v0.7.0` (`release-sets/v0.7.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-12-01, the full set (the author's
+  decisions of 2026-11-30 and 2026-12-01): candidate-19, verified by the
+  workflow `verify-candidate` (run 46766136632, Python 3.12 and 3.15 on Linux, its ubuntu 3.12 job on a second attempt after an Archiwista teardown flake; macOS failed only on Hydrolog's browser-test races fixed on its `develop` and Obserwator's known sources-strip flake, Windows reported and not blocking, ECO-097; each failure in the set's README), with each member's commit
+  replaced by its annotated release tag, Kartograf `v0.10.0`, Obserwator
+  `v3.5.0`, Hydrolog `v0.11.0`, Hydrograf `v0.8.0` (an app on its own lock,
+  not installed by the set) and Archiwista `v0.5.0`. It carries every
+  member's next minor: `kartograf server` and Kartograf's GUI, `hydrolog
+  server` with jobs and Hydrolog's GUI as its client (ECO-093, ECO-095), the
+  kit's chart module and shared base maps in the GUIs, Hydrograf's map on
+  MapLibre GL JS, PIG-PIB's logger table in Obserwator, the GUI kit 1.4.1 and
+  CAMELS-PL's full citation (ECO-100) in Kartograf and Obserwator; Hydrograf
+  pins Kartograf, Obserwator and Hydrolog at their new tags, Archiwista
+  Kartograf and Obserwator. The set installs Kartograf with its new extras
+  `server` and `gui` beside `mcp`. Each tag is the commit candidate-19
+  pinned. As before, the set is installed as an environment, `uv sync
+  --locked --no-dev --python 3.12` in `release-sets/v0.7.0/`, not with `uv
+  tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.6 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.6` (HUB-6.1); its change (ECO-100) is listed
+  in `standards/README.md`. The GUI kit 1.4.1 is released with it.
+
+### Changed
+
+- CAMELS-PL's line L is the citation its authors ask for in the data
+  description of each release („When using the data please cite”), its
+  authors, year and title filled per release like its version and DOI,
+  in full in files, `ATTRIBUTION.txt`, `attribution`, GeoPackage layer
+  descriptions, the sources dialog and guides; only a GUI's strip shows it
+  short, as the new short form LK „Źródło: CAMELS-PL `<version>`, CC BY
+  4.0” with its DOI and licence linked, and the L of standards 1.2 to 1.5
+  reads as L of its release (DEV §20, DEV-20.4, DEV-20.5, DEV-20.12,
+  ECO-100; the author's decision of 2026-11-29; standard 1.6). It
+  changes no file of the GUI kit and keeps the regulamin 1.1; Kartograf
+  0.10.0 and Obserwator 3.5.0 take the line.
+- The registry records what the round of `v0.7.0` releases (the full set,
+  the author's decision of 2026-11-30): `hydrolog server` and `kartograf
+  server` are Hydrolog's and Kartograf's REST interfaces at `/api/v1`, no
+  longer `planned` (the Latarnik plan's N2 for its H1 and Kartograf's K4,
+  ECO-093, ECO-095), with the new service `hydrolog-server` (Hydrolog
+  0.11.0: the catalog's routes, `nogat-server/1`, jobs, the key of its
+  keyed commands, `precip pmaxtp` cached a day) and Kartograf's GUI
+  (`kartograf gui serve`, the service `kartograf-gui`, and routes for
+  planning a download on a map and for `script generate`; Kartograf
+  0.10.0); their command lists carry each command's `rest`, Kartograf's
+  plans their files' sources and addresses and its reports the lines G, SG
+  and Z; Hydrolog's GUI is a client of its server. Obserwator 3.5.0's
+  logger table of PIG-PIB (the PIG logger plan's N1): the capture
+  `pl.pig.groundwater_logger` in `obserwator-store/1`, the hourly water
+  temperature `pl.pig.groundwater_logger_subdaily` in `obserwator-data/1`,
+  and the source `pig` names the loggers' temperature and pressures.
+  CAMELS-PL in Obserwator is recorded as released in `v3.4.0`, and its
+  edge to Kartograf's store is `active`. `docs/ECOSYSTEM_MAP.md` and
+  `AGENTS.md` regenerated.
+
+### Fixed
+
+- The kit's base maps no longer give up an entry for its first tile that
+  fails while its other tiles load (DEV-15.15, ECO-089). The watch of the
+  first tiles behind `maplibreBasemap` and the vector layer of
+  `leafletBasemap` read MapLibre's `isSourceLoaded`, which says a source is
+  loaded from a tile's error until the map asks a new tile, its other tiles
+  still loading (MapLibre GL JS 6.14.0 and 4.7.1); so when that error came
+  first, `onFailure` ran and the base map came off with its tiles on their
+  way. The watch now reads the tiles' own states (`areTilesLoaded`) at each
+  failure and when the map is idle: an entry fails once every tile asked
+  has answered and none loaded, as Obserwator's base map did since its
+  3.3.0. Obserwator's e2e found it in its copy of kit `1.4.0`; a browser test
+  holds the other tiles until the page has taken the first one's 503, with
+  both adapters. The kit becomes `1.4.1`: `1.4.0` is released with
+  `v0.6.0`, and a released number never names two sets of files (REL-1.4,
+  ECO-081).
+
+## [0.6.0] - 2026-11-29
+
+### Added
+
+- Release set `v0.6.0` (`release-sets/v0.6.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-29: candidate-18, verified by the
+  workflow `verify-candidate` (run 46218271202, Python 3.12 on Linux and
+  macOS, Windows reported and not blocking, ECO-097), with each member's
+  commit replaced by its annotated release tag, Kartograf `v0.9.0`,
+  Obserwator `v3.3.2`, Hydrolog `v0.10.2`, Hydrograf `v0.7.3` (an app on its
+  own lock, not installed by the set) and Archiwista `v0.4.4`. It carries
+  the members' patches of the round: the GUI kit 1.4.0 (ECO-099), the admin
+  paths of every API version (ECO-098), the CI templates with `setup-uv`
+  v10.4.0 and the copies of standard 1.4; Obserwator 3.3.2 also no longer
+  aborts at exit after `series read` (Obserwator#3), and Hydrograf 0.7.3
+  pins Obserwator `v3.3.2` and Hydrolog `v0.10.2`. Kartograf 0.9.0 is
+  unchanged. Each tag is the commit candidate-18 pinned. As before, the set
+  is installed as an environment, `uv sync --locked --no-dev --python 3.12`
+  in `release-sets/v0.6.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.5 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.5` (HUB-6.1); its changes (ECO-098 and
+  ECO-099, the kit `1.4.0`) are listed in `standards/README.md`.
+
+### Changed
+
+- A deployment protects `/admin`, `/admin/*` and `/api*/admin/*`, one
+  pattern for the admin API of every version, instead of `/api/admin/*`,
+  which missed Hydrograf's `/api/v1/admin/` (DEV-15.13, ECO-098; standard
+  1.5).
+- The readout of the kit's chart module steps over the x values of all the
+  series it reads together, not of the first line alone (ECO-099; standard
+  1.5): a series after another one, as Obserwator's live tail
+  after its stored hours, is read by the pointer, the arrows, Home and End,
+  and a zoom in stops at four x values of them all; at an x a series without
+  a point there shows its value as drawn, and no row beyond its first and
+  last point. A chart naming `readout.series` steps over that series alone,
+  as before. `onReadout(index, x)` also gives x; its index, and that of
+  `readout.show` and `readout.index()`, stays the point's in the data of
+  `readout.series` or of the one series read, and over several series is
+  that of x among their distinct x values. The kit becomes `1.4.0`, with the
+  author's consent of 2026-11-29 (REL-1.4), carrying also the fix of the
+  readout's box below and the K1 fix of `nogat-command-form.js`.
+
+### Fixed
+
+- The readout's box of the kit's chart module takes its side of the cursor
+  again by its texts' measured width, not only by their estimated one, so a
+  box wider than its estimate no longer runs past the right edge of a narrow
+  chart, as Obserwator found in its copy of the code: at 330 px a box of
+  307 px stood at x = 50 and ended at 357 (ECO-099, kit `1.4.0`).
+- The readout of the kit's chart module shows no row of a line, area or band
+  between a point and a point without a value, as Hydrolog's own chart does;
+  it read a value drawn toward zero there, as if across the gap (ECO-099,
+  kit `1.4.0`).
+- `set bump P` also moves the commit of each of P's `git+` entries in the
+  candidate's `[tool.uv] override-dependencies`, extras kept; it moved only
+  the `rev` of `[tool.uv.sources]`, and candidate-17's Obserwator override
+  kept candidate-16's commit until fixed by hand (fffb4ee).
+
+## [0.5.0] - 2026-11-28
+
+### Added
+
+- Release set `v0.5.0` (`release-sets/v0.5.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-28: candidate-17, verified by the
+  workflow `verify-candidate` (run 46176893883, Python 3.12 on Linux, macOS
+  and Windows; it passed on its second attempt of the ubuntu-latest 3.12
+  job, the first failing one Obserwator test that aborted at exit after
+  printing its output, Obserwator#3), with each member's commit replaced by
+  its annotated release tag, Kartograf `v0.9.0`, Obserwator `v3.3.1`,
+  Hydrolog `v0.10.1`, Hydrograf `v0.7.2` (an app on its own lock, not
+  installed by the set) and Archiwista `v0.4.3`. It carries Obserwator 3.3.1
+  with the source classes of state services and other sources (ECO-096) and
+  the pin-only patches of its consumers, Hydrolog 0.10.1, Hydrograf 0.7.2
+  and Archiwista 0.4.3. Kartograf 0.9.0 is unchanged. Each tag is the commit
+  candidate-17 pinned. As before, the set is installed as an environment,
+  `uv sync --locked --no-dev --python 3.12` in `release-sets/v0.5.0/`, not
+  with `uv tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.4 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.4` (HUB-6.1); its changes (ECO-096 and
+  ECO-097; the kit stays `1.3.0`) are listed in `standards/README.md`.
+
+### Changed
+
+- The source classes are state services and other sources (ECO-096, plan
+  `docs/plans/2026-11-27-state-services-class.md`, approved 2026-11-27):
+  `state` (IMGW-PIB, ČHMÚ, PIG-PIB) and `other` replace `nmhs` and `other`,
+  PIG-PIB moving to „Służby państwowe” after the author's report on the
+  deployed Obserwator `v3.3.0`; ECO-092, P11 to P13 of the providers plan
+  and W2 of the PIG-PIB plan are amended.
+- Windows is not blocking in any repository (ECO-097, the author's decision
+  of 2026-11-28): the Windows jobs of `standards/ci/ci.yml` and of
+  `verify-candidate` run and are reported, but a failure fails neither the
+  workflow nor a merge, a release or a release set; the rulesets require the
+  Linux and macOS `gate` jobs only (DEV-3.6). Linux is the priority platform,
+  macOS stays blocking and Windows support is best effort (DEV-7.7, REL-6.5,
+  REL-7.1); ECO-035 is amended. The members adopt it by copying
+  `standards/ci/ci.yml` again.
+
+### Fixed
+
+- The kit's `<nogat-command-form>` keeps „Opcje dodatkowe” open and the
+  focus in the field typed into when a keystroke draws the form again before
+  the `toggle` event of the opening click: the element learnt the section's
+  state from that event, a task later, so the form came back with the section
+  closed and the focus on the page (a failure of the gate's full browser
+  run). It reads the state when it draws.
+
+## [0.4.0] - 2026-11-25
+
+### Added
+
+- Release set `v0.4.0` (`release-sets/v0.4.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-25: candidate-16, verified by the
+  workflow `verify-candidate` (run 45652499176, Python 3.12 on Linux, macOS
+  and Windows; the experimental Python 3.15 job on macOS failed one
+  Obserwator e2e test, which is not blocking, REL-6.5), with each member's
+  commit replaced by its annotated release tag, Kartograf `v0.9.0`,
+  Obserwator `v3.3.0`, Hydrolog `v0.10.0`, Hydrograf `v0.7.0` (an app on its
+  own lock, not installed by the set) and Archiwista `v0.4.2`. It carries
+  Obserwator 3.3.0 with the providers fed by files, Gdańskie Wody and
+  PIG-PIB's groundwater monitoring; Hydrolog 0.10.0 with the interval
+  estimates and five hydrological signatures checked against CAMELS-PL;
+  Hydrograf 0.7.0 with its API at `/api/v1` and the kit's base maps and
+  charts; and Archiwista 0.4.2, which reads Obserwator 3.3.0. Kartograf
+  0.9.0 is unchanged. The first run of candidate-16, 45626852114 at
+  Obserwator `0f8fd31`, failed on Windows (no `tzdata` for PIG-PIB's
+  `Europe/Warsaw` and three tests of paths and line endings) and on Linux
+  (a race of the welcome window), each fixed in Obserwator's release
+  branch. As before, the set is installed as an environment, `uv sync
+  --locked --no-dev --python 3.12` in `release-sets/v0.4.0/`, not with `uv
+  tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.3 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.3` (HUB-6.1); its changes (ECO-089 to
+  ECO-095, kit `1.3.0`) are listed in `standards/README.md`.
+- The kit's base maps (ECO-089, step 1 of
+  `docs/plans/2026-11-24-shared-base-maps.md`): the catalogue
+  `design/kit/nogat-basemaps.json` with Hydrograf's three base maps
+  (`openfreemap` in the kit's grey style, the default; `gugik-osm` and
+  `gugik-ortho`, bounded by Poland's box and never the default);
+  `nogat-basemaps.js` with the switcher `<nogat-basemaps>`, the choice kept
+  in the browser as `nogat-basemap`, and the adapters `maplibreBasemap`,
+  `removeMaplibreBasemap`, `repaintMaplibreBasemap` for MapLibre GL JS and
+  `leafletBasemap` for Leaflet, which check that a TileJSON's tiles stay on
+  the entry's origin, draw a deployment's own base maps handed in the
+  catalogue's shape and report a failing provider; `nogat-basemaps.css`
+  with the credit in the map's attribution at 12 px, folded behind „i” at
+  the first drag on a phone, and the grey style's colours in both themes.
+  The rule DEV-15.15, the switcher in the specimen and `design/README.md`'s
+  „Basemaps”; browser tests on MapLibre 6.14.0 and on Leaflet 1.9.4 with
+  maplibre-gl-leaflet 0.0.22 over MapLibre 4.7.1, vendored as fixtures with
+  their licences, every provider answered from tiles recorded by
+  `tests/browser/basemaps/record.py`.
+- The kit's charts (ECO-090, step 1 of
+  `docs/plans/2026-11-24-unified-charts.md`): `design/kit/nogat-chart.js`,
+  Obserwator's SVG engine with Hydrolog's short time axis in minutes and its
+  PNG footer as one plain ES module, and `nogat-chart.css`, scoped by
+  `.nogat-chart` with the tokens' light fallbacks. `drawChart` zooms a
+  chart of a time or a value alike in every GUI: a drag selects the range
+  (a rectangle of x and y with `zoom: "xy"`), Ctrl with the wheel or a
+  trackpad's pinch zooms around the cursor while the wheel alone scrolls the
+  page, Shift or the middle button pans, a double click, `0` and „Cały
+  zakres” show the whole, two fingers pinch and pan on a phone, where a
+  zoomable chart is drawn at the page's width; a lone „+” before a zoom,
+  then the bar „−”, „+”, „Cały zakres” and the range shown, the y axis
+  fitted to it; every zoom in stops at four points of the readout's series.
+  For Archiwista and Hydrograf a second unit on a right-hand axis, gap
+  spans, hollow and diamond points, an x axis without labels, `onReadout`,
+  `onRange` with `plotWidth()` and `zoom.set`; for every GUI `CHART_TEXTS`
+  and `spec.texts`, `spec.locale` and `spec.dateFormat`, and `toPng` with
+  the providers' lines. The rule DEV-15.16, two charts in the specimen and
+  `design/README.md`'s „Chart” and „Charts”; browser tests in Chromium under
+  the GUIs' CSP at 1440 and 390 px in both themes, fingers by DevTools'
+  touch events.
+- The coverage of interval estimators (CMP-6.11, ECO-091, step N1 of
+  `docs/plans/2026-11-24-interval-estimation.md`): the reference module's
+  `assert_coverage` simulates an interval, seeded, at one setting with at
+  least 1,000 samples and asserts its coverage per level and element within
+  three Monte Carlo standard errors of the level, of a known or reported
+  coverage (`expected`) or above a bound (`at_least`), a bound not computed
+  holding nothing; `assert_interval_properties` asserts lower ≤ upper and the
+  intervals of the levels nested on one sample; the record `Coverage`, which
+  round-trips through JSON, and `formulas_markdown(coverage=…)`, which lists
+  it under its formula in `docs/FORMULAS.md`. Tested against the toy
+  `toy_mean_interval` and three wrong copies of it (CMP-8.2). The copies of
+  `nogat_formulas.py` in Kartograf, Obserwator, Hydrolog, Hydrograf and
+  Hydraulik are behind until their next releases (CMP-8.1).
+- PIG-PIB's groundwater monitoring as a data source (ECO-092, step N1 of
+  `docs/plans/2026-11-24-pig-groundwater.md`): DEV §20 rows W and WP at
+  order 8 (PIG-PIB, its Monitoring Wód Podziemnych, the times of creation
+  and acquisition, CC BY 4.0; G, SG and Z become 9 to 11), the short form
+  WK and the terms line RW (PIG-PIB's terms of reuse); DEV-20.13 says what
+  carries them, DEV-20.7 links RW and DEV-20.8 names `mwp_auto` among the
+  operational data. The kit's `<nogat-sources>` knows W, WP and WK and
+  shows WK between CK and GK, „PIG-PIB” and „CC BY 4.0” linked; the
+  regulamin's template and the operator's draft gain the block `pig` in
+  place, `nogat-terms.html` regenerated, within kit `1.3.0` and regulamin
+  1.1. `ecosystem.yaml`: the data source `pig`, `pig` in Obserwator's
+  sources, its planned `pig-json/1` and PIG-PIB in the summaries of
+  `obserwator-store/1`, `obserwator-archives`, `obserwator-data/1` and
+  `archiwista-raw-root`; `docs/ECOSYSTEM_MAP.md` regenerated.
+- Goniec, a QGIS plugin over the tools' servers (ECO-094, step N1 of
+  `docs/plans/2026-11-24-qgis-plugin.md`): the profile `plugin` in DEV §1,
+  its code in `<folder>/` at the root (DEV-5.1) and no routes (HUB-2.9);
+  `schemas/ecosystem.schema.json` takes the profile and `distribution.qgis`,
+  `validate` refuses that folder outside a plugin and takes a plugin
+  without routes, AGENTS.md lists it as „QGIS plugin `<folder>`”, and the
+  lists of Python distributions in `standards/ci/` leave it out.
+  `schemas/exchange/server-1.schema.json`, `nogat-server/1`, what a server
+  serves at `GET /api/v1/server` (services with their tool, version, API
+  majors, capabilities, OGC API, GUI, instance, regulamin and lines;
+  Latarnik's `state`, `release_set` and `flows`), with contract tests.
+  DEV-20.5 rows for a clipboard copy and a desktop GIS layer. Regulamin 1.1
+  and the operator's draft name a service's API and the programs using it,
+  Goniec among them (§ 4 ust. 2), and the API within the limit of requests
+  as the way for programs (§ 6 ust. 2), `nogat-terms.html` regenerated,
+  within kit `1.3.0`. `ecosystem.yaml`: Goniec (`research`) with its
+  planned runtime dependency on Obserwator over REST, and Obserwator's
+  planned `obserwator-ogcapi` and `obserwator-hec`; `docs/ECOSYSTEM_MAP.md`
+  and `AGENTS.md` regenerated. Goniec's mark `design/marks/goniec.svg` and
+  its accent `--tool-goniec`.
+- The kit's command builder (ECO-093, step N1 of Kartograf's
+  `docs/plans/2026-11-24-kartograf-gui.md`): `design/kit/nogat-command-form.js`,
+  `<nogat-command-form>` built from Hydrolog's catalog form as a plain
+  custom element, and `nogat-command-form.css`. Generated from a command's
+  commands-1 entry: a field per option by its type, section and Polish
+  text, a choice per `one_of` (exactly one alternative of the command's,
+  at most one option of a group), the fields `applies_to` shows, `excludes`
+  disables and `requires` and `required_when` mark required, the path
+  options left out with `paths="hidden"`, the line of the GUI's binding of
+  the tool's `format_command` with „Kopiuj”, „Wklej polecenie” read by its
+  `parse_command`, the tool's messages under the field `details.option`
+  names; `options`, `setOption`, `check()`, `showError()` and the event
+  `change`. The rule DEV-15.17, the builder in the specimen and
+  `design/README.md`'s „Command builder”; browser tests in Chromium under
+  CSP `'self'` on the catalog entries of Kartograf, Hydrolog and
+  Obserwator (`tests/browser/command_form/catalogs.json`) at 1440 and
+  390 px in both themes, and contract tests of its words and fixtures.
+  commands-1 and AGI-2.3 gain the optional fields the form reads (an
+  option's `items`, `exclusive_minimum`, `exclusive_maximum`, `format`,
+  `section`, `requires`, `excludes`, `applies_to`, `required_when`,
+  `i18n.pl`; a command's `one_of`), with which the catalogs of Kartograf,
+  Hydrolog, Obserwator, Hydraulik and Retman validate unchanged.
+  `nogat-server/1` names Kartograf's capabilities `catalog`, `plan` and
+  `script`. `ecosystem.yaml`: Kartograf's `interfaces.rest`, planned, and
+  its planned service `kartograf-server`; map and `AGENTS.md` regenerated.
+- Latarnik, the access point of a deployment and its GUI hub, and every
+  tool's server by one set of rules (ECO-095, step N1 of
+  `docs/plans/2026-11-24-latarnik.md`). AGI-6.7 to AGI-6.10:
+  `nogat-server/1` at `GET /api/v1/server` and the command list at
+  `/api/v1/commands/list` on every server, access and caching by the
+  catalog (the tool's key `X-API-Key` on a run whose `rest.key` is true),
+  the client's address only from a trusted proxy's `X-Forwarded-For` with
+  relative links but OGC API's, and a long run as a job,
+  `schemas/exchange/job-1.schema.json`, `nogat-job/1` (its seven states,
+  the times each implies, the body of `POST /api/v1/jobs`), with contract
+  tests. commands-1 takes the optional `rest` (`{method, path, key}`, the
+  key following `effects.read_only` where absent, so Obserwator's present
+  `rest` validates) and `long`, and refuses the groups `server` and `jobs`;
+  command-list-1 takes `effects`, `check` and `rest`. The registry's
+  `conflict` names the reasons `job_running`, `run_as_job` and
+  `other_version`, `not_found` the reason `job_expired`
+  (`standards/ERROR_REGISTRY.md` regenerated). `nogat-server/1`'s Latarnik
+  example names the flow `point-design-hydrograph`, a service of another
+  version and the GUIs on their own hosts. `ecosystem.yaml`: Latarnik
+  (`research`, profile `app`, `interfaces.rest` `/api/v1`, the route `GET
+  /api/v1/server`) with planned runtime dependencies over REST on
+  Obserwator, Hydrolog, Hydrograf, Kartograf and Archiwista; map and
+  `AGENTS.md` regenerated. Latarnik's mark `design/marks/latarnik.svg`, a
+  lighthouse, and its accent `--tool-latarnik`.
+
+### Changed
+
+- Standard 1.3 opens on `develop` (HUB-6.1) with the kit's base maps and
+  charts (DEV-15.15, DEV-15.16, ECO-089, ECO-090) and interval estimators
+  (CMP-2.3, CMP-6.11, ECO-091).
+- CMP-2.3: a spec lists the side and confidence level of an interval and its
+  method among its conventions (ECO-091). The interval-estimation plan
+  asserts an exact coverage within three Monte Carlo standard errors, not
+  two, with the seed fixed once (amended 2026-11-25).
+- The GUI kit is `1.3.0` (its base maps and its charts; REL-1.4, by the
+  author's answers to question 7 of the base-maps plan and question 2 of the
+  charts plan, since the members of Nogat `v0.3.0`'s round carry `1.2.0`),
+  with regulamin 1.1: § 8 ust. 7 of the template and of the operator's
+  draft names the base map among the settings the browser keeps, and `nogat-terms.html` is regenerated. DEV-15.13 lets an
+  admin page's map add its one base map's origin to the admin CSP, DEV-18.1
+  lists the shared keys `basemaps`, `basemap_mirrors` and `basemap_extra`,
+  and DEV-20.9 credits a GUGiK base map with its catalogue entry's credit
+  (ECO-089). The GUI platform plan's `basemaps.json` points to the
+  base-maps plan, its `chart-theme.js` to the charts plan and its
+  `command-form.js` to Kartograf's GUI plan (ECO-093).
+- AGI-6.1: `POST` also for a read-only command whose inputs a URL cannot
+  carry, each route the catalog's `rest`, a path option refused by a
+  server; AGI-6.2: OpenAPI at `/api/v1/openapi.json` with a relative
+  `servers` URL; AGI-6.5: authentication for a run that changes something
+  on the server; AGI-2.2 and AGI-2.4 name the new optional fields; ERR-1
+  points to the reasons in the registry's meanings; HUB-1.1 names
+  `nogat-job/1` and Latarnik; DEV §1 lists Latarnik under `app`; the lists
+  of the ecosystem's distributions in `standards/ci/` name `latarnik`.
+  ECO-003, ECO-058 (stage 2 is Latarnik, `nogat.gui` retires) and ECO-059
+  (Obserwator calls Hydrolog's program or server) are amended (ECO-095); the
+  GUI platform plan's status points to ECO-095.
+- `ecosystem.yaml` with Hydrograf's `/api/v1` (step N2 of
+  `docs/plans/2026-11-24-latarnik.md` after Hydrograf's HG1, its ADR-091 on
+  its `develop` `cd9288a`, released in Hydrograf v0.7.0): its
+  `interfaces.rest` `/api/v1`; its routes `GET
+  /api/v1/watershed/delineate`, the hydrograph and the network as `POST
+  /api/v1/jobs` with the commands `hydrograph generate` and `network
+  delineate`, `POST /api/v1/network/preview`, `POST
+  /api/v1/terrain/profile` and the new `POST /api/v1/precipitation/depth`
+  (a catchment's PMAXTP design depth); its new provides
+  `hydrograf-command-list/1`, `hydrograf-commands/1` and
+  `hydrograf-result/1`, which replace `hydrograf-rest` on Latarnik's edge;
+  `hydrograf-rest`, Retman's planned use and the note of its edge to
+  Hydrolog on `/api/v1`. Hydrolog's `interfaces.rest` is `hydrolog server
+  (/api/v1), planned` (H1), and the GUI services of Hydrolog and Obserwator
+  no longer name the entry point group `nogat.gui` (G8, ECO-095). Map and
+  `AGENTS.md` regenerated.
+- README installs the set `v0.4.0` and names standard 1.3.
+
+### Fixed
+
+- The kit's `maplibreBasemap` and `removeMaplibreBasemap` empty the words of
+  MapLibre's attribution control once no source is credited (after a failed
+  base map or „bez podkładu”): MapLibre 6.14.0 only hides the empty control
+  and kept the last base map's credit in it. Within kit `1.3.0`, before its
+  release.
+
+## [0.3.0] - 2026-11-25
+
+### Added
+
+- Release set `v0.3.0` (`release-sets/v0.3.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-24: candidate-15, verified by the
+  workflow `verify-candidate` (run 45515449114, Python 3.12 on Linux, macOS
+  and Windows), with each member's commit replaced by its annotated release
+  tag, Kartograf `v0.9.0`, Obserwator `v3.2.1`, Hydrolog `v0.9.1`,
+  Hydrograf `v0.6.1` (an app on its own lock, not installed by the set) and
+  Archiwista `v0.4.1`. It carries Kartograf 0.9.0 with the catchments and
+  gauging stations of CAMELS-PL and their terms line RD (ECO-086, ECO-088),
+  Obserwator 3.2.0 and Archiwista 0.4.0, released on 2026-11-23 outside a
+  release set, and Obserwator 3.2.1's fix of its feedback #10; Hydrolog
+  0.9.1, Hydrograf 0.6.1 and Archiwista 0.4.1 change only their pins.
+  candidate-13 failed on Windows (Kartograf's `ATTRIBUTION.txt` with CRLF
+  endings) and macOS (a race in Obserwator's e2e test of groundwater) and
+  candidate-14 on Linux (`systemd-analyze` warning about the runner's own
+  units in Obserwator's test), each fixed in the member. As before, the set
+  is installed as an environment, `uv sync --locked --no-dev --python 3.12`
+  in `release-sets/v0.3.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.2 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.2` (HUB-6.1); its changes (ECO-084 to
+  ECO-088, kit `1.2.0`) are listed in `standards/README.md`.
+- PIG-PIB's groundwater monitoring in Obserwator `v3.3.0`, a plan
+  (`docs/plans/2026-11-24-pig-groundwater.md`), reviewed and approved by
+  Fable for the author on
+  2026-11-24: the points, the monthly verified readings captured before each
+  swap, the hourly automatic measurements as an operational tier harvested
+  by `OBJECTID` watermark, the provider `PIG` of class `other` under CC BY
+  4.0, the lines W, WP, WK and the terms line RW; an interim capture by the
+  operator from 2026-11-24.
+- Large basins in one Hydrograf instance, a plan
+  (`docs/plans/2026-11-16-large-basins.md`), reviewed by Fable and approved
+  by the author on 2026-11-24 with his answers to the review's three points:
+  the network's topology first, then parts as sets of whole JCWP of at most
+  90 M grid cells, checked before any bootstrap (every JCWP in one part,
+  main-river outlet edges over 10 km², no cycle, the budget), on one grid per
+  basin at the author's cell size (5 m for the Barycz and the Bóbr; 1 m only
+  where every JCWP's window fits the budget), joined at main-river inlets,
+  side channels cut, one database for several basins and the upgrade of
+  existing instances; H4's seam report on the Orla goes to the author before
+  H5; Hydrograf `0.9.0`, after the small steps of `0.7.0` and the move to
+  MapLibre in `0.8.0`; gauges only a possible extension.
+- Interval estimation beside point estimation, a plan
+  (`docs/plans/2026-11-24-interval-estimation.md`; Obserwator feedback #13),
+  reviewed by Fable and approved by the author on 2026-11-24 with the
+  answers to its six questions: confidence intervals of the flood,
+  precipitation and low-flow quantiles computed by Hydrolog — a parametric
+  bootstrap of the L-moments fits from the refits that already give the
+  critical values of A², KZGW 2017's delta method for the maximum-likelihood
+  fits — at 95 % and 68 % (KZGW's upper bound at β = 84 %), both stored by
+  Obserwator and selectable there as bands and „[dolna–górna]”; its step N1
+  adds CMP-2.3's conventions of an interval and a rule of CMP §6 on the
+  coverage of interval estimators.
+- Goniec, a QGIS plugin over Obserwator's server, a plan
+  (`docs/plans/2026-11-24-qgis-plugin.md`, approved by the author on
+  2026-11-24 with the answers to its five questions): a shell (connections,
+  attribution and regulamin, HTTP caching, CSV, clipboard and HEC exports)
+  with one module per kind of server, 0.1 with Obserwator's; OGC API –
+  Features and a public read-only `/api/v1` in Obserwator `v3.6.0` with
+  caching headers by resource class, HEC-RAS and HEC-HMS tables and HEC-DSS
+  files built on the server, every daily series PER-AVER at `2400`;
+  GPL-2.0-or-later.
+- Latarnik, the access point and the GUI hub, a plan
+  (`docs/plans/2026-11-24-latarnik.md`, approved by the author on 2026-11-24
+  with the answers to its six questions) replacing stage 2
+  of the GUI platform: an optional project in front of the tools' servers,
+  each tool still alone; `nogat-server/1` at `GET /api/v1/server` on every
+  server, `/<tool>/v1/…` passed through, limits, caching, CORS and logs at one
+  door, jobs as `nogat-job/1`, flows over the registry's exchanges; a server
+  for Hydrolog; every GUI a static client of its tool's `/api/v1`.
+- One set of base maps in the kit, shared by every GUI, a plan
+  (`docs/plans/2026-11-24-shared-base-maps.md`; the author's direction for
+  Kartograf's GUI), reviewed by Fable and approved by the author on
+  2026-11-24 with the answers to its nine questions: Hydrograf's three base
+  maps as the catalogue `nogat-basemaps.json`, a kit module and the switcher
+  `<nogat-basemaps>` with adapters for MapLibre and Leaflet (Hydrograf's move
+  to MapLibre a plan of its own), the kit's grey OpenFreeMap style, Polish
+  credits in the map's attribution, the setting `basemaps` with a
+  deployment's copies in `basemap_mirrors`, the choice remembered in the
+  browser (`nogat-basemap`, named by § 8 ust. 7 of regulamin 1.1), never a
+  GUGiK entry as the default, a deployment's own base maps in its server
+  settings (`basemap_extra`, Archiwista's `BasemapConfig` form) with their
+  credits and their exact origins in the CSP, and Obserwator `v3.5.0`
+  deprecating `gui_basemap_url` and `gui_basemap_attribution`, translated
+  at start into the new settings (amended 2026-11-24, below).
+- Hydrograf's map on MapLibre, a plan
+  (`docs/plans/2026-11-24-hydrograf-maplibre.md`; the author's direction of
+  2026-11-24), reviewed by Fable and approved by the author on 2026-11-24
+  with its eight questions answered as recommended: Hydrograf's whole map
+  off Leaflet and VectorGrid onto MapLibre GL JS 6.14.0 as Obserwator and
+  Archiwista vendor it, in a minor after the one with the shared base maps,
+  after browser tests of today's map that pass unchanged across the move;
+  every zoom number one less, the pre-generated vector tiles from level 7
+  and the sewer's from 9 so that each layer appears at today's scale, WebGL 2
+  required, `Hydrograf.map` the only owner of the library; then the kit's
+  Leaflet adapter retired (a kit minor, with the author's consent) and
+  MapLibre recorded as the ecosystem's map library.
+- Obserwator `v3.2.0`, two plans approved on 2026-11-23 (Fable for the
+  author): `docs/plans/2026-11-16-operational-series.md` — nightly captures
+  of hydro-back's hourly operational data and ČHMÚ's `recent` day by user
+  systemd timers, kept as an unverified tier, replaced by precedence with
+  IMGW-PIB's monthly telemetry and ČHMÚ's validated hourly year, hourly
+  series with a tier column within `obserwator-series/1`, a chart of the
+  current readings, `rsync` snapshots of the store on the NAS — and
+  `docs/plans/2026-11-20-hydromet-providers.md` — provider adapters,
+  captures of every answer (P14–P16), provider credentials, `time_unit`
+  `hour`, ČHMÚ's groundwater. Step N0 of the first plan is in this entry.
+  Released 2026-11-23 as Obserwator `v3.2.0` with Archiwista `v0.4.0`
+  outside a release set (a REL-6.6 deviation; Nogat's release waited by the
+  author's decision, and the set `v0.3.0` carries them); the plans' Results
+  record them, and the registry describes the captures and the hourly
+  series as released.
+- The reasons `missing_credentials` and `invalid_credentials` of `forbidden`
+  in the error registry, for a data provider's credential that is missing
+  or rejected (ERR-1); its tables regenerated. `ecosystem.yaml` describes
+  the captures of `obserwator-store/1` and the hourly series of
+  `obserwator-series/1`, both planned for Obserwator `v3.2.0`.
+- CAMELS-PL as a data source (ECO-086, step 1 of
+  `docs/plans/2026-11-22-camels-pl.md`): DEV §20 rows L and LP (the exact
+  release, its DOI, CC BY 4.0), E (the E-OBS acknowledgement) and D
+  (G2DC-PL+, CC0 1.0) and the terms line RE (the ECA&D/E-OBS data policy);
+  DEV-20.12 says what carries them, and a GUI or REST API serves the
+  E-OBS series only where the deployment turns them on; CMP-6.10 pins the
+  reference cases of a published data set, such as CAMELS-PL's signatures,
+  to its release. The regulamin's template and the operator's draft gain
+  the blocks `camels-pl` and `e-obs`. `ecosystem.yaml`: the data source
+  `camels-pl`, Kartograf's planned product `kartograf-camels-pl`,
+  Obserwator's planned provider CAMELS and the planned optional edge
+  Obserwator → Kartograf; `docs/ECOSYSTEM_MAP.md` regenerated.
+- The kit's `<nogat-sources>` shows the lines a GUI declares for its strip,
+  the attribute `screen-lines` or the property `screenLines`
+  (`{text, short, links}`), after its own lines while the view's data
+  carry them, such as the line of Obserwator's provider fed by files
+  (ECO-087, I13 of `2026-11-21-obserwator-instance.md`); without it every
+  rendering is unchanged. Documented in `design/README.md` and shown in
+  the specimen.
+
+### Changed
+
+- Standard 1.2 opens on `develop` (HUB-6.1). DEV-20.8 is amended: the
+  operational data of hydro.imgw.pl and its backend, IMGW-PIB's
+  current-data API and telemetry, and ČHMÚ's `now` and `recent` are kept as
+  they came, as captures in the raw root, in a dataset of the tier
+  `operational` or `telemetry`; they are shown and exported only as that
+  tier („dane operacyjne, niezweryfikowane”), never as the verified
+  archive, and the operator sets per source whether they are served to the
+  public (ECO-084). ECO-059 is amended: the deployment's timers run
+  Obserwator's commands that write the raw root, and the backup of both
+  roots is the deployment's `rsync` timer, not an Archiwista job.
+- ECO-085, AGI-4.1: a new value of an existing field or a new form of an
+  identifier stays within `/N` of a released document when a reader that
+  does not know it can skip it, and every consumer that distinguishes by
+  the field changes in the same plan and is deployed first; first uses are
+  `time_unit` `hour` and the monthly slot of `obserwator-series/1`.
+- DEV §20 is one table of provider lines (codes, text, processed text,
+  order) that DEV-20.4 orders, with the short forms and the terms lines in
+  tables of their own; every line keeps its code and its wording, and the
+  line of a provider the table does not hold, declared by a deployment,
+  follows them (ECO-087, P9 of `2026-11-20-hydromet-providers.md`).
+- The GUI kit is `1.2.0` (`screen-lines`, the blocks `camels-pl` and
+  `e-obs`; REL-1.4, ECO-086); regulamin 1.0 stays.
+- ECO-088, the author's decisions of 2026-11-24 on CAMELS-PL: DEV-20.12
+  gives what CAMELS-PL took from IMGW-PIB (discharge, water levels,
+  catchment boundaries) and what is derived from it the terms line RD as
+  well as S and P, and DEV-20.7's sentence that CAMELS-PL's data take no
+  terms line now covers only its other data; CAMELS-PL's licence is that of
+  its release's Zenodo record (2.1.0: CC BY 4.0, the E-OBS catchment series
+  excluded), the data description's CC BY-NC 4.0 disregarded. ECO-060 and
+  ECO-086 are amended; `kartograf-camels-pl` in `ecosystem.yaml` names RD
+  and `docs/ECOSYSTEM_MAP.md` is regenerated; the CAMELS-PL plan records
+  the decisions, BFI's discrepancy not reported to CAMELS-PL's authors for
+  now.
+- Amended the shared base-maps plan
+  (`docs/plans/2026-11-24-shared-base-maps.md`) with the author's decisions
+  of 2026-11-24: no base map a visitor adds in the browser, whose
+  `connect-src https:` would let an injected script send data to any HTTPS
+  server, but a deployment's own base maps in its server settings, each
+  origin named in the CSP; and no REL-1.1 deviation in Obserwator `v3.5.0`,
+  which keeps its two base-map settings deprecated and translates them at
+  start.
+- README installs the set `v0.3.0` and names standard 1.2.
+
+## [0.2.0] - 2026-11-22
+
+### Added
+
+- Release set `v0.2.0` (`release-sets/v0.2.0/`, REL-6.6, HUB-7.2), the
+  release set of the round of 2026-11-21: the candidate verified by the
+  workflow `verify-candidate` with each member's commit replaced by its
+  annotated release tag, Kartograf `v0.8.2`, Obserwator `v3.1.0`, Hydrolog
+  `v0.9.0`, Hydrograf `v0.6.0` (an app on its own lock, not installed by the
+  set) and Archiwista `v0.3.3`. It carries Hydrolog 0.9.0, with the fixes
+  of the formula audit of 2026-11-18 and the computation standard, and its
+  consumers (plan `docs/plans/2026-11-19-hydrolog-0.9.0-consumers.md`), kit
+  `1.1.0` in every GUI, the providers named by their national acronyms
+  (ECO-082) and one pattern of file names (ECO-083). As before, the set is
+  installed as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.2.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.1 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.1` (HUB-6.1); its changes are listed in
+  `standards/README.md`.
+- The topic document `standards/COMPUTATIONS.md`, prefix `CMP` (ECO-078):
+  every formula of a project that computes is declared once by a spec,
+  refuses physically impossible input and failed preconditions, warns
+  outside its applicability range, never returns a non-finite or impossible
+  value, and is verified by reference cases, oracles and generated range,
+  type and property tests; gross defects are released at once. The
+  registry's optional `computes` (HUB-2.1, its schema) marks such a
+  project: Kartograf, Obserwator, Hydrolog, Hydrograf and Hydraulik. The
+  topic documents, `ecosystem.yaml` and `error_registry.json` carry
+  standard 1.1. Plan `docs/plans/2026-11-18-computation-standard.md`,
+  step 1.
+- ECO-079: an instance of a GUI that an operator other than the author runs
+  may show the operator's logo and name in the top bar beside the project's
+  mark, which stays as the favicon and in the top bar, the logo served from
+  the GUI's own origin (DEV-15.3); it serves the operator's own regulamin in
+  place of regulamin 1.0, whose statement of § 3 belongs to the author's
+  instances (DEV-15.7, DEV-15.8). Plan
+  `docs/plans/2026-11-21-obserwator-instance.md`, step 1.
+- The kit's draft regulamin for operators, `design/kit/nogat-terms-operator.md`,
+  in Polish, a template and not legal advice: the operator is the service
+  provider and the controller of personal data, the software is provided as
+  is under its licence, keeping the data providers' terms is the operator's
+  and the author's part ends with the deployment; the fields and source
+  blocks of regulamin 1.0, so a GUI builds and fills it the same way, plus
+  two fields the operator writes in (`BY_HAND` in `scripts/terms.py`). Its
+  hash is in `nogat-kit.json`, kit `1.1.0` (ECO-081).
+- The registry names Obserwator's GUI, `obserwator gui serve`, and its
+  service `obserwator-gui` with the instance section `[obserwator.instance]`
+  of `nogat.toml`.
 - The reference module of formulas, `standards/reference/nogat_formulas.py`
   (CMP-8.1), which every project that computes copies byte for byte:
   `FormulaSpec` and `TierBSpec` with sources, physical, applicability and
@@ -27,14 +1034,87 @@ the standard are listed in [standards/README.md](standards/README.md).
   module.
 - Hypothesis, mutmut and NumPy in the development dependencies (CMP-8.3).
 
+### Changed
+
+- ECO-083, DEV-19.21, DEV-15.5 (the author, 2026-11-21): a file a tool names
+  for a user, a GUI's download, a REST attachment or a file a command writes
+  into `output_dir` under a name it picks, is
+  `<tool>_<content>_<qualifiers>.<extension>`. The kit's statistics file is
+  `<project>_stats_<first>_<last>.csv` (`nogat` when the element names no
+  project), was `<project>-stats-<first>-<last>.csv`; the hand-off file is
+  `<producer>_handoff_<subject>.json`, the subject in lower-case ASCII with
+  `-`, was `<subject>.handoff.json`; `nogat-handoff.js` exports that
+  reduction as `nameSlug`. Their hashes are in `nogat-kit.json`, whose
+  version stays `1.1.0`; `design/README.md`. Migration: a GUI copies the
+  kit again and names its own downloads by the rule; a manual or label that
+  names `….handoff.json` names the new file. Plan
+  `docs/plans/2026-11-21-download-file-names.md`, step 1.
+- ECO-082, DEV-2.5, DEV-20.5, DEV-20.6 (the author, 2026-11-21): an
+  identifier naming a data provider uses its national acronym without
+  diacritics and without its legal suffix, so ČHMÚ is `chmu` where it was
+  `chmi` and IMGW-PIB `imgw` where it was `imgw-pib`: the registry's data
+  sources `imgw` and `chmu` and exchange format `chmu-json/1`, the
+  regulamin's block `chmu` in `nogat-terms.md`, `nogat-terms-operator.md`
+  and `nogat-terms.html` (their hashes in `nogat-kit.json`, whose version
+  stays `1.1.0`), `BLOCKS` of `scripts/terms.py` and `design/README.md`;
+  texts for people keep „IMGW-PIB” and „ČHMÚ” and the address
+  `opendata.chmi.cz` stays. A CSV's
+  attribution columns are `attribution` and `terms_notice` only. Migration:
+  a GUI lists the block `chmu` in its regulamin filling (`chmi` is refused)
+  and copies the kit again; a project drops the CSV columns
+  `attribution_source` and `attribution_processed`. Plan
+  `docs/plans/2026-11-21-national-provider-names.md`, step 1.
+- ECO-081: the GUI kit's version becomes `1.1.0` (the author, 2026-11-21),
+  for the draft regulamin for operators (ECO-079) and the strip folded on a
+  phone (ECO-080); every GUI copies the manifest for the round's releases.
+  Plans `2026-11-18-computation-standard.md` and
+  `2026-11-19-hydrolog-0.9.0-consumers.md` approved.
+- ECO-080, DEV-20.5: on a screen up to 860 px wide the kit's
+  `<nogat-sources>` folds its strip to one line, the lines cut with an
+  ellipsis, then „więcej”, shown while the line cuts them, which unfolds the
+  strip in place („zwiń” folds it again), and „Źródła i warunki”; wider
+  screens are unchanged. The element's `expanded` property and attribute
+  hold the state, `clipped` marks a cut line. Kit `1.1.0` (ECO-081). Plan
+  `docs/plans/2026-11-21-phone-sources-strip.md`.
+- README installs the set `v0.2.0` and names standard 1.1.
+
 ### Fixed
 
+- The first example of `nogat-handoff/1` records Hydrolog 0.9.0's result
+  (formula audit of 2026-11-18): 57.9 m³/s at 400 min and 1,046,737.6 m³,
+  was 57.8786 m³/s and 1,046,712.9 m³. The Beta hyetograph is built from
+  exact differences of its distribution function (audit item T35) and
+  Kirpich's time of concentration uses the source's constant 0.0078 for feet
+  with the exact foot (−0.136 %, item T8). The schema itself is unchanged;
+  Obserwator, Hydrolog, Hydrograf and Archiwista carry the new copy in their
+  releases of this set (SHA-256 `10de3e18…`).
 - `set verify` syncs the core dependencies of each member's own lock into a
   throwaway environment before the member's suite, so the uv cache holds
   them for its offline install tests, as in the member's own CI. On a fresh
   cache (`verify-candidate` of candidate-7, every runner) Obserwator's
   library-install tests could not install `pydantic-core` 2.50.1 of its own
   lock offline, since the candidate's sync had cached only the set's 2.50.4.
+
+## [0.1.1] - 2026-11-20
+
+### Added
+
+- Release set `v0.1.1` (`release-sets/v0.1.1/`, REL-6.6, HUB-7.2), a patch
+  release set: candidate-10 (`release-sets/candidate-10/`, verified by run
+  44775327473 of verify-candidate) with each member's commit replaced by its
+  annotated release tag, Kartograf `v0.8.2`, Obserwator `v3.0.1`, Hydrolog
+  `v0.8.1`, Hydrograf `v0.5.2` (an app on its own lock, not installed by the
+  set) and Archiwista `v0.3.2`; the same 127 packages and third-party
+  versions as candidate-10's lock. It carries Hydrograf's pinned images with
+  nginx 1.31.9, a security fix between sets (REL-6.6), Kartograf's hotfix of
+  the USDA texture classes at clay = 20 % and 27 % (HSG B becomes C on those
+  cells) and the members' defect fixes of 2026-11-18. Released from a branch
+  of `main` (REL-2.4), so standard 1.1, in preparation on `develop`, is not
+  part of it; the published standard stays 1.0.
+
+### Changed
+
+- README installs the set `v0.1.1`.
 
 ## [0.1.0] - 2026-11-17
 
@@ -820,5 +1900,15 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Daldek/Nogat/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/Daldek/Nogat/compare/v0.7.1...v0.8.0
+[0.7.1]: https://github.com/Daldek/Nogat/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/Daldek/Nogat/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/Daldek/Nogat/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/Daldek/Nogat/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/Daldek/Nogat/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Daldek/Nogat/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Daldek/Nogat/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/Daldek/Nogat/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Daldek/Nogat/releases/tag/v0.1.0

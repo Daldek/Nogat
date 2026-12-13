@@ -198,20 +198,6 @@
   var railMap = $("#rail-map");
   var mapWrap = $(".map-wrap");
 
-  var ATTRIB = {
-    openfreemap: "OpenFreeMap © OpenMapTiles, dane © OpenStreetMap · NMT GUGiK",
-    "gugik-osm": "© OpenStreetMap, GUGiK · NMT GUGiK",
-    "gugik-ortho": "Ortofotomapa © GUGiK · NMT GUGiK",
-    none: "NMT GUGiK"
-  };
-  document.querySelectorAll('input[name="basemap"]').forEach(function (r) {
-    r.addEventListener("change", function () {
-      if (!r.checked) return;
-      mapWrap.setAttribute("data-basemap", r.value);
-      $(".map-attrib").textContent = ATTRIB[r.value];
-    });
-  });
-
   function setMode(mode) {
     state.mode = mode;
     Object.keys(modeButtons).forEach(function (k) {
