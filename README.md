@@ -7,7 +7,7 @@ Szkarpawa and Koga.
 
 Nogat holds:
 
-- the shared standard for all projects, 1.8 (tag `std-1.8`):
+- the shared standard for all projects, 1.9 (tag `std-1.9`):
   [`standards/`](standards/README.md);
 - the project registry: [`ecosystem.yaml`](ecosystem.yaml), validated by
   [`schemas/ecosystem.schema.json`](schemas/ecosystem.schema.json);
@@ -25,17 +25,17 @@ Nogat holds:
   [`standards/reference/nogat_formulas.py`](standards/reference/nogat_formulas.py),
   [`schemas/formula/`](schemas/formula/card-1.schema.json).
 
-The ecosystem's current release, `v0.8.0`, is the release set
-[`release-sets/v0.8.0/`](https://github.com/Daldek/Nogat/tree/v0.8.0/release-sets/v0.8.0):
-Kartograf 0.12.0, Obserwator 3.9.8, Hydrolog 0.14.2 and Archiwista 0.7.3 at
+The ecosystem's current release, `v0.9.0`, is the release set
+[`release-sets/v0.9.0/`](https://github.com/Daldek/Nogat/tree/v0.9.0/release-sets/v0.9.0):
+Kartograf 0.12.0, Obserwator 3.10.0, Hydrolog 0.14.2 and Archiwista 0.8.0 at
 their release tags, with Statystyk 0.2.1, Meteorolog 0.1.1 and Szkarpawa
 0.4.0, which Hydrolog pins, and every third-party package at one verified
-version; Hydrograf 0.8.3, an app, is released by its own tag at the same
-producers. It publishes standard 1.8. Install it as an environment:
+version; Hydrograf 0.8.4, an app, is released by its own tag at the same
+producers. It publishes standard 1.9. Install it as an environment:
 
 ```bash
-git clone --branch v0.8.0 https://github.com/Daldek/Nogat
-cd Nogat/release-sets/v0.8.0
+git clone --branch v0.9.0 https://github.com/Daldek/Nogat
+cd Nogat/release-sets/v0.9.0
 uv sync --locked --no-dev --python 3.12
 ```
 
@@ -71,6 +71,26 @@ scripts (ruff, mypy, pytest with coverage), the registry, the map,
 AGENTS.md and the release set's README, the standard, the CI templates
 (shellcheck, actionlint) and commit messages; CI runs it on every push and
 pull request. Working on Nogat itself: [CLAUDE.md](CLAUDE.md).
+
+## Host directories
+
+```
+uv run scripts/doctor.py          # the host's directories and their deviations
+uv run scripts/doctor.py --json   # the same as nogat-result/1
+```
+
+It prints one table of the host's `data_dir`, `cache_dir`, `state_dir` and
+each store of DEV-18.2 with its path and source, adds the directories that
+systemd's service units set, and reports what deviates from
+[DEV-18.7](standards/DEVELOPMENT_STANDARDS.md): a data directory named in a
+unit, a store outside `data_dir`, and, as a note, a store on an SMB mount
+without the option `posix`, where SQLite cannot write from Linux. It reads
+`nogat.toml`, each installed tool's `config show --json`, the units'
+environment and environment files, and `/proc/self/mounts`, and writes
+nothing. An environment file of credentials (under a `nogat/secrets`
+directory, or named `*.key` or `*.token`; DEV-18.4) is never opened, only
+listed by its path. With the `nogat` package it becomes part of `nogat
+doctor` (HUB-7.3).
 
 ## Issues
 

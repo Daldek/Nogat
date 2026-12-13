@@ -6,6 +6,95 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-13
+
+### Added
+
+- Release set `v0.9.0` (`release-sets/v0.9.0/`, REL-6.6, HUB-7.2), the round
+  of standard 1.9, approved by the author on 2026-12-13 („jest zgoda na
+  scalenie i wydania”, each merge into `main` and each annotated tag):
+  candidate-24, verified by the workflow `verify-candidate` (run
+  49056540145; its result and the Windows failures in the set's README),
+  with every member at its annotated release tag, Kartograf `v0.12.0`,
+  Obserwator `v3.10.0`, Hydrolog `v0.14.2`, Hydrograf `v0.8.4` (an app on
+  its own lock, not installed by the set) and Archiwista `v0.8.0`, and the
+  projects Hydrolog pins, Statystyk `v0.2.1`, Meteorolog `v0.1.1` and
+  Szkarpawa `v0.4.0`, installed as members are (REL-6.4, ECO-106).
+  Obserwator 3.10.0 runs every scheduled download as one `store sync` call
+  (step O1 of `2026-12-12-archiwista-download-schedule.md`), Archiwista
+  0.8.0 starts them from its schedule (A1) and takes its default store and
+  project directory from `nogat.toml`, writing a project's store without
+  `root` (S2 of `2026-12-12-one-place-for-paths.md`), and Hydrograf 0.8.4
+  reads such a project as its host's store (S3). Archiwista and Hydrograf
+  pinned Obserwator's commit `efda7db` while its release was pending
+  (REL-5.3); their releases pin its tag `v3.10.0`. Hydrolog `v0.14.2` still
+  pins Obserwator `v3.9.8`, whose range `obserwator>=3.1.0,<4` admits the
+  3.10.0 the set installs. The lock keeps candidate-24's third-party
+  versions (`uv lock` without upgrades). The release is a minor (HUB-7.4):
+  Archiwista's minor moved since `v0.8.0`. As before, the set is installed
+  as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.9.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.9 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.9` (HUB-6.1); its changes (ECO-113 and
+  ECO-114) are listed in `standards/README.md`. No kit file changed: the
+  GUI kit stays 1.5.0.
+- DEV-18.7 and ECO-114, one place for the data and one file for its paths,
+  by the author's requests of 2026-12-12 („Chcę mieć to maksymalnie proste
+  i przejrzyste”, „zależy mi na 1 centralnej lokalizacji na wszystkie
+  dane”) and the plan `docs/plans/2026-12-12-one-place-for-paths.md`,
+  approved that day with questions 1 to 4 as recommended (step S1): a
+  deployment keeps every store, project and backup under `[nogat]
+  data_dir`, a store built from others (Obserwator's data root) on its
+  building host with one copy there; a host's `nogat.toml` is the only
+  place that names a data directory, the storage is mounted at the same
+  path on every host, and `nogat doctor` reports a directory set in a
+  service's unit and a store outside `data_dir`, and notes a store on a
+  share where SQLite cannot write (from Linux, an SMB mount without POSIX
+  extensions, S0); a tool installed alone needs no file.
+- `uv run scripts/doctor.py [--json]`, the part of `nogat doctor` that
+  DEV-18.7 part 4 asks for (step S4 of the plan; `nogat doctor` once the
+  package exists): one table of the host's `data_dir`, `cache_dir`,
+  `state_dir` and each store of DEV-18.2 with its path and source (`env`,
+  `file`, `default`, or the tool's own `config show --json`), the
+  directories systemd's service units set (user and system, `systemctl
+  show -p Environment -p EnvironmentFiles`, the files read), and the
+  deviations: a `<TOOL>_…_ROOT` or `…_DIR` variable in a unit, a store
+  outside `data_dir` (Obserwator's data root excepted), and as a note a
+  store on a `cifs` or `smb3` mount without the option `posix`. `--json`
+  is `nogat-result/1` around `nogat-doctor/1`. It writes nothing, and never
+  opens an environment file of credentials (under `nogat/secrets`, or
+  `*.key`, `*.token`), which it lists by path.
+- ECO-113, Archiwista's host is the only writer of the raw roots, by the
+  author's decisions of 2026-12-12 and the plan
+  `docs/plans/2026-12-12-archiwista-download-schedule.md`, approved that
+  day (step N1): Kartograf's store and Obserwator's raw root are written
+  only by Archiwista's `download` jobs on the host of the data, every
+  scheduled provider download from a schedule in Archiwista's `config.toml`
+  that its GUI shows and edits, each one call of the producer's command
+  checked against its `commands schema`; Obserwator and Hydrolog build on
+  the computing host and push the data root's one copy to
+  `<data_dir>/obserwator`. The captures of current data stay in the
+  computing host's spool until the author decides on them.
+
+### Changed
+
+- DEV-18.2 names every store's directory under `data_dir` in a table
+  (`kartograf`, `obserwator-raw`, `obserwator`, `projects`, `koga`,
+  `models`, `backup/<tool>`, `<tool>` for any other), and DEV-19.2 and
+  AGI-3.4 take a store's default root from it. DEV-20.8 keeps a capture in
+  the capturing host's spool where ECO-113 leaves it there; ECO-059 and
+  ECO-084 are amended.
+- The registry: Archiwista's raw root is written only by its download jobs,
+  by hand or from its schedule (step A1), and the data root's copy under
+  `<data_dir>/obserwator` is its `obserwator_data`; Archiwista's edges to
+  Kartograf and Obserwator carry `kartograf-commands/1` and
+  `obserwator-commands/1`, against which a schedule entry is checked, and
+  their notes, as Obserwator's reading of the raw root, say who writes
+  what. `docs/ECOSYSTEM_MAP.md` regenerated.
+- Standard 1.9; the version lines of `standards/`,
+  `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
+
 ## [0.8.0] - 2026-12-12
 
 ### Added
@@ -1794,7 +1883,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Daldek/Nogat/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Daldek/Nogat/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Daldek/Nogat/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Daldek/Nogat/compare/v0.6.0...v0.7.0

@@ -1,8 +1,14 @@
 # Plan: Hydrograf's design rainfall without IMGW-PIB, after the first joint release
 
-Approved: pending
+Approved: 2026-12-12, the author („Plan z 14 listopada zatwierdzam.”), as the first condition of Hydraulik's integration into Hydrograf (`2026-12-12-hydrograf-environments.md`, P7): Hydrograf is to be a commercial product, free and without accounts for now.
 
-Status: a to-do recorded on 2026-11-14 from the research [era5-instead-of-pmaxtp.md](2026-11-14-independence-from-imgw/era5-instead-of-pmaxtp.md) and the author's decisions of that day; not an approved plan, so no code starts (DEV-17.4). Work begins only after the first joint release (decision 2) and this plan's `Approved:` line. The first joint release is out (Nogat `v0.1.0`, 2026-11-17); the `Approved:` line is still pending.
+Status: approved; HG1 (path D) first. The licence audit of 2026-12-12 (`/home/claude-agent/data/tmp/hydrograf-licence-audit.md`) widens it to the other sources whose terms may forbid commercial use.
+
+The author's decisions of 2026-12-12: PMAXTP is cut out first, and the user enters the rainfall depth by hand („Najpierw wycinamy PMAXTP, ale umozliwiamy wpisanie wielkosci opadu recznie.”); the form suggests Obserwator as a place to look the depth up („Do tego sugestia, ze uzytkownik moze skorzystac z Obserwatora, zeby wiedzial skad brac dane w razie czego.”), a pointer only: Hydrograf neither calls Obserwator nor stores what the user takes from it (open question 3 stays for the lawyer). The SFINCS layer `sfincs-kamiennik-24h-p1`, whose rain came from PMAXTP, leaves production with HG1; P7's runs on sub-catchment 887 (Złotoryja, 2.39 km², 5 m) replace it.
+
+Amended the same evening after the licence audit (`/home/claude-agent/data/tmp/hydrograf-licence-audit.md`; the public Obserwator instance is non-commercial): the hint points to both („Do obu.”), IMGW-PIB's own PMAXTP atlas as the source, on IMGW-PIB's terms and with the user responsible for the right to use the value he enters, and Obserwator as a preview marked for non-commercial use.
+
+**The commercial start** (the author, 2026-12-12: „tak”, on the licence audit's items that do not bind a free, open service): done together, when Hydrograf becomes paid: (1) Tailscale's Standard plan for H5 of `2026-12-12-hydrograf-environments.md`; (2) a commercial regulamin from the kit's operator draft, checked by a lawyer, before paid accounts, with DEV-15.8 amended in Nogat; (3) the N3 letter to IMGW-PIB, widened: whether its archives are high-value datasets (dane.gov.pl labels them CC BY-NC-ND 4.0), on what terms they may be used in a paid service, and how PMAXTP values a user types in are treated; path R waits for the answer, and until then users' IMGW-PIB series (`derived_from: "imgw"`) stay in the free tier only; (4) the lawyer's opinion on open questions 2 and 3. Now, regardless of the commercial start: the missing attribution sentences (GUGiK's PZGiK sentence and CC BY, the SoilGrids citation Poggio et al. 2021, the ISOK MZP address and dates, the G and SG lines Hydraulik's `model build` drops), and path A (ERA5 and PERUN, without IMGW-PIB) as the step after HG1.
 
 Requirements: DEV-17.4, DEV-17.5, HUB-2.7, HUB-5.2 (producers before consumers), DEV §20, ECO-059 (roles of Archiwista, Obserwator and Hydrolog for hydro-meteorological data).
 

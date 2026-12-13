@@ -4,7 +4,7 @@
 # Validate and regenerate docs/ECOSYSTEM_MAP.md: `uv run scripts/ecosystem.py map`.
 
 schema: nogat-ecosystem/1
-standard_version: "1.8"
+standard_version: "1.9"
 
 data_sources:
   - id: gugik
@@ -318,7 +318,7 @@ projects:
         status: planned
         via: [store]
         exchange: [archiwista-raw-root]
-        note: No import (ECO-059); series build, the catalog build and analyses build read the raw root without writing it and write only the data root, once at the start and at each yearly refresh.
+        note: No import (ECO-059); series build, store catalog and analyses build, on the computing host, read the raw root read-only over the share and write only the data root on that host's disk, at fixed times after each download window, then push its one copy to <data_dir>/obserwator (ECO-113, DEV-18.7). In a deployment Obserwator writes no raw root; every download into it is Archiwista's job, and the captures of current data stay in the computing host's spool until the author decides on them.
       - project: Hydrolog
         kind: optional
         status: active
@@ -657,21 +657,21 @@ projects:
         summary: archiwista-project.json in a project directory; the area, the stores and groups of pins (producer, store version, SHA-256, content_sha256) with their origin, a producer's call or a local selection (ECO-054). Since Archiwista 0.5.1 a project's folders are areas/, exports/ and the default data/ with .versions/ and snapshot.json, marked by the member layout set to "en"; a project without layout keeps the names of 0.5.0 (obszary/, eksport/, dane/, .wersje/, migawka.json), which 0.5.1 still reads and archiwista project-migrate moves. The schema stays 1 (ECO-101); Archiwista 0.5.0 or older and Hydrograf 0.8.0 or older cannot read a project in the new names.
       - id: archiwista-raw-root
         kind: dataset
-        summary: Planned (ECO-059) raw root of IMGW-PIB and ČHMÚ data, and PIG-PIB's from Obserwator v3.3.0 (ECO-092), an obserwator-store/1 with its marker (archives with sidecars, station metadata, PMAXTP cells), filled by Archiwista's jobs through Obserwator's library and by Obserwator's commands run by the deployment's timers (ECO-084); both roots are backed up by the deployment's rsync timer.
+        summary: Planned (ECO-059, ECO-113) raw root of IMGW-PIB and ČHMÚ data, and PIG-PIB's from Obserwator v3.3.0 (ECO-092), an obserwator-store/1 with its marker (archives with sidecars, station metadata, PMAXTP cells) at <data_dir>/obserwator-raw (DEV-18.2, DEV-18.7), written only by Archiwista's download jobs on the host of the data, each a call of an Obserwator command through its library, started by a person or by Archiwista's schedule (plan 2026-12-12-archiwista-download-schedule, step A1); the captures of current data stay in the computing host's spool, copied daily to <data_dir>/backup/obserwator-spool, until the author decides on them. Obserwator's data root has one copy at <data_dir>/obserwator, pushed by the computing host after its builds, both its backup and Archiwista's obserwator_data.
     depends_on:
       - project: Kartograf
         kind: runtime
         status: active
         via: [library, store]
-        exchange: [kartograf-store/1, kartograf-meta/1, kartograf-plan/1]
+        exchange: [kartograf-store/1, kartograf-meta/1, kartograf-plan/1, kartograf-commands/1]
         uses: [list_segments, list_partitions, iter_store, read_sidecar, describe_segment, file_footprint, link_target, pinned_transform, command_for_file]
-        note: Contract KA-1..KA-8 (Archiwista SPEC §12); KB..KG planned.
+        note: Contract KA-1..KA-8 (Archiwista SPEC §12); KB..KG planned. In a deployment Archiwista, on the host of the data, is the only writer of Kartograf's store (ECO-113); every download into it is an Archiwista job calling a command of Kartograf's catalog, started by a person or, from step A1 of plan 2026-12-12-archiwista-download-schedule, by Archiwista's schedule, whose entries are checked against kartograf-commands/1.
       - project: Obserwator
         kind: optional
         status: active
         via: [library, store]
-        exchange: [obserwator-store/1, obserwator-meta/1, obserwator-series/1, obserwator-observation/1, chmu-json/1, obserwator-data/1]
-        note: Extra archiwista[obserwator] (IMGW-1..14); ČHMÚ (IMGW-15..19). Downloads into a raw root through Obserwator's library; the adapter reads series, station catalogs and analyses from Obserwator's data root (obserwator-data.json).
+        exchange: [obserwator-store/1, obserwator-meta/1, obserwator-series/1, obserwator-observation/1, chmu-json/1, obserwator-data/1, obserwator-commands/1]
+        note: Extra archiwista[obserwator] (IMGW-1..14); ČHMÚ (IMGW-15..19). Downloads into a raw root through Obserwator's library (store sync); the adapter reads series, station catalogs and analyses from Obserwator's data root (obserwator-data.json). In a deployment Archiwista, on the host of the data, is the only writer of Obserwator's raw root (ECO-113); from step A1 of plan 2026-12-12-archiwista-download-schedule its schedule (the [[schedule]] tables of its config.toml, shown and edited in „Harmonogram”) runs every scheduled provider download as a download job of the actor scheduler, each one call of an Obserwator command checked against obserwator-commands/1, Obserwator at the release of its step O1 (the watermarks in the raw root, --pace-minutes, the DNS wait). obserwator_data reads the data root's copy at <data_dir>/obserwator.
       - project: Hydrolog
         kind: data
         status: active
