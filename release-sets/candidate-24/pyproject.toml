@@ -6,18 +6,18 @@
 # (REL-6.1, ECO-074): verify-candidate runs it on its own lock.
 #
 # The round of Nogat v0.9.0 with standard 1.9: candidate-23 (release set
-# v0.8.0) with the heads of `develop` of 2026-12-13 of Obserwator a18a1ae
+# v0.8.0) with the heads of `develop` of 2026-12-13 of Obserwator efda7db
 # (3.10.0: the scheduled downloads of O1, ČHMÚ's hourly data of every
-# station), Archiwista 27bf392 (0.8.0: the download schedule of A1, the
+# station), Archiwista 1fe8106 (0.8.0: the download schedule of A1, the
 # stores of `nogat.toml` of S2, a kept plan standing for O1's options) and
-# Hydrograf 8e84e0f (0.8.4: one place for the paths of S3, on its own lock);
+# Hydrograf 3befaf5 (0.8.4: one place for the paths of S3, on its own lock);
 # Kartograf v0.12.0, Hydrolog v0.14.2, Statystyk v0.2.1, Meteorolog v0.1.1 and
 # Szkarpawa v0.4.0 as in candidate-23 (REL-6.4; one Szkarpawa in a set,
 # ECO-106), installed and verified as members are. Archiwista and Hydrograf
-# pin Obserwator at a18a1ae and the other members at their tags (`set
+# pin Obserwator at efda7db and the other members at their tags (`set
 # check`): Archiwista Kartograf v0.12.0, Hydrograf Kartograf v0.12.0 and
 # Hydrolog v0.14.2 on its own lock, Obserwator Kartograf v0.12.0. Hydrolog
-# v0.14.2 pins Obserwator v3.9.8: the set installs it with a18a1ae (the
+# v0.14.2 pins Obserwator v3.9.8: the set installs it with efda7db (the
 # override below), within its range `obserwator>=3.1.0,<4`. Retman,
 # Hydraulik, Koga and Oceanolog are not in the set: no member pins them.
 [project]
@@ -120,7 +120,7 @@ environments = [
 # decides the commit installed.
 override-dependencies = [
     "kartograf[gui,mcp,server] @ git+https://github.com/Daldek/Kartograf@6445d9b171ecafe38c7ed0d68942692dd01447b3",
-    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@a18a1aef3fe194f232842164225acc7014c90bea",
+    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@efda7db6ca3ce5029ddbebc7360d6e7286ab5427",
     "statystyk[all] @ git+https://github.com/Daldek/Statystyk@2a76a29702fb500f75f233180b47c352731d574a",
     "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog@7c7b22cdb18043c8467741861b57f019b000460f",
     "szkarpawa[all] @ git+https://github.com/Daldek/Szkarpawa@09a27adc32558123b83ad524c7767f65d1e9da7a",
@@ -128,9 +128,9 @@ override-dependencies = [
 
 [tool.uv.sources]
 kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "6445d9b171ecafe38c7ed0d68942692dd01447b3" }
-obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "a18a1aef3fe194f232842164225acc7014c90bea" }
+obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "efda7db6ca3ce5029ddbebc7360d6e7286ab5427" }
 hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "d4a6cee4f24b7fd563802372334480a693aa0136" }
-archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "27bf3921c37115c1e3a1b4d71a13416b89902aa1" }
+archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "1fe8106e5809c42e74cc65f40ddb8858a7f656ce" }
 statystyk = { git = "https://github.com/Daldek/Statystyk", rev = "2a76a29702fb500f75f233180b47c352731d574a" }
 meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "7c7b22cdb18043c8467741861b57f019b000460f" }
 szkarpawa = { git = "https://github.com/Daldek/Szkarpawa", rev = "09a27adc32558123b83ad524c7767f65d1e9da7a" }
