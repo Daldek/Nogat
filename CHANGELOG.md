@@ -19,6 +19,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   `v0.8.4`'s project store without `root`; routes for `hydraulik boundary
   build` and `archiwista schedule list`. `docs/ECOSYSTEM_MAP.md` and
   `AGENTS.md` regenerated.
+- `standard` no longer looks for a list of the projects in `README.md`,
+  which names none since its rewrite; the generated `AGENTS.md` lists them
+  from the registry.
 
 ## [0.9.0] - 2026-12-13
 

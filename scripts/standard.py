@@ -335,11 +335,6 @@ def project_list_problems(root: Path, registry: dict[str, Any]) -> list[str]:
     clis = {p["interfaces"]["cli"] for p in projects if p["interfaces"]["cli"]}
     checks: list[tuple[str, str, set[str]]] = [
         (
-            "README.md",
-            r"Poland and Czechia:\s*(?P<names>[^.]+)\.",
-            members,
-        ),
-        (
             "standards/README.md",
             r"`<project>`:[^:]*:\s*(?P<names>[a-z,\s]+);",
             lower,
