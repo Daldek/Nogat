@@ -78,8 +78,8 @@ def _table(text: str, heading: str) -> list[list[str]]:
     [
         (["tool"], "alpha", "AGENTS.md"),
         (["tool", "app"], "alpha", "AGENTS.md"),
-        (["app"], "alpha", "README.md"),
-        (["tool"], None, "README.md"),
+        (["app"], "alpha", "docs/USAGE.md"),
+        (["tool"], None, "docs/USAGE.md"),
     ],
 )
 def test_guide_url_names_the_document_an_agent_reads_first(
@@ -115,7 +115,7 @@ def test_render_links_each_tool_by_reference_and_marks_one_that_is_not_active() 
     definitions = [line for line in text.splitlines() if re.match(r"\[\w+\]: ", line)]
     assert definitions == [
         f"[alpha]: {RAW}/Alpha/main/AGENTS.md",
-        f"[beta]: {RAW}/Beta/main/README.md",
+        f"[beta]: {RAW}/Beta/main/docs/USAGE.md",
     ]
 
 

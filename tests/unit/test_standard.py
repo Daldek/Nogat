@@ -91,6 +91,9 @@ def test_anchors_number_duplicates() -> None:
     assert standard.anchors(text) == {"a", "notes", "notes-1"}
 
 
+OWN = "https://github.com/Daldek/Nogat/blob/main/"
+
+
 def test_link_problems(tmp_path: Path) -> None:
     root = _tree(
         tmp_path,
@@ -103,9 +106,16 @@ def test_link_problems(tmp_path: Path) -> None:
                 "```\n[fenced](nowhere.md)\n```\n"
                 "## Local\n"
             ),
+            "README.md": (
+                f"[own]({OWN}docs/b.md#local) [dir]({OWN}docs)\n"
+                f"[gone]({OWN}c.md) [bad]({OWN}a.md#part-three)\n"
+                "[other](https://github.com/Daldek/Other/blob/main/c.md)\n"
+            ),
         },
     )
-    assert standard.link_problems(root) == [
+    assert standard.link_problems(root, OWN) == [
+        f"README.md:2: {OWN}c.md does not exist",
+        "README.md:2: no heading for #part-three",
         "docs/b.md:2: ../c.md does not exist",
         "docs/b.md:2: no heading for #part-three",
     ]

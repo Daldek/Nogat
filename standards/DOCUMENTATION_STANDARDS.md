@@ -1,12 +1,12 @@
 # Documentation standards
 
-Part of standard 1.9 · IDs `DOC-…`
+Part of standard 1.10 · IDs `DOC-…`
 
 Documentation has three audiences, and each file serves one of them:
 
 | Audience | Reads first | Purpose |
 |---|---|---|
-| Agent or person **using** the tool | `README.md`, `llms.txt`, `AGENTS.md`, MCP instructions | decide whether the tool fits, call it correctly |
+| Agent or person **using** the tool | `README.md`, `docs/USAGE.md`, `llms.txt`, `AGENTS.md`, MCP instructions | decide whether the tool fits, call it correctly |
 | Agent **developing** the project | `CLAUDE.md`, `docs/PROGRESS.md` | work on the code safely |
 | Author and future maintainers | `docs/PRD.md`, `ARCHITECTURE`, `DECISIONS` | why the project is what it is |
 
@@ -23,14 +23,15 @@ several profiles has the union:
 | `CLAUDE.md` | ✓ | ✓ | ✓ |
 | `LICENSE` | ✓ | ✓ | ✓ |
 | `docs/PROGRESS.md` | ✓ | ✓ | ✓ |
+| `docs/USAGE.md` | ✓ | ✓ | ✓ |
 | `docs/CHANGELOG.md` (or `CHANGELOG.md`: the one place the project already uses) | ✓ | ✓ | ✓ |
 | `AGENTS.md`, generated | ✓ (with a CLI) | – | ✓ (routing table, HUB-4.3) |
 | `llms.txt`, generated | ✓ | – | – |
 
 Public repositories add the contribution files of DEV §16 and `SECURITY.md`
 (DEV-13.7). `docs/DECISIONS.md` is required once the first ADR exists (in the
-hub: `standards/DECISIONS.md`). `docs/PRD.md`, `docs/ARCHITECTURE.md` and
-`docs/USAGE.md` are optional.
+hub: `standards/DECISIONS.md`). `docs/PRD.md` and `docs/ARCHITECTURE.md` are
+optional.
 *Why:* agents find documents by fixed names; a file nobody needs is not
 required.
 
@@ -51,12 +52,17 @@ Nogat also has `docs/user/` (DOC §12) and, in the repository root,
 *Why:* fixed names and dated filenames let an agent find a document and judge
 its age.
 
-**DOC-1.4** Links inside a repository are relative. Links that leave the
-repository, or appear in files published to PyPI or read by external agents
-(`README.md`, `llms.txt`, `AGENTS.md`), MUST be absolute URLs. No local
-absolute paths (`/home/...`) in committed documentation.
-*Why:* PyPI and external agents do not resolve relative links; local paths
-leak machine details.
+**DOC-1.4** Links between the files of a repository are relative, but
+`README.md`, `llms.txt` and `AGENTS.md`, which PyPI and external agents read,
+and every link that leaves the repository use absolute URLs: README links a
+file of its repository as `https://github.com/Daldek/<Project>/blob/main/<path>`
+with its anchor and an image as
+`https://raw.githubusercontent.com/Daldek/<Project>/main/<path>`, and
+`llms.txt` and `AGENTS.md` link raw Markdown (DOC-5.2). No local absolute
+paths (`/home/...`) in committed documentation.
+*Why:* PyPI and external agents do not resolve relative links, and README,
+outside the vault of `docs/` (DOC-1.8), shows the released state of `main`;
+local paths leak machine details (ECO-115).
 
 **DOC-1.5** Dates are ISO 8601 (`YYYY-MM-DD`).
 
@@ -74,11 +80,11 @@ contract test (DEV-10.4); other budgets are limits for review.
 |---|---|---|
 | `CLAUDE.md` | 200 lines | review |
 | `docs/PROGRESS.md` | 300 lines | review |
-| `README.md` | 400 lines | review |
+| `README.md` | 80 lines | review |
 | `AGENTS.md` | 200 lines and 16 KiB | contract test |
 | `llms.txt` before its first link list | 8,000 characters (about 2,000 tokens) | contract test |
 | `agents-md-block` output | 60 lines | contract test |
-| Description ladder: README summary paragraph | 400 characters | review |
+| Description ladder: README `## What it is` | 2–4 sentences | review |
 | Description ladder: `pyproject` `description` | 200 characters | review |
 | Description ladder: `server.json` `description`, catalog tool summary, command `summary` | 100 characters | review; contract test for generated copies |
 | MCP tool description (`summary`, `description`, `rules`) | 600 characters | MCP test (AGI-5.13) |
@@ -88,51 +94,53 @@ contract test (DEV-10.4); other budgets are limits for review.
 *Why:* agents load these texts at session start, or clients truncate them;
 every limit has one home.
 
+**DOC-1.8** `docs/` is an Obsidian vault: its documents link each other with
+relative Markdown links (`[PROGRESS](PROGRESS.md)`), never wikilinks
+(`[[PROGRESS]]`), and `.gitignore` lists `.obsidian/`, the vault's local
+settings.
+*Why:* GitHub, PyPI and agents follow Markdown links but not wikilinks, and
+one reader's settings do not belong in the repository (ECO-115).
+
 ---
 
 ## 2. README.md
 
-README is the first document an agent or search pipeline reads about the
-project; its summary paragraph is the longest form of the description that
-PyPI and MCP registries show (DOC-2.3).
-It is written for selection first ("is this the right tool?") and use second.
+README is the project's first page, on GitHub and as its description on
+PyPI: what the project is now, how to install it and how to start. It is
+short and links the rest; USAGE holds what a user or an agent needs next
+(DOC-9.4).
 
-**DOC-2.1** Sections, in this order. A section for an interface the project
-lacks is omitted; profile `app` replaces Install and Quick start with Run and
-Deploy; the hub's Install is HUB-7.1.
+**DOC-2.1** Sections, in this order:
 
 | # | Section | Content |
 |---|---|---|
-| 1 | `# <Name>: <what it does, for whom>` | Name and one-line title, no dashes as separators |
-| 2 | Summary paragraph | Self-contained: category, task, domain, interfaces ("`<Name>` is a downloader of official spatial data for Poland and Czechia (elevation, orthophoto, land cover, soils, cadastre). CLI, Python library and MCP server.") |
-| 3 | `## When to use` / `## When not to use` | Concrete tasks it is built for; non-goals, each with the tool to use instead (ecosystem tool or external) |
-| 4 | `## Install` | One line per interface: `uv tool install nogat-<project>` (CLI), `uv add nogat-<project>` (library), `uvx --from "nogat-<project>[mcp]" <tool>-mcp` (MCP server); Python version; extras table |
-| 5 | `## Quick start` | Minimal runnable example per interface (CLI with `--json`, Python, MCP call, REST call), each with its output shape |
-| 6 | `## Capabilities` | Table: task ↔ CLI command ↔ MCP tool ↔ Python function ↔ REST route ↔ data source and licence |
-| 7 | `## For AI agents` | Absolute links to `llms.txt` and `AGENTS.md`; `<tool> commands guide`; the catalog introspection command; the result envelope name; read-only and `--check` behaviour |
-| 8 | `## MCP server` | Configuration snippets for Claude Code (`claude mcp add`), Cursor (`.cursor/mcp.json`), Codex (`codex mcp add`) and VS Code (`.vscode/mcp.json`, key `servers`), each starting the server as in row 4; tool families, write mode, sandbox flags |
-| 9 | `## Related tools` | Ecosystem neighbours (who produces inputs, who consumes outputs) and external alternatives with when to prefer them |
-| 10 | `## Errors and exit codes` | Link to the shared registry and the five most common codes with hints |
-| 11 | `## Data and licensing` | Sources, licences, attribution obligations, where data is written |
-| 12 | `## Documentation` | Absolute links to CHANGELOG and to USAGE, ARCHITECTURE and DECISIONS where they exist |
-| 13 | `## Development` | One paragraph pointing to `CLAUDE.md` and the gate |
-| 14 | `## Status, licence, author` | Maturity, licence, author |
+| 1 | `# <Name>: <one-line description>` | Name and one-line title, no dashes as separators |
+| 2 | `## What it is` | What the project does now and for whom (DOC-2.3) |
+| 3 | `## Installation` | Prerequisites in one line, then the commands: install, check and, for an `app`, start; the hub's install is HUB-7.1 |
+| 4 | `## First use` | 3–5 steps or commands |
+| 5 | `## More` | Links to `docs/USAGE.md`, the GUI's guide where there is one (DEV-15.14), the CHANGELOG and `LICENSE` |
+| 6 | Last line | `MIT licence · Author: …`, another licence only where an ADR states it (DEV-16.1) |
 
-The file ends with `<!-- mcp-name: io.github.Daldek/<tool> -->` when an MCP
-server is published (REL-4.2).
-*Why:* an agent chooses by title, summary and when/when-not, then copies the
-install line; ready MCP snippets remove the setup friction that decides
-adoption.
+README describes the current state only: no upgrade notes or release
+history, and no version but the tag in the install command. It cites no ADR,
+plan, requirement ID or version of the standard and repeats nothing of
+USAGE, DECISIONS, ARCHITECTURE or another document of `docs/`; when to use
+and when not, capabilities, errors, data and licensing, deployment, the
+material for AI agents and development are in USAGE (DOC-9.4). A published
+MCP server adds the comment of REL-4.2 after the last line.
+*Why:* a reader needs what the tool is, how to install it and how to start;
+every other fact has one place (ECO-115).
 
-**DOC-2.2** README stays within its budget (DOC-1.7). Reference material (all
-commands, all options) belongs in USAGE, generated docs or `--help`.
-*Why:* agents read the beginning, so selection information buried below it is
-lost.
+**DOC-2.2** README stays within its budget (DOC-1.7), most often 30 to 60
+lines. Reference material (all commands, all options) belongs in USAGE,
+generated docs or `--help`.
+*Why:* a short page is read whole, by a person on GitHub or PyPI and by an
+agent.
 
-**DOC-2.3** The README summary, `pyproject` `description`, `server.json`
-`description` and the catalog tool summary MUST derive from one description at
-the three ladder lengths of DOC-1.7; `pyproject` `description` is the master
-text.
+**DOC-2.3** README's `## What it is`, `pyproject` `description`,
+`server.json` `description` and the catalog tool summary MUST derive from one
+description at the three ladder lengths of DOC-1.7; `pyproject`
+`description` is the master text.
 *Why:* each channel truncates at a different limit; one source prevents drift.
 
 **DOC-2.4** Use the English terms agents search for, with the Polish official
@@ -141,8 +149,8 @@ name where one exists: "digital elevation model (DEM, Polish NMT)",
 *Why:* agents query in English; Polish dataset names are still needed to
 match user requests.
 
-**DOC-2.5** No badges or images before the summary; images need alt text.
-*Why:* badges push the summary out of the first chunk read by retrieval.
+**DOC-2.5** No badges or images before `## What it is`; images need alt text.
+*Why:* badges push the description out of the first chunk read by retrieval.
 
 **DOC-2.6** README examples are executed by a test: offline examples in the
 gate (doctest or a script), examples that need the network in the `live`
@@ -271,13 +279,18 @@ single-file log already in place MAY stay, headed by the same index.
 **DOC-9.1** PRD: goal, users, scenarios, functional requirements with IDs,
 non-functional requirements, scope (in; out, each with the reason and the tool
 that covers it; later), success criteria.
-*Why:* "out of scope → use X" is reused in README "When not to use".
+*Why:* "out of scope → use X" is reused in USAGE "When not to use".
 
 **DOC-9.3** ARCHITECTURE: components, data flow, external services, storage
 layout, interfaces, cross-references to ADRs.
 
-**DOC-9.4** USAGE: task-oriented guide per interface; reference tables come
-from the catalog or `--help`, not typed by hand.
+**DOC-9.4** USAGE: a task-oriented guide per interface that also holds what
+README leaves out (DOC-2.1): when to use and when not (each non-goal with the
+tool to use instead), capabilities, the material for AI agents (`llms.txt`,
+`AGENTS.md`, the catalog commands, the MCP server and its client
+configuration), errors and exit codes, data and licensing, deployment and
+development. Reference tables come from the catalog or `--help`, not typed
+by hand.
 
 ---
 
@@ -316,8 +329,7 @@ in `docs/user/`, in English (ECO-005):
   passed between them;
 - `agents.md`: working with the tools through MCP and Retman.
 
-Tool-specific detail stays in each tool's README and USAGE; Nogat links to
-it.
+Tool-specific detail stays in each tool's USAGE; Nogat links to it.
 *Why:* each tool documents only itself; a user of the `nogat` package needs
 an entry point and the tasks that span tools.
 

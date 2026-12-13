@@ -50,7 +50,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-038](#eco-038-commits-are-checked-once-on-entry-to-develop) | Commits are checked once, on entry to develop | amended by ECO-049 | 2026-10-20 |
 | [ECO-039](#eco-039-one-planning-document-one-request-list-short-progress) | One planning document, one request list, short PROGRESS | amended by ECO-043 | 2026-10-20 |
 | [ECO-040](#eco-040-dependabot-for-actions-audit-informs) | Dependabot for actions, audit informs | accepted | 2026-10-20 |
-| [ECO-041](#eco-041-hydraulik-stays-mit-sfincs-is-not-distributed) | Hydraulik stays MIT; SFINCS is not distributed | accepted | 2026-10-20 |
+| [ECO-041](#eco-041-hydraulik-stays-mit-sfincs-is-not-distributed) | Hydraulik stays MIT; SFINCS is not distributed | amended by ECO-115 | 2026-10-20 |
 | [ECO-042](#eco-042-agent-facing-text-follows-the-channel) | Agent-facing text follows the channel | accepted | 2026-10-21 |
 | [ECO-043](#eco-043-needs-between-projects-are-github-issues) | Needs between projects are GitHub issues | accepted | 2026-10-21 |
 | [ECO-044](#eco-044-nogats-tooling-reports-errors-by-the-registry) | Nogat's tooling reports errors by the registry | accepted | 2026-10-21 |
@@ -61,7 +61,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-049](#eco-049-hotfix-commits-are-checked-on-entry-to-main) | Hotfix commits are checked on entry to main | accepted | 2026-10-21 |
 | [ECO-050](#eco-050-agent-documents-have-canonical-schemas-in-nogat) | Agent documents have canonical schemas in Nogat | amended by ECO-058, ECO-075, ECO-106 | 2026-10-21 |
 | [ECO-051](#eco-051-one-data-output-convention) | One data-output convention | accepted | 2026-10-24 |
-| [ECO-052](#eco-052-the-routing-table-is-registry-data) | The routing table is registry data | amended by ECO-094, ECO-106 | 2026-10-25 |
+| [ECO-052](#eco-052-the-routing-table-is-registry-data) | The routing table is registry data | amended by ECO-094, ECO-106, ECO-115 | 2026-10-25 |
 | [ECO-053](#eco-053-development-versions-of-a-pinned-producer-and-tests-in-a-wheel) | Development versions of a pinned producer, and tests in a wheel | accepted | 2026-10-25 |
 | [ECO-054](#eco-054-projects-belong-to-archiwista) | Projects belong to Archiwista | amended by ECO-059, ECO-074 | 2026-10-31 |
 | [ECO-055](#eco-055-one-visual-identity-for-every-gui) | One visual identity for every GUI | amended by ECO-079 | 2026-11-01 |
@@ -124,6 +124,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-112](#eco-112-the-lines-of-kogas-model-fields-copernicus-marines-baltic-models-the-climate-data-store-and-e-hype) | The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE | accepted | 2026-12-11 |
 | [ECO-113](#eco-113-archiwistas-host-is-the-only-writer-of-the-raw-roots-the-scheduled-downloads-are-its-jobs) | Archiwista's host is the only writer of the raw roots; the scheduled downloads are its jobs | accepted | 2026-12-12 |
 | [ECO-114](#eco-114-one-place-for-the-data-one-file-for-its-paths) | One place for the data, one file for its paths | accepted | 2026-12-12 |
+| [ECO-115](#eco-115-a-short-readme-for-its-reader-with-absolute-links-docs-is-an-obsidian-vault) | A short README for its reader with absolute links; `docs/` is an Obsidian vault | accepted | 2026-12-13 |
 
 ---
 
@@ -803,6 +804,9 @@ through git (no hashes).
 
 ## ECO-041 Hydraulik stays MIT; SFINCS is not distributed
 
+**Amended by ECO-115 (2026-12-13):** Hydraulik's USAGE, not its README,
+names them with `CLAUDE.md` (DEV-13.5).
+
 **Decision.** The Hydraulik repository stays MIT. The SFINCS engine is not
 distributed with it: users run it themselves, for example from a Docker image.
 
@@ -1001,6 +1005,9 @@ it has no CLI or REST interface (HUB-2.9).
 
 **Amended by ECO-106 (2026-12-06):** a library, a tool with no CLI, MCP or
 REST interface of its own, has no routes either (HUB-2.9).
+
+**Amended by ECO-115 (2026-12-13):** an `app` links its USAGE, where README's
+material for agents moved (HUB-4.3).
 
 **Decision.** The rows of Nogat's AGENTS.md routing table (ECO-048) are the
 `routes` of `ecosystem.yaml`: for each project a `task` and the `command` that
@@ -4227,3 +4234,57 @@ byte-range lock to an exclusive one without SMB3 POSIX extensions (S0,
 closed without a change: in this layout no host writes them over the
 share). The private host moves with the author (S5), together with W1 of
 ECO-113.
+
+## ECO-115 A short README for its reader with absolute links; docs/ is an Obsidian vault
+
+**Decision.** DOC-2.1 describes the short README the projects took on
+2026-12-13: the title line `# <Tool>: <one-line description>`;
+`## What it is`, 2–4 sentences on what the project does now and for whom;
+`## Installation`, the prerequisites in one line, then the commands to
+install, check and, for an app, start; `## First use`, 3–5 steps or
+commands; `## More`, links to USAGE, the in-app guide where there is one,
+the CHANGELOG and the licence; and the last line `MIT licence · Author: …`,
+in about 30 to 60 lines and at most 80 (DOC-1.7). README describes the
+current state only, with no upgrade notes or release history and no version
+but the tag in the install command, cites no ADR, plan, requirement ID or
+version of the standard, and repeats no other document. The long sections of
+1.9 move to USAGE, now a required file (DOC-1.1, DOC-9.4): when to use and
+when not, capabilities, errors and exit codes, data and licensing,
+deployment, the material for AI agents with the MCP server's client
+configuration, and development. Every rule that named README as the place
+of a fact (the command that reads a server's logs, GPL dependencies, a
+GUI's tile limit, its counts and its checks, environment variables,
+credentials, the backup of a store, the MCP SDK version) names USAGE, and
+Nogat's AGENTS.md links an app's USAGE instead of its README. README links a
+file of its repository by an absolute URL,
+`https://github.com/Daldek/<Project>/blob/main/<path>` with its anchor
+(DOC-1.4). Each repository's `docs/` is an Obsidian vault: its documents
+link each other with relative Markdown links, never wikilinks, and
+`.gitignore` lists `.obsidian/` (DOC-1.8).
+
+**Why.** The author's decision of 2026-12-13, „Zmień standard”: the
+projects' READMEs were rewritten that day to the short layout, and the
+standard follows them instead of the long one, as recommended. A reader on
+GitHub or PyPI needs what the tool is, how to install it and how to start;
+the fourteen sections repeated USAGE, DECISIONS and AGENTS.md. README lies
+outside the vault of `docs/`, and PyPI, which shows README as the project's
+description, cannot resolve relative links; `main` holds the released state
+that README describes.
+
+**Rejected.** DOC-2.1's fourteen sections kept and the READMEs rewritten
+back (the author chose to change the standard). Relative links in README,
+which GitHub resolves (they break on PyPI). Links to `develop` (README would
+point at documents of unreleased work). Wikilinks in `docs/` (only Obsidian
+resolves them). The README summary held to 400 characters (most of the new
+`## What it is` sections are longer; the layout counts sentences).
+
+**Consequence.** Standard 1.10, in preparation: DOC-1.1, DOC-1.4, DOC-1.7,
+DOC-2.1 to DOC-2.5, DOC-9.4 and DOC-12.1 change and DOC-1.8 is new;
+DEV-12.9, DEV-13.5, DEV-15.9, DEV-15.11, DEV-15.13, DEV-18.3 to DEV-18.5,
+AGI-5.1 and HUB-4.3 name USAGE, REL-4.2 puts its comment after the last
+line, and `standard` resolves the absolute links to Nogat's own files
+(HUB-4.7). ECO-041 and ECO-052 are amended. The members' READMEs link their
+files on `main` (branch `docs/readme-absolute-links` of each), and the tests
+that checked README's relative links check that its absolute links reach
+files of the repository; a link to a document that `main` lacks resolves
+with the member's next release.

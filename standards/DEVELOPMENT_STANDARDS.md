@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.9 · IDs `DEV-…`
+Part of standard 1.10 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -467,7 +467,7 @@ included (ECO-066).
 [standards/reference/nogat_logging.py](reference/nogat_logging.py), copied byte
 for byte (DEV-15.6; a tool on Szkarpawa takes it through Szkarpawa):
 `ServerLog` for the files, the deletion, standard error
-and the application log, `AccessLog` for the ASGI middleware. Its README gives,
+and the application log, `AccessLog` for the ASGI middleware. Its USAGE gives,
 with its path, the command that reads its logs:
 `jq -cs 'sort_by(.time)[] | select(.kind != "access" or .status >= 500)' <state_dir>/<project>/logs/*.jsonl`;
 use is counted by the statistics of DEV-15.11, never from the logs.
@@ -495,7 +495,7 @@ system to them.
 
 **DEV-13.5** Licences of dependencies MUST be compatible with the project
 licence and the distribution channel; GPL dependencies MUST be named in
-`README.md` and `CLAUDE.md`.
+`docs/USAGE.md` and `CLAUDE.md`.
 
 **DEV-13.6** Dependency updates and supply chain:
 - Dependabot (`.github/dependabot.yml`, template in `standards/ci/`) updates
@@ -631,7 +631,7 @@ its own server, the app or its reverse proxy (behind a proxy, the address the
 proxy reports, trusted only from it): by default 300 requests in 60 s, static
 files not counted, settable per GUI as `request_limit` and `request_window`
 (DEV-18.1); a GUI MAY give map tiles a limit of their own, named in its
-README. Over the limit it answers `429` with `Retry-After` in seconds, a page
+USAGE. Over the limit it answers `429` with `Retry-After` in seconds, a page
 with „Zbyt wiele żądań. Spróbuj ponownie za <n> s.” and an API route with the
 error document of `rate_limited` (AGI-6.3); the address stays in memory for
 the window only and is never written to disk or a log.
@@ -654,7 +654,7 @@ never written. Each UTC day is one JSON object per line of
 `<data_dir>/<project>/stats.jsonl` (DEV-18.2), in date order, with the keys
 below; the GUI rewrites the day's line at least every 10 minutes and at
 shutdown, adds to it after a restart (with a new salt), and names in its
-README what it counts as each total.
+USAGE what it counts as each total.
 
 | Key | Value |
 |---|---|
@@ -719,7 +719,7 @@ routes of their own under `/api/admin/`.
 | `PATCH /api/admin/feedback/{id}` with `{"is_read": bool}` | the report |
 | `DELETE /api/admin/feedback/{id}` | `{"status": "deleted"}`; an unknown id answers `404 not_found` |
 | `GET /api/admin/stats?from=&to=` | `{days, totals}`: the lines of `stats.jsonl` (DEV-15.11) between the two UTC days, default the last 30, plus the current day as counted so far; `totals` sums every key but `visitors` |
-| `GET /api/admin/status` | `{app, version, started_at, uptime_s, data_dir, disk: {free_bytes, total_bytes}, checks: [{name, status, detail}]}`, `status` one of `ok`, `warning`, `failed`; each GUI names its checks in its README |
+| `GET /api/admin/status` | `{app, version, started_at, uptime_s, data_dir, disk: {free_bytes, total_bytes}, checks: [{name, status, detail}]}`, `status` one of `ok`, `warning`, `failed`; each GUI names its checks in its USAGE |
 
 The page is the kit's `<nogat-admin>` ([design/](../design/README.md)) with
 „Zgłoszenia”, „Statystyki” and „Stan”, then the app's own sections; it keeps
@@ -962,13 +962,13 @@ between runs, such as a server's logs (DEV-12.6), in `<state_dir>/<tool>`
 write caches or state into the current working directory.
 
 **DEV-18.3** Tool-specific environment variables are named `<TOOL>_<KEY>`;
-every variable is listed in the tool's README and `.env.example`.
+every variable is listed in the tool's USAGE and `.env.example`.
 
 **DEV-18.4** User credentials (CLMS account, store write tokens, API keys) are
-read from environment variables only, named in the tool's README and reported
+read from environment variables only, named in the tool's USAGE and reported
 by `config show` (DEV-18.6); never in `nogat.toml`, never printed.
 
-**DEV-18.5** Tools with versioned stores (DEV §19) document in README which
+**DEV-18.5** Tools with versioned stores (DEV §19) document in USAGE which
 data cannot be downloaded again (versions removed from the source) and how to
 back up a store: a copy that preserves hard links (`rsync -aH`; on Windows a
 tool that keeps hard links, not Explorer or `robocopy`), or the tool's own
