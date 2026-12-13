@@ -10,16 +10,16 @@ Read on 2026-12-05 from `~/.local/share/nogat/obserwator/feedback.jsonl`, which 
 
 | # | Date | Read | Text (short) | State |
 |---|---|---|---|---|
-| 9 | 2026-11-23 | no | Zoom, pan and reset on the charts of every app | the plan `2026-11-24-unified-charts.md` |
-| 11 | 2026-11-23 | no | Obserwator as a QGIS plugin | the plan `2026-11-24-qgis-plugin.md` (Goniec, Obserwator `v3.6.0`) |
+| 9 | 2026-11-23 | no | Zoom, pan and reset on the charts of every app | the plan [`2026-11-24-unified-charts.md`](2026-11-24-unified-charts.md) |
+| 11 | 2026-11-23 | no | Obserwator as a QGIS plugin | the plan [`2026-11-24-qgis-plugin.md`](2026-11-24-qgis-plugin.md) (Goniec, Obserwator `v3.6.0`) |
 | 12 | 2026-11-23 | no | Download single stations or packages as an archive (zip, tar.gz); are packages built ahead or on request? | open, R3 |
 | 13 | 2026-11-24 | yes | Interval estimation beside point estimation | done in Obserwator `v3.4.0` (ADR-038) |
-| 14 | 2026-11-24 | no | „Po pobraniu dane nie działają.” | closed as a user error (`2026-12-02-english-identifiers.md`) |
+| 14 | 2026-11-24 | no | „Po pobraniu dane nie działają.” | closed as a user error ([`2026-12-02-english-identifiers.md`](2026-12-02-english-identifiers.md)) |
 | 15 | 2026-11-24 | no | An advanced view of mean precipitation sums and runoff, perhaps isometric | open, R6 |
 | 16 | 2026-11-24 | no | „Pomiary bieżące”: a kind of station cannot be hidden | open, R1 |
 | 17 | 2026-11-24 | no | PMAXTP: the stations vanish from the map, the person may not know what to do; an instruction or a view of PMAXTP as on IMGW-PIB's site | open, R4 |
 | 18 | 2026-12-05 | no | Snow and half-year maxima of the Kaczawa and the Bóbr: four defects, four suggestions | F1 to F5, R2, R5, R7 |
-| 19 | 2026-12-05 | no | The API for more providers and countries: a neutral `current read` (the group `current` is IMGW-PIB's only, `cz.chmu.hydro_now` and `meteo_now` are outside it), a versioned variables file `obserwator-variables/1`, an opaque station code with the provider's prefix or WIGOS, a dataset key without a country (`eu.`/`xx.`) | outside this plan: plan `2026-12-05-obserwator-providers-api.md` (public contracts of `/api/v1`, MCP and the store schemas; DEV-17.4, HUB-5.2) |
+| 19 | 2026-12-05 | no | The API for more providers and countries: a neutral `current read` (the group `current` is IMGW-PIB's only, `cz.chmu.hydro_now` and `meteo_now` are outside it), a versioned variables file `obserwator-variables/1`, an opaque station code with the provider's prefix or WIGOS, a dataset key without a country (`eu.`/`xx.`) | outside this plan: plan [`2026-12-05-obserwator-providers-api.md`](2026-12-05-obserwator-providers-api.md) (public contracts of `/api/v1`, MCP and the store schemas; DEV-17.4, HUB-5.2) |
 
 ## Facts (checked 2026-12-05)
 
@@ -85,7 +85,7 @@ Obserwator `develop` `a4a02db` (v3.5.1 and two documents), Hydrolog `develop` `1
 | O1 | Obserwator `v3.5.2`, a hotfix from `main` (question 1) | F1 (question 2), F2 (question 3), F5; an erratum of ADR-022 and of the parser's rule; tests: Karpacz-like and Jelenia-Góra-like fixtures for `_plan`, a precipitation file with absent days in a month with and without snow readings |
 | D1 | the author's instance, after O1 | `series build --dataset pl.imgw.meteo_precip_daily` (the changed rule), then `analyses build` of `snow` for IMGW-PIB, each `--check` first, with a rollback note as in earlier deployments |
 | H1 | Hydrolog `0.12.0`, the `v0.8.0` round (question 5) | `stats homogeneity`: each part's `n`, mean and median in `hydrolog-stats-homogeneity/1` (optional fields); `meteo snow`: each winter's months that fail the completeness rule (an optional field of `SnowYear`), which R5 shows (the coordinator's addition of 2026-12-05: the rule is Hydrolog's, so the months it rejects come from Hydrolog) |
-| O2 | Obserwator `v3.6.0`, beside Goniec's O1 and the PIG-PIB logger table's GUI step (question 4) | R1, R2, R5 and R7, each on its own topic branch from `develop`; every new id, key and anchor in English (`2026-12-02-english-identifiers.md`) |
+| O2 | Obserwator `v3.6.0`, beside Goniec's O1 and the PIG-PIB logger table's GUI step (question 4) | R1, R2, R5 and R7, each on its own topic branch from `develop`; every new id, key and anchor in English ([`2026-12-02-english-identifiers.md`](2026-12-02-english-identifiers.md)) |
 | A1 | the admin panel, after the answers | done 2026-12-05: #9, #11 and #14 marked read (`PATCH api/admin/feedback/{id}`, 200 each; #13 already was); unread now #12, #15, #16, #17, #18. Each other report is marked once its step is released |
 
 Producers first: H1 before O2's display of the parts' medians (R7) and of the short months (R5). O2's other items do not wait for H1.

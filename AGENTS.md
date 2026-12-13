@@ -12,7 +12,7 @@ Not for running a task: call the tool. Its guide gives its options, flows and er
 
 ## Routing table
 
-One row per task. A tool that is not `active` is marked in its row; an app has no AGENTS.md, so its link is its README.
+One row per task. A tool that is not `active` is marked in its row; an app has no AGENTS.md, so its link is its USAGE.
 
 | Task | Tool | Entry command |
 |---|---|---|
@@ -68,11 +68,11 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 [kartograf]: https://raw.githubusercontent.com/Daldek/Kartograf/main/AGENTS.md
 [obserwator]: https://raw.githubusercontent.com/Daldek/Obserwator/main/AGENTS.md
 [hydrolog]: https://raw.githubusercontent.com/Daldek/Hydrolog/main/AGENTS.md
-[hydrograf]: https://raw.githubusercontent.com/Daldek/Hydrograf/main/README.md
+[hydrograf]: https://raw.githubusercontent.com/Daldek/Hydrograf/main/docs/USAGE.md
 [hydraulik]: https://raw.githubusercontent.com/Daldek/Hydraulik/main/AGENTS.md
 [retman]: https://raw.githubusercontent.com/Daldek/Retman/main/AGENTS.md
-[archiwista]: https://raw.githubusercontent.com/Daldek/Archiwista/main/README.md
-[latarnik]: https://raw.githubusercontent.com/Daldek/Latarnik/main/README.md
+[archiwista]: https://raw.githubusercontent.com/Daldek/Archiwista/main/docs/USAGE.md
+[latarnik]: https://raw.githubusercontent.com/Daldek/Latarnik/main/docs/USAGE.md
 [statystyk]: https://raw.githubusercontent.com/Daldek/Statystyk/main/AGENTS.md
 [meteorolog]: https://raw.githubusercontent.com/Daldek/Meteorolog/main/AGENTS.md
 [oceanolog]: https://raw.githubusercontent.com/Daldek/Oceanolog/main/AGENTS.md

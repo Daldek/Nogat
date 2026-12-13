@@ -129,8 +129,6 @@ Nogat's own entry and every project: [ecosystem.yaml](ecosystem.yaml).
 - DEV-5.1: no `src/nogat/` until the `nogat` package exists (HUB §7); code
   lives in `scripts/` and `standards/reference/`, which coverage measures.
 - DEV-13.6: no `pip-audit` job until the `nogat` package exists.
-- DOC-2.1, DOC-1.4: README describes the hub with relative links until the
-  `nogat` package is published (HUB-7.1).
 - HUB-7.1, HUB-7.2, REL-6.1: until the `nogat` package exists a release set
   is `release-sets/vX.Y.Z/` (`v0.1.0`), not Nogat's root `pyproject.toml`
   and `uv.lock`, and is installed as an environment, `uv sync --locked

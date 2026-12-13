@@ -348,7 +348,7 @@ Recommendation: **D at once; R as the target default rainfall, with A as an inde
 - [H1] Hydrograf: `README.md` (Data and licensing), `backend/core/precipitation.py`, `backend/core/attribution.py`, `backend/core/terms.py`, `backend/api/endpoints/hydrograph.py`, `backend/scripts/preprocess_precipitation.py`, `backend/scripts/bootstrap.py`, `backend/core/handoff.py`, `backend/models/schemas.py`, `backend/pyproject.toml`, `frontend/index.html`, `frontend/data/results/index.json`, `docs/decisions/0085-…md`.
 - [H2] Hydrolog: `src/hydrolog/statistics/high_flows.py` (`FloodFrequencyAnalysis`).
 - [H3] Obserwator: `src/obserwator/datasets.py`, `src/obserwator/messages/legal.py`, `src/obserwator/fetch.py`.
-- [H4] Nogat: `standards/ECOSYSTEM_HUB.md` (HUB-2.7, HUB-5.2); `docs/plans/2026-11-13-provider-attribution.md`, `2026-11-13-gui-terms.md` (worktree `nogat-admin`); Kartograf `README.md`.
+- [H4] Nogat: [`standards/ECOSYSTEM_HUB.md`](../../../standards/ECOSYSTEM_HUB.md) (HUB-2.7, HUB-5.2); [`docs/plans/2026-11-13-provider-attribution.md`](../2026-11-13-provider-attribution.md), [`2026-11-13-gui-terms.md`](../2026-11-13-gui-terms.md) (worktree `nogat-admin`); Kartograf `README.md`.
 
 **PMAXTP**
 - [P1] IMGW-PIB (2022): PMAXTP monograph, https://www.imgw.pl/sites/default/files/2022-12/imgw-pib-monografia_modele-probabilistyczne-opadow-maksymalnych.pdf (CC BY 4.0).

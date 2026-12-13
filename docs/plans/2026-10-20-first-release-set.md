@@ -102,7 +102,7 @@ without), so no third-party conflict blocks a candidate.
 | Hydraulik | uncommitted proof of concept |
 
 Candidates: candidate-1 to candidate-4 held members' commits only (the pins
-plan, `2026-11-03-one-pin-set.md`). candidate-5 (2026-11-16) is the first
+plan, [`2026-11-03-one-pin-set.md`](2026-11-03-one-pin-set.md)). candidate-5 (2026-11-16) is the first
 with step 3: its `pyproject.toml` installs Kartograf `[mcp]`, Obserwator
 `[full]`, Hydrolog `[all]` and Archiwista `[obserwator]` at the set's commits
 with the union of their `dev` groups, and its `uv.lock` resolves 127 packages

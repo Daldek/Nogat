@@ -214,7 +214,7 @@ In total about 38 to 52 sessions, about 17 to 21 on the critical path (N1, H1, H
 
 ## Results
 
-- 2026-11-13, N1 (branch `plan/station-data-and-analyses`): ECO-059 in `standards/DECISIONS.md`, amending ECO-054; in `ecosystem.yaml` the planned edges Obserwator → Archiwista (data, `store`, the raw root), Obserwator → Hydrolog (optional, `cli` and `file`) and the notes of Archiwista → Obserwator (B1) and Hydrolog → Obserwator (the batch reads the series export), with the planned items `archiwista-raw-root`, `obserwator-data` and `obserwator-analyses`, whose summaries say they are planned; the projects' own summaries change at N2, when the roles are in the code. `docs/ECOSYSTEM_MAP.md` regenerated. Obserwator's GUI plan points at this plan; Hydrolog's and Archiwista's plans will when they are written.
+- 2026-11-13, N1 (branch `plan/station-data-and-analyses`): ECO-059 in [`standards/DECISIONS.md`](../../standards/DECISIONS.md), amending ECO-054; in `ecosystem.yaml` the planned edges Obserwator → Archiwista (data, `store`, the raw root), Obserwator → Hydrolog (optional, `cli` and `file`) and the notes of Archiwista → Obserwator (B1) and Hydrolog → Obserwator (the batch reads the series export), with the planned items `archiwista-raw-root`, `obserwator-data` and `obserwator-analyses`, whose summaries say they are planned; the projects' own summaries change at N2, when the roles are in the code. [`docs/ECOSYSTEM_MAP.md`](../ECOSYSTEM_MAP.md) regenerated. Obserwator's GUI plan points at this plan; Hydrolog's and Archiwista's plans will when they are written.
 
 ## Risks
 

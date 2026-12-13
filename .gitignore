@@ -19,3 +19,4 @@ __pycache__/
 
 # Review sheets of the social images, written by `ecosystem.py social`
 design/social/review/
+.obsidian/

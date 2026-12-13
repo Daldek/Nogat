@@ -66,7 +66,7 @@ Read: Hydraulik `chore/release-0.1.0`, `DflowfmInputs`, ADR-0016 to ADR-0018,
 
 ## 5. Directions of development
 
-Read: Nogat `docs/PROGRESS.md` (Next 31, 32), `docs/plans/2026-12-09-koga.md`, the
+Read: Nogat [`docs/PROGRESS.md`](../PROGRESS.md) (Next 31, 32), [`docs/plans/2026-12-09-koga.md`](2026-12-09-koga.md), the
 branches `plan/install-contract`, `plan/obserwator-in-archiwista`,
 `plan/public-sector-portfolio`, Retman's `develop` (158 commits, no tag).
 

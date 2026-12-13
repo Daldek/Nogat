@@ -4,7 +4,7 @@ Approved: Fable, 2026-12-06, delegated by the author (session of 2026-12-06: „
 
 Status: approved, 2026-12-06, with the edits of Fable's review applied (verdict: approve with edits). Code may start in the order of Steps (DEV-17.4); P0 and P1 are operations already under way and need no plan. The design marks „[proposed]” what N1's ECO or a tool's ADR fixes; the open questions are decided.
 
-Requirements: HUB-5.2 (producers first), DEV-17.4, DEV-17.5, DEV-3.3, DEV-19.5, DEV §20, ECO-059, ECO-084, ECO-085, ECO-086, ECO-088, ECO-100, REL-1.4. Builds on `2026-11-22-camels-pl.md` (its steps 3 and 4), Kartograf ADR-062, Obserwator ADR-036 and ADR-037, Archiwista A-ADR-063.
+Requirements: HUB-5.2 (producers first), DEV-17.4, DEV-17.5, DEV-3.3, DEV-19.5, DEV §20, ECO-059, ECO-084, ECO-085, ECO-086, ECO-088, ECO-100, REL-1.4. Builds on [`2026-11-22-camels-pl.md`](2026-11-22-camels-pl.md) (its steps 3 and 4), Kartograf ADR-062, Obserwator ADR-036 and ADR-037, Archiwista A-ADR-063.
 
 ## The author's requests (2026-12-06)
 
@@ -28,7 +28,7 @@ The proposal he accepted (research `/data/nmt/agent-tmp/camels-research.md`, rec
   - `CAMELS_PL_2.1.zip`, 1,670,805,350 B, MD5 `05d4c1884d535c78299477ac8a00703a` (research);
   - `CAMELS_PL_Data_Description.pdf`, 352,689 B;
   - `x/`, an unversioned extract of 2,629 files that lacks `model_parameters/LSTM/`'s 150 files (research).
-- **Kartograf's store** holds `hydro/pl_camels/country/pl_catchments.gpkg` and `pl_gauging-stations.gpkg` with sidecars (2026-11-29), and Obserwator's data root holds the catchments (ADR-037, Nogat PROGRESS).
+- **Kartograf's store** holds `hydro/pl_camels/country/pl_catchments.gpkg` and `pl_gauging-stations.gpkg` with sidecars (2026-11-29), and Obserwator's data root holds the catchments (ADR-037, Nogat [PROGRESS](../PROGRESS.md)).
 - **Series not yet built.** The three series `pl.camels.forcing_eobs_daily`, `pl.camels.forcing_g2dc_daily` and `pl.camels.simulations_daily` and the catalog `pl.camels.attributes` read the raw root (ADR-036 C3), so they could not be built before today. They are built with Obserwator 3.6.0's deployment.
 - **CAMELS-PL releases.** Zenodo lists 1.0.0 (20133183, CC BY-NC 4.0), 2.0.0 (23102156) and 2.1.0 (23275336, the newest), from `https://zenodo.org/api/records/23275336/versions`. The December release is announced but not out.
 - **Archiwista** (`develop` `8000041`, release 0.6.0) lists the data root's `catchments/` (A-ADR-063). Its Obserwator adapter has no CAMELS-specific code:
@@ -125,7 +125,7 @@ The rule holds for every CAMELS-type dataset the ecosystem takes, CAMELS-PL incl
   - E-OBS stays off on the public instance (`[obserwator.instance] e_obs` unset, ADR-036 C8);
   - `catchments build` is `unchanged` (ADR-037 C5).
   - its writes to the shared data root wait for P2's read-only check (ECO-085, Steps).
-- **P2, Archiwista: the rest of step 4 of `2026-11-22-camels-pl.md`.** Its scan of the raw root gains:
+- **P2, Archiwista: the rest of step 4 of [`2026-11-22-camels-pl.md`](2026-11-22-camels-pl.md).** Its scan of the raw root gains:
   - the slot of `pl.camels.release`: `time_unit` `release` and the layout `archives/versions/api/records/<record>/files/<stem>/<label>_<sha8>/`;
   - the data root's `series/versions/camels_*` and `stations/versions/camels_attributes`;
   - RD with S and P on CAMELS-PL's IMGW-PIB data (ECO-088).
@@ -211,7 +211,7 @@ The rule holds for every CAMELS-type dataset the ecosystem takes, CAMELS-PL incl
 
 **Hydrolog.** No step:
 
-- CAMELS-CZ publishes no hydrological signatures. Its Caravan climate indices are Meteorolog's domain (`2026-12-06-computation-tools.md`).
+- CAMELS-CZ publishes no hydrological signatures. Its Caravan climate indices are Meteorolog's domain ([`2026-12-06-computation-tools.md`](2026-12-06-computation-tools.md)).
 - Step 6 of the CAMELS-PL plan (forcing for the author's simulations) waits for the author. It may then read ERA5-Land and ČHMÚ forcing for CZ from an Obserwator instance with `camels_cz` on (CC BY-NC 4.0, question 1); it needs no E-OBS notice.
 
 ### Watch list

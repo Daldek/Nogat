@@ -4,7 +4,7 @@ Approved: 2026-11-21, the author (in session: „filtr ma działać na obu serwe
 
 Status: steps 1 to 5 done on 2026-11-21 and merged into the `develop` of Nogat (`fa425fd`) and Obserwator (`9b920f8`, full gate passed at `55dd035`), released in Obserwator `v3.1.0` and Nogat `v0.2.0` (kit `1.1.0`, ECO-081); step 7 done with the round's release set `v0.2.0`. Step 6 done on 2026-11-23 and merged into Obserwator's `develop` (`3.3.0.dev0`), released in Obserwator `v3.3.0` with the release set `v0.4.0` (2026-11-25). The design's proposals marked „[proposed]” were approved with it.
 
-Requirements: DEV-17.4, DEV-18.1 to DEV-18.4, DEV-12.4 to DEV-12.9, DEV §13, DEV-15.4, DEV-15.7, DEV-15.8, DEV §20, HUB-5.2. Related plans: `2026-11-20-hydromet-providers.md` (branch `plan/hydromet-providers`, P1 to P13), `2026-11-17-install-contract.md` (branch `plan/install-contract`, rules 1 to 13).
+Requirements: DEV-17.4, DEV-18.1 to DEV-18.4, DEV-12.4 to DEV-12.9, DEV §13, DEV-15.4, DEV-15.7, DEV-15.8, DEV §20, HUB-5.2. Related plans: [`2026-11-20-hydromet-providers.md`](2026-11-20-hydromet-providers.md) (branch `plan/hydromet-providers`, P1 to P13), `2026-11-17-install-contract.md` (branch `plan/install-contract`, rules 1 to 13).
 
 Releases [proposed]: steps 1 to 5 are Obserwator `v3.1.0`, beside its scope decided on 2026-11-14 to 2026-11-20; step 6, the operator's own network, joins `v3.2.0` with the provider adapters of `hydromet-providers`. Nothing is tagged before the whole round ends (the author, 2026-11-21).
 
@@ -73,13 +73,13 @@ A precedent for an area: Archiwista's project area is one WGS84 polygon in a Geo
 
 ## Steps (producers first)
 
-1. **Nogat:** this plan; `ecosystem.yaml` notes the instance section in Obserwator's interfaces; the DEV-15.3 amendment for an operator's mark (I14); the draft regulamin template for operators in the kit (I15); PROGRESS.
+1. **Nogat:** this plan; `ecosystem.yaml` notes the instance section in Obserwator's interfaces; the DEV-15.3 amendment for an operator's mark (I14); the draft regulamin template for operators in the kit (I15); [PROGRESS](../PROGRESS.md).
 2. **Obserwator, ADR „instance”** (I1, I2, I7, I10): settings, validation, `config show`, `.env.example`, messages pl/en, the length checks of the secrets, `.gitignore`.
 3. **Obserwator, the server's filter** (I3, I4, I8): the reduced snapshot, the REST server, the outbound switches; tests that an `off` provider and a clipped station are absent from every route and that no request leaves for an `off` provider.
 4. **Obserwator, the GUI** (I4 to I6): start view, featured drawing, „Pokaż inne źródła”, the area's outline and bounds, the title; the attribution strip and the regulamin's source blocks of the served providers only; browser tests of each state.
 5. **Obserwator, documents** (I11, I12): `SECURITY.md`, USAGE „Deploying an instance for an operator”, the layout-version check; a demonstration instance on this machine (a featured provider and an area, `clip`), smoke-checked on 127.0.0.1.
 6. **Obserwator `v3.3.0`, the file-fed provider** (I13), on the adapters of `hydromet-providers` steps 2 and 3 (in `v3.2.0`), beside Gdańskie Wody (the author, 2026-11-22: „też przenosimy do v3.3.0”).
-7. **Nogat:** registry drift, the release set of the round, PROGRESS.
+7. **Nogat:** registry drift, the release set of the round, [PROGRESS](../PROGRESS.md).
 
 ## Results
 

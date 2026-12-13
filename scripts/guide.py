@@ -48,10 +48,10 @@ def guide_url(project: dict[str, Any]) -> str:
     """Return the raw URL of the document an agent reads first about a project.
 
     A tool with a CLI has a generated AGENTS.md; an app has none (DOC-1.1), so
-    its README stands in.
+    its USAGE, which holds the material for agents (DOC-9.4), stands in.
     """
     has_agents_md = "tool" in project["profiles"] and project["interfaces"]["cli"]
-    return _raw(project, "AGENTS.md" if has_agents_md else "README.md")
+    return _raw(project, "AGENTS.md" if has_agents_md else "docs/USAGE.md")
 
 
 def needs_routes(project: dict[str, Any]) -> bool:
@@ -179,7 +179,7 @@ def render(registry: dict[str, Any]) -> str:
         "## Routing table",
         "",
         "One row per task. A tool that is not `active` is marked in its row; an"
-        " app has no AGENTS.md, so its link is its README.",
+        " app has no AGENTS.md, so its link is its USAGE.",
         "",
         "| Task | Tool | Entry command |",
         "|---|---|---|",

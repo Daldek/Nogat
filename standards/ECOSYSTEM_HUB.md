@@ -1,6 +1,6 @@
 # Ecosystem hub (Nogat)
 
-Part of standard 1.9 · IDs `HUB-…`
+Part of standard 1.10 · IDs `HUB-…`
 
 Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
 
@@ -151,8 +151,8 @@ configuration with every ecosystem MCP server, from registry data.
 **HUB-4.3** Nogat `AGENTS.md` is generated from the registry
 (`uv run scripts/ecosystem.py agents`): a routing table (task → tool → entry
 command) built from the `routes` of HUB-2.9, with a link to each tool's
-AGENTS.md, or to the README of an `app`, which has none (DOC-1.1), as raw
-Markdown on `main` (DOC-1.4, DOC-5.2). The tools' blocks (AGI-8.2) are not
+AGENTS.md, or to the USAGE of an `app`, which has none (DOC-1.1, DOC-9.4), as
+raw Markdown on `main` (DOC-1.4, DOC-5.2). The tools' blocks (AGI-8.2) are not
 inlined, and the budget of DOC-1.7 applies. `agents --check` fails with
 `conflict` when the file is stale; the gate runs it.
 *Why:* an agent working from Nogat needs to know which tool covers a task
@@ -176,10 +176,11 @@ packages that differ. It prepares a candidate (REL-6.4).
 
 **HUB-4.7** `uv run scripts/ecosystem.py standard` checks the standard: every
 cited requirement ID, section and decision exists, IDs are defined once in
-their document, relative links resolve, Nogat's files keep the budgets of
-DOC-1.7, project lists in prose and the store markers of DEV-19.12 match the
-registry, and generated tables are fresh (`--write` regenerates them). The
-gate runs it.
+their document, relative links and the absolute links to Nogat's files on
+GitHub resolve, README links Nogat's files only by their address on `main`
+(DOC-1.4), Nogat's files keep the budgets of DOC-1.7, project lists in prose
+and the store markers of DEV-19.12 match the registry, and generated tables
+are fresh (`--write` regenerates them). The gate runs it.
 
 **HUB-4.8** Nogat's scripts report failures by the registry: a malformed
 input is `data_error`, a missing one `not_found`, a stale generated file,
