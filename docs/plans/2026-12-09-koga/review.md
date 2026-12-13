@@ -1,4 +1,4 @@
-Fable's review of the author's card (`card.md`), pasted by the author in the session of 2026-12-09; kept verbatim below the line (its status table arrived flattened, one cell per line, and is kept so).
+Fable's review of the author's card ([`card.md`](card.md)), pasted by the author in the session of 2026-12-09; kept verbatim below the line (its status table arrived flattened, one cell per line, and is kept so).
 
 ---
 

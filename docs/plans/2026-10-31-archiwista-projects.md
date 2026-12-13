@@ -56,7 +56,7 @@ Hydrolog, Hydrograf and Hydraulik use neither (checked in their code).
 ## Decision
 
 Option B, on the author's request of 2026-10-31, recorded as ECO-054 in
-`standards/DECISIONS.md`.
+[`standards/DECISIONS.md`](../../standards/DECISIONS.md).
 
 **What a producer keeps.** Download and check (`run_command`,
 `check_command`, the plan document), the store and its read API, the sidecar,

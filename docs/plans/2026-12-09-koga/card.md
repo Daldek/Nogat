@@ -1,4 +1,4 @@
-The author's card, pasted in the session of 2026-12-09; kept verbatim below the line as the source of `../2026-12-09-koga.md`. The plan, not this card, is what the steps follow; its section „Corrections to the card” lists what the checks of 2026-12-09 changed.
+The author's card, pasted in the session of 2026-12-09; kept verbatim below the line as the source of [`../2026-12-09-koga.md`](../2026-12-09-koga.md). The plan, not this card, is what the steps follow; its section „Corrections to the card” lists what the checks of 2026-12-09 changed.
 
 ---
 

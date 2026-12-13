@@ -2,7 +2,7 @@
 
 Approved: 2026-11-27, the author (in session: „Akceptuję plan.”); open question 1 as recommended (patch `v3.3.1`). The full gate runs once, before the release commit; targeted tests while working (the author's question, answered by DEV-7.6).
 
-Requirements: HUB-5.2, DEV-17.4, DEV-17.5, DEV-20.8, DEV-20.13, REL-2.4, ECO-085, ECO-092. Amends P11 to P13 of `2026-11-20-hydromet-providers.md` and W2 and open question 5 of `2026-11-24-pig-groundwater.md`.
+Requirements: HUB-5.2, DEV-17.4, DEV-17.5, DEV-20.8, DEV-20.13, REL-2.4, ECO-085, ECO-092. Amends P11 to P13 of [`2026-11-20-hydromet-providers.md`](2026-11-20-hydromet-providers.md) and W2 and open question 5 of [`2026-11-24-pig-groundwater.md`](2026-11-24-pig-groundwater.md).
 
 ## The author's report and choice (2026-11-27)
 
@@ -49,7 +49,7 @@ Producers first (HUB-5.2). Only Obserwator reads the class.
 
 | Step | Project, branch | What | Acceptance |
 |---|---|---|---|
-| N1 | Nogat, `feat/state-services-class` | S6's decision in `standards/DECISIONS.md` (index row; ECO-092's row lists it as amending); the amendment lines under P11–P13 of `2026-11-20-hydromet-providers.md` and W2 and question 5 of `2026-11-24-pig-groundwater.md`; CHANGELOG, PROGRESS | `scripts/gate.sh` green |
+| N1 | Nogat, `feat/state-services-class` | S6's decision in [`standards/DECISIONS.md`](../../standards/DECISIONS.md) (index row; ECO-092's row lists it as amending); the amendment lines under P11–P13 of [`2026-11-20-hydromet-providers.md`](2026-11-20-hydromet-providers.md) and W2 and question 5 of [`2026-11-24-pig-groundwater.md`](2026-11-24-pig-groundwater.md); CHANGELOG, [PROGRESS](../PROGRESS.md) | `scripts/gate.sh` green |
 | O1 | Obserwator, `fix/state-services-class` from the tag `v3.3.0` (patch release, REL-2.4) | S2 to S5 and S7:<br>• `Literal["state", "other"]` in `base.py`, `datasets.py`, `files.py`, `gdanskiewody.py`;<br>• `pig.py` set to `state`;<br>• `words.js` `SOURCE_CLASSES`, `list.js`, `map.js`, `symbols.js`, `pobierz.js`;<br>• the messages and the guide;<br>• the tests that name `nmhs`;<br>• `deploy/obserwator-jobs.sh`'s PIG-PIB build bounded to the night's capture (S7);<br>• errata to ADR-035 W2, W11 and to ADR-034 D12 (the GUI of the source classes);<br>• CHANGELOG `3.3.1`. | Full gate. The GUI on the deployed data: PIG-PIB under „Służby państwowe” with a solid outline, Gdańskie Wody and a provider file under „Inne źródła”, the switch shown only where both classes are held (as now). The jobs script's test of a night: the PIG-PIB build bounded |
 | O2 | Obserwator, merged back into `develop` | The same change on `develop`, so CAMELS-PL's `v3.4.0` carries it | `develop`'s gate |
 | R1 | Nogat, release set | candidate-17: Obserwator `v3.3.1`; Archiwista needs no new pin (`>=3.2.0,<4`) | `set verify` |
@@ -62,8 +62,8 @@ Producers first (HUB-5.2). Only Obserwator reads the class.
 
 ## Results
 
-- N1 (2026-11-27, Nogat `feat/state-services-class`): ECO-096 in `standards/DECISIONS.md`, ECO-092 amended; the amendment lines in `2026-11-20-hydromet-providers.md` and `2026-11-24-pig-groundwater.md`; standard 1.4's changelog on `develop`; CHANGELOG.
+- N1 (2026-11-27, Nogat `feat/state-services-class`): ECO-096 in [`standards/DECISIONS.md`](../../standards/DECISIONS.md), ECO-092 amended; the amendment lines in [`2026-11-20-hydromet-providers.md`](2026-11-20-hydromet-providers.md) and [`2026-11-24-pig-groundwater.md`](2026-11-24-pig-groundwater.md); standard 1.4's changelog on `develop`; CHANGELOG.
 - O1 (2026-11-27, Obserwator `fix/state-services-class` from `v3.3.0`, commit `819af05`): S2 to S5 and S7 in 41 files, errata to ADR-013 D8, ADR-029 D2, ADR-034 (D10, D12) and ADR-035 (W2, W11, W12, D13). `panel.js` shows a provider's own notice for either class, so PIG-PIB keeps P8's notice; the „Inne źródło” chip stays for `other`. With IMGW-PIB, ČHMÚ and PIG-PIB all `state`, a deployment without another provider shows no class switch (the switch needs both classes, as before). The night builds PIG-PIB's hourly series with `--start` only, from the first day of the rows of the captures its harvest stored, so empty months are skipped; a new test of `tests/unit/test_deploy_jobs.py` fails on `v3.3.0`'s script. Full gate: 4,582 passed, 47 skipped, 1,076 s, with `XDG_CONFIG_HOME` empty, since two tests read the host's `~/.config/nogat/nogat.toml` (its `[obserwator.capture]`), an isolation defect of Obserwator's tests.
 - Released 2026-11-27: `main` `78a0653`, tag `v3.3.1`; O2 by merging `main` into `develop` (`6ce1d03`, no conflict: `develop` had nothing after `v3.3.0`); pushed.
-- D1 (2026-11-27): `app-331` on :8060; `api/session` gives IMGW-PIB, ČHMÚ and PIG-PIB `state`, `api/texts` „Służby państwowe”; the jobs scripts and units of the tag installed; the night and telemetry timers wait for the first backfill (PROGRESS, Deployment).
+- D1 (2026-11-27): `app-331` on :8060; `api/session` gives IMGW-PIB, ČHMÚ and PIG-PIB `state`, `api/texts` „Służby państwowe”; the jobs scripts and units of the tag installed; the night and telemetry timers wait for the first backfill ([PROGRESS](../PROGRESS.md#deployment-and-storage-authors-decision-2026-11-15), Deployment).
 - R1 (2026-11-28): candidate-17, released as Nogat's set `v0.5.0` (run 46176893883, passed on its second attempt of the ubuntu-latest 3.12 job): Obserwator `v3.3.1` with pin-only patches of its consumers, Hydrolog `v0.10.1`, Hydrograf `v0.7.1` and Archiwista `v0.4.3`. The step's „Archiwista needs no new pin” was wrong: the set pins every consumer at exact commits (REL-6.4). Hydrograf also needed `v0.7.2` to pin Hydrolog `v0.10.1`, which the step did not foresee.

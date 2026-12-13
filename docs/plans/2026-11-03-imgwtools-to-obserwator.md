@@ -60,7 +60,7 @@ Obserwator)" on first mention at most.
 
 | # | Project | Change | Verified by |
 |---|---|---|---|
-| 1 | Nogat | ECO-057; the registry entry (name, distribution, interfaces, routes, ids); current standard texts, ADOPTION_PLAN, error registry, design marks and mockups; regenerated `AGENTS.md` and `docs/ECOSYSTEM_MAP.md` | its gate |
+| 1 | Nogat | ECO-057; the registry entry (name, distribution, interfaces, routes, ids); current standard texts, ADOPTION_PLAN, error registry, design marks and mockups; regenerated `AGENTS.md` and [`docs/ECOSYSTEM_MAP.md`](../ECOSYSTEM_MAP.md) | its gate |
 | 2 | Obserwator (`IMGWTools` repo) | the name map in code, tests, fixtures and docs; ADR-009; CHANGELOG breaking entry with the map; regenerated `AGENTS.md`, `llms.txt` | its gate, CI matrix |
 | 3 | Archiwista, Retman, Hydraulik (`feature/sfincs-swmm`), Hydrolog | pin the step-2 commit; imports, commands, variables, ids, identifiers, docs | each gate, `uv lock --check` |
 | 4 | Kartograf, Hydrograf (frozen) | Kartograf: `STORE_MARKERS` names `obserwator-store.json` (an API break of the producer, which its freeze admits) and docs; Hydrograf: docs only, its pin `71bae77` and imports of `imgwtools` stay until after v0.5.0 (its PROGRESS) | each gate |
@@ -77,7 +77,7 @@ checkout by the last segment of `repo`, so `deps` and `drift` read
 is still found); standard texts, ADOPTION_PLAN 6.1, the error registry, the
 CI template's audit list, the mark `obserwator.svg`, the token
 `--tool-obserwator` and the Hydrolog mockup; `AGENTS.md` and
-`docs/ECOSYSTEM_MAP.md` regenerated.
+[`docs/ECOSYSTEM_MAP.md`](../ECOSYSTEM_MAP.md) regenerated.
 
 Steps 2–4 (2026-11-03/04, all merged and pushed): the producer `IMGWTools`
 `develop` `ea158dc` (package, command, variables, ids, marker, MCP names,
@@ -85,7 +85,7 @@ exceptions; ADR-009; gate and the CI matrix green); Retman `bad0ac1`,
 Archiwista `e479219` (with its feedback), Hydraulik `feature/sfincs-swmm`
 `6a74b5a`, Hydrolog `38855a1`, Kartograf `9deaa314` (the marker, admitted
 under its freeze), Hydrograf `63bd2c6` (docs) and `f4dca77` (pins and
-imports, plan `2026-11-03-one-pin-set.md` D5).
+imports, plan [`2026-11-03-one-pin-set.md`](2026-11-03-one-pin-set.md) D5).
 
 Step 5 (2026-11-04): the author renamed the repository to
 `Daldek/Obserwator`; the workspace keeps `IMGWTools/` with a symlink
@@ -93,4 +93,4 @@ Step 5 (2026-11-04): the author renamed the repository to
 is `https://github.com/Daldek/Obserwator`, so `deps` and `drift` read
 `Obserwator/`; HUB-3.1 keeps the rule with Obserwator as its example; the
 ECO-057 note, the candidate-1 commit link, `AGENTS.md` and
-`docs/ECOSYSTEM_MAP.md` follow.
+[`docs/ECOSYSTEM_MAP.md`](../ECOSYSTEM_MAP.md) follow.

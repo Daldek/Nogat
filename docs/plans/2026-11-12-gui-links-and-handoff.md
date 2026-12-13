@@ -35,7 +35,7 @@ Read from the `develop` (or `origin/develop`) of each repository.
 
 | Fact | Consequence |
 |---|---|
-| Four GUIs on fixed local ports (PROGRESS, 2026-11-02): Obserwator 8000 (Jinja, HTMX), Hydrolog 8070 (`hydrolog gui serve`, Preact), Hydrograf 8080 (IIFE scripts), Archiwista 8090 (Preact); Hydroni (8081) and kaczawa2 (8082) are more Hydrograf instances; Hydrolog is reached through a Cloudflare tunnel, Hydrograf's production is public | addresses differ per deployment; the ports are only the local default |
+| Four GUIs on fixed local ports ([PROGRESS](../PROGRESS.md), 2026-11-02): Obserwator 8000 (Jinja, HTMX), Hydrolog 8070 (`hydrolog gui serve`, Preact), Hydrograf 8080 (IIFE scripts), Archiwista 8090 (Preact); Hydroni (8081) and kaczawa2 (8082) are more Hydrograf instances; Hydrolog is reached through a Cloudflare tunnel, Hydrograf's production is public | addresses differ per deployment; the ports are only the local default |
 | No GUI links to another: no menu, no address of another app in code; each names the others only in the hand-off labels („Wczytaj z Hydrografa”, „Kopiuj do Hydrologa”) | the menu is new everywhere |
 | Hand-offs in use: Hydrograf → Hydrolog, a watershed (ADR-068) or a network with `node_provenance` (ADR-080), `hydrolog-network/1`; Archiwista → Hydrolog, a station's series (A-ADR-052, Hydrolog ADR-0020), `hydrolog-series/1`. Both by clipboard and by a `.handoff.json` file; Hydrolog opens them with „Wczytaj z …”, „Plik przekazania…”, „Wklej ze schowka”, and writes its own („Plik przekazania”, „Do schowka”) | the conventions exist; only their code is repeated |
 | Three implementations: Hydrograf `frontend/js/handoff.js`, Archiwista `web/src/views/station-chart.js:277-383`, Hydrolog `gui/web/src/handoff/` and `ui/export-panel.js` | a fix or a change of the envelope is made three times |
@@ -99,7 +99,7 @@ PROGRESS. Sizes are estimates in sessions.
 | 5 | Hydrograf | Kit copy; the menu; `nogat-handoff.js` in `frontend/js/handoff.js`; the address list from its compose file into the page | 1-1.5 | a copied and a downloaded hand-off open in Hydrolog; the same bytes as before except the name rule |
 | 6 | Archiwista | Kit copy; the menu in its shell; `nogat-handoff.js` on the station card (the copy fallback, the final newline, the name rule); `handoff-1` copied again; `[nogat.gui]` | 1-1.5 | its e2e of the station card; copying works on a plain-HTTP address |
 | 7 | Obserwator | Kit copy; the menu in `templates/base.html`; `[nogat.gui]` (question 3) | 0.5 | the web pages show the menu |
-| 8 | Nogat | Results, PROGRESS, CHANGELOG; `drift` shows every copy current | 0.5 | gate |
+| 8 | Nogat | Results, [PROGRESS](../PROGRESS.md), CHANGELOG; `drift` shows every copy current | 0.5 | gate |
 
 About 8.5 to 10 sessions. Steps 4 to 7 are independent of each other after
 step 2; step 3 may run beside them.

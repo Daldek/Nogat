@@ -59,7 +59,7 @@ Option 3, in Nogat's `design/`:
   resizable side panel) for every GUI, Hydrograf's map included; floating
   glass cards go.
 - The standard binds it: DEV-15.3 (profile `app`), ECO-055; the adoption rows
-  are in `standards/ADOPTION_PLAN.md`.
+  are in [`standards/ADOPTION_PLAN.md`](../../standards/ADOPTION_PLAN.md).
 - `design/README.md` holds the guidelines; `design/specimen.html` previews
   them; `tests/contract/test_design.py` checks WCAG 2.2 AA contrast of the
   promised pairs in both themes and one mark and accent per project of

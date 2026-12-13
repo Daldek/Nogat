@@ -1,6 +1,6 @@
 # Plan: verified formulas in every project that computes
 
-Approved: 2026-11-21, the author (in session: „7 - zgodnie z propozycja”, approving this plan and `2026-11-19-hydrolog-0.9.0-consumers.md`; requested on 2026-11-18: „zaplanuj cały standard dla takich testów, który będzie dostępny na poziomie Nogata i zaciągany do pozostałych projektów”)
+Approved: 2026-11-21, the author (in session: „7 - zgodnie z propozycja”, approving this plan and [`2026-11-19-hydrolog-0.9.0-consumers.md`](2026-11-19-hydrolog-0.9.0-consumers.md); requested on 2026-11-18: „zaplanuj cały standard dla takich testów, który będzie dostępny na poziomie Nogata i zaciągany do pozostałych projektów”)
 
 Status: steps 1 to 5 and 9 done, steps 6 and 8 in part, released with the release set `v0.2.0` (Nogat `0.2.0` with `std-1.1`, Hydrolog `0.9.0`, Obserwator `3.1.0`); steps 7 and 10 open (Results).
 
@@ -35,7 +35,7 @@ Suspected issues to settle in step 3 (none confirmed yet): the Euler II hyetogra
 
 ## Steps
 
-1. **Nogat: the standard.** `standards/COMPUTATIONS.md` (CMP), its row and prefix in `standards/README.md`, `computes: true` in `ecosystem.yaml` and its schema, an ECO decision with the choices above, standard 1.1 on `develop` (HUB-6.1: version line, `standard_version` in `ecosystem.yaml` and `error_registry.json`, the headers of the topic documents).
+1. **Nogat: the standard.** [`standards/COMPUTATIONS.md`](../../standards/COMPUTATIONS.md) (CMP), its row and prefix in [`standards/README.md`](../../standards/README.md), `computes: true` in `ecosystem.yaml` and its schema, an ECO decision with the choices above, standard 1.1 on `develop` (HUB-6.1: version line, `standard_version` in `ecosystem.yaml` and `error_registry.json`, the headers of the topic documents).
 2. **Nogat: the reference module.** `standards/reference/nogat_formulas.py` (CMP-8.1), `schemas/nogat/formula-1.schema.json`, their tests with the deliberately wrong toy formula (CMP-8.2), `drift` over the copies, Hypothesis and mutmut in the release set (CMP-8.3).
 3. **Research** (running): eleven literature studies, one per family, with verdicts on code and descriptions, reference cases with citations and handbook material in Polish (`~/workspace/wt/ct-research/`).
 4. **Triage.** Each finding classified by CMP-9.1 after a second source (CMP-5.2). A gross defect becomes a `fix/<topic>` branch and an urgent patch of its project and consumers (CMP-9.2), before anything else; ordinary defects go into step 5–7 branches.
@@ -50,9 +50,9 @@ Releases: without a gross defect, each project's work merges into `develop` and 
 
 ## Results
 
-- Steps 1 and 2, Nogat: `standards/COMPUTATIONS.md` and standard 1.1, published as `std-1.1` with Nogat `v0.2.0`; the reference module `standards/reference/nogat_formulas.py` with its toy-formula tests, `drift` over its copies, and Hypothesis, mutmut and NumPy in the development dependencies. The card schema is `schemas/formula/card-1.schema.json` (`nogat-formula-card/1`), not the `schemas/nogat/formula-1.schema.json` step 2 names.
+- Steps 1 and 2, Nogat: [`standards/COMPUTATIONS.md`](../../standards/COMPUTATIONS.md) and standard 1.1, published as `std-1.1` with Nogat `v0.2.0`; the reference module `standards/reference/nogat_formulas.py` with its toy-formula tests, `drift` over its copies, and Hypothesis, mutmut and NumPy in the development dependencies. The card schema is `schemas/formula/card-1.schema.json` (`nogat-formula-card/1`), not the `schemas/nogat/formula-1.schema.json` step 2 names.
 - Steps 3 and 4: eleven studies, one per family, and `TRIAGE.md` in `~/workspace/wt/ct-research/`; the first fixes went out before anything else, in Hydrolog `0.9.0.dev0` (CMP-9.1, CMP-9.2) and Obserwator's `fix/presentation` (T24 to T26).
-- Step 5: Hydrolog 0.9.0 copies the module and carries the specs of its families, `docs/FORMULAS.md`, the notice `outside_applicability` and `formula_versions` on every result (plan `2026-11-19-hydrolog-0.9.0-consumers.md`, step 1).
+- Step 5: Hydrolog 0.9.0 copies the module and carries the specs of its families, `docs/FORMULAS.md`, the notice `outside_applicability` and `formula_versions` on every result (plan [`2026-11-19-hydrolog-0.9.0-consumers.md`](2026-11-19-hydrolog-0.9.0-consumers.md), step 1).
 - Step 6, in part: Obserwator 3.1.0 stores `formula_versions` of Hydrolog's formulas with every analysis; its Tier B specs of the parsers and calendars are open.
 - Step 8, in part: Hydrolog 0.9.0's handbook, `docs/podrecznik/`, chapters 1 to 11 and appendices A, D and E; chapter 12 and appendices B and C are open.
 - Step 9: [sources-needed.md](2026-11-18-computation-standard/sources-needed.md).
