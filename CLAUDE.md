@@ -64,7 +64,7 @@ Dependabot fails `check-commits.sh` (DEV-4.2): apply its change as our own.
 ## Code map
 
 ```
-scripts/ecosystem.py   registry: validate, map, agents, deps, drift, standard, set
+scripts/ecosystem.py   registry: validate, map, agents, deps, drift, standard, set, social
 scripts/doctor.py      the directories of this host and their deviations from DEV-18.7; never writes
 scripts/guide.py       AGENTS.md: the routing table, from the registry's routes
 scripts/standard.py    checks of the standard: IDs, links, budgets, copies

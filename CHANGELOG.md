@@ -6,6 +6,20 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Changed
+
+- The registry follows the members' releases (HUB-2.3): the edges of
+  Hydrolog to Szkarpawa, Statystyk and Meteorolog, of Statystyk, Meteorolog
+  and Oceanolog to Szkarpawa and Statystyk, of Hydraulik to Oceanolog and of
+  Obserwator to Archiwista's raw root are `active`; the provides of
+  Obserwator `v3.6.0` (`/ogcapi/`, `series hec`), Hydraulik `v0.1.0`
+  (`hydraulik-boundary/1`, D-Flow FM) and the computation tools' `0.1.0` say
+  since which version; the notes give Obserwator `v3.10.0`'s scheduled
+  downloads, Archiwista `v0.8.0`'s schedule and default store and Hydrograf
+  `v0.8.4`'s project store without `root`; routes for `hydraulik boundary
+  build` and `archiwista schedule list`. `docs/ECOSYSTEM_MAP.md` and
+  `AGENTS.md` regenerated.
+
 ## [0.9.0] - 2026-12-13
 
 ### Added
