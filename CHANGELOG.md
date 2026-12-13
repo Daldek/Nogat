@@ -6,8 +6,39 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-13
+
 ### Added
 
+- Release set `v0.9.0` (`release-sets/v0.9.0/`, REL-6.6, HUB-7.2), the round
+  of standard 1.9, approved by the author on 2026-12-13 („jest zgoda na
+  scalenie i wydania”, each merge into `main` and each annotated tag):
+  candidate-24, verified by the workflow `verify-candidate` (run
+  49056540145; its result and the Windows failures in the set's README),
+  with every member at its annotated release tag, Kartograf `v0.12.0`,
+  Obserwator `v3.10.0`, Hydrolog `v0.14.2`, Hydrograf `v0.8.4` (an app on
+  its own lock, not installed by the set) and Archiwista `v0.8.0`, and the
+  projects Hydrolog pins, Statystyk `v0.2.1`, Meteorolog `v0.1.1` and
+  Szkarpawa `v0.4.0`, installed as members are (REL-6.4, ECO-106).
+  Obserwator 3.10.0 runs every scheduled download as one `store sync` call
+  (step O1 of `2026-12-12-archiwista-download-schedule.md`), Archiwista
+  0.8.0 starts them from its schedule (A1) and takes its default store and
+  project directory from `nogat.toml`, writing a project's store without
+  `root` (S2 of `2026-12-12-one-place-for-paths.md`), and Hydrograf 0.8.4
+  reads such a project as its host's store (S3). Archiwista and Hydrograf
+  pinned Obserwator's commit `efda7db` while its release was pending
+  (REL-5.3); their releases pin its tag `v3.10.0`. Hydrolog `v0.14.2` still
+  pins Obserwator `v3.9.8`, whose range `obserwator>=3.1.0,<4` admits the
+  3.10.0 the set installs. The lock keeps candidate-24's third-party
+  versions (`uv lock` without upgrades). The release is a minor (HUB-7.4):
+  Archiwista's minor moved since `v0.8.0`. As before, the set is installed
+  as an environment, `uv sync --locked --no-dev --python 3.12` in
+  `release-sets/v0.9.0/`, not with `uv tool install` (a deviation from
+  HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.9 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.9` (HUB-6.1); its changes (ECO-113 and
+  ECO-114) are listed in `standards/README.md`. No kit file changed: the
+  GUI kit stays 1.5.0.
 - DEV-18.7 and ECO-114, one place for the data and one file for its paths,
   by the author's requests of 2026-12-12 („Chcę mieć to maksymalnie proste
   i przejrzyste”, „zależy mi na 1 centralnej lokalizacji na wszystkie
@@ -61,7 +92,7 @@ the standard are listed in [standards/README.md](standards/README.md).
   `obserwator-commands/1`, against which a schedule entry is checked, and
   their notes, as Obserwator's reading of the raw root, say who writes
   what. `docs/ECOSYSTEM_MAP.md` regenerated.
-- Standard 1.9, unpublished: the version lines of `standards/`,
+- Standard 1.9; the version lines of `standards/`,
   `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
 
 ## [0.8.0] - 2026-12-12
@@ -1852,7 +1883,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Daldek/Nogat/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Daldek/Nogat/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Daldek/Nogat/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Daldek/Nogat/compare/v0.6.0...v0.7.0
