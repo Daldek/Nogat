@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.10 · in preparation on `develop`; the published version is 1.9, tagged `std-1.9` (HUB-6.1)
+Standard 1.10 · published with Nogat `v0.10.0`, tagged `std-1.10` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -88,7 +88,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.10 (on `develop`, unpublished):
+- 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
     `## More`, then the licence and the author, within 80 lines; it
