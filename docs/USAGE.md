@@ -10,7 +10,6 @@ Nogat holds:
   [`docs/ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md);
 - the routing table for agents, task to tool to entry command with a link to
   each tool's guide, generated from the registry: [`AGENTS.md`](../AGENTS.md);
-- cross-project plans: [`docs/plans/`](plans/);
 - the visual identity of every GUI (tokens, marks, guidelines) and the GUI
   kit every GUI copies: [`design/`](../design/README.md);
 - the reference module of server logs every Python server copies:

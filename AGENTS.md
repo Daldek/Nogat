@@ -6,7 +6,7 @@
 
 Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog, Szkarpawa and Koga. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
 
-Use it to find the tool for a task and the command to start with, then read that tool's guide, linked in the table; and to plan a change that spans projects: a plan in `docs/plans/` comes first, producers before consumers.
+Use it to find the tool for a task and the command to start with, then read that tool's guide, linked in the table; and to plan a change that spans projects: a plan comes first (DEV-17.4, HUB-5.2), producers before consumers.
 
 Not for running a task: call the tool. Its guide gives its options, flows and error codes.
 

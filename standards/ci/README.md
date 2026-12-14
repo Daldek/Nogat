@@ -100,7 +100,7 @@ security updates" (DEV-13.6).
 - Code security: enable Dependabot security updates (DEV-13.6) and private
   vulnerability reporting (DEV-13.7).
 - History rewrite: the author sets the branch ruleset to Disabled, rewrites,
-  sets it to Active again and notes it in PROGRESS.
+  sets it to Active again and notes it in the progress note (DEV-3.6).
 
 ## `app` variant (database)
 

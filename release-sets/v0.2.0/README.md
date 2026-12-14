@@ -6,8 +6,8 @@ replaced by its release tag. Every tag is annotated and points at the merge
 commit of the release on the member's `main`. Against
 [v0.1.1](../v0.1.1/README.md) it brings Hydrolog 0.9.0, with the fixes of
 the formula audit of 2026-11-18 and its formulas declared by specs with
-`formula_versions` (Nogat's computation standard), and its consumers
-(plan `docs/plans/2026-11-19-hydrolog-0.9.0-consumers.md`): Obserwator
+`formula_versions` (Nogat's computation standard), and its consumers:
+Obserwator
 3.1.0, with the analyses of Hydrolog 0.9.0, an operator's instance and
 ČHMÚ's national identifiers, Hydrograf 0.6.0 and Archiwista 0.3.3. Every
 GUI carries kit `1.1.0`, the providers are named by their national acronyms

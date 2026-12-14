@@ -1,9 +1,8 @@
 # Release set v0.8.0
 
-The release set of the round of standard 1.8 (REL-6.6, HUB-7.2), started and
-approved by the author on 2026-12-11 („Ok, wszystko wg rekomendacji”, „Tak,
-przejdz do Nogata”), with its plans of patches after candidate-21 and
-candidate-22, its merges and its tags approved the same day: the candidate
+The release set of the round of standard 1.8 (REL-6.6, HUB-7.2), started on
+2026-12-11, with its patches after candidate-21 and
+candidate-22, its merges and its tags of the same day: the candidate
 [candidate-23](../candidate-23/), whose members are at their release tags,
 with each `rev` and override named by its tag. Every tag is annotated and
 points at the merge of the member's release into its `main` (REL-2.4).

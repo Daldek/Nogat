@@ -170,7 +170,7 @@ def render(registry: dict[str, Any]) -> str:
         "",
         "Use it to find the tool for a task and the command to start with, then"
         " read that tool's guide, linked in the table; and to plan a change that"
-        " spans projects: a plan in `docs/plans/` comes first, producers before"
+        " spans projects: a plan comes first (DEV-17.4, HUB-5.2), producers before"
         " consumers.",
         "",
         "Not for running a task: call the tool. Its guide gives its options,"

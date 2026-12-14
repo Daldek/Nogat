@@ -8,9 +8,7 @@ commit of the release on the member's `main`. Against
 and gauging stations of CAMELS-PL (its ADR-062), and Obserwator 3.2.1: 3.2.0,
 released on 2026-11-23 outside a release set, with the captures of every
 answer of a source of current data, the hourly operational series, the
-provider adapters and credentials and ČHMÚ's groundwater (plans
-`docs/plans/2026-11-16-operational-series.md` and
-`docs/plans/2026-11-20-hydromet-providers.md`), and 3.2.1's fix of one
+provider adapters and credentials and ČHMÚ's groundwater, and 3.2.1's fix of one
 defect. Archiwista 0.4.1 reads them: 0.4.0, released with Obserwator 3.2.0,
 reads its new tiers, captures, hourly series and groundwater stations, and
 0.4.1 pins Kartograf 0.9.0 and Obserwator 3.2.1. Hydrolog 0.9.1 and
