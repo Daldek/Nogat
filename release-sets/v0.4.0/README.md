@@ -7,15 +7,10 @@ commit of the release on the member's `main`. Against
 [v0.3.0](../v0.3.0/README.md) it brings Obserwator 3.3.0, with the providers
 fed by files (an operator's own network declared beside `nogat.toml`, its
 ADR-033), Gdańskie Wody (its ADR-034, built and off by default) and PIG-PIB's
-groundwater monitoring (its ADR-035; plans
-`docs/plans/2026-11-21-obserwator-instance.md`,
-`docs/plans/2026-11-20-hydromet-providers.md` and
-`docs/plans/2026-11-24-pig-groundwater.md`); Hydrolog 0.10.0, with the
+groundwater monitoring (its ADR-035); Hydrolog 0.10.0, with the
 interval estimates beside the point estimates and five hydrological
-signatures checked against CAMELS-PL (plans
-`docs/plans/2026-11-24-interval-estimation.md` and
-`docs/plans/2026-11-22-camels-pl.md`); and Hydrograf 0.7.0, with its API at
-`/api/v1` (step HG1 of `docs/plans/2026-11-24-latarnik.md`), the kit's base
+signatures checked against CAMELS-PL; and Hydrograf 0.7.0, with its API at
+`/api/v1` (ECO-095), the kit's base
 maps and charts and the browser tests of its map. Archiwista 0.4.2 reads
 Obserwator 3.3.0: two of its contract tests held Obserwator 3.2's registry.
 Kartograf 0.9.0 is unchanged. With it Nogat publishes standard 1.3.

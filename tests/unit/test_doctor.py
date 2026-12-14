@@ -61,7 +61,7 @@ def _row(document: dict[str, Any], directory: str) -> dict[str, Any]:
 def test_a_host_by_the_rule_has_no_deviation(tmp_path: Path) -> None:
     units = [
         _unit(
-            "obserwator-public.service",
+            "obserwator-server.service",
             NOGAT_CONFIG="/etc/nogat/nogat.toml",
             TMPDIR="/var/tmp",
             OBSERWATOR="/opt/obserwator/bin/obserwator",
@@ -79,17 +79,17 @@ def test_a_host_by_the_rule_has_no_deviation(tmp_path: Path) -> None:
 def test_a_directory_in_units_is_one_deviation_per_value(tmp_path: Path) -> None:
     raw = str(tmp_path / "data" / "obserwator-raw")
     units = [
-        _unit("obserwator-night.service", OBSERWATOR_RAW_ROOT=raw),
-        _unit("obserwator-public.service", OBSERWATOR_RAW_ROOT=raw),
-        _unit("hydrolog-gui.service", NOGAT_STATE_DIR="/srv/state"),
+        _unit("obserwator-build.service", OBSERWATOR_RAW_ROOT=raw),
+        _unit("obserwator-server.service", OBSERWATOR_RAW_ROOT=raw),
+        _unit("hydrolog-server.service", NOGAT_STATE_DIR="/srv/state"),
     ]
     document = doctor.report(_host(tmp_path, _data_dir(tmp_path), units=units))
 
     found = {d["variable"]: d for d in document["deviations"]}
     assert _codes(document) == ["directory_in_unit", "directory_in_unit"]
     assert [u["name"] for u in found["OBSERWATOR_RAW_ROOT"]["units"]] == [
-        "obserwator-night.service",
-        "obserwator-public.service",
+        "obserwator-build.service",
+        "obserwator-server.service",
     ]
     assert found["OBSERWATOR_RAW_ROOT"]["directory"] == "obserwator-raw"
     assert found["NOGAT_STATE_DIR"]["directory"] == "state_dir"
@@ -126,7 +126,7 @@ def test_other_variables_name_no_directory(variable: str) -> None:
 def test_a_store_set_in_a_unit_outside_data_dir_is_a_deviation(
     tmp_path: Path,
 ) -> None:
-    units = [_unit("obserwator-night.service", OBSERWATOR_RAW_ROOT="/srv/raw")]
+    units = [_unit("obserwator-build.service", OBSERWATOR_RAW_ROOT="/srv/raw")]
     document = doctor.report(_host(tmp_path, _data_dir(tmp_path), units=units))
 
     outside = [
@@ -315,11 +315,11 @@ def test_a_directory_set_in_an_environment_file_is_a_deviation(
 ) -> None:
     env = tmp_path / "obserwator.env"
     env.write_text(
-        "# the night's job\n\n; old\nOBSERWATOR_RAW_ROOT='/srv/raw'\nTMPDIR=/tmp\n",
+        "# build settings\n\n; old\nOBSERWATOR_RAW_ROOT='/srv/raw'\nTMPDIR=/tmp\n",
         encoding="utf-8",
     )
     text = _show(
-        "obserwator-night.service",
+        "obserwator-build.service",
         f"{env} (ignore_errors=no)",
         environment="OBSERWATOR_RAW_ROOT=/old OBSERWATOR_ROOT=/srv/data",
     )
@@ -341,7 +341,7 @@ def test_a_directory_set_in_an_environment_file_is_a_deviation(
 @pytest.mark.parametrize(
     "path",
     [
-        "/home/u/.config/nogat/secrets/telegram.env",
+        "/home/u/.config/nogat/secrets/notify.env",
         "/etc/nogat/secrets/deep/obserwator.env",
         "/etc/obserwator/admin.key",
         "/etc/obserwator/write.token",
@@ -455,7 +455,7 @@ def _validator(kind: str) -> jsonschema.Draft202012Validator:
 def test_json_is_a_result_envelope(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    units = [_unit("obserwator-night.service", OBSERWATOR_RAW_ROOT="/srv/raw")]
+    units = [_unit("obserwator-build.service", OBSERWATOR_RAW_ROOT="/srv/raw")]
     host = _host(tmp_path, _data_dir(tmp_path), units=units)
 
     assert doctor.main(["--json"], host=host) == 0
@@ -469,7 +469,7 @@ def test_json_is_a_result_envelope(
 def test_text_lists_every_directory_then_the_deviations(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    units = [_unit("obserwator-night.service", OBSERWATOR_RAW_ROOT="/srv/raw")]
+    units = [_unit("obserwator-build.service", OBSERWATOR_RAW_ROOT="/srv/raw")]
 
     assert doctor.main([], host=_host(tmp_path, _data_dir(tmp_path), units=units)) == 0
 

@@ -904,7 +904,7 @@ def _sha256(path: Path) -> str | None:
 
 
 def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
-    """(project, copy, source, state) of each project's copy of a Nogat file (D9).
+    """(project, copy, source, state) of each project's copy of a Nogat file (HUB-4.1).
 
     A copy is a file tracked in the project's checkout named like a source,
     an `og-image.png` only like its own project's in design/social/;
@@ -950,7 +950,7 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
 def report_drift(registry: dict[str, Any]) -> int:
     """Print each active runtime or optional dependency's pin against latest tag.
 
-    A second table states each project's copies of Nogat's files (D9).
+    A second table states each project's copies of Nogat's files (HUB-4.1).
     """
     by_name = {p["name"]: p for p in registry["projects"]}
     rows: list[tuple[str, str, str, str, str]] = []
@@ -1215,7 +1215,7 @@ def _set_state(kind: str, value: str, commit: str | None) -> str:
 
 
 def check_set(registry: dict[str, Any], directory: Path) -> int:
-    """Print every consumer's pin of a producer against the set (D2).
+    """Print every consumer's pin of a producer against the set (HUB-4.9).
 
     Manifests are read at each consumer's integration ref after `git fetch`.
     A consumer is compared with every member and with the producers of its
@@ -1309,7 +1309,7 @@ def _with_ref(line: str, url: str, commit: str) -> str:
 def _pinned_text(
     path: Path, text: str, producers: list[dict[str, Any]], commits: dict[str, str]
 ) -> str:
-    """Return a manifest's text with each pin of a set member at its commit (D3).
+    """Return a manifest's text with each pin of a set member at its commit (HUB-4.9).
 
     A `[tool.uv.sources]` entry has its `rev` replaced; a requirement without
     one has the ref of its `git+` URL replaced or added. Tag and branch
@@ -1400,7 +1400,7 @@ def _project(registry: dict[str, Any], name: str) -> dict[str, Any]:
 
 
 def bump(registry: dict[str, Any], directory: Path, name: str, rev: str | None) -> int:
-    """Set a member's commit to `rev` resolved in its checkout, then the README (D4).
+    """Set a member's commit to `rev` from its checkout, then the README (HUB-4.9).
 
     The checkout is fetched first; `rev` defaults to the project's
     integration ref. members.toml is created when the candidate has none. A

@@ -1,8 +1,7 @@
 # Release set v0.7.1
 
-The release set of the English identifiers round (REL-6.6, HUB-7.2; plan
-[`2026-12-02-english-identifiers.md`](../../docs/plans/2026-12-02-english-identifiers.md),
-approved by the author on 2026-12-02, its merges, tags and deployments on
+The release set of the English identifiers round (REL-6.6, HUB-7.2; ECO-101;
+its merges, tags and deployments on
 2026-12-03): the candidate [candidate-20](../candidate-20/) with each
 member's commit moved to its release tag (`set bump <Member> --rev <tag>`).
 Every tag is annotated and points at the merge of the member's patch
@@ -70,7 +69,7 @@ browser tests, its bash scripts and one MCP path test, as in candidate-19
 and 144105236947).
 
 The members' releases (R1) did not run their local release gates again,
-by the author's decision of 2026-12-03, where the diff from the gated head
+decided on 2026-12-03, where the diff from the gated head
 of the patch branch held only the release: Hydrolog, Hydrograf and
 Archiwista; each patch's pull request, `main` and `develop` CI served as
 its gate. Kartograf (`kartograf-release-gate`, 9565 passed) and Obserwator

@@ -210,8 +210,9 @@ installed together (REL-6.1).
 
 ## 5. Agents operating from Nogat
 
-**HUB-5.2** A cross-project change starts with a plan in Nogat (DEV-17.4)
-that lists the affected projects and the order, producers first.
+**HUB-5.2** A cross-project change starts with a plan of Nogat's (DEV-17.4),
+kept outside the repository with its working documents (ECO-116), that lists
+the affected projects and the order, producers first.
 
 ## 6. Standard versioning
 

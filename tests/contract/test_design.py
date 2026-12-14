@@ -1,4 +1,4 @@
-"""The shared visual identity in design/ (plan 2026-11-01-visual-identity).
+"""The shared visual identity in design/ (DEV-15.3, ECO-055).
 
 Apps link design/tokens.css and the marks in design/marks/; these tests pin
 what the guidelines promise them: readable text in both themes (WCAG 2.2 AA)

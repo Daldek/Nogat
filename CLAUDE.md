@@ -95,16 +95,18 @@ tests/browser/         the kit's elements in Playwright
 | Change the registry or its tooling | `standards/ECOSYSTEM_HUB.md` §2 and §4 |
 | Add or change a task of the routing table | `routes` of the project in `ecosystem.yaml` (HUB-2.9), then `uv run scripts/ecosystem.py agents`; the command must exist in the tool's `commands list` |
 | Change a CI template | `standards/ci/README.md` |
-| Plan cross-project work | `standards/ECOSYSTEM_HUB.md` §5, `docs/plans/` |
-| Change the visual identity or a GUI mockup | `design/README.md`, `docs/plans/2026-11-01-visual-identity.md`, ECO-055 |
+| Plan cross-project work | `standards/ECOSYSTEM_HUB.md` §5, DEV-17.4 |
+| Change the visual identity or a GUI mockup | `design/README.md`, ECO-055 |
 
 ## Session workflow
 
-Start: this file, `docs/PROGRESS.md`, `git status`, `git log --oneline -10`.
-Work on a topic branch from `develop` (DEV-3.1). End: update
-`docs/PROGRESS.md` and `CHANGELOG.md` (DEV-17.3, DOC-7.2).
+Start: this file, the progress note, `git status`, `git log --oneline -10`.
+The progress note and the plans are kept outside the repository (ECO-116);
+the host's local agent configuration says where. Work on a topic branch from
+`develop` (DEV-3.1). End: update the progress note (DEV-17.3) and
+`CHANGELOG.md` (DOC-7.2).
 
-## Delegating to subagents (the author's rule of 2026-12-08)
+## Delegating to subagents
 
 - A delegated task fits one subagent's limited context and finishes without
   waiting: one slice (a module, a doc set, one release), never a whole step

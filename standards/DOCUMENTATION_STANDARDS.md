@@ -7,7 +7,7 @@ Documentation has three audiences, and each file serves one of them:
 | Audience | Reads first | Purpose |
 |---|---|---|
 | Agent or person **using** the tool | `README.md`, `docs/USAGE.md`, `llms.txt`, `AGENTS.md`, MCP instructions | decide whether the tool fits, call it correctly |
-| Agent **developing** the project | `CLAUDE.md`, `docs/PROGRESS.md` | work on the code safely |
+| Agent **developing** the project | `CLAUDE.md`, the progress note (DOC §6) | work on the code safely |
 | Author and future maintainers | `docs/PRD.md`, `ARCHITECTURE`, `DECISIONS` | why the project is what it is |
 
 ---
@@ -22,7 +22,6 @@ several profiles has the union:
 | `README.md` | ✓ | ✓ | ✓ |
 | `CLAUDE.md` | ✓ | ✓ | ✓ |
 | `LICENSE` | ✓ | ✓ | ✓ |
-| `docs/PROGRESS.md` | ✓ | ✓ | ✓ |
 | `docs/USAGE.md` | ✓ | ✓ | ✓ |
 | `docs/CHANGELOG.md` (or `CHANGELOG.md`: the one place the project already uses) | ✓ | ✓ | ✓ |
 | `AGENTS.md`, generated | ✓ (with a CLI) | – | ✓ (routing table, HUB-4.3) |
@@ -35,22 +34,23 @@ optional.
 *Why:* agents find documents by fixed names; a file nobody needs is not
 required.
 
-**DOC-1.2** Working documents have fixed locations:
+**DOC-1.2** The documents of `docs/` have fixed locations:
 
 ```
 docs/
-├── PROGRESS.md              current state (DOC §6)
 ├── CHANGELOG.md             (DOC §7; or in the root, DOC-1.1)
 ├── DECISIONS.md             ADR index (DOC §8)
 ├── decisions/NNNN-slug.md   one ADR per file
-├── PRD.md  ARCHITECTURE.md  USAGE.md
-└── plans/YYYY-MM-DD-slug.md goal, options, decision, steps, results (DEV-17.4)
+└── PRD.md  ARCHITECTURE.md  USAGE.md
 ```
 
 Nogat also has `docs/user/` (DOC §12) and, in the repository root,
-`release-sets/` (REL §6).
-*Why:* fixed names and dated filenames let an agent find a document and judge
-its age.
+`release-sets/` (REL §6). Working documents, the progress note (DOC §6),
+plans (DEV-17.4), specifications, research notes, reports, runbooks and
+history notes, are kept outside the repository, in the maintainer's private
+notes; no committed file names their location (ECO-116).
+*Why:* fixed names let an agent find a document; a repository holds what the
+users and contributors of the released project need (ECO-116).
 
 **DOC-1.4** Links between the files of a repository are relative, but
 `README.md`, `llms.txt` and `AGENTS.md`, which PyPI and external agents read,
@@ -79,7 +79,7 @@ contract test (DEV-10.4); other budgets are limits for review.
 | Text | Budget | Enforced by |
 |---|---|---|
 | `CLAUDE.md` | 200 lines | review |
-| `docs/PROGRESS.md` | 300 lines | review |
+| The progress note, outside the repository (DOC §6) | 300 lines | review |
 | `README.md` | 80 lines | review |
 | `AGENTS.md` | 200 lines and 16 KiB | contract test |
 | `llms.txt` before its first link list | 8,000 characters (about 2,000 tokens) | contract test |
@@ -95,11 +95,23 @@ contract test (DEV-10.4); other budgets are limits for review.
 every limit has one home.
 
 **DOC-1.8** `docs/` is an Obsidian vault: its documents link each other with
-relative Markdown links (`[PROGRESS](PROGRESS.md)`), never wikilinks
-(`[[PROGRESS]]`), and `.gitignore` lists `.obsidian/`, the vault's local
+relative Markdown links (`[USAGE](USAGE.md)`), never wikilinks
+(`[[USAGE]]`), and `.gitignore` lists `.obsidian/`, the vault's local
 settings.
 *Why:* GitHub, PyPI and agents follow Markdown links but not wikilinks, and
 one reader's settings do not belong in the repository (ECO-115).
+
+**DOC-1.9** Committed text is neutral (ECO-116): documentation, ADRs, the
+CHANGELOG, comments, tests and commit messages state facts, decisions and
+reasons without quoting people or recounting who asked for or approved
+what, and name no private infrastructure: no addresses of private networks,
+host or account names of a maintainer's machines, local paths, or the
+deployments, schedules and public names of a maintainer's instances; a
+public address a user is meant to open (a project homepage, a published
+demo) MAY be named. Examples use documentation values (`192.0.2.0/24`,
+`example.org`, `/srv/data`).
+*Why:* the repositories are public: their readers need the project's facts
+and reasons, not who asked for them or where a maintainer's machines are.
 
 ---
 
@@ -230,19 +242,20 @@ truncate oversized files.
 
 ---
 
-## 6. PROGRESS.md
+## 6. The progress note
 
-**DOC-6.1** `docs/PROGRESS.md` has three sections and stays within its budget
-(DOC-1.7):
+**DOC-6.1** The progress note, kept outside the repository with the other
+working documents (DOC-1.2, ECO-116), has three sections and stays within
+its budget (DOC-1.7):
 1. `## Status`: table of components with state (`done`, `in progress`,
    `planned`, `blocked`) and a note.
 2. `## Next`: one ordered list; unfinished work comes first, with file and
    context.
 3. `## Open questions`: decisions awaiting the author, removed when decided.
 
-History is the git log and the CHANGELOG, not PROGRESS.
-*Why:* ECO-039; agents read PROGRESS at every session start, so its size is
-paid every time.
+History is the git log and the CHANGELOG, not the progress note.
+*Why:* ECO-039; agents read the progress note at every session start, so its
+size is paid every time.
 
 ---
 

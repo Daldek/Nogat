@@ -22,7 +22,7 @@ fixes of Kartograf 0.8.1, Obserwator 3.0.1, Hydrolog 0.8.1 and Hydrograf
 and every third-party package at one version for Linux, macOS and Windows:
 the same 127 packages and third-party versions as candidate-10's lock.
 candidate-10 verified Obserwator at `8edccf7`, a commit after `v3.0.1` that
-changes only its PROGRESS and an e2e test; the package is the same. The
+changes only its progress note and an e2e test; the package is the same. The
 `nogat` package (HUB §7) does not exist yet, so the set is installed as an
 environment, not with `uv tool install`:
 

@@ -222,7 +222,7 @@ def tabs(browser: Browser, site: str) -> Iterator[Callable[..., Tab]]:
     assert problems == []
 
 
-# The base-map control (K1 of the plan)
+# The base-map control
 
 
 @pytest.mark.parametrize("theme", THEMES)
@@ -414,7 +414,7 @@ def test_on_a_phone_the_dialog_is_a_sheet_from_the_bottom(
     expect(tab.button).to_have_attribute("title", "Podkład mapy: bez podkładu")
 
 
-# The legend (K2 of the plan)
+# The legend
 
 
 @pytest.mark.parametrize("theme", THEMES)

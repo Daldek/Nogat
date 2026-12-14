@@ -37,7 +37,7 @@ MOUNTS = Path("/proc/self/mounts")
 BASES = ("data_dir", "cache_dir", "state_dir")
 # File systems of an SMB share. Without SMB3 POSIX extensions (the mount
 # option `posix`) Linux's CIFS client cannot upgrade a shared byte-range lock
-# to an exclusive one, which SQLite needs (plan 2026-12-12, S0).
+# to an exclusive one, which SQLite needs.
 SMB = frozenset({"cifs", "smb3"})
 CONFIG_SHOW_TIMEOUT = 120
 

@@ -2,9 +2,8 @@
 
 Projects copy the schema like schemas/agent/ (ECO-050); these tests pin what
 the envelope requires and what it leaves to the payload's owner, and that
-the schema's own examples validate: the complete form of Hydrolog's GUI plan
-(D15) and a network with the origin of each node
-(docs/plans/2026-11-10-node-provenance-in-handoff.md).
+the schema's own examples validate: a complete envelope around a network of
+Hydrolog and a network with the origin of each node.
 """
 
 from __future__ import annotations

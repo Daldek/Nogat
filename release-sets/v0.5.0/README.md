@@ -6,7 +6,7 @@ replaced by its release tag. Every tag is annotated and points at the merge
 commit of the release on the member's `main`. Against
 [v0.4.0](../v0.4.0/README.md) it brings Obserwator 3.3.1, whose source
 classes are state services and other sources, PIG-PIB moving to „Służby
-państwowe” (ECO-096, plan `docs/plans/2026-11-27-state-services-class.md`),
+państwowe” (ECO-096),
 and the pin-only patches of its consumers: Hydrolog 0.10.1, Hydrograf 0.7.2
 (0.7.1 pinned Obserwator v3.3.1, 0.7.2 Hydrolog v0.10.1) and Archiwista
 0.4.3, each pinning the new tags. Kartograf 0.9.0 is unchanged. With it Nogat
