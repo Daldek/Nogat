@@ -1,6 +1,6 @@
 # Release and distribution
 
-Part of standard 1.10 · IDs `REL-…`
+Part of standard 1.11 · IDs `REL-…`
 
 ---
 
