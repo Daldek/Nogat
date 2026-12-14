@@ -6,8 +6,25 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-14
+
 ### Added
 
+- Release set `v0.10.0` (`release-sets/v0.10.0/`, REL-6.6, HUB-7.2), the
+  round of standard 1.10: candidate-25, verified by the workflow
+  `verify-candidate` (run 49306529934; its result and the Windows failures in
+  the set's README), with the members of `v0.9.0` at the same annotated
+  release tags, Kartograf `v0.12.0`, Obserwator `v3.10.0`, Hydrolog
+  `v0.14.2`, Hydrograf `v0.8.4` (an app on its own lock, not installed by the
+  set), Archiwista `v0.8.0`, Statystyk `v0.2.1`, Meteorolog `v0.1.1` and
+  Szkarpawa `v0.4.0`. No member moves; the members' changes of 1.10 are
+  documentation on their `develop`. The lock is v0.9.0's (`uv lock` without
+  upgrades, 143 packages). As before, the set is installed as an
+  environment, not with `uv tool install` (a deviation from HUB-7.1, HUB-7.2
+  and REL-6.1).
+- Standard 1.10 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.10` (HUB-6.1); its changes (ECO-115, ECO-116)
+  are listed in `standards/README.md`. The kit stays 1.5.0.
 - ECO-115 and DOC-1.8, decided on 2026-12-13: README is the short page the
   projects took that day, its links absolute on `main`, and each
   repository's `docs/` is an Obsidian vault whose documents link each other
@@ -52,8 +69,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 - `README.md` links Nogat's files by their address on `main` (DOC-1.4), and
   `standard` reports a relative link in it or one to another branch
   (HUB-4.7); `CLAUDE.md` drops its deviation from DOC-2.1 and DOC-1.4.
-- Standard 1.10, unpublished: the version lines of `standards/`,
-  `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
+- Standard 1.10; the version lines of `standards/`, `ecosystem.yaml` and
+  `error_registry.json` agree (HUB-6.1).
 
 ## [0.9.0] - 2026-12-13
 
@@ -1831,7 +1848,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/Daldek/Nogat/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Daldek/Nogat/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Daldek/Nogat/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Daldek/Nogat/compare/v0.7.0...v0.7.1
