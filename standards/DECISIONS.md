@@ -76,7 +76,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | amended by ECO-104 | 2026-11-13 |
 | [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106 | 2026-11-13 |
-| [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098 | 2026-11-13 |
+| [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098, ECO-117 | 2026-11-13 |
 | [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
 | [ECO-069](#eco-069-info-texts-of-a-gui) | Info texts of a GUI | accepted | 2026-11-14 |
 | [ECO-070](#eco-070-the-regulamin-link-in-the-menu-the-rail-and-the-welcome-window) | The regulamin link in the menu, the rail and the welcome window | accepted | 2026-11-14 |
@@ -126,6 +126,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-114](#eco-114-one-place-for-the-data-one-file-for-its-paths) | One place for the data, one file for its paths | accepted | 2026-12-12 |
 | [ECO-115](#eco-115-a-short-readme-for-its-reader-with-absolute-links-docs-is-an-obsidian-vault) | A short README for its reader with absolute links; `docs/` is an Obsidian vault | accepted | 2026-12-13 |
 | [ECO-116](#eco-116-neutral-repositories-working-documents-outside-git) | Neutral repositories: working documents outside git | accepted | 2026-12-14 |
+| [ECO-117](#eco-117-an-unknown-path-answers-404-an-unknown-admin-path-checks-the-key-first) | An unknown path answers 404; an unknown admin path checks the key first | accepted | 2026-12-14 |
 
 ---
 
@@ -1699,6 +1700,9 @@ the journal entries written before the migration are removed.
 
 **Amended by ECO-098 (2026-11-28):** a deployment protects `/api*/admin/*`
 instead of `/api/admin/*`, one pattern for the admin API of every version.
+
+**Amended by ECO-117 (2026-12-14):** a path under the admin API that no admin
+route serves checks the key first and answers `404 not_found` with a valid key.
 
 **Decision.** A GUI that stores reports or statistics serves its admin panel
 at `/admin/` and its admin API under `/api/admin/`, an app's own API prefix
@@ -4239,3 +4243,31 @@ DEV-17.3, DEV-17.4, HUB-5.2 and the other rules that named PROGRESS or
 `docs/plans/`. ECO-013 and ECO-039 are amended. Each project deletes its
 working documents from git and neutralises its committed text; their
 earlier versions stay in its history.
+
+## ECO-117 An unknown path answers 404; an unknown admin path checks the key first
+
+**Decision.** A GUI's server answers a path that no route serves with `404`,
+never with a page: under `/api/` with the error document of `not_found`,
+elsewhere with a plain `404` or its own not-found page (DEV-15.20). A path
+under the admin API that no admin route serves is an admin route: it checks
+the key (or the app's sign-in) first and answers `401`, and with a valid key
+`404 not_found` (DEV-15.13).
+
+**Why.** A check of the admin paths behind the edge's sign-in found three
+answers to the same unknown paths. Obserwator answered every path under
+`/api/admin` with `401` until the key was given, then `404`; Hydrolog answered
+`404` at once; Hydrograf's nginx fell back to the start page, so `/api/admin`,
+every former `/api/` route of before its `/api/v1/` and any mistyped page
+answered `200` with HTML. No admin data were served, but a client took a page
+for an answer, and the answers differed by app.
+
+**Rejected.** `404` under the admin API before the key check: a caller without
+the key would learn which admin routes exist. A rule of the edge on the bare
+`/api/admin`: no app serves it, the answer belongs in the apps, and the edge
+keeps the three patterns of ECO-098.
+
+**Consequence.** Standard 1.11: DEV-15.20 is new, DEV-15.13 changes. Hydrograf
+drops its nginx fallback to `index.html`, answers `/api/` paths outside its
+locations with `404 not_found` and gives its admin API a catch-all behind the
+key; Hydrolog adds a catch-all under `/api/admin`. Obserwator and Archiwista
+already answer so.

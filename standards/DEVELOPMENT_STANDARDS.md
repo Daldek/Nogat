@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.10 · IDs `DEV-…`
+Part of standard 1.11 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -704,7 +704,10 @@ the environment variable `<PREFIX>ADMIN_API_KEY` or the file named by
 GUI's other settings (`<TOOL>_` in a tool, DEV-18.3; empty where they have
 none); a failure answers `401` with the error document of `unauthorized`
 (AGI-6.3) and the reason `admin_key_not_configured`, `admin_key_missing` or
-`admin_key_invalid`. No key is generated and none is ever logged. A
+`admin_key_invalid`. A path under the admin API that no admin route serves is
+an admin route too: it checks the key first and answers `401` as above, and
+with a valid key `404` with the error document of `not_found`, so the answer
+without the key tells nothing of which admin routes exist (ECO-117). No key is generated and none is ever logged. A
 deployment keeps each GUI's key in one place,
 `<config>/nogat/keys/<project>-admin.key` (`~/.config/nogat/keys/`), mode
 `0600`, or `0640` with a group a container's user belongs to, and gives the
@@ -843,6 +846,16 @@ MapLibre GL JS the kit's `maplibreLegendControl` and
 [design/](../design/README.md#layout).
 *Why:* the switcher took a third of Obserwator's legend, and Hydrograf drew
 a card per layer (ECO-103).
+
+**DEV-15.20** A GUI's server answers a path that no route serves with `404`,
+never with a page or a redirect to one: under `/api/` (every API prefix) with
+the error document of `not_found` in the format of its other API errors
+(AGI-6.3), elsewhere with a plain `404` or the GUI's own not-found page, never
+its start page. A GUI without client-side routes keeps no fallback to its start
+page. A path under the admin API follows DEV-15.13.
+*Why:* a caller of a moved or mistyped API address got Hydrograf's start page
+with `200` and took it for an answer, where Obserwator and Hydrolog answered
+`404` (ECO-117).
 
 ---
 
