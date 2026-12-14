@@ -143,7 +143,7 @@ hydraulics, as registry entries; its own script collection was removed
 **Why.** The number of projects and cross-project contracts (Kartograf
 store read by Archiwista, Hydrolog consumed by Hydrograf and Hydraulik,
 Retman adapters over every tool) outgrew per-project documentation.
-Hydrograf `docs/CROSS_PROJECT_ANALYSIS.md` already tried to hold this map
+A cross-project analysis kept in Hydrograf already tried to hold this map
 from the point of view of one consumer.
 
 **Rejected.** A dedicated new repository (one more repo to maintain);
