@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.9 · IDs `DEV-…`
+Part of standard 1.10 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -114,7 +114,7 @@ are allowed.
 
 **DEV-3.4** A cross-project change planned in Nogat (DEV-17.5) is made on a
 dedicated branch of the target repository and follows the target's
-`CLAUDE.md`, including its CHANGELOG and PROGRESS rules.
+`CLAUDE.md`, including its rules for the CHANGELOG and the progress note.
 *Why:* the target repository stays the authority over its own rules.
 
 **DEV-3.5** Work MUST be committed in the repository it belongs to.
@@ -129,7 +129,7 @@ request (topic → `develop`, `develop` → `main`, hotfix → `main`, `main` �
 `develop`) is merged with a merge commit, the only merge method the ruleset
 allows. A tag ruleset blocks update and deletion of `v*` tags. For a history
 rewrite the author disables the ruleset, rewrites, re-enables it and notes it
-in PROGRESS.
+in the progress note (DOC §6).
 *Why:* ECO-030, ECO-037, ECO-097; nothing reaches `main` or `develop` without
 a pull request and a green gate. Merges and tags still rest on DEV-3.3.
 
@@ -333,8 +333,8 @@ adds an `Examples` section.
 
 **DEV-9.2** Units MUST be stated in docstrings in square brackets (`[km2]`).
 
-**DEV-9.3** Comments explain why, not what; open questions belong in PROGRESS
-or an ADR, not in code.
+**DEV-9.3** Comments explain why, not what; open questions belong in the
+progress note (DOC §6) or an ADR, not in code.
 
 ---
 
@@ -467,7 +467,7 @@ included (ECO-066).
 [standards/reference/nogat_logging.py](reference/nogat_logging.py), copied byte
 for byte (DEV-15.6; a tool on Szkarpawa takes it through Szkarpawa):
 `ServerLog` for the files, the deletion, standard error
-and the application log, `AccessLog` for the ASGI middleware. Its README gives,
+and the application log, `AccessLog` for the ASGI middleware. Its USAGE gives,
 with its path, the command that reads its logs:
 `jq -cs 'sort_by(.time)[] | select(.kind != "access" or .status >= 500)' <state_dir>/<project>/logs/*.jsonl`;
 use is counted by the statistics of DEV-15.11, never from the logs.
@@ -495,7 +495,7 @@ system to them.
 
 **DEV-13.5** Licences of dependencies MUST be compatible with the project
 licence and the distribution channel; GPL dependencies MUST be named in
-`README.md` and `CLAUDE.md`.
+`docs/USAGE.md` and `CLAUDE.md`.
 
 **DEV-13.6** Dependency updates and supply chain:
 - Dependabot (`.github/dependabot.yml`, template in `standards/ci/`) updates
@@ -622,7 +622,7 @@ statement „Serwis jest niekomercyjny i bezpłatny, nie zawiera reklam i nie s�
 działalności gospodarczej operatora. Służy celom badawczym i edukacyjnym.
 Dane IMGW-PIB są w nim wykorzystywane do celów niezarobkowych, zgodnie z
 regulaminami IMGW-PIB.”; no view repeats it in a footer or status bar.
-*Why:* the author's statement of what the services are (ECO-062); the
+*Why:* the statement says what the services are (ECO-062); the
 regulamin, one click away in every view (DEV-15.7), says it once, and a
 footer took space the views need (ECO-070).
 
@@ -631,7 +631,7 @@ its own server, the app or its reverse proxy (behind a proxy, the address the
 proxy reports, trusted only from it): by default 300 requests in 60 s, static
 files not counted, settable per GUI as `request_limit` and `request_window`
 (DEV-18.1); a GUI MAY give map tiles a limit of their own, named in its
-README. Over the limit it answers `429` with `Retry-After` in seconds, a page
+USAGE. Over the limit it answers `429` with `Retry-After` in seconds, a page
 with „Zbyt wiele żądań. Spróbuj ponownie za <n> s.” and an API route with the
 error document of `rate_limited` (AGI-6.3); the address stays in memory for
 the window only and is never written to disk or a log.
@@ -654,7 +654,7 @@ never written. Each UTC day is one JSON object per line of
 `<data_dir>/<project>/stats.jsonl` (DEV-18.2), in date order, with the keys
 below; the GUI rewrites the day's line at least every 10 minutes and at
 shutdown, adds to it after a restart (with a new salt), and names in its
-README what it counts as each total.
+USAGE what it counts as each total.
 
 | Key | Value |
 |---|---|
@@ -719,7 +719,7 @@ routes of their own under `/api/admin/`.
 | `PATCH /api/admin/feedback/{id}` with `{"is_read": bool}` | the report |
 | `DELETE /api/admin/feedback/{id}` | `{"status": "deleted"}`; an unknown id answers `404 not_found` |
 | `GET /api/admin/stats?from=&to=` | `{days, totals}`: the lines of `stats.jsonl` (DEV-15.11) between the two UTC days, default the last 30, plus the current day as counted so far; `totals` sums every key but `visitors` |
-| `GET /api/admin/status` | `{app, version, started_at, uptime_s, data_dir, disk: {free_bytes, total_bytes}, checks: [{name, status, detail}]}`, `status` one of `ok`, `warning`, `failed`; each GUI names its checks in its README |
+| `GET /api/admin/status` | `{app, version, started_at, uptime_s, data_dir, disk: {free_bytes, total_bytes}, checks: [{name, status, detail}]}`, `status` one of `ok`, `warning`, `failed`; each GUI names its checks in its USAGE |
 
 The page is the kit's `<nogat-admin>` ([design/](../design/README.md)) with
 „Zgłoszenia”, „Statystyki” and „Stan”, then the app's own sections; it keeps
@@ -776,11 +776,10 @@ allowed entries or their copies, of the deployment's own base maps and of
 its own map layers, and no scheme source, and its regulamin keeps the blocks
 the allowed entries name (DEV-15.7). A new base map for the GUIs to share
 enters the catalogue first.
-*Why:* the author's direction of 2026-11-24: one set, one switcher and one
-credit wherever a map is shown; the catalogue is the shared default set,
-which a deployment's own base maps extend without changing it, and a CSP
-that names each origin keeps an injected script from sending data to any
-server (ECO-089).
+*Why:* one set, one switcher and one credit wherever a map is shown; the
+catalogue is the shared default set, which a deployment's own base maps
+extend without changing it, and a CSP that names each origin keeps an
+injected script from sending data to any server (ECO-089).
 
 **DEV-15.16** A GUI draws its charts over axes with the kit's chart module
 (`nogat-chart.js` and `nogat-chart.css`, DEV-15.6), never with a chart
@@ -842,8 +841,8 @@ MapLibre GL JS the kit's `maplibreLegendControl` and
 `maplibreBasemapControl` place them (`nogat-map-legend.js`,
 `nogat-basemaps.js`, DEV-15.6); the corners are in
 [design/](../design/README.md#layout).
-*Why:* the author's request of 2026-12-05: the switcher took a third of
-Obserwator's legend, and Hydrograf drew a card per layer (ECO-103).
+*Why:* the switcher took a third of Obserwator's legend, and Hydrograf drew
+a card per layer (ECO-103).
 
 ---
 
@@ -871,23 +870,24 @@ signed with the checkbox, and the contributor adds their line to
 
 ## 17. Working with agents (developers)
 
-**DEV-17.1** Session start: read `CLAUDE.md` and `docs/PROGRESS.md`, run
+**DEV-17.1** Session start: read `CLAUDE.md` and the progress note (DOC §6),
+which the host's local agent configuration locates (ECO-116), run
 `git status` and `git log --oneline -10`, confirm the branch and list the
 repository's open GitHub issues labelled `request` (DEV-17.5).
 
 **DEV-17.2** Decisions with alternatives are recorded as ADRs (DOC §8).
 
-**DEV-17.3** Session end: `docs/PROGRESS.md` MUST be updated (DOC §6) before
-the last commit.
-*Why:* the next agent starts from PROGRESS.
+**DEV-17.3** Session end: the progress note MUST be updated (DOC §6).
+*Why:* the next agent starts from the progress note.
 
 **DEV-17.4** A change to a public interface or across more than one module
-starts with a plan, `docs/plans/YYYY-MM-DD-slug.md` (goal, options, decision,
-steps, results). After the author approves it in a session, the plan gets
-the line `Approved: YYYY-MM-DD` under its title; code starts only after
-that line exists. `docs/specs/` and `docs/research/` are not used for new
-work.
-*Why:* ECO-039, ECO-047; prevents agents building the wrong thing at scale.
+starts with a plan, a dated document `YYYY-MM-DD-slug.md` (goal, options,
+decision, steps, results) kept with the working documents outside the
+repository (DOC-1.2). After the author approves it in a session, the plan
+gets the line `Approved: YYYY-MM-DD` under its title; code starts only after
+that line exists.
+*Why:* ECO-039, ECO-047, ECO-116; prevents agents building the wrong thing
+at scale.
 
 **DEV-17.5** An agent MUST change only the repository of its session, except
 for a cross-project change planned in Nogat (DEV-3.4). A need in another
@@ -962,13 +962,13 @@ between runs, such as a server's logs (DEV-12.6), in `<state_dir>/<tool>`
 write caches or state into the current working directory.
 
 **DEV-18.3** Tool-specific environment variables are named `<TOOL>_<KEY>`;
-every variable is listed in the tool's README and `.env.example`.
+every variable is listed in the tool's USAGE and `.env.example`.
 
 **DEV-18.4** User credentials (CLMS account, store write tokens, API keys) are
-read from environment variables only, named in the tool's README and reported
+read from environment variables only, named in the tool's USAGE and reported
 by `config show` (DEV-18.6); never in `nogat.toml`, never printed.
 
-**DEV-18.5** Tools with versioned stores (DEV §19) document in README which
+**DEV-18.5** Tools with versioned stores (DEV §19) document in USAGE which
 data cannot be downloaded again (versions removed from the source) and how to
 back up a store: a copy that preserves hard links (`rsync -aH`; on Windows a
 tool that keeps hard links, not Explorer or `robocopy`), or the tool's own
@@ -1510,13 +1510,13 @@ its credit alone, CM or OM, and its users for records of use, which the
 regulamin's block `cmems` names (DEV-20.14); PIG-PIB's data carry RW beside
 the licence W names (DEV-20.13).
 *Why:* the providers' own terms are the only binding text, and a summary
-can mis-state them; products carry only what the providers require (the
-author's principle of 2026-11-13, ECO-065), and a provider's terms follow
-its data through a data set that redistributes them under its own licence
-(ECO-088); PIG-PIB's terms of reuse ask that the recipients be told their
-full text (ECO-092), Copernicus Marine's licence that its duty of records
-be passed on to every licensee below it (ECO-104); a dialog one click from
-the data keeps the screen for the data (ECO-064).
+can mis-state them; products carry only what the providers require
+(ECO-065), and a provider's terms follow its data through a data set that
+redistributes them under its own licence (ECO-088); PIG-PIB's terms of
+reuse ask that the recipients be told their full text (ECO-092), Copernicus
+Marine's licence that its duty of records be passed on to every licensee
+below it (ECO-104); a dialog one click from the data keeps the screen for
+the data (ECO-064).
 
 **DEV-20.8** Operational data of hydro.imgw.pl and its backend (water states
 and their classes, measurements, warnings, forecasts), of IMGW-PIB's
@@ -1536,12 +1536,11 @@ served to the public is the operator's setting per source (Obserwator's
 `[obserwator.capture]`), whose default follows the source's terms; the
 code never serves it on its own. Station locations from these data MAY be
 kept as reference data with their lines (DEV-20.1).
-*Why:* the author's decisions of 2026-11-22 (ECO-084): a capture is the only
-copy of what a source forgets, and the operator, not the software, answers
-for serving it; operational data are not the verified archive, so the tier
-stays visible on every surface (ECO-060); PIG-PIB calls `mwp_auto` „bez
-walidacji” and checks the readings of its MWP database before they enter
-it (ECO-092).
+*Why:* ECO-084: a capture is the only copy of what a source forgets, and
+the operator, not the software, answers for serving it; operational data
+are not the verified archive, so the tier stays visible on every surface
+(ECO-060); PIG-PIB calls `mwp_auto` „bez walidacji” and checks the
+readings of its MWP database before they enter it (ECO-092).
 
 **DEV-20.9** A product with GUGiK data (NMT, BDOT10k, PRG and the other data
 of geoportal.gov.pl) or results derived from them carries G; a basemap a GUI
@@ -1578,10 +1577,9 @@ data and leaves the E-OBS series to the E-OBS policy, which allows
 non-commercial research and education only (ECO-086); the record governs,
 not the data description's „1 License”, which also lists CC BY-NC 4.0, and
 CAMELS-PL's CC BY 4.0 cannot lift IMGW-PIB's terms, which the same series
-taken straight from IMGW-PIB carry as RD (the author's decisions of
-2026-11-24, ECO-088); the data description's „2 Citation” asks for its
-citation of the exact release, which the author took for L wherever a
-product has room (2026-11-29, ECO-100).
+taken straight from IMGW-PIB carry as RD (ECO-088); the data description's
+„2 Citation” asks for its citation of the exact release, which L carries
+wherever a product has room (ECO-100).
 
 **DEV-20.13** A product with PIG-PIB data (the points, readings and
 automatic measurements of its Monitoring Wód Podziemnych) or results
@@ -1628,5 +1626,4 @@ and EP once they were processed (DEV-20.1).
 creator, the licence with its link and an indication of changes: EH names
 SMHI with the record's citation and the licence, EP the changes. E-HYPE is
 taken from them only, never from HypeWeb, whose CC BY-SA 4.0 would bind
-every product adapted from it to share alike (the author's decision of
-2026-12-10, ECO-112).
+every product adapted from it to share alike (ECO-112).

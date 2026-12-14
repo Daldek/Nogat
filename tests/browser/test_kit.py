@@ -99,7 +99,7 @@ TERMS_VALUES = {
     "operator_name": "Jan Kowalski",
     "operator_email": "jan@example.org",
     "terms_effective": "2026-11-20",
-    "processor": "Cloudflare, Inc.",
+    "processor": "Example CDN, Inc.",
     "processor_transfer": "Dane mogą być przekazywane do USA.",
     "processor_cookie": "",
     "mail_provider": "Example Mail",

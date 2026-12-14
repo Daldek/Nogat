@@ -1,13 +1,12 @@
 # Release set v0.9.0
 
 The release set of the round of standard 1.9 (REL-6.6, HUB-7.2), its merges
-and its tags approved by the author on 2026-12-13 („jest zgoda na scalenie i
-wydania”): the candidate [candidate-24](../candidate-24/), whose members are
+and its tags of 2026-12-13: the candidate [candidate-24](../candidate-24/), whose members are
 at their release tags, with each `rev` and override named by its tag. Every
 tag is annotated and points at the merge of the member's release into its
 `main`. Against [v0.8.0](../v0.8.0/README.md) it is a minor (HUB-7.4), the
-releases of the plans `2026-12-12-archiwista-download-schedule.md` and
-`2026-12-12-one-place-for-paths.md`: Obserwator 3.10.0 runs every scheduled
+releases of the download schedule (ECO-113) and of one place for the paths
+(ECO-114): Obserwator 3.10.0 runs every scheduled
 download as one `store sync` call (O1) and takes every station of ČHMÚ's
 listing when a call names none; Archiwista 0.8.0 starts those calls from its
 download schedule (A1), takes its default store and project directory from

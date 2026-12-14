@@ -20,7 +20,7 @@ Nogat is the hub of the ecosystem, not a tool: it holds the standard
 (`standards/`), the project registry (`ecosystem.yaml`) and the scripts that
 read it (`scripts/`); the `nogat` package does not exist yet. A change of a
 rule, of the registry's schema or of work that spans projects starts with a
-plan in `docs/plans/` that the maintainer approves: plan → implementation.
+plan that the maintainer approves (DEV-17.4, HUB-5.2): plan → implementation.
 Start with:
 
 - [`standards/README.md`](standards/README.md): how rules are written;

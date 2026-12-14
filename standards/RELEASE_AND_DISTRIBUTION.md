@@ -1,6 +1,6 @@
 # Release and distribution
 
-Part of standard 1.9 · IDs `REL-…`
+Part of standard 1.10 · IDs `REL-…`
 
 ---
 
@@ -97,8 +97,9 @@ package is `nogat` (HUB §7). A name is reserved by its first upload.
 The schema is
 https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json.
 
-**REL-4.2** README ends with `<!-- mcp-name: io.github.Daldek/<tool> -->`;
-the registry uses it to verify PyPI ownership.
+**REL-4.2** README ends with `<!-- mcp-name: io.github.Daldek/<tool> -->`,
+after the last line of DOC-2.1; the registry uses it to verify PyPI
+ownership.
 
 **REL-4.3** Publishing to the registry runs in the release workflow after the
 PyPI upload (`mcp-publisher` with GitHub OIDC).

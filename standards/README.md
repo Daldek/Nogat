@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.9 · published with Nogat `v0.9.0`, tagged `std-1.9` (HUB-6.1)
+Standard 1.10 · published with Nogat `v0.10.0`, tagged `std-1.10` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -62,7 +62,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 |---|---|
 | [DECISIONS.md](DECISIONS.md) | Decisions behind the standard, with reasons and rejected options (ECO-…) |
 | [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, frontend (visual identity, GUI kit, regulamin, admin panel, info texts, base maps, charts), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
-| [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md) | File set and size budgets, README for agents and people, CLAUDE.md, AGENTS.md, llms.txt, PROGRESS, CHANGELOG, ADR, PRD, ARCHITECTURE, USAGE, templates, ecosystem user documentation (DOC-…) |
+| [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md) | File set, links, the vault of `docs/`, neutral text and size budgets, the short README, CLAUDE.md, AGENTS.md, llms.txt, the progress note, CHANGELOG, ADR, PRD, ARCHITECTURE, USAGE, templates, ecosystem user documentation (DOC-…) |
 | [AGENT_INTERFACE.md](AGENT_INTERFACE.md) | Command catalog, CLI, result and error documents, MCP, REST, Python library, generated guides, languages, discoverability (AGI-…) |
 | [COMPUTATIONS.md](COMPUTATIONS.md) | Formulas: tiers, ranges, preconditions, specs, errors and notices at the limits, input types and units, reference cases, oracles, generated range, type and property tests, the coverage of intervals, mutation testing, gross defects (CMP-…) |
 | [ERROR_REGISTRY.md](ERROR_REGISTRY.md) + [error_registry.json](error_registry.json) | Shared error codes, exit codes, HTTP statuses (ERR-…) |
@@ -88,6 +88,40 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
+  - README is short and written for its reader: the title line,
+    `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
+    `## More`, then the licence and the author, within 80 lines; it
+    describes the current state only and cites no ADR, plan, requirement ID
+    or version of the standard. When to use and when not, capabilities,
+    errors, data and licensing, deployment, the material for AI agents and
+    development move to USAGE, now a required file; the rules that named
+    README for them name USAGE, and Nogat's AGENTS.md links an app's USAGE
+    (DOC-1.1, DOC-1.7, DOC-2.1 to DOC-2.5, DOC-9.4, DEV-12.9, DEV-13.5,
+    DEV-15.9, DEV-15.11, DEV-15.13, DEV-18.3 to DEV-18.5, AGI-5.1, REL-4.2,
+    HUB-4.3, ECO-115).
+  - README links a file of its repository as
+    `https://github.com/Daldek/<Project>/blob/main/<path>`, its anchor
+    kept; `docs/` is an Obsidian vault whose documents link each other with
+    relative Markdown links, never wikilinks, with `.obsidian/` in
+    `.gitignore` (DOC-1.4, DOC-1.8, ECO-115).
+  - Working documents leave the repositories: the progress note (formerly
+    `docs/PROGRESS.md`), plans (formerly `docs/plans/`), specifications,
+    research notes, reports, runbooks and history notes are kept outside
+    git, in the maintainer's private notes, and no committed file names
+    their location; an agent finds them through its host's local agent
+    configuration. The progress note keeps its three sections and its
+    budget of 300 lines, a plan stays a dated document with its
+    `Approved:` line, and a cross-project plan is Nogat's (DOC-1.1,
+    DOC-1.2, DOC-1.7, DOC-1.8, DOC-6.1, DEV-3.4, DEV-3.6, DEV-9.3, DEV-17.1,
+    DEV-17.3, DEV-17.4, HUB-5.2, ECO-116). ECO-013 and ECO-039 are amended.
+  - Committed text is neutral: documentation, ADRs, the CHANGELOG,
+    comments, tests and commit messages state facts, decisions and reasons
+    without quoting people or recounting who asked for or approved what,
+    and name no private network address, host or account of a maintainer's
+    machines, local path, or deployment, schedule or public name of a
+    maintainer's instances; a public address a user is meant to open MAY be
+    named, and examples use documentation values (DOC-1.9, ECO-116).
 - 1.9 (published with Nogat `v0.9.0` on 2026-12-13, tag `std-1.9`):
   - A deployment keeps every store, project and backup under one directory,
     `[nogat] data_dir`, each store under its fixed name of DEV-18.2's new
@@ -105,7 +139,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     producer's command, from a schedule in its `config.toml` that its GUI
     shows and edits; the logic of a download is the producer's command,
     the clock Archiwista's. The captures of current data stay on the
-    computing host's spool until the author decides on them; ECO-059 and
+    computing host's spool pending a decision on them; ECO-059 and
     ECO-084 are amended (DEV-20.8, ECO-113).
 - 1.8 (published with Nogat `v0.8.0` on 2026-12-12, tag `std-1.8`):
   - A GUI with a map keeps its controls in the map's corners: one legend
@@ -140,7 +174,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
   - Koga, a regional 2D hydrodynamic model of the Baltic Sea in D-Flow FM,
     the source of boundary conditions for coastal models, is a project of
     profile `tool` at `status: research`, registered with no interface
-    until the first phase of its plan (DEV §1, ECO-110).
+    until its first phase of work (DEV §1, ECO-110).
   - Hydraulik holds the hydrodynamic engines (SFINCS, SWMM, D-Flow FM next,
     XBeach later), never bundled, installed or pulled, found by a setting,
     `PATH` or a Docker image the user has, D-Flow FM by a build recipe the
@@ -189,7 +223,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     `guide/` (DEV-15.14); kit `1.4.2` names the dialog's class
     `nogat-sources-terms` (ECO-061 amended).
   - Archiwista's project folders take English names within
-    `archiwista-project/1` by the author's decision, a bounded exception to
+    `archiwista-project/1`, a bounded exception to
     ECO-085 (ECO-085 amended); public names renamed in this round's patches
     keep their old names as deprecated aliases until each member's next
     minor, a bounded exception to principle 12 (ECO-101).
@@ -225,8 +259,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     of those x values; `onReadout` also gives x, and over several series its
     index is that of x among their distinct x values. The GUI kit becomes
     version 1.4.0, with this change, the readout's box placed by its
-    measured width, never past a narrow chart's right edge, and the K1 fix
-    of `nogat-command-form.js` (DEV-15.16, ECO-090, ECO-099).
+    measured width, never past a narrow chart's right edge, and a fix of
+    `nogat-command-form.js` (DEV-15.16, ECO-090, ECO-099).
 - 1.4 (published with Nogat `v0.5.0` on 2026-11-28, tag `std-1.4`):
   - The source classes of a provider are `state`, a state service set up
     by statute (IMGW-PIB, ČHMÚ, PIG-PIB), and `other`, every other operator;

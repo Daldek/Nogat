@@ -1,6 +1,6 @@
 # Computations: formulas, their limits and their verification
 
-Part of standard 1.9 · IDs `CMP-…`
+Part of standard 1.10 · IDs `CMP-…`
 
 The tools compute hydrological, meteorological and geographical quantities
 that engineers and researchers rely on, and academics audit the formulas. A
@@ -170,8 +170,8 @@ range, or a violated applicability constraint, gives the result with one
 notice per violated variable or constraint, in the order of the spec, level
 `warning`, code `outside_applicability`, naming the variable, its value, the
 range and the range's source (AGI notices carry it to every interface).
-*Why:* the author's decision of 2026-11-18: an engineer may compute outside a
-formula's range knowingly, never unknowingly.
+*Why:* an engineer may compute outside a formula's range knowingly, never
+unknowingly (ECO-078).
 
 **CMP-3.4** A formula never returns a non-finite scalar, a non-finite element
 where the spec forbids gaps or the corresponding input was finite, or a value

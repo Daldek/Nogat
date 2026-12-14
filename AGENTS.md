@@ -6,13 +6,13 @@
 
 Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog, Szkarpawa and Koga. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
 
-Use it to find the tool for a task and the command to start with, then read that tool's guide, linked in the table; and to plan a change that spans projects: a plan in `docs/plans/` comes first, producers before consumers.
+Use it to find the tool for a task and the command to start with, then read that tool's guide, linked in the table; and to plan a change that spans projects: a plan comes first (DEV-17.4, HUB-5.2), producers before consumers.
 
 Not for running a task: call the tool. Its guide gives its options, flows and error codes.
 
 ## Routing table
 
-One row per task. A tool that is not `active` is marked in its row; an app has no AGENTS.md, so its link is its README.
+One row per task. A tool that is not `active` is marked in its row; an app has no AGENTS.md, so its link is its USAGE.
 
 | Task | Tool | Entry command |
 |---|---|---|
@@ -47,9 +47,10 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Preview a network of subcatchments while placing control points (areas, reach lengths, outlines) | [Hydrograf][hydrograf] | `POST /api/v1/network/preview` |
 | Cut a terrain profile along a line | [Hydrograf][hydrograf] | `POST /api/v1/terrain/profile` |
 | Compute the PMAXTP design depth of a catchment for a duration and a probability | [Hydrograf][hydrograf] | `POST /api/v1/precipitation/depth` |
-| Check which engines (SFINCS, SWMM) this machine can run | [Hydraulik][hydraulik] (research) | `hydraulik engines check` |
+| Check which engines (SFINCS, SWMM, D-Flow FM) this machine can run | [Hydraulik][hydraulik] (research) | `hydraulik engines check` |
 | Fetch terrain, land cover and soil groups of a model area through Kartograf | [Hydraulik][hydraulik] (research) | `hydraulik terrain download` |
 | Write a design rain table from a Hydrolog shape and a PMAXTP depth | [Hydraulik][hydraulik] (research) | `hydraulik rainfall build` |
+| Write a sea level, tide or river discharge series as a model's boundary file | [Hydraulik][hydraulik] (research) | `hydraulik boundary build` |
 | Build a SFINCS flood model directory from terrain and rain | [Hydraulik][hydraulik] (research) | `hydraulik model build` |
 | Run a SFINCS flood model and read its maxima and water balance | [Hydraulik][hydraulik] (research) | `hydraulik model run` |
 | Couple a SFINCS model with an EPA SWMM sewer network | [Hydraulik][hydraulik] (research) | `hydraulik model couple` |
@@ -58,6 +59,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Browse a Kartograf store on a map in the browser | [Archiwista][archiwista] | `archiwista serve` |
 | Search the file catalog of a Kartograf store from a script | [Archiwista][archiwista] | `archiwista search` |
 | Export the input data of a project's set (one year, one purpose) as flat category folders or a ZIP | [Archiwista][archiwista] | `archiwista project-export` |
+| List the download schedule of Archiwista's host with each entry's next and last run | [Archiwista][archiwista] | `archiwista schedule list` |
 | List the services of a deployment with each one's API base, version, GUI and regulamin | [Latarnik][latarnik] (research) | `GET /api/v1/server` |
 | Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations | [Statystyk][statystyk] (research) | `statystyk commands list` |
 | Find a climate index of a station: precipitation, temperature, SPI, spells, snow | [Meteorolog][meteorolog] (research) | `meteorolog commands list` |
@@ -66,11 +68,11 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 [kartograf]: https://raw.githubusercontent.com/Daldek/Kartograf/main/AGENTS.md
 [obserwator]: https://raw.githubusercontent.com/Daldek/Obserwator/main/AGENTS.md
 [hydrolog]: https://raw.githubusercontent.com/Daldek/Hydrolog/main/AGENTS.md
-[hydrograf]: https://raw.githubusercontent.com/Daldek/Hydrograf/main/README.md
+[hydrograf]: https://raw.githubusercontent.com/Daldek/Hydrograf/main/docs/USAGE.md
 [hydraulik]: https://raw.githubusercontent.com/Daldek/Hydraulik/main/AGENTS.md
 [retman]: https://raw.githubusercontent.com/Daldek/Retman/main/AGENTS.md
-[archiwista]: https://raw.githubusercontent.com/Daldek/Archiwista/main/README.md
-[latarnik]: https://raw.githubusercontent.com/Daldek/Latarnik/main/README.md
+[archiwista]: https://raw.githubusercontent.com/Daldek/Archiwista/main/docs/USAGE.md
+[latarnik]: https://raw.githubusercontent.com/Daldek/Latarnik/main/docs/USAGE.md
 [statystyk]: https://raw.githubusercontent.com/Daldek/Statystyk/main/AGENTS.md
 [meteorolog]: https://raw.githubusercontent.com/Daldek/Meteorolog/main/AGENTS.md
 [oceanolog]: https://raw.githubusercontent.com/Daldek/Oceanolog/main/AGENTS.md
@@ -83,9 +85,9 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Obserwator | active | CLI `obserwator`, MCP `obserwator mcp`, REST `obserwator server (/api/v1)`, Python `obserwator`, GUI `obserwator gui serve` | IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series. |
 | Hydrolog | active | CLI `hydrolog`, MCP `hydrolog mcp`, REST `hydrolog server (/api/v1)`, Python `hydrolog`, GUI `hydrolog gui serve` | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
 | Hydrograf | active | REST `/api/v1` | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
-| Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and, planned, D-Flow FM. |
+| Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and D-Flow FM. |
 | Retman | active | CLI `retman`, Python `retman` | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
-| Archiwista | active | CLI `archiwista`, REST `/api/v1` | Web browser and manager of Kartograf and Obserwator stores. |
+| Archiwista | active | CLI `archiwista`, REST `/api/v1` | Web browser and manager of Kartograf and Obserwator stores and their download schedule. |
 | Goniec | research | QGIS plugin `goniec` | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
 | Latarnik | research | REST `/api/v1` | Optional access point and GUI hub of a deployment; routes, limits and caches the tools' servers. |
 | Statystyk | research | CLI `statystyk`, MCP `statystyk mcp`, REST `statystyk server (/api/v1)`, Python `statystyk` | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |
