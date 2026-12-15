@@ -127,6 +127,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-115](#eco-115-a-short-readme-for-its-reader-with-absolute-links-docs-is-an-obsidian-vault) | A short README for its reader with absolute links; `docs/` is an Obsidian vault | accepted | 2026-12-13 |
 | [ECO-116](#eco-116-neutral-repositories-working-documents-outside-git) | Neutral repositories: working documents outside git | accepted | 2026-12-14 |
 | [ECO-117](#eco-117-an-unknown-path-answers-404-an-unknown-admin-path-checks-the-key-first) | An unknown path answers 404; an unknown admin path checks the key first | accepted | 2026-12-14 |
+| [ECO-118](#eco-118-a-health-path-that-no-total-counts) | A health path that no total counts | accepted | 2026-12-15 |
 
 ---
 
@@ -4271,3 +4272,29 @@ drops its nginx fallback to `index.html`, answers `/api/` paths outside its
 locations with `404 not_found` and gives its admin API a catch-all behind the
 key; Hydrolog adds a catch-all under `/api/admin`. Obserwator and Archiwista
 already answer so.
+
+
+## ECO-118 A health path that no total counts
+
+**Decision.** Every public GUI answers `GET` and `HEAD` `/health` at its root
+with `200`, `Cache-Control: no-store` and a JSON object with at least `status`
+and `version`, reading no data of the tool and calling no provider; the request
+is neither limited nor counted, and is logged as any other (DEV-15.21). Uptime
+monitors check this path only. DEV-15.9 and DEV-15.11 name the exception.
+
+**Why.** A deployment's monitors asked the GUIs what visitors ask. A check of
+Hydrolog's start page every 15 minutes made nearly every page view of a day,
+and each monitor of a tool was a visitor of each day, at about ten real
+visitors a day, so the totals of DEV-15.11 described the monitors. Hydrograf
+already answered `/health` outside its limit and totals for the health checks
+of its containers; Obserwator's and Hydrolog's GUIs had no such path.
+
+**Rejected.** Leaving monitors out of the totals by their User-Agent: a header
+anyone sets, and a rule per monitor. An admin path for monitors: it would need
+the key on every monitor, and a wrong key is an alert of its own. Leaving the
+access log out for `/health`: one line a minute is within the 14 days of
+DEV-12.6, and a monitor's requests stay visible in an incident.
+
+**Consequence.** Standard 1.11: DEV-15.21 is new, DEV-15.9 and DEV-15.11
+change. Obserwator and Hydrolog add `/health` to their GUIs; Hydrograf already
+conforms (its body checks its database, which DEV-15.21 allows).
