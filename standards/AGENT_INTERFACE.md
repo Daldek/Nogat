@@ -353,7 +353,8 @@ command whose inputs a URL cannot carry (an object such as a geometry or a
 network, a long array such as a series), which stays read-only and needs no
 key; a route released as `GET` keeps its method (REL-1.1), and such an input
 comes with a new command. `?check=true` for plans; the response body is the
-result envelope. `server` and `jobs` are reserved and never a catalog group.
+result envelope. `server`, `jobs` and `docs` are reserved and never a catalog
+group.
 An option with `path_role` is local: a server refuses it with `forbidden` and
 takes the option's inline form.
 *Why:* a geometry or a series does not fit a query string; a proxy reads each
@@ -475,6 +476,34 @@ another path.
 `/api/terms`, `/health`), and the address of discovery is cached and heavier
 than a liveness check; one path lets a monitor treat every service alike
 (ECO-118).
+
+**AGI-6.12** Every REST server shows its OpenAPI document (AGI-6.2) to a
+person in one page, the kit's
+([design/](../design/README.md#api-page-of-a-rest-server)): Nogat's
+`design/kit/nogat-api-docs.html` with `nogat-api-docs.js` and
+`nogat-api-docs.css`, copied byte for byte (DEV-15.6; a tool on Szkarpawa
+serves Szkarpawa's copy) and answered as they are:
+
+| Request | Answer |
+|---|---|
+| `GET /api/v1/docs/` | `200`, `nogat-api-docs.html`, `text/html; charset=utf-8` |
+| `GET /api/v1/docs/nogat-api-docs.js` | `200`, the file, `text/javascript; charset=utf-8` |
+| `GET /api/v1/docs/nogat-api-docs.css` | `200`, the file, `text/css; charset=utf-8` |
+| `GET /api/v1/docs` | `308`, `Location: docs/` |
+| a documentation page a release served (`/docs`, `/redoc`, `/api/docs`) | `308`, a relative `Location` that resolves to `/api/v1/docs/` |
+
+The page finds its two files and `../openapi.json` by relative addresses,
+so it reads right under any prefix (AGI-6.9). The three files are answered
+with `Cache-Control: no-cache` and a `Content-Security-Policy` that names
+no other origin (`default-src 'self'` suffices), need no authentication and
+are no operation of the document; the page reads the document with its
+origin's cookies, so the document keeps its own access. The page loads
+nothing from another server and calls no operation, and the server serves
+no other documentation page (Swagger UI, ReDoc).
+*Why:* a person met another page on each server, or only JSON, and
+Obserwator's Swagger UI and ReDoc came from a CDN, so its server sent no
+CSP; one small page of the kit draws every document alike, under the CSP
+`'self'` and behind any proxy (ECO-119).
 
 ---
 

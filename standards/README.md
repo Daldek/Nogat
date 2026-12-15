@@ -100,6 +100,16 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     neither limits nor counts it in the daily totals; uptime monitors check
     only this path, `/api/v1/server` stays for discovery (AGI-6.7, DEV-15.9
     and DEV-15.11 amended, AGI-6.11, DEV-15.21, ECO-118).
+  - Every REST server shows its OpenAPI document in the kit's API page,
+    `nogat-api-docs.html` with its `.js` and `.css` (kit `1.6.0`), copied
+    byte for byte and served at `/api/v1/docs/`, with `/api/v1/docs` and a
+    documentation page a release served (`/docs`, `/redoc`, `/api/docs`)
+    answering `308` to it, `no-cache` and a CSP of `'self'` alone; the page
+    reads `../openapi.json`, so it works behind any prefix, loads nothing
+    from another server and calls no operation; `docs` joins `server` and
+    `jobs` as a reserved group, and Szkarpawa copies the page for every tool
+    on it (AGI-6.1 and DEV-15.6 amended, AGI-6.12, ECO-119). ECO-106 is
+    amended.
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
