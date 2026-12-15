@@ -12,10 +12,12 @@ the standard are listed in [standards/README.md](standards/README.md).
   route serves with `404`, never a page (under `/api/` the error document of
   `not_found`), and a path under the admin API that no admin route serves
   checks the key first (DEV-15.13 amended).
-- DEV-15.21 and ECO-118, standard 1.11: a public GUI answers `/health` with
-  `200`, `no-store` and a JSON object with `status` and `version`; the
-  request is neither limited nor counted in the daily totals, and uptime
-  monitors check only this path (DEV-15.9 and DEV-15.11 amended).
+- AGI-6.11, DEV-15.21 and ECO-118, standard 1.11: every server, REST and
+  GUI, answers `/health` without authentication with `200`, `no-store` and a
+  JSON object with `status` and `version`; a public GUI neither limits nor
+  counts it in the daily totals; uptime monitors check only this path, and
+  `/api/v1/server` stays for discovery (AGI-6.7, DEV-15.9 and DEV-15.11
+  amended).
 - Standard 1.11, unpublished: the version lines of `standards/`,
   `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
 

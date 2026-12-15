@@ -94,11 +94,12 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     not-found page; a path under the admin API that no admin route serves
     checks the key first (`401`) and answers `404 not_found` with a valid key
     (DEV-15.13, DEV-15.20, ECO-117).
-  - A public GUI answers `GET` and `HEAD` `/health` with `200`, `no-store`
-    and a JSON object with `status` and `version`, reading no data and
-    calling no provider; the request is neither limited nor counted in the
-    daily totals, and uptime monitors check only this path (DEV-15.9 and
-    DEV-15.11 amended, DEV-15.21, ECO-118).
+  - Every server, REST and GUI, answers `GET` and `HEAD` `/health` without
+    authentication, with `200`, `no-store` and a JSON object with `status`
+    and `version`, reading no data and calling no provider; a public GUI
+    neither limits nor counts it in the daily totals; uptime monitors check
+    only this path, `/api/v1/server` stays for discovery (AGI-6.7, DEV-15.9
+    and DEV-15.11 amended, AGI-6.11, DEV-15.21, ECO-118).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
