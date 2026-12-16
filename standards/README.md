@@ -123,6 +123,22 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     line, in a unit file, in a compose `environment` or in a log (DEV-13.1,
     DEV-18.4, AGI-3.5 and DEV-15.13 amended, ECO-121). ECO-028 and ECO-067
     are amended.
+  - A cross-project plan works per stage on an integration branch
+    `plan/stage-<n>` of each repository, created from `develop`, and per
+    step on a branch `step/<id>-<slug>` from it, merged into it with
+    `--no-ff`; a consumer's light check may install a producer's local plan
+    branch, never committed. On a step branch a light check
+    (`ruff format --check` and `ruff check` on the changed files, mypy on the
+    changed packages, pytest of the tests the change touches, the commit
+    rules) replaces the gate before a commit; the gate runs on the plan
+    branch at the stage's milestone, before its one pull request into
+    `develop`, where pins to unreleased commits move. A verified round may
+    release members without `nogat`; the next `nogat` release publishes the
+    set, at the latest at the end of the stage, or with the round's standard
+    version while that version stays in preparation (DEV-3.1, DEV-3.4,
+    DEV-7.6 and REL-6.6 amended, ECO-122). Until a project has a release
+    workflow, the author creates its GitHub Release from the CHANGELOG
+    section after the tag (ECO-122).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and

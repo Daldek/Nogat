@@ -101,9 +101,11 @@ by a command that `--check` plans (DEV-19.10).
 
 **DEV-3.1** Branches: `main` (released state, default branch on GitHub),
 `develop` (integration), topic branches `<type>/<topic>` from `develop`
-(`<type>` is a Conventional Commits type, DEV-4.1) and `hotfix/<topic>` from
-`main`.
-*Why:* one model for every repository (ECO-008).
+(`<type>` is a Conventional Commits type, DEV-4.1), `hotfix/<topic>` from
+`main` and, for each stage of a cross-project plan (DEV-3.4), the
+integration branch `plan/stage-<n>` from `develop` with a branch
+`step/<id>-<slug>` from it for each step.
+*Why:* one model for every repository (ECO-008, ECO-122).
 
 **DEV-3.3** Without the author's approval in the current session an agent
 MUST NOT merge a pull request, create or move tags, publish a release,
@@ -112,10 +114,18 @@ force-push a branch that is shared or merged, or rewrite the history of
 are allowed.
 *Why:* these operations are visible to consumers and hard to undo (ECO-030).
 
-**DEV-3.4** A cross-project change planned in Nogat (DEV-17.5) is made on a
-dedicated branch of the target repository and follows the target's
-`CLAUDE.md`, including its rules for the CHANGELOG and the progress note.
-*Why:* the target repository stays the authority over its own rules.
+**DEV-3.4** A cross-project change planned in Nogat (DEV-17.5) is made on
+dedicated branches of each target repository and follows the target's
+`CLAUDE.md`, including its rules for the CHANGELOG and the progress note: the
+plan works per stage on an integration branch `plan/stage-<n>`, created from
+`develop`, and per step on a branch `step/<id>-<slug>` from it, merged into
+it with `--no-ff`. A consumer's light check (DEV-7.6) MAY install a
+producer's local plan branch, never committed; the plan branch reaches
+`develop` by one pull request at the stage's milestone, where pins to
+unreleased commits move, and a pin to a producer's released tag MAY be
+committed in a step.
+*Why:* the target repository stays the authority over its own rules; a stage
+is checked in full and merged once, at its milestone (ECO-122).
 
 **DEV-3.5** Work MUST be committed in the repository it belongs to.
 *Why:* uncommitted work is invisible to other agents and blocks history
@@ -277,9 +287,15 @@ over `tests/` with coverage (selection per DEV-10.1; contract tests are part of
 author, DEV-4.2), then the checks of DEV-4.1 to DEV-4.3 on commits already
 made. Run the gate before every commit and do not commit while any other step
 fails; a failing message on an unpushed commit is repaired by amending it,
-which needs no approval.
+which needs no approval. On a step branch of a cross-project plan (DEV-3.4)
+a light check replaces the gate before a commit: `ruff format --check` and
+`ruff check` on the changed files, mypy on the changed packages, pytest of
+the tests the change touches and the commit rules of DEV-4.1 to DEV-4.3; the
+gate runs on the plan branch at the stage's milestone, before its pull
+request merges.
 *Why:* one command for agents to verify work; the message of a commit cannot
-be checked before the commit exists.
+be checked before the commit exists; a step is checked in minutes and its
+stage in full once (ECO-122).
 
 **DEV-7.7** CI (GitHub Actions) MUST run the gate on push and pull request to
 `main` and `develop`: on Linux, macOS and Windows for `tool` projects, Linux

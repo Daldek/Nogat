@@ -130,6 +130,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-118](#eco-118-one-health-path-for-every-server-never-counted) | One health path for every server, never counted | accepted | 2026-12-15 |
 | [ECO-119](#eco-119-one-api-page-of-the-kit-for-every-rest-server) | One API page of the kit for every REST server | accepted | 2026-12-15 |
 | [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | accepted | 2026-12-16 |
+| [ECO-122](#eco-122-plan-branches-and-light-checks-per-step-rounds-released-before-nogat-github-releases-by-hand) | Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand | accepted | 2026-12-16 |
 
 ---
 
@@ -4429,3 +4430,54 @@ its own repository, and each deployment moves its secrets out of unit files,
 compose `environment` and command lines. Encrypted credentials that the
 service manager hands to a service follow host by host; a service reads them
 through `<NAME>_FILE` as well.
+
+## ECO-122 Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand
+
+**Decision.** A cross-project plan (HUB-5.2) works in stages. Per stage, each
+repository it changes has an integration branch `plan/stage-<n>`, created
+from `develop`, and per step a branch `step/<id>-<slug>` from it, merged into
+it with `--no-ff` (DEV-3.1, DEV-3.4). A consumer's light check may install a
+producer's local plan branch, never committed; the plan branch reaches
+`develop` by one pull request at the stage's milestone, where pins to
+unreleased commits move, and a pin to a producer's released tag may be
+committed in a step. On a step branch the light check (`ruff format --check`
+and `ruff check` on the changed files, mypy on the changed packages, pytest
+of the tests the change touches, the commit rules of DEV-4.1 to DEV-4.3)
+replaces the gate before a commit; the gate runs on the plan branch at the
+milestone, before its pull request merges (DEV-7.6). A verified round may
+release members without `nogat`; the next `nogat` release publishes the set,
+at the latest at the end of the stage, or, for a round whose standard version
+stays in preparation, with that version (REL-6.6). An interim practice, like
+ECO-037's install of `nogat` from git until its members are on PyPI: until a
+project has a release workflow (ADOPTION_PLAN 6.1), the author creates its
+GitHub Release from the CHANGELOG section after the tag (REL-2.1 step 5);
+PyPI and the MCP Registry follow in phase 6 (6.2, 6.3).
+
+**Why.** Decided on 2026-12-16, for plans of many small steps across the
+ecosystem's repositories. The full gate of the largest members takes up to
+about an hour, so a gate before every commit of a step costs more than the
+step; the tests of the modules a step touches find its own faults in
+minutes, and what it breaks elsewhere is found once per stage, by the
+milestone's gates, the candidate and its verification on pushed heads. One
+pull request per repository and stage keeps half a stage and pins to
+unreleased commits out of `develop`, and `--no-ff` keeps each step one merge
+in the plan branch's history. A verified member need not wait for `nogat`,
+whose release publishes a standard version (HUB-6.1) that a later stage may
+still be writing. No project has a workflow that runs on a tag, so nothing
+creates the GitHub Release that step 5 of REL-2.1 leaves to CI.
+
+**Rejected.** The gate before every commit of a step: a stage would spend
+its time in gates, for faults the milestone's gates find as well. Each step
+merged into `develop` by its own pull request: a CI run and an approval
+(DEV-3.3) per step, and `develop` carrying half a stage. A `nogat` release
+with every round: the members' releases would wait for a standard version a
+later stage is still writing, or that version would be published unfinished.
+Tags without GitHub Releases until the release workflows exist: a round's
+releases would have no notes where consumers look for them (REL §3).
+
+**Consequence.** Standard 1.11: DEV-3.1, DEV-3.4, DEV-7.6 and REL-6.6
+change. The first plan to work this way publishes the round of its first
+stage by `nogat` v0.11.0 with standard 1.11, and the rounds of its fourth
+stage by v0.12.0 with standard 1.12. The interim practice ends for each
+project with its release workflow (ADOPTION_PLAN 6.1), and the members'
+first PyPI releases and MCP Registry entries follow it (6.2, 6.3).
