@@ -12,6 +12,42 @@ the standard are listed in [standards/README.md](standards/README.md).
   route serves with `404`, never a page (under `/api/` the error document of
   `not_found`), and a path under the admin API that no admin route serves
   checks the key first (DEV-15.13 amended).
+- AGI-6.11, DEV-15.21 and ECO-118, standard 1.11: every server, REST and
+  GUI, answers `/health` without authentication with `no-store` and a JSON
+  object with `status` and `version`: `200` and `ok`, or `503` and `failed`
+  with a `reason` code, never an exception's text, `failed` only for a
+  dependency the server owns (its database, its store); another tool being
+  down is `source_unavailable` on the request that needs it, and a front such
+  as Latarnik uses the same words; a public GUI neither limits nor counts it
+  in the daily totals; uptime monitors check only this path, and
+  `/api/v1/server` stays for discovery (AGI-6.7, DEV-15.9 and DEV-15.11
+  amended).
+- AGI-6.12 and ECO-119, standard 1.11: every REST server shows its OpenAPI
+  document in the kit's API page at `/api/v1/docs/`, its three files copied
+  byte for byte and answered with `no-cache` and a CSP of `'self'` alone;
+  `/api/v1/docs` and a documentation page a release served (`/docs`,
+  `/redoc`, `/api/docs`) answer `308` to it, and no other documentation
+  page is served; `docs` is a reserved group (AGI-6.1 amended), and
+  Szkarpawa copies the page for every tool on it (DEV-15.6 and ECO-106
+  amended).
+- GUI kit 1.6.0, the API page of a REST server (AGI-6.12, ECO-119):
+  `nogat-api-docs.html`, the whole page, with `nogat-api-docs.js`, the
+  element `<nogat-api-docs openapi="../openapi.json">`, and
+  `nogat-api-docs.css`, both themes without `tokens.css`. It draws the
+  document's `info` and servers, then the operations by tag, each opening to
+  its `operationId`, address, description, access, parameters, request body
+  and responses with their error codes, schemas (nested objects, arrays and
+  variants, the document's `$ref`s followed, a recursive one named once) and
+  examples as JSON; `#<operationId>` opens one, a filter („/”, Esc) narrows
+  the list, and the keyboard reaches all of it. Every string of the document
+  is a text node, a link only an http or https address; it asks its own
+  server for the document alone and calls no operation. Its words are
+  Polish, `API_DOCS_TEXTS`, with `element.texts` over them.
+  `nogat-kit.json` carries `1.6.0` and the three hashes; `design/README.md`
+  gives the serving contract; `design/specimen-api-docs.html` shows it on a
+  sample document, `specimen-api-docs.json`; `tests/browser/test_api_docs.py`
+  runs it under a CSP of `'self'` alone at the root and under a prefix, on a
+  hostile copy of the sample and on documents it cannot draw.
 - Standard 1.11, unpublished: the version lines of `standards/`,
   `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
 

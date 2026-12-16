@@ -115,7 +115,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-103](#eco-103-the-base-map-switcher-in-a-map-control-one-legend-frame-in-the-kit-kit-150) | The base-map switcher in a map control, one legend frame in the kit; kit 1.5.0 | accepted | 2026-12-05 |
 | [ECO-104](#eco-104-copernicus-marines-baltic-in-situ-data-as-a-source-line-cm-the-credit-of-24a-records-of-use) | Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use | amended by ECO-112 | 2026-12-06 |
 | [ECO-105](#eco-105-the-computation-tools-statystyk-meteorolog-and-oceanolog-beside-hydrolog-hydrogeolog-reserved) | The computation tools: Statystyk, Meteorolog and Oceanolog beside Hydrolog; Hydrogeolog reserved | accepted | 2026-12-06 |
-| [ECO-106](#eco-106-szkarpawa-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository | accepted | 2026-12-06 |
+| [ECO-106](#eco-106-szkarpawa-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository | amended by ECO-119 | 2026-12-06 |
 | [ECO-107](#eco-107-a-computation-version-per-command-consumers-carry-results-by-it) | A computation version per command; consumers carry results by it | accepted | 2026-12-06 |
 | [ECO-108](#eco-108-hydrologs-moved-commands-as-deprecated-aliases-through-014x-a-bounded-exception-to-principle-12) | Hydrolog's moved commands as deprecated aliases through 0.14.x, a bounded exception to principle 12 | accepted | 2026-12-06 |
 | [ECO-109](#eco-109-the-national-services-of-sweden-and-finland-and-five-registers-of-state-borders-as-sources) | The national services of Sweden and Finland and five registers of state borders as sources | accepted | 2026-12-08 |
@@ -127,6 +127,8 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-115](#eco-115-a-short-readme-for-its-reader-with-absolute-links-docs-is-an-obsidian-vault) | A short README for its reader with absolute links; `docs/` is an Obsidian vault | accepted | 2026-12-13 |
 | [ECO-116](#eco-116-neutral-repositories-working-documents-outside-git) | Neutral repositories: working documents outside git | accepted | 2026-12-14 |
 | [ECO-117](#eco-117-an-unknown-path-answers-404-an-unknown-admin-path-checks-the-key-first) | An unknown path answers 404; an unknown admin path checks the key first | accepted | 2026-12-14 |
+| [ECO-118](#eco-118-one-health-path-for-every-server-never-counted) | One health path for every server, never counted | accepted | 2026-12-15 |
+| [ECO-119](#eco-119-one-api-page-of-the-kit-for-every-rest-server) | One API page of the kit for every REST server | accepted | 2026-12-15 |
 
 ---
 
@@ -3631,6 +3633,9 @@ Latarnik route them.
 
 ## ECO-106 Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository
 
+**Amended by ECO-119 (2026-12-15):** Szkarpawa also copies the kit's API page
+(AGI-6.12), which its server serves for every tool on it.
+
 **Decision.** Hydrolog's tool framework (catalog, dispatch, envelope, error
 registry, lines, notices, formula specs and versions, the computation
 versions of ECO-107, CLI, REST with `nogat-server/1` and `nogat-job/1`,
@@ -4271,3 +4276,117 @@ drops its nginx fallback to `index.html`, answers `/api/` paths outside its
 locations with `404 not_found` and gives its admin API a catch-all behind the
 key; Hydrolog adds a catch-all under `/api/admin`. Obserwator and Archiwista
 already answer so.
+
+
+## ECO-118 One health path for every server, never counted
+
+**Decision.** Every HTTP server of the ecosystem, a REST server and a GUI's
+server alike, answers `GET` and `HEAD` `/health` at its root without
+authentication, with `Cache-Control: no-store` and a JSON object with at least
+`status` and `version`: `200` and `status: "ok"`, or `503` and
+`status: "failed"` with a `reason` code, never an exception's text
+(AGI-6.11). `failed` is only for a dependency the server owns and cannot
+answer without, its database or its store; it reads no data of the tool and
+calls no provider and no other tool, and another tool being down is
+`source_unavailable` on the request that needs it, while `/health` stays
+`ok`. A front such as Latarnik uses the same words. A public GUI neither
+limits nor counts it (DEV-15.21); every server logs it as any other request.
+Uptime monitors check this path only; `/api/v1/server` (AGI-6.7) stays the
+address of discovery. DEV-15.9 and DEV-15.11 name the exception.
+
+**Why.** A deployment's monitors asked the GUIs what visitors ask. A check of
+Hydrolog's start page every 15 minutes made nearly every page view of a day,
+and each monitor of a tool was a visitor of each day, at about ten real
+visitors a day, so the totals of DEV-15.11 described the monitors. The servers
+were checked at four different addresses: Hydrograf and Obserwator's REST
+server had `/health`, Obserwator's and Hydrolog's GUIs had none, the servers on
+Szkarpawa and Kartograf's had none, and Archiwista had only `/api/v1/health`,
+its full, polled state.
+
+Revised on 2026-12-16, before the standard's publication: a `200` whatever
+the state hid a server that cannot answer from a monitor that reads the
+code, and words of their own (`healthy`, `unhealthy`, `unavailable`) would
+need a rule per server. A front such as Latarnik shows a site as down when
+the `/health` of its server fails, so a server that answered `failed`
+because a tool it calls was down would hide the pages that work without
+that tool.
+
+**Rejected.** `/api/v1/server` as the monitors' path for REST servers: it
+describes a server, is cached and is heavier, and GUIs would still need another
+path, so a monitor would have to know which kind of server it checks. Leaving
+monitors out of the totals by their User-Agent: a header anyone sets, and a
+rule per monitor. An admin path for monitors: it would need the key on every
+monitor, and a wrong key is an alert of its own. Leaving the access log out for
+`/health`: one line a minute is within the 14 days of DEV-12.6, and a monitor's
+requests stay visible in an incident. `200` with another word when the server
+cannot answer (`unhealthy`): a monitor that reads the code takes it for up.
+`failed` for a tool or a provider the server calls: one tool down would take
+down the pages of every server that calls it, so the request that needs the
+tool answers `source_unavailable` instead. An exception's text as the
+reason: it can hold a path, an address or a connection string and changes
+with each library, where a code does not.
+
+**Consequence.** Standard 1.11: AGI-6.11 and DEV-15.21 are new; AGI-6.7,
+DEV-15.9 and DEV-15.11 change. Obserwator and Hydrolog add `/health` to their
+GUIs; Szkarpawa adds it to the server of every tool built on it and Kartograf to
+its server; Obserwator's REST server answers it with `no-store`; Archiwista
+adds it at its root and keeps its full state at `/api/v1/health`; Hydrograf
+adds `HEAD` and `no-store` and answers `503` `failed` when its database does
+not answer (AGI-6.11 lets it check its database); Latarnik answers its own
+`/health` with the same words.
+
+## ECO-119 One API page of the kit for every REST server
+
+**Decision.** Every REST server shows its OpenAPI document (AGI-6.2) in the
+kit's API page (AGI-6.12): `nogat-api-docs.html`, `.js` and `.css` of Nogat's
+`design/kit/`, copied byte for byte (DEV-15.6) and served at
+`/api/v1/docs/`, where the page reads `../openapi.json`. It draws the
+document in the ecosystem's look and in both themes: the `info` and the
+servers, then the operations by tag, each with its method, path, summary,
+description, access, parameters, request body, responses with their error
+codes, examples and `operationId`, the document's own `$ref`s followed,
+`#<operationId>` a link to each and a filter over them. Every string of the
+document is text; Markdown stays as written but for paragraphs, line breaks
+and http or https links. Every address is relative, so one page works at any
+prefix with no edit. It loads nothing from another server, runs under CSP
+`default-src 'self'` with no inline script or style and calls no operation.
+`/api/v1/docs` answers `308` to `docs/`, a documentation page a release
+served answers `308` to the page, and `docs` joins `server` and `jobs` as a
+reserved group (AGI-6.1). The three files are answered with
+`Cache-Control: no-cache`: their names carry no version, so a browser keeps
+them but asks before each use, and a server's new release is never drawn by
+the script of its previous one. The kit becomes `1.6.0`, a minor: it gains
+files and changes none.
+
+**Why.** Decided on 2026-12-15. A person reading a server's API met a
+different page on each, or none. Obserwator's REST server serves FastAPI's
+Swagger UI at `/docs` and ReDoc at `/redoc`, both loaded from
+cdn.jsdelivr.net and ReDoc's fonts from Google Fonts, so a visitor's browser
+asks third parties and the server sends no `Content-Security-Policy`.
+Archiwista vendors Swagger UI 5.33.3, 1.8 MB, at `/api/docs` in its local
+mode only. Hydrograf behind its proxy, Kartograf and the servers of the
+tools on Szkarpawa show only the JSON, 83 KB of it for Statystyk and 204 KB
+for Kartograf.
+
+**Rejected.** Swagger UI or ReDoc vendored in each repository: about 1.5 MB
+of script per copy, released on its own cadence, so each copy is one more
+dependency to follow and audit; its look is not the ecosystem's, and its
+„try it out” calls the API from the page, which a public server's limits and
+keys do not want. Either from a CDN: a third party's script and fonts in
+every visitor's browser, which DEV-15.7 rules out for a GUI. The JSON alone:
+no reading for a person. A page of each server's own: the divergence this
+decision ends.
+
+**Consequence.** Standard 1.11: AGI-6.12 is new, AGI-6.1 reserves `docs`,
+DEV-15.6 names the API page among the files Szkarpawa copies, and ECO-106 is
+amended. The kit `1.6.0` adds `nogat-api-docs.html`, `.js` and `.css`;
+`design/README.md` gives the serving contract, the specimen
+`design/specimen-api-docs.html` shows the page on a sample document and
+`tests/browser/test_api_docs.py` runs it. Each project adopts it in its own
+repository: Szkarpawa serves it for every tool on it (Hydrolog, Statystyk,
+Meteorolog, Oceanolog); Kartograf from its server; Obserwator's REST server
+drops Swagger UI and ReDoc, answers `/docs` and `/redoc` with `308` and
+serves `/api/v1/openapi.json`, which AGI-6.2 already requires; Archiwista
+replaces its Swagger UI at `/api/docs`, and since the page sends no header of
+its own, its session's cookie alone reads the document; Hydrograf serves it
+from its backend, its proxy passing the whole of `/api/v1/docs/` on.
