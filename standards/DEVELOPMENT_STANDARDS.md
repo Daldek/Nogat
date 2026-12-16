@@ -859,12 +859,14 @@ with `200` and took it for an answer, where Obserwator and Hydrolog answered
 `404` (ECO-117).
 
 **DEV-15.21** A GUI's server answers `/health` as every server of the
-ecosystem does (AGI-6.11): `GET` and `HEAD` at the root it serves, `200`,
+ecosystem does (AGI-6.11): `GET` and `HEAD` at the root it serves,
 `Cache-Control: no-store`, a JSON object with at least `status` and the app's
-`version`, no data of the tool read and no provider called. In a public GUI
-the request is neither limited (DEV-15.9) nor counted in any total of
-DEV-15.11, and is logged as any other (DEV-12.4). An uptime monitor of a
-deployment checks this path, never a page or a counted route.
+`version`, `200` and `ok`, or `503` and `failed` with a `reason` only for a
+dependency it owns (its database, its store), no data of the tool read and no
+provider or other tool called. In a public GUI the request is neither limited
+(DEV-15.9) nor counted in any total of DEV-15.11, and is logged as any other
+(DEV-12.4). An uptime monitor of a deployment checks this path, never a page
+or a counted route.
 *Why:* the edge host's check of Hydrolog's start page every 15 minutes made
 nearly all of a day's page views, and every monitor added a visitor a day to
 each tool at about ten real ones (ECO-118).

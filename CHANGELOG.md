@@ -13,9 +13,13 @@ the standard are listed in [standards/README.md](standards/README.md).
   `not_found`), and a path under the admin API that no admin route serves
   checks the key first (DEV-15.13 amended).
 - AGI-6.11, DEV-15.21 and ECO-118, standard 1.11: every server, REST and
-  GUI, answers `/health` without authentication with `200`, `no-store` and a
-  JSON object with `status` and `version`; a public GUI neither limits nor
-  counts it in the daily totals; uptime monitors check only this path, and
+  GUI, answers `/health` without authentication with `no-store` and a JSON
+  object with `status` and `version`: `200` and `ok`, or `503` and `failed`
+  with a `reason` code, never an exception's text, `failed` only for a
+  dependency the server owns (its database, its store); another tool being
+  down is `source_unavailable` on the request that needs it, and a front such
+  as Latarnik uses the same words; a public GUI neither limits nor counts it
+  in the daily totals; uptime monitors check only this path, and
   `/api/v1/server` stays for discovery (AGI-6.7, DEV-15.9 and DEV-15.11
   amended).
 - AGI-6.12 and ECO-119, standard 1.11: every REST server shows its OpenAPI

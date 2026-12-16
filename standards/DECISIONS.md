@@ -4282,12 +4282,17 @@ already answer so.
 
 **Decision.** Every HTTP server of the ecosystem, a REST server and a GUI's
 server alike, answers `GET` and `HEAD` `/health` at its root without
-authentication, with `200`, `Cache-Control: no-store` and a JSON object with at
-least `status` and `version`, reading no data of the tool and calling no
-provider (AGI-6.11). A public GUI neither limits nor counts it (DEV-15.21);
-every server logs it as any other request. Uptime monitors check this path
-only; `/api/v1/server` (AGI-6.7) stays the address of discovery. DEV-15.9 and
-DEV-15.11 name the exception.
+authentication, with `Cache-Control: no-store` and a JSON object with at least
+`status` and `version`: `200` and `status: "ok"`, or `503` and
+`status: "failed"` with a `reason` code, never an exception's text
+(AGI-6.11). `failed` is only for a dependency the server owns and cannot
+answer without, its database or its store; it reads no data of the tool and
+calls no provider and no other tool, and another tool being down is
+`source_unavailable` on the request that needs it, while `/health` stays
+`ok`. A front such as Latarnik uses the same words. A public GUI neither
+limits nor counts it (DEV-15.21); every server logs it as any other request.
+Uptime monitors check this path only; `/api/v1/server` (AGI-6.7) stays the
+address of discovery. DEV-15.9 and DEV-15.11 name the exception.
 
 **Why.** A deployment's monitors asked the GUIs what visitors ask. A check of
 Hydrolog's start page every 15 minutes made nearly every page view of a day,
@@ -4298,6 +4303,14 @@ server had `/health`, Obserwator's and Hydrolog's GUIs had none, the servers on
 Szkarpawa and Kartograf's had none, and Archiwista had only `/api/v1/health`,
 its full, polled state.
 
+Revised on 2026-12-16, before the standard's publication: a `200` whatever
+the state hid a server that cannot answer from a monitor that reads the
+code, and words of their own (`healthy`, `unhealthy`, `unavailable`) would
+need a rule per server. A front such as Latarnik shows a site as down when
+the `/health` of its server fails, so a server that answered `failed`
+because a tool it calls was down would hide the pages that work without
+that tool.
+
 **Rejected.** `/api/v1/server` as the monitors' path for REST servers: it
 describes a server, is cached and is heavier, and GUIs would still need another
 path, so a monitor would have to know which kind of server it checks. Leaving
@@ -4305,15 +4318,22 @@ monitors out of the totals by their User-Agent: a header anyone sets, and a
 rule per monitor. An admin path for monitors: it would need the key on every
 monitor, and a wrong key is an alert of its own. Leaving the access log out for
 `/health`: one line a minute is within the 14 days of DEV-12.6, and a monitor's
-requests stay visible in an incident.
+requests stay visible in an incident. `200` with another word when the server
+cannot answer (`unhealthy`): a monitor that reads the code takes it for up.
+`failed` for a tool or a provider the server calls: one tool down would take
+down the pages of every server that calls it, so the request that needs the
+tool answers `source_unavailable` instead. An exception's text as the
+reason: it can hold a path, an address or a connection string and changes
+with each library, where a code does not.
 
 **Consequence.** Standard 1.11: AGI-6.11 and DEV-15.21 are new; AGI-6.7,
 DEV-15.9 and DEV-15.11 change. Obserwator and Hydrolog add `/health` to their
 GUIs; Szkarpawa adds it to the server of every tool built on it and Kartograf to
 its server; Obserwator's REST server answers it with `no-store`; Archiwista
 adds it at its root and keeps its full state at `/api/v1/health`; Hydrograf
-adds `HEAD` and `no-store` (its body checks its database,
-which AGI-6.11 allows).
+adds `HEAD` and `no-store` and answers `503` `failed` when its database does
+not answer (AGI-6.11 lets it check its database); Latarnik answers its own
+`/health` with the same words.
 
 ## ECO-119 One API page of the kit for every REST server
 

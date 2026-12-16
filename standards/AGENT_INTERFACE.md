@@ -464,17 +464,33 @@ every client and Latarnik follow a job alike (ECO-095).
 **AGI-6.11** Every HTTP server of the ecosystem, a tool's REST server and a
 GUI's server alike (DEV-15.21), answers `GET` and `HEAD` `/health` at the root
 it serves (under a mount prefix, `<prefix>/health`) without authentication,
-with `200`, `Cache-Control: no-store` and a JSON object naming at least
-`status` and the server's `version`, as `{"status": "ok", "app": "<tool>",
-"version": "<version>"}`. It reads none of the tool's data and calls no
-provider; a server with a database of its own MAY check that it answers. It
-is not rate limited (DEV-15.9) and is logged as any other request (DEV-12.4).
-An uptime monitor checks this path, never `/api/v1/server` (AGI-6.7), a page
-or a command's route; a server's richer state, if it has one, lives at
-another path.
+with `Cache-Control: no-store` and a JSON object naming at least `status` and
+the server's `version`; `status` is `ok` or `failed`:
+
+- `200` with `status: "ok"`, as `{"status": "ok", "app": "<tool>",
+  "version": "<version>"}`;
+- `503` with `status: "failed"` and a `reason`, a snake_case code naming what
+  failed (ERR-1), as `{"status": "failed", "app": "<tool>", "version":
+  "<version>", "reason": "<reason>"}`; never an exception's text, which goes
+  to the application log (DEV-12.4).
+
+`failed` is only for a dependency the server owns and cannot answer without,
+its database or its store, which it MAY check; it reads none of the tool's
+data and calls no provider and no other tool. Another tool or a provider
+being down is no failure of the server: `/health` stays `ok`, and a request
+that needs it answers `source_unavailable` (AGI-6.3). A front such as
+Latarnik, which routes the tools' servers, uses the same words: `ok`,
+`failed` with a `reason` for a dependency it owns, and `source_unavailable`
+on a request for a tool behind it that does not answer. `/health` is not rate
+limited (DEV-15.9) and is logged as any other request (DEV-12.4). An uptime
+monitor checks this path, never `/api/v1/server` (AGI-6.7), a page or a
+command's route; a server's richer state, if it has one, lives at another
+path.
 *Why:* each server was checked at a different address (a page, `/api/session`,
 `/api/terms`, `/health`), and the address of discovery is cached and heavier
-than a liveness check; one path lets a monitor treat every service alike
+than a liveness check; one path lets a monitor treat every service alike. A
+server that answered `failed` because a tool it calls was down would take
+down with it every page in front of it that works without that tool
 (ECO-118).
 
 **AGI-6.12** Every REST server shows its OpenAPI document (AGI-6.2) to a
