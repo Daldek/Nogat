@@ -197,8 +197,12 @@ needs a new candidate. Members are released producers first, in the
 dependency order of the registry (`depends_on`, planned edges included).
 `nogat` is released last by the same procedure; its release pull request puts
 the candidate's set in place (`pyproject.toml` and `uv.lock`) with each
-member's commit replaced by its tag (HUB-7.2). A security fix between sets is
-a patch release of the member and of `nogat`, verified by the same workflow.
+member's commit replaced by its tag (HUB-7.2). A verified round MAY release
+members without `nogat`; the next `nogat` release publishes the set, at the
+latest at the end of the stage (a stage of a cross-project plan, HUB-5.2),
+or, for a round whose standard version stays in preparation, with that
+version (ECO-122). A security fix between sets is a patch release of the
+member and of `nogat`, verified by the same workflow.
 
 ## 7. Support
 

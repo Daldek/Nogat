@@ -61,6 +61,20 @@ the standard are listed in [standards/README.md](standards/README.md).
   one-off command, and nothing secret is written on a command line, in a unit
   file, in a compose `environment` or in a log. ECO-028 and ECO-067 are
   amended.
+- DEV-3.1, DEV-3.4, DEV-7.6 and REL-6.6, standard 1.11 (ECO-122): a
+  cross-project plan works per stage on an integration branch
+  `plan/stage-<n>` of each repository, created from `develop`, and per step
+  on a branch `step/<id>-<slug>` from it, merged into it with `--no-ff`; on a
+  step branch a light check (`ruff format --check` and `ruff check` on the
+  changed files, mypy on the changed packages, pytest of the tests the change
+  touches, the commit rules) replaces the gate before a commit, and the gate
+  runs on the plan branch at the stage's milestone, before its one pull
+  request into `develop`, where pins to unreleased commits move. A verified
+  round may release members without `nogat`; the next `nogat` release
+  publishes the set, at the latest at the end of the stage, or with the
+  round's standard version while that version stays in preparation. Until a
+  project has a release workflow, the author creates its GitHub Release from
+  the CHANGELOG section after the tag.
 
 ## [0.10.0] - 2026-12-14
 
