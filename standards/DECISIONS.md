@@ -37,7 +37,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-025](#eco-025-coordinated-releases-form-a-verified-release-set) | Coordinated releases form a verified release set | amended by ECO-035, ECO-037 | 2026-10-20 |
 | [ECO-026](#eco-026-nogat-is-the-users-installable-environment) | Nogat is the users' installable environment | amended by ECO-037 | 2026-10-20 |
 | [ECO-027](#eco-027-nogat-drops-its-legacy-script-collection) | Nogat drops its legacy script collection | accepted | 2026-10-20 |
-| [ECO-028](#eco-028-one-user-environment-for-all-tools) | One user environment for all tools | amended by ECO-033 | 2026-10-20 |
+| [ECO-028](#eco-028-one-user-environment-for-all-tools) | One user environment for all tools | amended by ECO-033, ECO-121 | 2026-10-20 |
 | [ECO-029](#eco-029-automated-dependency-updates-and-audit) | Automated dependency updates and audit | amended by ECO-040 | 2026-10-20 |
 | [ECO-030](#eco-030-protected-branches-require-green-ci-only) | Protected branches require green CI only | amended by ECO-037 | 2026-10-20 |
 | [ECO-031](#eco-031-external-contributors-keep-their-identity) | External contributors keep their identity | amended by ECO-038 | 2026-10-20 |
@@ -76,7 +76,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | amended by ECO-104 | 2026-11-13 |
 | [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106 | 2026-11-13 |
-| [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098, ECO-117 | 2026-11-13 |
+| [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098, ECO-117, ECO-121 | 2026-11-13 |
 | [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
 | [ECO-069](#eco-069-info-texts-of-a-gui) | Info texts of a GUI | accepted | 2026-11-14 |
 | [ECO-070](#eco-070-the-regulamin-link-in-the-menu-the-rail-and-the-welcome-window) | The regulamin link in the menu, the rail and the welcome window | accepted | 2026-11-14 |
@@ -129,6 +129,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-117](#eco-117-an-unknown-path-answers-404-an-unknown-admin-path-checks-the-key-first) | An unknown path answers 404; an unknown admin path checks the key first | accepted | 2026-12-14 |
 | [ECO-118](#eco-118-one-health-path-for-every-server-never-counted) | One health path for every server, never counted | accepted | 2026-12-15 |
 | [ECO-119](#eco-119-one-api-page-of-the-kit-for-every-rest-server) | One API page of the kit for every REST server | accepted | 2026-12-15 |
+| [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | accepted | 2026-12-16 |
 
 ---
 
@@ -607,6 +608,10 @@ keeping them as an unpackaged collection.
 
 **Amended by ECO-033 (2026-10-20):** credentials come from environment variables only; there
 is no keyring.
+
+**Amended by ECO-121 (2026-12-16):** a credential comes from its key file in
+`<config>/nogat/keys/` or the file named by `<NAME>_FILE`, and from an
+environment variable only for a person's one-off command.
 
 **Decision.** All tools read shared settings from `nogat.toml` and `NOGAT_*`
 variables, keep stores under one data directory and caches under one cache
@@ -1705,6 +1710,11 @@ instead of `/api/admin/*`, one pattern for the admin API of every version.
 
 **Amended by ECO-117 (2026-12-14):** a path under the admin API that no admin
 route serves checks the key first and answers `404 not_found` with a valid key.
+
+**Amended by ECO-121 (2026-12-16):** the key is read from
+`<config>/nogat/keys/<project>-admin.key` or the file
+`<PREFIX>ADMIN_API_KEY_FILE` names, and from `<PREFIX>ADMIN_API_KEY` only for
+a person's one-off command.
 
 **Decision.** A GUI that stores reports or statistics serves its admin panel
 at `/admin/` and its admin API under `/api/admin/`, an app's own API prefix
@@ -4390,3 +4400,32 @@ serves `/api/v1/openapi.json`, which AGI-6.2 already requires; Archiwista
 replaces its Swagger UI at `/api/docs`, and since the page sends no header of
 its own, its session's cookie alone reads the document; Hydrograf serves it
 from its backend, its proxy passing the whole of `/api/v1/docs/` on.
+
+## ECO-121 Credentials in key files at fixed paths, never on a command line, in a unit or in a log
+
+**Decision.** A credential a project reads (a key, a token, a provider's
+account) comes from its key file, `<config>/nogat/keys/<project>-<name>.key`,
+mode `0600` (or `0640` with a group a container's user belongs to), or from
+another file named by `<NAME>_FILE`; a deployment's own scripts keep theirs in
+`<config>/nogat/secrets/`. The variable `<NAME>` holds a credential only for
+a person's one-off command. Nothing secret is written on a command line, in a
+unit file, in a compose `environment` or in a log (DEV-13.1, DEV-18.4,
+AGI-3.5, DEV-15.13).
+
+**Why.** Decided on 2026-12-16. An environment variable or a command line is
+visible in the process list, passes to every child process and ends up in
+logs, and a unit file can be read by every account of its host; a file of
+mode `0600` at a known path is read by its owner alone and is found the same
+way on every host. The admin key of a GUI already had its file (DEV-15.13),
+so one rule now covers every credential.
+
+**Rejected.** Environment variables only, the rule until now: a service's
+secrets would stay in its environment, which every child process inherits,
+and in the unit or compose file that sets it.
+
+**Consequence.** Standard 1.11: DEV-13.1, DEV-18.4, AGI-3.5 and DEV-15.13
+change; ECO-028 and ECO-067 are amended. Each tool and app adopts the rule in
+its own repository, and each deployment moves its secrets out of unit files,
+compose `environment` and command lines. Encrypted credentials that the
+service manager hands to a service follow host by host; a service reads them
+through `<NAME>_FILE` as well.

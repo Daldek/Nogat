@@ -114,6 +114,15 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     `jobs` as a reserved group, and Szkarpawa copies the page for every tool
     on it (AGI-6.1 and DEV-15.6 amended, AGI-6.12, ECO-119). ECO-106 is
     amended.
+  - A credential comes from a key file at a fixed path, mode `0600` (or
+    `0640` with a group a container's user belongs to):
+    `<config>/nogat/keys/<project>-<name>.key` for what a project reads,
+    `<config>/nogat/secrets/` for a deployment's own scripts; or from the
+    file named by `<NAME>_FILE`. The variable `<NAME>` holds it only for a
+    person's one-off command, and nothing secret is written on a command
+    line, in a unit file, in a compose `environment` or in a log (DEV-13.1,
+    DEV-18.4, AGI-3.5 and DEV-15.13 amended, ECO-121). ECO-028 and ECO-067
+    are amended.
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and

@@ -51,6 +51,17 @@ the standard are listed in [standards/README.md](standards/README.md).
 - Standard 1.11, unpublished: the version lines of `standards/`,
   `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
 
+### Changed
+
+- DEV-13.1, DEV-18.4, AGI-3.5 and DEV-15.13, standard 1.11 (ECO-121): a
+  credential comes from a key file at a fixed path, mode `0600`,
+  `<config>/nogat/keys/<project>-<name>.key` for what a project reads and
+  `<config>/nogat/secrets/` for a deployment's own scripts, or from the file
+  named by `<NAME>_FILE`; the variable `<NAME>` holds it only for a person's
+  one-off command, and nothing secret is written on a command line, in a unit
+  file, in a compose `environment` or in a log. ECO-028 and ECO-067 are
+  amended.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added
