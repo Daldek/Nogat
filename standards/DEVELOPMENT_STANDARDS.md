@@ -478,9 +478,18 @@ behind or edited (ECO-066).
 
 ## 13. Security
 
-**DEV-13.1** Secrets MUST be read from environment variables only (user
-credentials: DEV-18.4); `.env` is git-ignored; `.env.example` lists every
-variable without values.
+**DEV-13.1** A credential (a key, a token, an account's password) comes from
+a key file at a fixed path, mode `0600` (or `0640` with a group a container's
+user belongs to): `<config>/nogat/keys/<project>-<name>.key` for what a
+project reads, `<config>/nogat/secrets/` for a deployment's own scripts,
+`<config>/nogat/` being `platformdirs.user_config_path("nogat")`
+(`~/.config/nogat/`); or from the file named by `<NAME>_FILE`, `<NAME>` being
+the credential's variable, which holds the value itself only for a person's
+one-off command. Nothing secret is written on a command line, in a unit file,
+in a compose `environment` or in a log; `.env` is git-ignored and
+`.env.example` lists every variable without values (user credentials:
+DEV-18.4).
+*Why:* ECO-121.
 
 **DEV-13.2** Every HTTP request MUST have a timeout; retries use bounded
 exponential backoff.
@@ -700,19 +709,20 @@ path exists, so a deployment protects exactly `/admin`, `/admin/*` and
 `/api*/admin/*`, one pattern for the unprefixed admin API and every
 versioned one (`/api/v1/admin/`, `/api/v2/admin/`). Every admin route checks the header `X-Admin-Key` in
 constant time against the credential `admin_api_key`, read per request from
-the environment variable `<PREFIX>ADMIN_API_KEY` or the file named by
-`<PREFIX>ADMIN_API_KEY_FILE` (DEV-18.4), `<PREFIX>` being the prefix of the
+its key file `<config>/nogat/keys/<project>-admin.key` or the file named by
+`<PREFIX>ADMIN_API_KEY_FILE` (DEV-13.1), `<PREFIX>` being the prefix of the
 GUI's other settings (`<TOOL>_` in a tool, DEV-18.3; empty where they have
-none); a failure answers `401` with the error document of `unauthorized`
+none), and from `<PREFIX>ADMIN_API_KEY` only for a person's one-off command;
+a failure answers `401` with the error document of `unauthorized`
 (AGI-6.3) and the reason `admin_key_not_configured`, `admin_key_missing` or
 `admin_key_invalid`. A path under the admin API that no admin route serves is
 an admin route too: it checks the key first and answers `401` as above, and
 with a valid key `404` with the error document of `not_found`, so the answer
-without the key tells nothing of which admin routes exist (ECO-117). No key is generated and none is ever logged. A
-deployment keeps each GUI's key in one place,
-`<config>/nogat/keys/<project>-admin.key` (`~/.config/nogat/keys/`), mode
-`0600`, or `0640` with a group a container's user belongs to, and gives the
-app only its path in `<PREFIX>ADMIN_API_KEY_FILE`, never the value. An app
+without the key tells nothing of which admin routes exist (ECO-117). No key is generated. A
+deployment keeps each GUI's key in that file, mode `0600`, or `0640` with a
+group a container's user belongs to, or in another file it names in
+`<PREFIX>ADMIN_API_KEY_FILE`; the key is never on a command line, in a unit
+file, in a compose `environment` or in a log. An app
 with accounts replaces the key with its own role check and keeps everything
 else. The core API is the same in every GUI; an app's own sections use
 routes of their own under `/api/admin/`.
@@ -991,9 +1001,12 @@ write caches or state into the current working directory.
 **DEV-18.3** Tool-specific environment variables are named `<TOOL>_<KEY>`;
 every variable is listed in the tool's USAGE and `.env.example`.
 
-**DEV-18.4** User credentials (CLMS account, store write tokens, API keys) are
-read from environment variables only, named in the tool's USAGE and reported
-by `config show` (DEV-18.6); never in `nogat.toml`, never printed.
+**DEV-18.4** User credentials (a provider's account such as CLMS or CDS, store
+write tokens, API keys) are read from `<config>/nogat/keys/<tool>-<name>.key`
+or the file named by `<TOOL>_<NAME>_FILE`, and from `<TOOL>_<NAME>` only for a
+person's one-off command (DEV-13.1), named in the tool's USAGE and reported by
+`config show` (DEV-18.6); never in `nogat.toml`, on a command line, in a unit
+file, in a compose `environment` or in a log, never printed.
 
 **DEV-18.5** Tools with versioned stores (DEV §19) document in USAGE which
 data cannot be downloaded again (versions removed from the source) and how to
