@@ -578,8 +578,9 @@ copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1). Szkarpawa, the framework of the computation tools, is no copy but
 a run-time dependency pinned by its tag (REL-5.1): it copies the schemas,
-`error_registry.json` and the reference modules it uses, and a tool on it
-takes them through it instead of copies of its own (ECO-106).
+`error_registry.json`, the reference modules it uses and the kit's API page
+(AGI-6.12), and a tool on it takes them through it instead of copies of its
+own (ECO-106, ECO-119).
 *Why:* copies that drift unseen split the shared look and contracts again;
 four copies of one framework would be four fixes per defect, and two copies
 of one module in a process two versions of it (ECO-106).
