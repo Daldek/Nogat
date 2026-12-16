@@ -629,7 +629,7 @@ footer took space the views need (ECO-070).
 **DEV-15.9** A public GUI limits the requests of each client IP address in
 its own server, the app or its reverse proxy (behind a proxy, the address the
 proxy reports, trusted only from it): by default 300 requests in 60 s, static
-files not counted, settable per GUI as `request_limit` and `request_window`
+files and `/health` (DEV-15.21) not counted, settable per GUI as `request_limit` and `request_window`
 (DEV-18.1); a GUI MAY give map tiles a limit of their own, named in its
 USAGE. Over the limit it answers `429` with `Retry-After` in seconds, a page
 with „Zbyt wiele żądań. Spróbuj ponownie za <n> s.” and an API route with the
@@ -646,7 +646,7 @@ access, error or application, the access and application logs deleted after
 its users, and the regulamin says so (ECO-062, ECO-063, ECO-066).
 
 **DEV-15.11** A public GUI counts its use in daily totals only, the requests
-of its admin panel not counted (DEV-15.13). For each request the rate limit
+of its admin panel (DEV-15.13) and of `/health` (DEV-15.21) not counted. For each request the rate limit
 counts, a visitor is the HMAC-SHA-256 of the client IP address and the
 User-Agent under a 32-byte random salt drawn at start and at each 00:00 UTC;
 salt and hashes stay in memory to count the day's distinct visitors and are
@@ -856,6 +856,17 @@ page. A path under the admin API follows DEV-15.13.
 *Why:* a caller of a moved or mistyped API address got Hydrograf's start page
 with `200` and took it for an answer, where Obserwator and Hydrolog answered
 `404` (ECO-117).
+
+**DEV-15.21** A GUI's server answers `/health` as every server of the
+ecosystem does (AGI-6.11): `GET` and `HEAD` at the root it serves, `200`,
+`Cache-Control: no-store`, a JSON object with at least `status` and the app's
+`version`, no data of the tool read and no provider called. In a public GUI
+the request is neither limited (DEV-15.9) nor counted in any total of
+DEV-15.11, and is logged as any other (DEV-12.4). An uptime monitor of a
+deployment checks this path, never a page or a counted route.
+*Why:* the edge host's check of Hydrolog's start page every 15 minutes made
+nearly all of a day's page views, and every monitor added a visitor a day to
+each tool at about ten real ones (ECO-118).
 
 ---
 

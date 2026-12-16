@@ -392,7 +392,8 @@ where it has them, its OGC API, GUI, instance, regulamin and lines. A server
 with a command catalog serves its `commands list` at `/api/v1/commands/list`,
 each entry with its `rest` as served. Latarnik answers the same document with
 one entry per service it routes, its `api` mapped to `/<tool>/v<major>`, and
-one for itself.
+one for itself. The document describes a server; whether it is alive is
+`/health` (AGI-6.11), which a monitor checks instead.
 *Why:* one request at one address finds every service, whether the address
 is a tool's own server or Latarnik (ECO-094, ECO-095).
 
@@ -458,6 +459,22 @@ job, its synchronous form answering `409 conflict`, reason `run_as_job`.
 *Why:* a run longer than a proxy waits ends in a `504` (Hydrograf's 150 s
 hydrograph behind nginx's 120 s); one contract on Archiwista's model lets
 every client and Latarnik follow a job alike (ECO-095).
+
+**AGI-6.11** Every HTTP server of the ecosystem, a tool's REST server and a
+GUI's server alike (DEV-15.21), answers `GET` and `HEAD` `/health` at the root
+it serves (under a mount prefix, `<prefix>/health`) without authentication,
+with `200`, `Cache-Control: no-store` and a JSON object naming at least
+`status` and the server's `version`, as `{"status": "ok", "app": "<tool>",
+"version": "<version>"}`. It reads none of the tool's data and calls no
+provider; a server with a database of its own MAY check that it answers. It
+is not rate limited (DEV-15.9) and is logged as any other request (DEV-12.4).
+An uptime monitor checks this path, never `/api/v1/server` (AGI-6.7), a page
+or a command's route; a server's richer state, if it has one, lives at
+another path.
+*Why:* each server was checked at a different address (a page, `/api/session`,
+`/api/terms`, `/health`), and the address of discovery is cached and heavier
+than a liveness check; one path lets a monitor treat every service alike
+(ECO-118).
 
 ---
 
