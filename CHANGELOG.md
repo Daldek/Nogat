@@ -75,6 +75,17 @@ the standard are listed in [standards/README.md](standards/README.md).
   round's standard version while that version stays in preparation. Until a
   project has a release workflow, the author creates its GitHub Release from
   the CHANGELOG section after the tag.
+- REL-5.3, REL-6.4, HUB-2.1 and HUB-4.9, standard 1.11 (ECO-122): the
+  registry's new `outside_consumers` lists Hydraulik and Retman, consumers
+  that are not members and pin members at their own pace; `set check` lists
+  their pins that differ from the set as `outside` without failing and holds
+  every other consumer to the set's commits. A pin by tag counts as the commit
+  the tag names in the producer's fetched checkout, an annotated tag peeled,
+  and a tag missing from that checkout makes the consumer `unreadable`.
+  `set check` writes nothing, and `validate` checks that each outside
+  consumer is a project with `python_manifests`. Statystyk, Meteorolog,
+  Oceanolog and Koga list their `pyproject.toml` in `python_manifests`, so
+  `set apply` rewrites their pins and `set check` reads them.
 
 ## [0.10.0] - 2026-12-14
 

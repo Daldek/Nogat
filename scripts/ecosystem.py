@@ -253,6 +253,14 @@ def validate(registry: dict[str, Any]) -> list[str]:
                         f"{name} -> {producer}: {fmt!r} is not in {producer}.provides"
                     )
 
+    for name in registry.get("outside_consumers") or []:
+        if name not in projects:
+            problems.append(f"outside_consumers: unknown project {name!r}")
+        elif not projects[name].get("python_manifests"):
+            problems.append(
+                f"outside_consumers: {name} has no python_manifests (HUB-4.9)"
+            )
+
     problems.extend(guide.route_problems(registry))
 
     for s in _strings(registry):
@@ -1205,31 +1213,77 @@ def _reader_at(directory: Path, ref: str) -> Callable[[Path], str]:
     return read
 
 
-def _set_state(kind: str, value: str, commit: str | None) -> str:
-    """Compare a consumer's pin with the set's commit of its producer."""
+def _fetch_once(repo: Path, fetched: dict[Path, Failure | None]) -> None:
+    """Fetch a checkout from origin unless this run did; raise what that raised.
+
+    `fetched` holds each checkout of the run with the Failure of its fetch.
+    """
+    if repo not in fetched:
+        fetched[repo] = None
+        try:
+            if not repo.is_dir():
+                raise Failure("not_found", f"no checkout at {_shown(repo)}")
+            _git(repo, "fetch", "--quiet", "origin", code="source_unavailable")
+        except Failure as e:
+            fetched[repo] = e
+    failure = fetched[repo]
+    if failure is not None:
+        raise failure
+
+
+def _tag_commit(repo: Path, tag: str, fetched: dict[Path, Failure | None]) -> str:
+    """Return the commit `tag` names in a fetched checkout, an annotated tag peeled.
+
+    Failure `not_found` when the checkout cannot be fetched or lacks the tag
+    (REL-5.3).
+    """
+    _fetch_once(repo, fetched)
+    try:
+        peeled = _git(
+            repo, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}"
+        )
+    except Failure as e:
+        raise Failure("not_found", f"no tag {tag} in {_shown(repo)}") from e
+    return peeled.strip()
+
+
+def _set_state(kind: str, value: str, commit: str | None, outside: bool) -> str:
+    """Compare a consumer's pin with the set's commit of its producer.
+
+    A pin of an outside consumer (HUB-4.9) that is not `ok` is `outside`.
+    """
     if commit is None:
-        return "not in set"
-    if kind != "commit":
-        return "not a commit pin"
-    return "ok" if commit.startswith(value.lower()) else "differs"
+        state = "not in set"
+    elif kind != "commit":
+        state = "not a commit pin"
+    else:
+        state = "ok" if commit.startswith(value.lower()) else "differs"
+    return "outside" if outside and state != "ok" else state
 
 
 def check_set(registry: dict[str, Any], directory: Path) -> int:
     """Print every consumer's pin of a producer against the set (HUB-4.9).
 
-    Manifests are read at each consumer's integration ref after `git fetch`.
-    A consumer is compared with every member and with the producers of its
+    The set is the candidate's members.toml; manifests are read at each
+    consumer's integration ref after `git fetch`, and nothing is written. A
+    consumer is compared with every member and with the producers of its
     active runtime and optional dependencies; such a dependency that the
-    manifests do not declare is listed as `not declared`. Failure `conflict`
-    when a pin differs from the set, is no commit or names a producer outside
-    it; `not_found` when a consumer cannot be read.
+    manifests do not declare is listed as `not declared`. A tag pin of a
+    member is compared as the commit the tag names in the producer's fetched
+    checkout, an annotated tag peeled; a tag the checkout lacks makes the
+    consumer unreadable (REL-5.3). The pins of a consumer in the registry's
+    `outside_consumers` that are not `ok` are `outside` and never fail.
+    Failure `conflict` when another pin differs from the set, is no commit or
+    names a producer outside it; `not_found` when a consumer cannot be read.
     """
     commits = members(registry, directory)
+    outside = set(registry.get("outside_consumers") or [])
     print(
         f"{_shown(directory)}: "
         + ", ".join(f"{name} {commit[:7]}" for name, commit in commits.items())
     )
     rows: list[tuple[str, str, str, str, str, str]] = []
+    fetched: dict[Path, Failure | None] = {}
     for consumer in registry["projects"]:
         manifests = consumer.get("python_manifests") or []
         if not manifests:
@@ -1243,9 +1297,7 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
         repo = checkout(consumer)
         ref = integration_ref(consumer)
         try:
-            if not repo.is_dir():
-                raise Failure("not_found", f"no checkout at {_shown(repo)}")
-            _git(repo, "fetch", "--quiet", "origin", code="source_unavailable")
+            _fetch_once(repo, fetched)
             read = _reader_at(repo, ref)
             parsed = [
                 (
@@ -1271,15 +1323,20 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
                     found = True
                     where = f"{ref}:{manifest}" + (f", {form}" if form else "")
                     pinned = value[:7] if kind == "commit" else f"{kind} {value}"
-                    state = _set_state(kind, value, commit)
+                    try:
+                        if kind == "tag" and commit is not None:
+                            value = _tag_commit(checkout(producer), value, fetched)
+                            kind, pinned = "commit", f"{pinned} ({value[:7]})"
+                        state = _set_state(kind, value, commit, name in outside)
+                    except Failure as e:
+                        state = f"unreadable: {e.message}"
                     rows.append((*who, where, (commit or "—")[:7], pinned, state))
             if not found and producer["name"] in edges:
                 rows.append((*who, ref, (commit or "—")[:7], "—", "not declared"))
     _table(("consumer", "producer", "manifest", "set", "pinned", "state"), rows)
     unreadable = sorted({r[0] for r in rows if r[5].startswith("unreadable")})
-    wrong = sorted(
-        {r[0] for r in rows if r[5] not in ("ok", "not declared")} - set(unreadable)
-    )
+    passing = ("ok", "not declared", "outside")
+    wrong = sorted({r[0] for r in rows if r[5] not in passing} - set(unreadable))
     if wrong:
         raise Failure(
             "conflict",
@@ -1291,8 +1348,9 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
     if unreadable:
         raise Failure(
             "not_found",
-            "cannot read the manifests of " + ", ".join(unreadable),
-            hint="clone the missing checkouts (HUB §3) or fetch their branches",
+            "cannot read the pins of " + ", ".join(unreadable),
+            hint="clone the missing checkouts (HUB §3), fetch their branches "
+            "or correct a pinned tag",
             details={"reason": "unreadable_consumer", "consumers": unreadable},
         )
     return 0

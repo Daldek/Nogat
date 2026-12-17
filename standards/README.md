@@ -139,6 +139,14 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     DEV-7.6 and REL-6.6 amended, ECO-122). Until a project has a release
     workflow, the author creates its GitHub Release from the CHANGELOG
     section after the tag (ECO-122).
+  - `set check` holds every consumer to the set's commits except those the
+    registry lists in `outside_consumers`, which are not members and pin
+    members at their own pace: their pins that differ from the set are listed
+    as `outside` and do not fail. A pin by tag is a commit pin when the tag,
+    peeled in the producer's fetched checkout, names the member's commit in
+    the set; a tag missing from that checkout makes the consumer
+    `unreadable`. `set check` writes nothing, and its table stays out of
+    `release-sets/` (REL-5.3, REL-6.4, HUB-2.1 and HUB-4.9 amended, ECO-122).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
