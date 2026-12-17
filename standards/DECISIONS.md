@@ -130,7 +130,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-118](#eco-118-one-health-path-for-every-server-never-counted) | One health path for every server, never counted | accepted | 2026-12-15 |
 | [ECO-119](#eco-119-one-api-page-of-the-kit-for-every-rest-server) | One API page of the kit for every REST server | accepted | 2026-12-15 |
 | [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | accepted | 2026-12-16 |
-| [ECO-122](#eco-122-plan-branches-and-light-checks-per-step-rounds-released-before-nogat-github-releases-by-hand) | Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand | accepted | 2026-12-16 |
+| [ECO-122](#eco-122-plan-branches-and-light-checks-per-step-rounds-released-before-nogat-github-releases-by-hand-outside-consumers-and-tag-pins) | Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand, outside consumers and tag pins | accepted | 2026-12-16 |
 
 ---
 
@@ -4431,7 +4431,7 @@ compose `environment` and command lines. Encrypted credentials that the
 service manager hands to a service follow host by host; a service reads them
 through `<NAME>_FILE` as well.
 
-## ECO-122 Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand
+## ECO-122 Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand, outside consumers and tag pins
 
 **Decision.** A cross-project plan (HUB-5.2) works in stages. Per stage, each
 repository it changes has an integration branch `plan/stage-<n>`, created
@@ -4453,6 +4453,17 @@ project has a release workflow (ADOPTION_PLAN 6.1), the author creates its
 GitHub Release from the CHANGELOG section after the tag (REL-2.1 step 5);
 PyPI and the MCP Registry follow in phase 6 (6.2, 6.3).
 
+The registry's `outside_consumers` lists the consumers that are not members
+of a set and pin members at their own pace, Hydraulik and Retman: `set check`
+lists their pins that differ from the set as `outside` and does not fail on
+them, and every other consumer holds the set's commits. A pin by tag is a
+commit pin when the tag, peeled in the producer's fetched checkout, names the
+member's commit in the set; a tag missing from that checkout makes the
+consumer `unreadable`, never `ok`. `set check` reads `members.toml` and the
+consumers' manifests and writes nothing; its table, outside rows included,
+stays with the working documents outside the repository, never in
+`release-sets/` (REL-5.3, REL-6.4, HUB-4.9).
+
 **Why.** Decided on 2026-12-16, for plans of many small steps across the
 ecosystem's repositories. The full gate of the largest members takes up to
 about an hour, so a gate before every commit of a step costs more than the
@@ -4466,6 +4477,17 @@ whose release publishes a standard version (HUB-6.1) that a later stage may
 still be writing. No project has a workflow that runs on a tag, so nothing
 creates the GitHub Release that step 5 of REL-2.1 leaves to CI.
 
+Hydraulik and Retman are not members (ECO-074) and move their pins in their
+own sessions: a check that fails on their pins stays red for pins no round
+moves, and one that skips them hides how far they lag. The list names how a
+consumer pins, not a set's members, which each set's `members.toml` still
+names (ECO-074). Oceanolog and Koga pin the members' new tags with each
+round, so the check holds them like any other consumer. A consumer at a
+member's released tag (REL-5.1) installs the set's commit, yet the check
+counted it as no commit pin; comparing the commit the tag names counts an
+annotated tag as its commit, and a tag the checkout lacks is never taken for
+a match. The record of a set is public, and a consumer need not be.
+
 **Rejected.** The gate before every commit of a step: a stage would spend
 its time in gates, for faults the milestone's gates find as well. Each step
 merged into `develop` by its own pull request: a CI run and an approval
@@ -4474,9 +4496,18 @@ with every round: the members' releases would wait for a standard version a
 later stage is still writing, or that version would be published unfinished.
 Tags without GitHub Releases until the release workflows exist: a round's
 releases would have no notes where consumers look for them (REL §3).
+Oceanolog and Koga outside as well: no check would hold their pins, and a
+member's change that breaks them would pass. `set check` writing the outside
+consumers' pins into `members.toml`: the check would write, and a private
+consumer's pins would enter a set's public record. A pin by tag left as no
+commit pin: a consumer at a member's released tag would fail the check
+although it installs the set's commit.
 
-**Consequence.** Standard 1.11: DEV-3.1, DEV-3.4, DEV-7.6 and REL-6.6
-change. The first plan to work this way publishes the round of its first
+**Consequence.** Standard 1.11: DEV-3.1, DEV-3.4, DEV-7.6, REL-5.3, REL-6.4,
+REL-6.6, HUB-2.1 and HUB-4.9 change. The registry lists Hydraulik and Retman
+in `outside_consumers` and gives Statystyk, Meteorolog, Oceanolog and Koga
+their `python_manifests`, so `set apply` rewrites their pins and `set check`
+reads them. The first plan to work this way publishes the round of its first
 stage by `nogat` v0.11.0 with standard 1.11, and the rounds of its fourth
 stage by v0.12.0 with standard 1.12. The interim practice ends for each
 project with its release workflow (ADOPTION_PLAN 6.1), and the members'

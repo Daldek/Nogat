@@ -6,6 +6,8 @@
 schema: nogat-ecosystem/1
 standard_version: "1.11"
 
+outside_consumers: [Hydraulik, Retman]
+
 data_sources:
   - id: gugik
     name: GUGiK (Główny Urząd Geodezji i Kartografii)
@@ -752,6 +754,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Statystyk
+    python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: statystyk}
     interfaces:
@@ -784,6 +787,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Meteorolog
+    python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: meteorolog}
     interfaces:
@@ -822,6 +826,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Oceanolog
+    python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: oceanolog}
     interfaces:
@@ -873,6 +878,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Koga
+    python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: null}
     interfaces: {cli: null, mcp: null, rest: null, python: null}

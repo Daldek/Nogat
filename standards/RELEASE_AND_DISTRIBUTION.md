@@ -116,8 +116,10 @@ locks exact versions through `uv.lock`.
 **REL-5.3** While a producer release is pending, a consumer MAY pin the
 producer's commit; it needs the unreleased API to migrate and to pass its own
 CI. The consumer's release pull request replaces the commit with the tag
-(REL-2.1). Branch pins and editable installs are not committed.
-*Why:* ECO-016.
+(REL-2.1). A pin by tag is a commit pin when the tag, peeled in the
+producer's fetched checkout, names the member's commit in the set (REL-6.4).
+Branch pins and editable installs are not committed.
+*Why:* ECO-016, ECO-122.
 
 **REL-5.4** The drift report (HUB-4.1; `uv run scripts/ecosystem.py drift`,
 `nogat ecosystem drift` once the package exists) reads the pins from the consumers'
@@ -169,8 +171,11 @@ its `dev` group is the union of the members' `dev` groups; an app is not
 installed. Members' development heads may be pinned by commit (REL-5.3);
 every consumer pins each of them at the commit of the current candidate, the
 highest `<N>`, kept by `uv run scripts/ecosystem.py set
-check|apply|bump|readme|verify` (HUB-4.9).
-*Why:* nothing is released without a green run (ECO-025).
+check|apply|bump|readme|verify` (HUB-4.9), except a consumer the registry
+lists in `outside_consumers`: not a member, it pins members at its own pace.
+A pin by tag is a commit pin when the tag, peeled in the producer's fetched
+checkout, names the member's commit in the set.
+*Why:* nothing is released without a green run (ECO-025, ECO-122).
 
 **REL-6.5** A candidate is verified by the Nogat workflow `verify-candidate`
 (`workflow_dispatch`, defined on `main`), which runs `set verify`. On the CI

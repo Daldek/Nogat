@@ -9,6 +9,12 @@
   "properties": {
     "schema": {"const": "nogat-ecosystem/1"},
     "standard_version": {"type": "string", "pattern": "^\\d+\\.\\d+$"},
+    "outside_consumers": {
+      "description": "Consumers that are not members of a release set and pin members at their own pace, each a project with python_manifests; `set check` lists their pins that differ from the set as `outside` and does not fail on them (HUB-4.9).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[A-Z][A-Za-z]+$"}
+    },
     "data_sources": {
       "type": "array",
       "items": {
