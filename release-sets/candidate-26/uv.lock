@@ -76,7 +76,7 @@ wheels = [
 [[package]]
 name = "archiwista"
 version = "0.9.0.dev0"
-source = { git = "https://github.com/Daldek/Archiwista?rev=3f69ce183086fe0c901fb68fecfde83cac917d5d#3f69ce183086fe0c901fb68fecfde83cac917d5d" }
+source = { git = "https://github.com/Daldek/Archiwista?rev=c0892181524dbfbe7bd588daa66fd345562c0193#c0892181524dbfbe7bd588daa66fd345562c0193" }
 dependencies = [
     { name = "affine" },
     { name = "argon2-cffi" },
@@ -1059,7 +1059,7 @@ wheels = [
 [[package]]
 name = "hydrolog"
 version = "0.14.2"
-source = { git = "https://github.com/Daldek/Hydrolog?rev=b1d4760d72745824a1022eb6ab0716ec3cb96b32#b1d4760d72745824a1022eb6ab0716ec3cb96b32" }
+source = { git = "https://github.com/Daldek/Hydrolog?rev=b4428d81259de4d33cdb9e6341a5d0f8002339f4#b4428d81259de4d33cdb9e6341a5d0f8002339f4" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
@@ -1871,8 +1871,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "archiwista", extras = ["obserwator"], git = "https://github.com/Daldek/Archiwista?rev=3f69ce183086fe0c901fb68fecfde83cac917d5d" },
-    { name = "hydrolog", extras = ["all"], git = "https://github.com/Daldek/Hydrolog?rev=b1d4760d72745824a1022eb6ab0716ec3cb96b32" },
+    { name = "archiwista", extras = ["obserwator"], git = "https://github.com/Daldek/Archiwista?rev=c0892181524dbfbe7bd588daa66fd345562c0193" },
+    { name = "hydrolog", extras = ["all"], git = "https://github.com/Daldek/Hydrolog?rev=b4428d81259de4d33cdb9e6341a5d0f8002339f4" },
     { name = "kartograf", extras = ["gui", "mcp", "server"], git = "https://github.com/Daldek/Kartograf?rev=074840d78da4fbce118d9e4404be1b9050dd50dd" },
     { name = "meteorolog", extras = ["all"], git = "https://github.com/Daldek/Meteorolog?rev=ed0f1a65fffac1176e084786209c6dd9e0a99b18" },
     { name = "obserwator", extras = ["full"], git = "https://github.com/Daldek/Obserwator?rev=05749c207a668532f914db070a54485aaf643939" },
