@@ -374,8 +374,6 @@ projects:
         command: hydrolog route network
       - task: Compute morphometry indicators of a watershed
         command: hydrolog morphometry watershed
-      - task: Compute flood quantiles from annual maxima, for example of an Obserwator export
-        command: hydrolog stats flood-frequency
       - task: Classify hydrologic soil groups (HSG) from clay, sand and silt rasters you already have
         command: hydrolog soil hsg
       - task: Open Hydrolog's GUI in the browser
@@ -763,6 +761,8 @@ projects:
       rest: statystyk server (/api/v1)
       python: statystyk
     routes:
+      - task: Compute flood quantiles from annual maxima, for example of an Obserwator export
+        command: statystyk series frequency
       - task: "Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations"
         command: statystyk commands list
     data_sources: []

@@ -86,6 +86,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   consumer is a project with `python_manifests`. Statystyk, Meteorolog,
   Oceanolog and Koga list their `pyproject.toml` in `python_manifests`, so
   `set apply` rewrites their pins and `set check` reads them.
+- The routing table sends „flood quantiles from annual maxima” to
+  Statystyk's `statystyk series frequency`, not to Hydrolog's
+  `hydrolog stats flood-frequency`, an alias that Hydrolog 0.15.0 removes
+  (`AGENTS.md` regenerated).
 
 ## [0.10.0] - 2026-12-14
 
