@@ -38,7 +38,6 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Compute the design direct-runoff hydrograph of a watershed | [Hydrolog][hydrolog] | `hydrolog hydrograph generate` |
 | Route a hydrograph through a reach, a reservoir or a river network | [Hydrolog][hydrolog] | `hydrolog route network` |
 | Compute morphometry indicators of a watershed | [Hydrolog][hydrolog] | `hydrolog morphometry watershed` |
-| Compute flood quantiles from annual maxima, for example of an Obserwator export | [Hydrolog][hydrolog] | `hydrolog stats flood-frequency` |
 | Classify hydrologic soil groups (HSG) from clay, sand and silt rasters you already have | [Hydrolog][hydrolog] | `hydrolog soil hsg` |
 | Open Hydrolog's GUI in the browser | [Hydrolog][hydrolog] | `hydrolog gui serve` |
 | Delineate the watershed of a point in Poland and read its parameters | [Hydrograf][hydrograf] | `GET /api/v1/watershed/delineate` |
@@ -61,6 +60,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Export the input data of a project's set (one year, one purpose) as flat category folders or a ZIP | [Archiwista][archiwista] | `archiwista project-export` |
 | List the download schedule of Archiwista's host with each entry's next and last run | [Archiwista][archiwista] | `archiwista schedule list` |
 | List the services of a deployment with each one's API base, version, GUI and regulamin | [Latarnik][latarnik] (research) | `GET /api/v1/server` |
+| Compute flood quantiles from annual maxima, for example of an Obserwator export | [Statystyk][statystyk] (research) | `statystyk series frequency` |
 | Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations | [Statystyk][statystyk] (research) | `statystyk commands list` |
 | Find a climate index of a station: precipitation, temperature, SPI, spells, snow | [Meteorolog][meteorolog] (research) | `meteorolog commands list` |
 | Find a sea analysis: TEOS-10, stratification, currents, Baltic inflows, sea level, tides | [Oceanolog][oceanolog] (research) | `oceanolog commands list` |

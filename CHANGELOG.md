@@ -12,8 +12,84 @@ the standard are listed in [standards/README.md](standards/README.md).
   route serves with `404`, never a page (under `/api/` the error document of
   `not_found`), and a path under the admin API that no admin route serves
   checks the key first (DEV-15.13 amended).
+- AGI-6.11, DEV-15.21 and ECO-118, standard 1.11: every server, REST and
+  GUI, answers `/health` without authentication with `no-store` and a JSON
+  object with `status` and `version`: `200` and `ok`, or `503` and `failed`
+  with a `reason` code, never an exception's text, `failed` only for a
+  dependency the server owns (its database, its store); another tool being
+  down is `source_unavailable` on the request that needs it, and a front such
+  as Latarnik uses the same words; a public GUI neither limits nor counts it
+  in the daily totals; uptime monitors check only this path, and
+  `/api/v1/server` stays for discovery (AGI-6.7, DEV-15.9 and DEV-15.11
+  amended).
+- AGI-6.12 and ECO-119, standard 1.11: every REST server shows its OpenAPI
+  document in the kit's API page at `/api/v1/docs/`, its three files copied
+  byte for byte and answered with `no-cache` and a CSP of `'self'` alone;
+  `/api/v1/docs` and a documentation page a release served (`/docs`,
+  `/redoc`, `/api/docs`) answer `308` to it, and no other documentation
+  page is served; `docs` is a reserved group (AGI-6.1 amended), and
+  Szkarpawa copies the page for every tool on it (DEV-15.6 and ECO-106
+  amended).
+- GUI kit 1.6.0, the API page of a REST server (AGI-6.12, ECO-119):
+  `nogat-api-docs.html`, the whole page, with `nogat-api-docs.js`, the
+  element `<nogat-api-docs openapi="../openapi.json">`, and
+  `nogat-api-docs.css`, both themes without `tokens.css`. It draws the
+  document's `info` and servers, then the operations by tag, each opening to
+  its `operationId`, address, description, access, parameters, request body
+  and responses with their error codes, schemas (nested objects, arrays and
+  variants, the document's `$ref`s followed, a recursive one named once) and
+  examples as JSON; `#<operationId>` opens one, a filter („/”, Esc) narrows
+  the list, and the keyboard reaches all of it. Every string of the document
+  is a text node, a link only an http or https address; it asks its own
+  server for the document alone and calls no operation. Its words are
+  Polish, `API_DOCS_TEXTS`, with `element.texts` over them.
+  `nogat-kit.json` carries `1.6.0` and the three hashes; `design/README.md`
+  gives the serving contract; `design/specimen-api-docs.html` shows it on a
+  sample document, `specimen-api-docs.json`; `tests/browser/test_api_docs.py`
+  runs it under a CSP of `'self'` alone at the root and under a prefix, on a
+  hostile copy of the sample and on documents it cannot draw.
 - Standard 1.11, unpublished: the version lines of `standards/`,
   `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
+
+### Changed
+
+- DEV-13.1, DEV-18.4, AGI-3.5 and DEV-15.13, standard 1.11 (ECO-121): a
+  credential comes from a key file at a fixed path, mode `0600`,
+  `<config>/nogat/keys/<project>-<name>.key` for what a project reads and
+  `<config>/nogat/secrets/` for a deployment's own scripts, or from the file
+  named by `<NAME>_FILE`; the variable `<NAME>` holds it only for a person's
+  one-off command, and nothing secret is written on a command line, in a unit
+  file, in a compose `environment` or in a log. ECO-028 and ECO-067 are
+  amended.
+- DEV-3.1, DEV-3.4, DEV-7.6 and REL-6.6, standard 1.11 (ECO-122): a
+  cross-project plan works per stage on an integration branch
+  `plan/stage-<n>` of each repository, created from `develop`, and per step
+  on a branch `step/<id>-<slug>` from it, merged into it with `--no-ff`; on a
+  step branch a light check (`ruff format --check` and `ruff check` on the
+  changed files, mypy on the changed packages, pytest of the tests the change
+  touches, the commit rules) replaces the gate before a commit, and the gate
+  runs on the plan branch at the stage's milestone, before its one pull
+  request into `develop`, where pins to unreleased commits move. A verified
+  round may release members without `nogat`; the next `nogat` release
+  publishes the set, at the latest at the end of the stage, or with the
+  round's standard version while that version stays in preparation. Until a
+  project has a release workflow, the author creates its GitHub Release from
+  the CHANGELOG section after the tag.
+- REL-5.3, REL-6.4, HUB-2.1 and HUB-4.9, standard 1.11 (ECO-122): the
+  registry's new `outside_consumers` lists Hydraulik and Retman, consumers
+  that are not members and pin members at their own pace; `set check` lists
+  their pins that differ from the set as `outside` without failing and holds
+  every other consumer to the set's commits. A pin by tag counts as the commit
+  the tag names in the producer's fetched checkout, an annotated tag peeled,
+  and a tag missing from that checkout makes the consumer `unreadable`.
+  `set check` writes nothing, and `validate` checks that each outside
+  consumer is a project with `python_manifests`. Statystyk, Meteorolog,
+  Oceanolog and Koga list their `pyproject.toml` in `python_manifests`, so
+  `set apply` rewrites their pins and `set check` reads them.
+- The routing table sends „flood quantiles from annual maxima” to
+  Statystyk's `statystyk series frequency`, not to Hydrolog's
+  `hydrolog stats flood-frequency`, an alias that Hydrolog 0.15.0 removes
+  (`AGENTS.md` regenerated).
 
 ## [0.10.0] - 2026-12-14
 

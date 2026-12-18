@@ -101,9 +101,11 @@ by a command that `--check` plans (DEV-19.10).
 
 **DEV-3.1** Branches: `main` (released state, default branch on GitHub),
 `develop` (integration), topic branches `<type>/<topic>` from `develop`
-(`<type>` is a Conventional Commits type, DEV-4.1) and `hotfix/<topic>` from
-`main`.
-*Why:* one model for every repository (ECO-008).
+(`<type>` is a Conventional Commits type, DEV-4.1), `hotfix/<topic>` from
+`main` and, for each stage of a cross-project plan (DEV-3.4), the
+integration branch `plan/stage-<n>` from `develop` with a branch
+`step/<id>-<slug>` from it for each step.
+*Why:* one model for every repository (ECO-008, ECO-122).
 
 **DEV-3.3** Without the author's approval in the current session an agent
 MUST NOT merge a pull request, create or move tags, publish a release,
@@ -112,10 +114,18 @@ force-push a branch that is shared or merged, or rewrite the history of
 are allowed.
 *Why:* these operations are visible to consumers and hard to undo (ECO-030).
 
-**DEV-3.4** A cross-project change planned in Nogat (DEV-17.5) is made on a
-dedicated branch of the target repository and follows the target's
-`CLAUDE.md`, including its rules for the CHANGELOG and the progress note.
-*Why:* the target repository stays the authority over its own rules.
+**DEV-3.4** A cross-project change planned in Nogat (DEV-17.5) is made on
+dedicated branches of each target repository and follows the target's
+`CLAUDE.md`, including its rules for the CHANGELOG and the progress note: the
+plan works per stage on an integration branch `plan/stage-<n>`, created from
+`develop`, and per step on a branch `step/<id>-<slug>` from it, merged into
+it with `--no-ff`. A consumer's light check (DEV-7.6) MAY install a
+producer's local plan branch, never committed; the plan branch reaches
+`develop` by one pull request at the stage's milestone, where pins to
+unreleased commits move, and a pin to a producer's released tag MAY be
+committed in a step.
+*Why:* the target repository stays the authority over its own rules; a stage
+is checked in full and merged once, at its milestone (ECO-122).
 
 **DEV-3.5** Work MUST be committed in the repository it belongs to.
 *Why:* uncommitted work is invisible to other agents and blocks history
@@ -277,9 +287,15 @@ over `tests/` with coverage (selection per DEV-10.1; contract tests are part of
 author, DEV-4.2), then the checks of DEV-4.1 to DEV-4.3 on commits already
 made. Run the gate before every commit and do not commit while any other step
 fails; a failing message on an unpushed commit is repaired by amending it,
-which needs no approval.
+which needs no approval. On a step branch of a cross-project plan (DEV-3.4)
+a light check replaces the gate before a commit: `ruff format --check` and
+`ruff check` on the changed files, mypy on the changed packages, pytest of
+the tests the change touches and the commit rules of DEV-4.1 to DEV-4.3; the
+gate runs on the plan branch at the stage's milestone, before its pull
+request merges.
 *Why:* one command for agents to verify work; the message of a commit cannot
-be checked before the commit exists.
+be checked before the commit exists; a step is checked in minutes and its
+stage in full once (ECO-122).
 
 **DEV-7.7** CI (GitHub Actions) MUST run the gate on push and pull request to
 `main` and `develop`: on Linux, macOS and Windows for `tool` projects, Linux
@@ -478,9 +494,18 @@ behind or edited (ECO-066).
 
 ## 13. Security
 
-**DEV-13.1** Secrets MUST be read from environment variables only (user
-credentials: DEV-18.4); `.env` is git-ignored; `.env.example` lists every
-variable without values.
+**DEV-13.1** A credential (a key, a token, an account's password) comes from
+a key file at a fixed path, mode `0600` (or `0640` with a group a container's
+user belongs to): `<config>/nogat/keys/<project>-<name>.key` for what a
+project reads, `<config>/nogat/secrets/` for a deployment's own scripts,
+`<config>/nogat/` being `platformdirs.user_config_path("nogat")`
+(`~/.config/nogat/`); or from the file named by `<NAME>_FILE`, `<NAME>` being
+the credential's variable, which holds the value itself only for a person's
+one-off command. Nothing secret is written on a command line, in a unit file,
+in a compose `environment` or in a log; `.env` is git-ignored and
+`.env.example` lists every variable without values (user credentials:
+DEV-18.4).
+*Why:* ECO-121.
 
 **DEV-13.2** Every HTTP request MUST have a timeout; retries use bounded
 exponential backoff.
@@ -578,8 +603,9 @@ copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1). Szkarpawa, the framework of the computation tools, is no copy but
 a run-time dependency pinned by its tag (REL-5.1): it copies the schemas,
-`error_registry.json` and the reference modules it uses, and a tool on it
-takes them through it instead of copies of its own (ECO-106).
+`error_registry.json`, the reference modules it uses and the kit's API page
+(AGI-6.12), and a tool on it takes them through it instead of copies of its
+own (ECO-106, ECO-119).
 *Why:* copies that drift unseen split the shared look and contracts again;
 four copies of one framework would be four fixes per defect, and two copies
 of one module in a process two versions of it (ECO-106).
@@ -629,7 +655,7 @@ footer took space the views need (ECO-070).
 **DEV-15.9** A public GUI limits the requests of each client IP address in
 its own server, the app or its reverse proxy (behind a proxy, the address the
 proxy reports, trusted only from it): by default 300 requests in 60 s, static
-files not counted, settable per GUI as `request_limit` and `request_window`
+files and `/health` (DEV-15.21) not counted, settable per GUI as `request_limit` and `request_window`
 (DEV-18.1); a GUI MAY give map tiles a limit of their own, named in its
 USAGE. Over the limit it answers `429` with `Retry-After` in seconds, a page
 with „Zbyt wiele żądań. Spróbuj ponownie za <n> s.” and an API route with the
@@ -646,7 +672,7 @@ access, error or application, the access and application logs deleted after
 its users, and the regulamin says so (ECO-062, ECO-063, ECO-066).
 
 **DEV-15.11** A public GUI counts its use in daily totals only, the requests
-of its admin panel not counted (DEV-15.13). For each request the rate limit
+of its admin panel (DEV-15.13) and of `/health` (DEV-15.21) not counted. For each request the rate limit
 counts, a visitor is the HMAC-SHA-256 of the client IP address and the
 User-Agent under a 32-byte random salt drawn at start and at each 00:00 UTC;
 salt and hashes stay in memory to count the day's distinct visitors and are
@@ -699,19 +725,20 @@ path exists, so a deployment protects exactly `/admin`, `/admin/*` and
 `/api*/admin/*`, one pattern for the unprefixed admin API and every
 versioned one (`/api/v1/admin/`, `/api/v2/admin/`). Every admin route checks the header `X-Admin-Key` in
 constant time against the credential `admin_api_key`, read per request from
-the environment variable `<PREFIX>ADMIN_API_KEY` or the file named by
-`<PREFIX>ADMIN_API_KEY_FILE` (DEV-18.4), `<PREFIX>` being the prefix of the
+its key file `<config>/nogat/keys/<project>-admin.key` or the file named by
+`<PREFIX>ADMIN_API_KEY_FILE` (DEV-13.1), `<PREFIX>` being the prefix of the
 GUI's other settings (`<TOOL>_` in a tool, DEV-18.3; empty where they have
-none); a failure answers `401` with the error document of `unauthorized`
+none), and from `<PREFIX>ADMIN_API_KEY` only for a person's one-off command;
+a failure answers `401` with the error document of `unauthorized`
 (AGI-6.3) and the reason `admin_key_not_configured`, `admin_key_missing` or
 `admin_key_invalid`. A path under the admin API that no admin route serves is
 an admin route too: it checks the key first and answers `401` as above, and
 with a valid key `404` with the error document of `not_found`, so the answer
-without the key tells nothing of which admin routes exist (ECO-117). No key is generated and none is ever logged. A
-deployment keeps each GUI's key in one place,
-`<config>/nogat/keys/<project>-admin.key` (`~/.config/nogat/keys/`), mode
-`0600`, or `0640` with a group a container's user belongs to, and gives the
-app only its path in `<PREFIX>ADMIN_API_KEY_FILE`, never the value. An app
+without the key tells nothing of which admin routes exist (ECO-117). No key is generated. A
+deployment keeps each GUI's key in that file, mode `0600`, or `0640` with a
+group a container's user belongs to, or in another file it names in
+`<PREFIX>ADMIN_API_KEY_FILE`; the key is never on a command line, in a unit
+file, in a compose `environment` or in a log. An app
 with accounts replaces the key with its own role check and keeps everything
 else. The core API is the same in every GUI; an app's own sections use
 routes of their own under `/api/admin/`.
@@ -857,6 +884,19 @@ page. A path under the admin API follows DEV-15.13.
 with `200` and took it for an answer, where Obserwator and Hydrolog answered
 `404` (ECO-117).
 
+**DEV-15.21** A GUI's server answers `/health` as every server of the
+ecosystem does (AGI-6.11): `GET` and `HEAD` at the root it serves,
+`Cache-Control: no-store`, a JSON object with at least `status` and the app's
+`version`, `200` and `ok`, or `503` and `failed` with a `reason` only for a
+dependency it owns (its database, its store), no data of the tool read and no
+provider or other tool called. In a public GUI the request is neither limited
+(DEV-15.9) nor counted in any total of DEV-15.11, and is logged as any other
+(DEV-12.4). An uptime monitor of a deployment checks this path, never a page
+or a counted route.
+*Why:* the edge host's check of Hydrolog's start page every 15 minutes made
+nearly all of a day's page views, and every monitor added a visitor a day to
+each tool at about ten real ones (ECO-118).
+
 ---
 
 ## 16. Licence and contributions
@@ -977,9 +1017,12 @@ write caches or state into the current working directory.
 **DEV-18.3** Tool-specific environment variables are named `<TOOL>_<KEY>`;
 every variable is listed in the tool's USAGE and `.env.example`.
 
-**DEV-18.4** User credentials (CLMS account, store write tokens, API keys) are
-read from environment variables only, named in the tool's USAGE and reported
-by `config show` (DEV-18.6); never in `nogat.toml`, never printed.
+**DEV-18.4** User credentials (a provider's account such as CLMS or CDS, store
+write tokens, API keys) are read from `<config>/nogat/keys/<tool>-<name>.key`
+or the file named by `<TOOL>_<NAME>_FILE`, and from `<TOOL>_<NAME>` only for a
+person's one-off command (DEV-13.1), named in the tool's USAGE and reported by
+`config show` (DEV-18.6); never in `nogat.toml`, on a command line, in a unit
+file, in a compose `environment` or in a log, never printed.
 
 **DEV-18.5** Tools with versioned stores (DEV §19) document in USAGE which
 data cannot be downloaded again (versions removed from the source) and how to

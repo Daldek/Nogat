@@ -6,6 +6,8 @@
 schema: nogat-ecosystem/1
 standard_version: "1.11"
 
+outside_consumers: [Hydraulik, Retman]
+
 data_sources:
   - id: gugik
     name: GUGiK (Główny Urząd Geodezji i Kartografii)
@@ -372,8 +374,6 @@ projects:
         command: hydrolog route network
       - task: Compute morphometry indicators of a watershed
         command: hydrolog morphometry watershed
-      - task: Compute flood quantiles from annual maxima, for example of an Obserwator export
-        command: hydrolog stats flood-frequency
       - task: Classify hydrologic soil groups (HSG) from clay, sand and silt rasters you already have
         command: hydrolog soil hsg
       - task: Open Hydrolog's GUI in the browser
@@ -752,6 +752,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Statystyk
+    python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: statystyk}
     interfaces:
@@ -760,6 +761,8 @@ projects:
       rest: statystyk server (/api/v1)
       python: statystyk
     routes:
+      - task: Compute flood quantiles from annual maxima, for example of an Obserwator export
+        command: statystyk series frequency
       - task: "Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations"
         command: statystyk commands list
     data_sources: []
@@ -784,6 +787,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Meteorolog
+    python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: meteorolog}
     interfaces:
@@ -822,6 +826,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Oceanolog
+    python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: oceanolog}
     interfaces:
@@ -873,6 +878,7 @@ projects:
     status: research
     computes: true
     repo: https://github.com/Daldek/Koga
+    python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: null}
     interfaces: {cli: null, mcp: null, rest: null, python: null}
