@@ -10,16 +10,14 @@ consumer and `set bump <P>` moves a member.
 | Member | Commit |
 |---|---|
 | Kartograf | [`074840d78da4fbce118d9e4404be1b9050dd50dd`](https://github.com/Daldek/Kartograf/commit/074840d78da4fbce118d9e4404be1b9050dd50dd) |
-| Obserwator | [`05749c207a668532f914db070a54485aaf643939`](https://github.com/Daldek/Obserwator/commit/05749c207a668532f914db070a54485aaf643939) |
-| Hydrolog | [`b4428d81259de4d33cdb9e6341a5d0f8002339f4`](https://github.com/Daldek/Hydrolog/commit/b4428d81259de4d33cdb9e6341a5d0f8002339f4) |
-| Hydrograf | [`3037f7184b04b92369edac0d7ed8382c49daf34f`](https://github.com/Daldek/Hydrograf/commit/3037f7184b04b92369edac0d7ed8382c49daf34f) |
-| Archiwista | [`c0892181524dbfbe7bd588daa66fd345562c0193`](https://github.com/Daldek/Archiwista/commit/c0892181524dbfbe7bd588daa66fd345562c0193) |
+| Obserwator | [`fca440961a8b74733d2bb25d898a01fb9919041a`](https://github.com/Daldek/Obserwator/commit/fca440961a8b74733d2bb25d898a01fb9919041a) |
+| Hydrolog | [`fedc89dbc5365a11224c24c86b22a70c8b6663a2`](https://github.com/Daldek/Hydrolog/commit/fedc89dbc5365a11224c24c86b22a70c8b6663a2) |
+| Hydrograf | [`756dab23977905dcfa66e6500155a61c70fa8953`](https://github.com/Daldek/Hydrograf/commit/756dab23977905dcfa66e6500155a61c70fa8953) |
+| Archiwista | [`144895b3f11000b87ea9c83e1d62bb6fd12863ac`](https://github.com/Daldek/Archiwista/commit/144895b3f11000b87ea9c83e1d62bb6fd12863ac) |
 | Statystyk | [`7d040f0d1b0f0df7e416aa57086d052c59554be1`](https://github.com/Daldek/Statystyk/commit/7d040f0d1b0f0df7e416aa57086d052c59554be1) |
 | Meteorolog | [`ed0f1a65fffac1176e084786209c6dd9e0a99b18`](https://github.com/Daldek/Meteorolog/commit/ed0f1a65fffac1176e084786209c6dd9e0a99b18) |
 | Szkarpawa | [`f6b18dcd70eae60981bcce35a0731cca7feece83`](https://github.com/Daldek/Szkarpawa/commit/f6b18dcd70eae60981bcce35a0731cca7feece83) |
 
 ## Verification
 
-Passing runs of the workflow verify-candidate (REL-6.5):
-
-- <https://github.com/Daldek/Nogat/actions/runs/50089884936>
+Not verified at these commits: no run of the workflow verify-candidate (REL-6.5).
