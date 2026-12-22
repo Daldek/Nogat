@@ -2,18 +2,23 @@
 
 `uv run scripts/ecosystem.py standard` runs every check and exits 1 on a
 problem; `--write` first regenerates the blocks this module owns (the error
-registry tables in standards/ERROR_REGISTRY.md).
+registry tables in standards/ERROR_REGISTRY.md, and AGI-3.4's and DEV-8.3's
+tables from standards/vocabulary.json).
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
+import sys
 import tomllib
 import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+import jsonschema
 
 PREFIXES = ("DEV", "DOC", "AGI", "ERR", "REL", "HUB", "CMP")
 _P = "|".join(PREFIXES)
@@ -259,6 +264,80 @@ def error_tables(registry: dict[str, Any]) -> dict[str, str]:
         "error-outcomes": "\n".join(outcomes) + "\n",
         "error-codes": "\n".join(errors) + "\n",
     }
+
+
+def vocabulary_tables(vocabulary: dict[str, Any]) -> dict[str, str]:
+    """Return AGI-3.4's and DEV-8.3's tables from vocabulary.json, by block name."""
+    options = ["| Option | Meaning |", "|---|---|"]
+    options += [f"| {o['label']} | {o['meaning']} |" for o in vocabulary["options"]]
+    verbs = ["| Prefix | Meaning |", "|---|---|"]
+    verbs += [f"| {v['label']} | {v['meaning']} |" for v in vocabulary["verbs"]]
+    return {
+        "shared-options": "\n".join(options) + "\n",
+        "function-prefixes": "\n".join(verbs) + "\n",
+    }
+
+
+def unit_suffixes(root: Path) -> dict[str, str]:
+    """Return the unit suffix map: `_<unit>` to its quantity, from `UNITS`.
+
+    The only unit table is `UNITS` of standards/reference/nogat_formulas.py
+    (CMP-4.3); this map is derived from it, never kept by hand.
+    """
+    path = root / "standards" / "reference" / "nogat_formulas.py"
+    spec = importlib.util.spec_from_file_location("_nogat_formulas_units", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses resolve their module by name
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        del sys.modules[spec.name]
+    return {f"_{name}": unit.quantity for name, unit in module.UNITS.items()}
+
+
+def vocabulary_problems(
+    vocabulary: Any, schema: dict[str, Any], suffixes: dict[str, str]
+) -> list[str]:
+    """Check vocabulary.json: its schema, unique names, rules and units.
+
+    An entry without a rule fails the schema; a name used twice, across the
+    options or across the prefixes, and a unit that is not in `UNITS` are
+    problems of their own.
+    """
+    shown = "standards/vocabulary.json"
+    errors = sorted(
+        jsonschema.Draft202012Validator(schema).iter_errors(vocabulary),
+        key=lambda e: list(e.absolute_path),
+    )
+    if errors:
+        return [
+            f"{shown}: {'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}"
+            for e in errors
+        ]
+    problems = []
+    for kind in ("options", "verbs"):
+        names = Counter(n for entry in vocabulary[kind] for n in entry["names"])
+        problems += [
+            f"{shown}: {kind}: {name!r} is defined {count} times"
+            for name, count in sorted(names.items())
+            if count > 1
+        ]
+    units = {suffix[1:] for suffix in suffixes}
+    for entry in vocabulary["options"]:
+        for name, unit in sorted(entry.get("unit", {}).items()):
+            if name not in entry["names"]:
+                problems.append(f"{shown}: unit of {name!r}, which the entry lacks")
+            if unit not in units:
+                problems.append(
+                    f"{shown}: {name!r} has unit {unit!r}, not in UNITS of "
+                    "nogat_formulas.py"
+                )
+        missing = [n for n in entry["names"] if n not in entry["type"]]
+        if missing:
+            problems.append(f"{shown}: no type for {', '.join(missing)}")
+    return problems
 
 
 def regenerate(text: str, blocks: dict[str, str]) -> str:

@@ -1,0 +1,343 @@
+{
+  "schema": "nogat-vocabulary/1",
+  "providers": {
+    "registry": "ecosystem.yaml",
+    "key": "data_sources",
+    "note": "Provider ids are the ids of the registry's data_sources; never copied here."
+  },
+  "options": [
+    {
+      "label": "`--json`",
+      "names": [
+        "--json"
+      ],
+      "meaning": "machine output",
+      "type": {
+        "--json": "boolean"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--lang`",
+      "names": [
+        "--lang"
+      ],
+      "meaning": "language of human-readable output, `pl` or `en` (AGI-9.2)",
+      "type": {
+        "--lang": "string"
+      },
+      "rule": "AGI-3.4",
+      "cites": [
+        "AGI-9.2"
+      ]
+    },
+    {
+      "label": "`--check`",
+      "names": [
+        "--check"
+      ],
+      "meaning": "plan without effects; the only option for it (DEV-19.10)",
+      "type": {
+        "--check": "boolean"
+      },
+      "rule": "AGI-3.4",
+      "cites": [
+        "DEV-19.10"
+      ]
+    },
+    {
+      "label": "`--yes`",
+      "names": [
+        "--yes"
+      ],
+      "meaning": "confirm without prompt",
+      "type": {
+        "--yes": "boolean"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--output`",
+      "names": [
+        "--output"
+      ],
+      "meaning": "the one output file of a command that writes exactly one file (DEV-19.1)",
+      "type": {
+        "--output": "string"
+      },
+      "rule": "AGI-3.4",
+      "cites": [
+        "DEV-19.1"
+      ]
+    },
+    {
+      "label": "`--output-dir`, `-o`",
+      "names": [
+        "--output-dir",
+        "-o"
+      ],
+      "meaning": "directory for plain output files, no metadata; `-o` is its short form and no other option's (DEV-19.1)",
+      "type": {
+        "--output-dir": "string",
+        "-o": "string"
+      },
+      "rule": "AGI-3.4",
+      "cites": [
+        "DEV-19.1"
+      ]
+    },
+    {
+      "label": "`--root`",
+      "names": [
+        "--root"
+      ],
+      "meaning": "store root; default the store's fixed name under `data_dir` (DEV-18.2, DEV-19.2)",
+      "type": {
+        "--root": "string"
+      },
+      "rule": "AGI-3.4",
+      "cites": [
+        "DEV-18.2",
+        "DEV-19.2"
+      ]
+    },
+    {
+      "label": "`--project`",
+      "names": [
+        "--project"
+      ],
+      "meaning": "project manifest path or name",
+      "type": {
+        "--project": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--bbox` + `--crs`",
+      "names": [
+        "--bbox",
+        "--crs"
+      ],
+      "meaning": "bounding box `min_x,min_y,max_x,max_y` and its CRS",
+      "type": {
+        "--bbox": "string",
+        "--crs": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--geometry` + `--layer`",
+      "names": [
+        "--geometry",
+        "--layer"
+      ],
+      "meaning": "area from a vector file",
+      "type": {
+        "--geometry": "string",
+        "--layer": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--teryt`",
+      "names": [
+        "--teryt"
+      ],
+      "meaning": "Polish administrative unit code",
+      "type": {
+        "--teryt": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--station` / `--stations`",
+      "names": [
+        "--station",
+        "--stations"
+      ],
+      "meaning": "station identifier(s)",
+      "type": {
+        "--station": "string",
+        "--stations": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--start` / `--end`",
+      "names": [
+        "--start",
+        "--end"
+      ],
+      "meaning": "ISO dates or datetimes",
+      "type": {
+        "--start": "string",
+        "--end": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--years`",
+      "names": [
+        "--years"
+      ],
+      "meaning": "year range `YYYY-YYYY` or list",
+      "type": {
+        "--years": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--force`",
+      "names": [
+        "--force"
+      ],
+      "meaning": "ignore caches and existing results: replace existing target files in plain mode, fetch again in store mode and never overwrite a version (DEV-19.9)",
+      "type": {
+        "--force": "boolean"
+      },
+      "rule": "AGI-3.4",
+      "cites": [
+        "DEV-19.9"
+      ]
+    },
+    {
+      "label": "`--workers`",
+      "names": [
+        "--workers"
+      ],
+      "meaning": "parallelism",
+      "type": {
+        "--workers": "integer"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--limit` / `--cursor`",
+      "names": [
+        "--limit",
+        "--cursor"
+      ],
+      "meaning": "pagination",
+      "type": {
+        "--limit": "integer",
+        "--cursor": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--allow-dir`",
+      "names": [
+        "--allow-dir"
+      ],
+      "meaning": "sandbox root (MCP)",
+      "type": {
+        "--allow-dir": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--verbose` / `--quiet`",
+      "names": [
+        "--verbose",
+        "--quiet"
+      ],
+      "meaning": "log level",
+      "type": {
+        "--verbose": "boolean",
+        "--quiet": "boolean"
+      },
+      "rule": "AGI-3.4"
+    }
+  ],
+  "verbs": [
+    {
+      "label": "`fetch_`",
+      "names": [
+        "fetch_"
+      ],
+      "meaning": "read live data from a remote service, no files written",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`download_`",
+      "names": [
+        "download_"
+      ],
+      "meaning": "write files from a remote source",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`check_`",
+      "names": [
+        "check_"
+      ],
+      "meaning": "plan or availability check, no writes",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`find_`, `search_`",
+      "names": [
+        "find_",
+        "search_"
+      ],
+      "meaning": "look up identifiers by criteria",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`list_`",
+      "names": [
+        "list_"
+      ],
+      "meaning": "enumerate known items",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`read_`",
+      "names": [
+        "read_"
+      ],
+      "meaning": "read local or stored data, offline",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`parse_`",
+      "names": [
+        "parse_"
+      ],
+      "meaning": "turn text or bytes into objects",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`build_`",
+      "names": [
+        "build_"
+      ],
+      "meaning": "construct objects, URLs, derived data",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`sync_`",
+      "names": [
+        "sync_"
+      ],
+      "meaning": "bring local store in line with a source",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`calculate_`",
+      "names": [
+        "calculate_"
+      ],
+      "meaning": "pure computation",
+      "rule": "DEV-8.3"
+    },
+    {
+      "label": "`export_`",
+      "names": [
+        "export_"
+      ],
+      "meaning": "write a derived file for users",
+      "rule": "DEV-8.3"
+    }
+  ]
+}

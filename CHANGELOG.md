@@ -65,6 +65,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   tool list, `config show --json` (defaults with portable placeholders,
   credentials only as `secret: true`) and a project's stored calls of other
   tools.
+- `standards/vocabulary.json` (`nogat-vocabulary/1`) holds AGI-3.4's shared
+  option names and DEV-8.3's function prefixes with meaning, type, unit and
+  rule; `standard --write` generates both tables from it, and `standard`
+  fails on a duplicate name, an entry without a rule or a unit outside
+  `UNITS`.
 
 ### Changed
 

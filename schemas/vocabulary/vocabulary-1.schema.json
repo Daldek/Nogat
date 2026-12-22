@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Daldek/Nogat/main/schemas/vocabulary/vocabulary-1.schema.json",
+  "title": "nogat-vocabulary/1",
+  "description": "The shared names of the standard: AGI-3.4's option names and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of AGI-3.4 and DEV-8.3 are generated from it; provider ids are the registry's data_sources, never copied here.",
+  "type": "object",
+  "required": ["schema", "providers", "options", "verbs"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "nogat-vocabulary/1"},
+    "providers": {
+      "description": "Where provider ids live: the registry key that holds them.",
+      "type": "object",
+      "required": ["registry", "key"],
+      "additionalProperties": false,
+      "properties": {
+        "registry": {"const": "ecosystem.yaml"},
+        "key": {"const": "data_sources"},
+        "note": {"type": "string"}
+      }
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "names", "meaning", "type", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {"description": "The cell of the generated table, Markdown.", "type": "string", "minLength": 1},
+          "names": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^(--[a-z][a-z0-9-]*|-[a-z])$"}
+          },
+          "meaning": {"type": "string", "minLength": 1},
+          "type": {
+            "description": "The value type of each name.",
+            "type": "object",
+            "additionalProperties": {"enum": ["boolean", "integer", "number", "string"]}
+          },
+          "unit": {
+            "description": "The unit of each name that carries a quantity; a name of the units table of nogat_formulas.py.",
+            "type": "object",
+            "additionalProperties": {"type": "string", "minLength": 1}
+          },
+          "rule": {"$ref": "#/$defs/rule"},
+          "cites": {"type": "array", "items": {"$ref": "#/$defs/rule"}}
+        }
+      }
+    },
+    "verbs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "names", "meaning", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {"type": "string", "minLength": 1},
+          "names": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[a-z]+_$"}
+          },
+          "meaning": {"type": "string", "minLength": 1},
+          "rule": {"$ref": "#/$defs/rule"},
+          "cites": {"type": "array", "items": {"$ref": "#/$defs/rule"}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rule": {"type": "string", "pattern": "^(DEV|DOC|AGI|ERR|REL|HUB|CMP)-[0-9]+(\\.[0-9]+)?$"}
+  }
+}

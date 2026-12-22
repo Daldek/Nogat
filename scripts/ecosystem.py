@@ -62,6 +62,8 @@ RUN_URL = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/actions/runs/\d+$")
 LOCAL_PATH = re.compile(r"(^|\s)(/home/|/Users/|~/|[A-Za-z]:\\)")
 COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
 STANDARDS = ROOT / "standards"
+VOCABULARY = STANDARDS / "vocabulary.json"
+VOCABULARY_SCHEMA = ROOT / "schemas" / "vocabulary" / "vocabulary-1.schema.json"
 README_VERSION = re.compile(r"^Standard (\d+\.\d+)\b", re.MULTILINE)
 TOPIC_VERSION = re.compile(r"^Part of standard (\S+)", re.MULTILINE)
 VERSIONLESS = {"README.md", "DECISIONS.md"}
@@ -1686,26 +1688,43 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
     """Run the checks of scripts/standard.py; Failure when any finds a problem.
 
     Generated outputs: the error tables of ERROR_REGISTRY.md and
-    schemas/agent/error-1.schema.json, both from error_registry.json, and
-    the kit's terms page design/kit/nogat-terms.html from nogat-terms.md.
+    schemas/agent/error-1.schema.json, both from error_registry.json; the
+    tables of AGI-3.4 and DEV-8.3 from vocabulary.json; and the kit's terms
+    page design/kit/nogat-terms.html from nogat-terms.md.
     """
-    path = STANDARDS / "ERROR_REGISTRY.md"
     errors = _read_json(STANDARDS / "error_registry.json")
-    blocks = standard.error_tables(errors)
+    vocabulary = _read_json(VOCABULARY)
+    vocabulary_problems = standard.vocabulary_problems(
+        vocabulary, _read_json(VOCABULARY_SCHEMA), standard.unit_suffixes(ROOT)
+    )
+    documents = {STANDARDS / "ERROR_REGISTRY.md": standard.error_tables(errors)}
+    if not vocabulary_problems:
+        tables = standard.vocabulary_tables(vocabulary)
+        documents[STANDARDS / "AGENT_INTERFACE.md"] = {
+            "shared-options": tables["shared-options"]
+        }
+        documents[STANDARDS / "DEVELOPMENT_STANDARDS.md"] = {
+            "function-prefixes": tables["function-prefixes"]
+        }
     schema = standard.error_schema(errors)
     page = terms.build(_read(terms.SOURCE))
     if write:
-        text = _read(path)
-        fresh = standard.regenerate(text, blocks)
-        if fresh != text:
-            path.write_text(fresh, encoding="utf-8")
-            print(f"wrote {_shown(path)}")
+        for path, blocks in documents.items():
+            text = _read(path)
+            fresh = standard.regenerate(text, blocks)
+            if fresh != text:
+                path.write_text(fresh, encoding="utf-8")
+                print(f"wrote {_shown(path)}")
         for target, content in ((ERROR_SCHEMA, schema), (terms.PAGE, page)):
             if not target.is_file() or _read(target) != content:
                 target.write_text(content, encoding="utf-8")
                 print(f"wrote {_shown(target)}")
     stale = [
-        *standard.generated_problems(path, blocks, _shown(path)),
+        *(
+            problem
+            for path, blocks in documents.items()
+            for problem in standard.generated_problems(path, blocks, _shown(path))
+        ),
         *standard.file_problems(ERROR_SCHEMA, schema, _shown(ERROR_SCHEMA)),
         *standard.file_problems(terms.PAGE, page, _shown(terms.PAGE)),
     ]
@@ -1715,6 +1734,7 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
         *standard.budget_problems(ROOT),
         *standard.project_list_problems(ROOT, registry),
         *standard.marker_problems(ROOT, registry),
+        *vocabulary_problems,
     ]
     for problem in [*problems, *stale]:
         print(problem, file=sys.stderr)

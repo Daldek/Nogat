@@ -161,6 +161,12 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
   - Nogat's checker generates deterministic cross-project API and CLI
     comparison tables from the candidate's committed snapshots
     into `docs/`, each with inconsistencies (ECO-124).
+  - The shared option names of AGI-3.4 and the function prefixes of DEV-8.3
+    live in `standards/vocabulary.json` (`nogat-vocabulary/1`, its schema in
+    `schemas/vocabulary/`), each with its meaning, type, unit and the rule
+    that defines it; both tables are generated from it. Provider ids stay in
+    the registry's `data_sources`, and the unit suffix map is derived from
+    `UNITS` of the formulas reference module, never kept apart (CMP-4.3).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
