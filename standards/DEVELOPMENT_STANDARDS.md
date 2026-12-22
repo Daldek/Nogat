@@ -404,6 +404,12 @@ carrying `code` (from the shared registry), `message`, `details`
 public functions) and MUST name the offending option and allowed values.
 *Why:* agents repair calls from `details`; silent coercion hides mistakes.
 
+**DEV-11.4** A project with an interface MUST fail its gate when its
+committed `interface/` snapshot is stale against its current interface
+(AGI-4.5).
+*Why:* the snapshot is evidence of an interface change only when its gate
+enforces freshness (ECO-123).
+
 ---
 
 ## 12. Logging

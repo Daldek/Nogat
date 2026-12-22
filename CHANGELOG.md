@@ -50,6 +50,12 @@ the standard are listed in [standards/README.md](standards/README.md).
   hostile copy of the sample and on documents it cannot draw.
 - Standard 1.11, unpublished: the version lines of `standards/`,
   `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
+- AGI-4.5 to AGI-4.7 and DEV-11.4, standard 1.11 (ECO-123):
+  the committed `nogat-interface/1` snapshot format and its schema in
+  `schemas/interface/`, with checks for missing members and secret
+  defaults; an interface's gate checks freshness and Nogat checks
+  candidate commits outside its gate. ECO-124 assigns deterministic
+  API and CLI comparison tables to the checker in card 3.7.
 
 ### Changed
 
