@@ -56,6 +56,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   defaults; an interface's gate checks freshness and Nogat checks
   candidate commits outside its gate. ECO-124 assigns deterministic
   API and CLI comparison tables to the checker.
+- A copied `nogat_interface.py` reference module reads argparse and Typer CLI
+  trees, public Python signatures and full command catalogs, and writes
+  deterministic interface snapshots with documented absences (AGI-4.6,
+  DEV-15.6); `drift` lists reference modules before their first consumer copy.
 
 ### Changed
 

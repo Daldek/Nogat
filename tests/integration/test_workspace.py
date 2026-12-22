@@ -105,9 +105,13 @@ def test_drift_reports_each_consumer_state(
     assert "not valid TOML" in rows["Broken"]
     assert rows["Bare"].endswith("no manifest")
     assert rows["Absent"].endswith("no checkout")
-    # None of the checkouts is a git repository: no copy is read.
+    # None of the checkouts is a git repository: reference modules without
+    # a consumer copy are shown separately, not misattributed to a project.
     assert copies.split()[:4] == ["project", "copy", "source", "state"]
-    assert [line.split()[0] for line in copies.splitlines()[1:]] == [
+    project_rows = [
+        line for line in copies.splitlines()[1:] if not line.endswith("not copied")
+    ]
+    assert [line.split()[0] for line in project_rows] == [
         "Producer",
         "App",
         "Web",
@@ -115,7 +119,7 @@ def test_drift_reports_each_consumer_state(
         "Bare",
         "Absent",
     ]
-    assert all(line.endswith("no checkout") for line in copies.splitlines()[1:])
+    assert all(line.endswith("no checkout") for line in project_rows)
 
 
 def test_renamed_project_is_read_from_its_repository_directory(
