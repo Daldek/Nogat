@@ -17,6 +17,9 @@ Usage:
     uv run scripts/ecosystem.py set readme [--check]    # the set's README.md
     uv run scripts/ecosystem.py set verify --workdir DIR [--member P]  # REL-6.5
     uv run scripts/ecosystem.py social [--project P] [--no-review]  # design/social/
+    uv run scripts/ecosystem.py conformance [--project P [--ref R]] [--rule NC-X]
+        [--report] [--candidate N [--tables]]   # NC-* rules on interface/ (ECO-123)
+    uv run scripts/ecosystem.py sync P [--std X.Y] [--no-computes] [--check]  # copies
 
 Checkouts are resolved as siblings of Nogat or under NOGAT_WORKSPACE (HUB §3).
 """
@@ -37,6 +40,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
 from urllib.parse import urlsplit
 
+import conformance
 import guide
 import jsonschema
 import social
@@ -1785,6 +1789,145 @@ def check_agents(registry: dict[str, Any], check: bool) -> int:
     return _generated(AGENTS, guide.render(registry), check, "agents")
 
 
+def _nogat_version() -> str:
+    """Nogat's version from its pyproject.toml (the `version` of a result)."""
+    return str(_toml(ROOT / "pyproject.toml")["project"]["version"])
+
+
+def _tree_at(project: dict[str, Any], ref: str) -> conformance.Tree:
+    """Return the project's tree at `ref`, fetching once if git lacks the ref."""
+    directory = checkout(project)
+    if not (directory / ".git").exists():
+        raise Failure(
+            "not_found",
+            f"{project['name']}: no checkout at {_shown(directory)}",
+            details={"reason": "no_checkout"},
+        )
+    tree = conformance.Tree(directory, ref)
+    try:
+        _ = tree.commit
+    except conformance.ConformanceError:
+        _git(directory, "fetch", "--quiet", "origin", code="source_unavailable")
+        _ = tree.commit
+    return tree
+
+
+def _candidate_commits(number: int) -> dict[str, str]:
+    """Return the member commits of candidate-<N>, from the tree or its branch."""
+    relative = f"release-sets/candidate-{number}/members.toml"
+    path = ROOT / relative
+    if path.is_file():
+        return conformance.candidate_members(_read(path))
+    _git(ROOT, "fetch", "--quiet", "origin", code="source_unavailable")
+    text = _git(ROOT, "show", f"origin/chore/candidate-{number}:{relative}")
+    return conformance.candidate_members(text)
+
+
+def conformance_targets(
+    registry: dict[str, Any],
+    *,
+    project: str | None,
+    ref: str | None,
+    candidate: int | None,
+) -> list[conformance.Target]:
+    """Return the projects to check and their refs (ECO-123).
+
+    With `candidate`, each member at its commit in that candidate and every
+    other public project at its integration branch; else `project` at `ref`
+    (its integration branch by default), or every public project.
+    """
+    public = [
+        p
+        for p in registry["projects"]
+        if "hub" not in p["profiles"] and p.get("visibility", "public") == "public"
+    ]
+    chosen = [_project(registry, project)] if project is not None else public
+    commits = _candidate_commits(candidate) if candidate is not None else {}
+    if ref is not None and project is None:
+        raise Failure(
+            "validation_error",
+            "--ref needs --project",
+            details={"reason": "missing_option", "option": "--project"},
+        )
+    targets = []
+    for entry in chosen:
+        at = ref or commits.get(entry["name"]) or integration_ref(entry)
+        targets.append(conformance.Target(entry, _tree_at(entry, at)))
+    return targets
+
+
+def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
+    """Check projects' committed snapshots and trees; print nogat-result/1."""
+    try:
+        targets = conformance_targets(
+            registry, project=args.project, ref=args.ref, candidate=args.candidate
+        )
+        findings = conformance.check(targets, registry, only=args.rule)
+        document = conformance.conformance_document(targets, findings)
+        if args.tables:
+            if args.candidate is None:
+                raise Failure(
+                    "validation_error",
+                    "--tables needs --candidate",
+                    details={"reason": "missing_option", "option": "--candidate"},
+                )
+            tables = conformance.comparison_tables(
+                targets, f"--candidate {args.candidate}", _read_json(VOCABULARY)
+            )
+            for relative, text in tables.items():
+                path = ROOT / relative
+                if not path.is_file() or _read(path) != text:
+                    path.write_text(text, encoding="utf-8")
+                    print(f"wrote {relative}", file=sys.stderr)
+    except conformance.ConformanceError as e:
+        raise Failure(e.code, e.message, details={"reason": e.reason}) from e
+    envelope, code = conformance.result_envelope(
+        document, findings, report=args.report, version=_nogat_version()
+    )
+    print(json.dumps(envelope, ensure_ascii=False, indent=2))
+    return code
+
+
+def _latest_standard_tag() -> str:
+    tags = _git(ROOT, "tag", "--list", "std-*", "--sort=-v:refname").split()
+    if not tags:
+        raise Failure(
+            "not_found",
+            "no std-X.Y tag in Nogat's checkout",
+            hint="git fetch --tags origin",
+            details={"reason": "no_standard_tag"},
+        )
+    return tags[0]
+
+
+def run_sync(registry: dict[str, Any], args: argparse.Namespace) -> int:
+    """Copy what NC-COPIES requires from a std-X.Y tag into a project's checkout."""
+    project = _project(registry, args.project)
+    directory = checkout(project)
+    if not (directory / ".git").exists():
+        raise Failure(
+            "not_found",
+            f"{project['name']}: no checkout at {_shown(directory)}",
+            details={"reason": "no_checkout"},
+        )
+    tag = f"std-{args.std}" if args.std else _latest_standard_tag()
+    commit = _git(ROOT, "rev-parse", f"{tag}^{{commit}}").strip()
+    listed = _git(
+        directory, "ls-files", "-z", "--cached", "--others", "--exclude-standard"
+    )
+    writes = conformance.plan_sync(
+        project,
+        sorted(p for p in listed.split("\0") if p),
+        lambda source: _git_bytes(ROOT, "show", f"{tag}:{source}"),
+        tag=tag,
+        commit=commit,
+        computes=not args.no_computes,
+    )
+    for line in conformance.apply_sync(directory, writes, check=args.check):
+        print(line)
+    return 0
+
+
 class _Parser(argparse.ArgumentParser):
     """Argument parser that reports usage errors as `validation_error`."""
 
@@ -1886,6 +2029,42 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="skip the contact sheet and the mocks of design/social/review/",
     )
+    conformance_cmd = sub.add_parser(
+        "conformance",
+        help="check projects' committed interface/ snapshots and trees (NC-* rules)",
+    )
+    conformance_cmd.add_argument("--project", help="check this project only")
+    conformance_cmd.add_argument(
+        "--ref", help="git ref of --project (default: its integration branch)"
+    )
+    conformance_cmd.add_argument("--rule", help="run this NC-* rule only")
+    conformance_cmd.add_argument(
+        "--report", action="store_true", help="list the findings and never fail"
+    )
+    conformance_cmd.add_argument(
+        "--candidate",
+        type=int,
+        metavar="N",
+        help="check each member at its commit in candidate-N, others at develop",
+    )
+    conformance_cmd.add_argument(
+        "--tables",
+        action="store_true",
+        help="also write docs/API_COMPARISON.md and docs/CLI_COMPARISON.md",
+    )
+    sync_cmd = sub.add_parser(
+        "sync", help="copy the files NC-COPIES requires from a std-X.Y tag"
+    )
+    sync_cmd.add_argument("project", help="project whose checkout gets the copies")
+    sync_cmd.add_argument("--std", help="standard version X.Y (default: the latest)")
+    sync_cmd.add_argument(
+        "--no-computes",
+        action="store_true",
+        help="leave out nogat_formulas.py and card-1.schema.json",
+    )
+    sync_cmd.add_argument(
+        "--check", action="store_true", help="list what would be written, write nothing"
+    )
     return parser
 
 
@@ -1961,6 +2140,10 @@ def run(args: argparse.Namespace) -> int:
         return check_standard(registry, args.write)
     if args.command == "social":
         return run_social(registry, args)
+    if args.command == "conformance":
+        return run_conformance(registry, args)
+    if args.command == "sync":
+        return run_sync(registry, args)
     if args.command == "agents":
         return check_agents(registry, args.check)
     return check_map(registry, args.check)

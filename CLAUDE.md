@@ -42,6 +42,8 @@ uv run scripts/ecosystem.py set bump P [--rev REF]   # move P's commit, rev and 
 uv run scripts/ecosystem.py set readme [--check]     # release-sets/candidate-<N>/README.md
 uv run scripts/ecosystem.py set verify --workdir DIR [--member P]   # suites of REL-6.5
 uv run scripts/ecosystem.py social [--project P]   # design/social/: og-image.png, github-social-preview.png
+uv run scripts/ecosystem.py conformance [--project P --ref R] [--report] [--candidate N [--tables]]   # NC-* rules (ECO-123)
+uv run scripts/ecosystem.py sync P [--std X.Y] [--no-computes] [--check]   # P's copies of Nogat from a std tag
 uv run scripts/doctor.py [--json]       # this host's directories against DEV-18.7 (`nogat doctor` later)
 ```
 
@@ -66,6 +68,7 @@ Dependabot fails `check-commits.sh` (DEV-4.2): apply its change as our own.
 
 ```
 scripts/ecosystem.py   registry: validate, map, agents, deps, drift, standard, set, social
+scripts/conformance.py the checker (ECO-123): rules over committed interface/ and trees, comparison tables, the copies of `sync`
 scripts/doctor.py      the directories of this host and their deviations from DEV-18.7; never writes
 scripts/guide.py       AGENTS.md: the routing table, from the registry's routes
 scripts/standard.py    checks of the standard: IDs, links, budgets, copies

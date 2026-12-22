@@ -70,6 +70,18 @@ the standard are listed in [standards/README.md](standards/README.md).
   rule; `standard --write` generates both tables from it, and `standard`
   fails on a duplicate name, an entry without a rule or a unit outside
   `UNITS`.
+- `uv run scripts/ecosystem.py conformance` (`scripts/conformance.py`, ECO-123)
+  reads each project's committed `interface/` and tree at a git ref, never
+  running it, and prints `nogat-result/1` with one `nogat-conformance/1`
+  document: `--project`, `--ref`, `--rule`, `--report` and `--candidate N`
+  (members at their commits from the tree or `origin/chore/candidate-N`);
+  `NC-SCHEMA` reports `no_snapshot` and `NC-COPIES` each copy a project's
+  registry entry requires but its tree lacks (`missing_copy`). `--tables`
+  writes the API and CLI comparison tables to `docs/` (ECO-124).
+- `uv run scripts/ecosystem.py sync <project>` copies those files from a
+  `std-X.Y` tag byte for byte (`tokens.css` with its DEV-15.3 comment),
+  generates the project's `schemas/nogat/README.md`, and never commits;
+  `--check` writes nothing, `--no-computes` leaves out the formulas copies.
 
 ### Changed
 
