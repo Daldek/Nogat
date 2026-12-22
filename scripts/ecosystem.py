@@ -78,6 +78,7 @@ COPIED_PATHS = (
     "standards/error_registry.json",
     "standards/reference/nogat_formulas.py",
     "standards/reference/nogat_logging.py",
+    "standards/reference/nogat_interface.py",
     "design/tokens.css",
     "design/marks",
     "design/kit",
@@ -822,9 +823,9 @@ def nogat_sources(root: Path) -> list[str]:
     """Nogat's files that projects copy, tracked at HEAD of `root` (DEV-15.6).
 
     Agent, exchange, formula-card and log schemas, the error registry, the
-    reference modules of logs and formulas (DEV-12.9, CMP-8.1), the tokens, the
-    marks, every file of the kit and each project's social `og-image.png`
-    (DEV-15.18); paths relative to `root`, sorted.
+    reference modules for logs, formulas and interface snapshots (DEV-15.6),
+    the tokens, the marks, every file of the kit and each project's social
+    `og-image.png` (DEV-15.18); paths relative to `root`, sorted.
     """
     listed = _git(
         root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *COPIED_PATHS
@@ -956,9 +957,10 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
 
 
 def report_drift(registry: dict[str, Any]) -> int:
-    """Print each active runtime or optional dependency's pin against latest tag.
+    """Print active runtime pins and each project's copies of Nogat's files.
 
-    A second table states each project's copies of Nogat's files (HUB-4.1).
+    The copy table also names reference modules with no consumer copy yet:
+    a newly published module remains visible before the projects adopt it.
     """
     by_name = {p["name"]: p for p in registry["projects"]}
     rows: list[tuple[str, str, str, str, str]] = []
@@ -1004,7 +1006,14 @@ def report_drift(registry: dict[str, Any]) -> int:
                 rows.append((*who, "—", latest or "—", "not declared"))
     _table(("consumer", "producer", "pin", "latest tag", "state"), rows)
     print()
-    _table(("project", "copy", "source", "state"), copy_rows(registry, ROOT))
+    copies = copy_rows(registry, ROOT)
+    copied_sources = {source for _, _, source, _ in copies}
+    copies.extend(
+        ("—", "—", source, "not copied")
+        for source in nogat_sources(ROOT)
+        if source.startswith("standards/reference/") and source not in copied_sources
+    )
+    _table(("project", "copy", "source", "state"), copies)
     return 0
 
 

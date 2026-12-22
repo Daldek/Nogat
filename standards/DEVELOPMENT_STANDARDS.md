@@ -603,8 +603,8 @@ missing or refused.
 (ECO-058).
 
 **DEV-15.6** Files of Nogat's kit, tokens, marks, social image (DEV-15.18),
-schemas and reference module (DEV-12.9) are copied byte for byte and never
-edited in the project (a token
+schemas and reference modules (DEV-12.9, CMP-8.1, AGI-4.6) are copied byte
+for byte and never edited in the project (a token
 copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1). Szkarpawa, the framework of the computation tools, is no copy but
