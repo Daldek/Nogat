@@ -445,12 +445,6 @@ projects:
         via: [library]
         exchange: [statystyk-python-api]
         note: Since Hydrolog 0.14.0 (ECO-105); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
-      - project: Meteorolog
-        kind: runtime
-        status: active
-        via: [library]
-        exchange: [meteorolog-python-api]
-        note: Hydrolog 0.14.x only (ECO-108); the moved meteo commands are deprecated aliases that dispatch to Meteorolog, and 0.15.0 removes them and this dependency.
 
   - name: Hydrograf
     summary: Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs.

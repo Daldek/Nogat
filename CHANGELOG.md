@@ -124,6 +124,10 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- The registry drops Hydrolog's dependency on Meteorolog, which Hydrolog
+  0.15.0 removed (ECO-108 carried out; the map regenerated), and the
+  adoption plan's tools row takes credentials from a key file or the file
+  `<NAME>_FILE` names (DEV-13.1), no longer from the environment.
 - DEV-13.1, DEV-18.4, AGI-3.5 and DEV-15.13, standard 1.11 (ECO-121): a
   credential comes from a key file at a fixed path, mode `0600`,
   `<config>/nogat/keys/<project>-<name>.key` for what a project reads and
