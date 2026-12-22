@@ -100,6 +100,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   `deprecated`) and `NC-UNITS` (declared units in `UNITS`, unit suffixes that
   agree, one unit per name across projects); `vocabulary.json` may list
   `deprecated` names.
+- Rules `NC-LIB` (a consumer's imports, read by AST outside its tests, within
+  the producer's `library.json` at the pinned version; `old_pin` for a pin
+  before the snapshot, `undeclared_import`) and `NC-CALLS` (stored command
+  lines and REST calls against the producer's catalog and OpenAPI at the
+  pin); an outside consumer's `old_pin` is marked `outside`.
 
 ### Changed
 
