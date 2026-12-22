@@ -11,7 +11,7 @@ Usage:
     uv run scripts/ecosystem.py drift          # pins against tags; copies of Nogat
     uv run scripts/ecosystem.py standard       # IDs, links, budgets, copies
     uv run scripts/ecosystem.py standard --write   # regenerate blocks, then check
-    uv run scripts/ecosystem.py set check      # consumers' pins against the release set
+    uv run scripts/ecosystem.py set check [--ref BRANCH]  # pins against the set
     uv run scripts/ecosystem.py set apply --project P [--path DIR]  # pin P to the set
     uv run scripts/ecosystem.py set bump P [--rev REF]  # move P in the set
     uv run scripts/ecosystem.py set readme [--check]    # the set's README.md
@@ -1130,8 +1130,9 @@ def render_set_readme(
         "<!-- Generated from members.toml by "
         "`uv run scripts/ecosystem.py set readme`; do not edit. -->",
         "",
-        "A candidate, not yet released (REL-6.4): every consumer pins each member",
-        "at the commit below. `uv run scripts/ecosystem.py set check` compares the",
+        "A candidate, not yet released (REL-6.4): every consumer but the registry's",
+        "outside consumers pins each member at the commit below, by the commit or by",
+        "a tag that names it. `uv run scripts/ecosystem.py set check` compares the",
         "consumers' pins with it, `set apply --project <P>` writes them into a",
         "consumer and `set bump <P>` moves a member.",
         "",
@@ -1283,11 +1284,31 @@ def _set_state(kind: str, value: str, commit: str | None, outside: bool) -> str:
     return "outside" if outside and state != "ok" else state
 
 
-def check_set(registry: dict[str, Any], directory: Path) -> int:
+def _consumer_ref(repo: Path, consumer: dict[str, Any], ref: str | None) -> str:
+    """Return the ref `set check` reads a consumer at.
+
+    With `ref`, the consumer's local branch `ref` when it has one, else
+    `origin/<ref>`, else its integration ref; without, its integration ref.
+    """
+    if ref is not None:
+        for candidate_ref in (f"refs/heads/{ref}", f"refs/remotes/origin/{ref}"):
+            try:
+                _git(repo, "rev-parse", "--verify", "--quiet", candidate_ref)
+            except Failure:
+                continue
+            return candidate_ref.removeprefix("refs/heads/").removeprefix(
+                "refs/remotes/"
+            )
+    return integration_ref(consumer)
+
+
+def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None) -> int:
     """Print every consumer's pin of a producer against the set (HUB-4.9).
 
     The set is the candidate's members.toml; manifests are read at each
-    consumer's integration ref after `git fetch`, and nothing is written. A
+    consumer's integration ref after `git fetch` (with `ref`, at the
+    consumer's branch `ref`, local or on origin, when it has one: the
+    manifest column names the ref read), and nothing is written. A
     consumer is compared with every member and with the producers of its
     active runtime and optional dependencies; such a dependency that the
     manifests do not declare is listed as `not declared`. A tag pin of a
@@ -1317,10 +1338,11 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
             if dep["status"] == "active" and dep["kind"] in ("runtime", "optional")
         }
         repo = checkout(consumer)
-        ref = integration_ref(consumer)
+        read_at = integration_ref(consumer)
         try:
             _fetch_once(repo, fetched)
-            read = _reader_at(repo, ref)
+            read_at = _consumer_ref(repo, consumer, ref)
+            read = _reader_at(repo, read_at)
             parsed = [
                 (
                     m,
@@ -1330,7 +1352,7 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
                 for m in manifests
             ]
         except Failure as e:
-            rows.append((name, "—", ref, "—", "—", f"unreadable: {e.message}"))
+            rows.append((name, "—", read_at, "—", "—", f"unreadable: {e.message}"))
             continue
         for producer in registry["projects"]:
             if producer["name"] == name or not (
@@ -1343,7 +1365,7 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
             for manifest, lines, sources in parsed:
                 for kind, value, form in _declared_pins(lines, sources, producer):
                     found = True
-                    where = f"{ref}:{manifest}" + (f", {form}" if form else "")
+                    where = f"{read_at}:{manifest}" + (f", {form}" if form else "")
                     pinned = value[:7] if kind == "commit" else f"{kind} {value}"
                     try:
                         if kind == "tag" and commit is not None:
@@ -1354,7 +1376,7 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
                         state = f"unreadable: {e.message}"
                     rows.append((*who, where, (commit or "—")[:7], pinned, state))
             if not found and producer["name"] in edges:
-                rows.append((*who, ref, (commit or "—")[:7], "—", "not declared"))
+                rows.append((*who, read_at, (commit or "—")[:7], "—", "not declared"))
     _table(("consumer", "producer", "manifest", "set", "pinned", "state"), rows)
     unreadable = sorted({r[0] for r in rows if r[5].startswith("unreadable")})
     passing = ("ok", "not declared", "outside")
@@ -1386,14 +1408,52 @@ def _with_ref(line: str, url: str, commit: str) -> str:
     return line.replace(url, f"{base}@{commit}{mark}{fragment}", 1)
 
 
+def _retagged(text: str, git: str, tag: str, commit: str) -> str:
+    """Replace the `tag` of the source whose `git` is `git` by `rev = <commit>`.
+
+    The source is an inline table on the line naming `git`, or the table
+    (`[tool.uv.sources.<name>]`) holding that line; nothing else changes.
+    """
+    tag_re = re.compile(rf"\btag(\s*=\s*)([\"']){re.escape(tag)}\2")
+    url_re = re.compile(rf"\bgit\s*=\s*([\"']){re.escape(git)}\1")
+
+    def rev(match: re.Match[str]) -> str:
+        return f"rev{match[1]}{match[2]}{commit}{match[2]}"
+
+    lines = text.splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        if url_re.search(line) and tag_re.search(line):
+            lines[i] = tag_re.sub(rev, line, count=1)
+            return "".join(lines)
+    for i, line in enumerate(lines):
+        if not url_re.search(line):
+            continue
+        start = i
+        while start > 0 and not lines[start].lstrip().startswith("["):
+            start -= 1
+        end = i + 1
+        while end < len(lines) and not lines[end].lstrip().startswith("["):
+            end += 1
+        for j in range(start, end):
+            if tag_re.search(lines[j]):
+                lines[j] = tag_re.sub(rev, lines[j], count=1)
+                return "".join(lines)
+    return text
+
+
 def _pinned_text(
-    path: Path, text: str, producers: list[dict[str, Any]], commits: dict[str, str]
+    path: Path,
+    text: str,
+    producers: list[dict[str, Any]],
+    commits: dict[str, str],
+    tag_commit: Callable[[dict[str, Any], str], str],
 ) -> str:
     """Return a manifest's text with each pin of a set member at its commit (HUB-4.9).
 
-    A `[tool.uv.sources]` entry has its `rev` replaced; a requirement without
-    one has the ref of its `git+` URL replaced or added. Tag and branch
-    sources, ranges and paths are left for the author.
+    A `[tool.uv.sources]` entry has its `rev` replaced, and its `tag` replaced
+    by a `rev` when the tag (`tag_commit`) names another commit than the set's;
+    a requirement without one has the ref of its `git+` URL replaced or added.
+    Branch sources, ranges and paths are left for the author.
     """
     sources = _uv_sources(path)
     for line in _requirement_lines(path):
@@ -1408,13 +1468,19 @@ def _pinned_text(
         commit = commits[producer["name"]]
         if entries:
             for entry in entries:
-                rev = entry.get("rev")
-                if "git" in entry and isinstance(rev, str):
+                rev, tag, git = entry.get("rev"), entry.get("tag"), entry.get("git")
+                if isinstance(git, str) and isinstance(rev, str):
                     text = re.sub(
                         rf"(\brev\s*=\s*)([\"']){re.escape(rev)}\2",
                         rf"\g<1>\g<2>{commit}\g<2>",
                         text,
                     )
+                elif (
+                    isinstance(git, str)
+                    and isinstance(tag, str)
+                    and tag_commit(producer, tag) != commit
+                ):
+                    text = _retagged(text, git, tag, commit)
         elif req.url and req.url.startswith("git+"):
             text = text.replace(line, _with_ref(line, req.url, commit))
     return text
@@ -1442,7 +1508,11 @@ def _overridden_text(
 def apply_set(
     registry: dict[str, Any], commits: dict[str, str], name: str, directory: Path
 ) -> list[Path]:
-    """Rewrite a consumer's pins of the set's members in place; changed files."""
+    """Rewrite a consumer's pins of the set's members in place; changed files.
+
+    A `tag` source is read in the producer's fetched checkout (REL-5.3): one
+    whose tag names the set's commit stays, another becomes a `rev`.
+    """
     project = _project(registry, name)
     manifests = project.get("python_manifests") or []
     if not manifests:
@@ -1454,11 +1524,16 @@ def apply_set(
     producers = [
         p for p in registry["projects"] if p["name"] in commits and p["name"] != name
     ]
+    fetched: dict[Path, Failure | None] = {}
+
+    def tag_commit(producer: dict[str, Any], tag: str) -> str:
+        return _tag_commit(checkout(producer), tag, fetched)
+
     changed = []
     for manifest in manifests:
         path = directory / manifest
         text = _read(path)
-        pinned = _pinned_text(path, text, producers, commits)
+        pinned = _pinned_text(path, text, producers, commits, tag_commit)
         if pinned != text:
             path.write_text(pinned, encoding="utf-8")
             changed.append(path)
@@ -1517,7 +1592,14 @@ def bump(registry: dict[str, Any], directory: Path, name: str, rev: str | None) 
     pyproject = directory / "pyproject.toml"
     if pyproject.is_file() and project["distribution"]["import_name"]:
         text = _read(pyproject)
-        pinned = _pinned_text(pyproject, text, [project], commits)
+        fetched: dict[Path, Failure | None] = {}
+        pinned = _pinned_text(
+            pyproject,
+            text,
+            [project],
+            commits,
+            lambda p, tag: _tag_commit(checkout(p), tag, fetched),
+        )
         pinned = _overridden_text(pyproject, pinned, project, commit)
         if pinned != text:
             pyproject.write_text(pinned, encoding="utf-8")
@@ -2179,8 +2261,13 @@ def _parser() -> argparse.ArgumentParser:
         "set", help="the release set candidate: pins of every consumer (REL-6.4)"
     )
     set_sub = set_cmd.add_subparsers(dest="set_command", required=True)
-    set_sub.add_parser(
+    check_cmd = set_sub.add_parser(
         "check", help="compare consumers' pins at their integration refs with the set"
+    )
+    check_cmd.add_argument(
+        "--ref",
+        help="read each consumer at this branch, local or on origin, when it has "
+        "one (default: its integration ref)",
     )
     apply_cmd = set_sub.add_parser(
         "apply", help="rewrite a consumer's pins to the set's commits"
@@ -2302,7 +2389,7 @@ def run_set(registry: dict[str, Any], args: argparse.Namespace) -> int:
             print(changed)
         return 0
     if args.set_command == "check":
-        return check_set(registry, directory)
+        return check_set(registry, directory, args.ref)
     if args.set_command == "verify":
         return verify(registry, directory, args.workdir.resolve(), args.member)
     commits = members(registry, directory)

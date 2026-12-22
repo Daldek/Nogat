@@ -8,6 +8,16 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- `set check --ref <branch>` reads each consumer at its branch of that name,
+  local or on origin, where it has one (a milestone's plan branches), else at
+  its integration ref, and names the ref read in the manifest column
+  (HUB-4.9).
+- `set apply` moves a `tag` source of `[tool.uv.sources]` whose tag, peeled in
+  the producer's fetched checkout, names another commit than the set's to a
+  `rev` at the set's commit; a tag that names it stays (HUB-4.9).
+- A candidate's README says that every consumer but the registry's outside
+  consumers pins each member, by the commit or by a tag that names it;
+  candidate-26's README regenerated.
 - DEV-15.20 and ECO-117, standard 1.11: a GUI's server answers a path no
   route serves with `404`, never a page (under `/api/` the error document of
   `not_found`), and a path under the admin API that no admin route serves
