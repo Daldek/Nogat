@@ -36,7 +36,7 @@ uv run scripts/ecosystem.py map          # regenerate docs/ECOSYSTEM_MAP.md
 uv run scripts/ecosystem.py agents       # regenerate AGENTS.md, the routing table
 uv run scripts/ecosystem.py deps|drift   # read sibling checkouts (HUB §3)
 uv run scripts/ecosystem.py standard     # IDs, links, budgets; --write regenerates
-uv run scripts/ecosystem.py set check    # consumers' pins against the release set
+uv run scripts/ecosystem.py set check [--ref BRANCH]   # consumers' pins against the release set (at BRANCH where they have it)
 uv run scripts/ecosystem.py set apply --project P [--path DIR]   # pin P to the set
 uv run scripts/ecosystem.py set bump P [--rev REF]   # move P's commit, rev and override; the README
 uv run scripts/ecosystem.py set readme [--check]     # release-sets/candidate-<N>/README.md
