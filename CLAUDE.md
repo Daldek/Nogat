@@ -76,6 +76,7 @@ schemas/agent/         result, error (generated) and catalog schemas (AGI-4.1)
 schemas/exchange/      nogat-handoff/1, the envelope of data handed between GUIs; nogat-server/1, what a server serves; nogat-job/1, a server's job
 schemas/formula/       nogat-formula-card/1, the card of a formula (CMP-2.6)
 schemas/log/           nogat-log/1, one record of a server's logs (DEV-12.4)
+schemas/interface/     nogat-interface/1, the validation view of a project's committed interface/ snapshot; read only by the checker, never copied (AGI-4.5)
 standards/             the standard; ci/ holds the templates projects copy
 standards/reference/   modules projects copy: nogat_logging.py, server logs (DEV-12.9); nogat_formulas.py, formula specs, checks and generated tests (CMP-8.1)
 design/                visual identity of every GUI: tokens.css, marks/, guidelines, mockups (DEV-15.3)
