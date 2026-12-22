@@ -1,0 +1,48 @@
+{
+  "schema": "nogat-conformance-baseline/1",
+  "project": "Archiwista",
+  "entries": [
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:area_id",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PARITY",
+      "id": "interface:mcp",
+      "code": "interface_missing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PARITY",
+      "id": "interface:python",
+      "code": "interface_missing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/handoff-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/archiwista/web/nogat/nogat-kit.json",
+      "code": "stale_copy",
+      "remove_with": "4.24"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "deps:affine",
+      "code": "range_conflict",
+      "remove_with": "proposed"
+    }
+  ]
+}

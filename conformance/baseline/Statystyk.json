@@ -1,0 +1,30 @@
+{
+  "schema": "nogat-conformance-baseline/1",
+  "project": "Statystyk",
+  "entries": [
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:directions",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:exceedance_percents",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--directions",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--exceedance-percents",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "schema": "nogat-conformance-baseline/1",
+  "project": "Hydrograf",
+  "entries": [
+    {
+      "rule": "NC-COPIES",
+      "id": "FORMULAS.md",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-COPIES",
+      "id": "card-1.schema.json",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-COPIES",
+      "id": "nogat_formulas.py",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.analyze_watershed",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.backfill_flow_path_heads",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.backfill_outlet_flow_dist",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.bootstrap",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.check_stream_directions",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.clean",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.diagnose_catchment_exits",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.download_dem",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.download_landcover",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.export_catchment_parameters",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.generate_dem_overlay",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.generate_dem_tiles",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.generate_depressions",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.generate_errors",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.generate_interface",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.generate_streams_overlay",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.generate_tiles",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.import_landcover",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.prepare_area",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.preprocess_precipitation",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.process_dem",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:command:scripts.write_instance_info",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PARITY",
+      "id": "interface:mcp",
+      "code": "interface_missing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PARITY",
+      "id": "interface:python",
+      "code": "interface_missing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:frontend/css/tokens.css",
+      "code": "stale_copy",
+      "remove_with": "4.154"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:frontend/nogat/nogat-basemaps.css",
+      "code": "stale_copy",
+      "remove_with": "4.154"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:frontend/nogat/nogat-basemaps.js",
+      "code": "stale_copy",
+      "remove_with": "4.154"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:frontend/nogat/nogat-kit.json",
+      "code": "stale_copy",
+      "remove_with": "4.154"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:frontend/nogat/nogat-terms-operator.md",
+      "code": "stale_copy",
+      "remove_with": "4.154"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:frontend/nogat/nogat-terms.html",
+      "code": "stale_copy",
+      "remove_with": "4.154"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:frontend/nogat/nogat-terms.md",
+      "code": "stale_copy",
+      "remove_with": "4.154"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/command-list-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/commands-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/handoff-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/result-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "deps:affine",
+      "code": "range_conflict",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:latitude",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:longitude",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:max_area",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:max_volume",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:min_area",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:min_volume",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:probability",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:probability_percent",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:threshold_m2",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--min-exit-km2",
+      "code": "undeclared_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--threshold-m2",
+      "code": "undeclared_unit",
+      "remove_with": "proposed"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "nogat-conformance-baseline/1",
+  "project": "Obserwator",
+  "entries": [
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:pin",
+      "code": "unpinned_producer",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-COPIES",
+      "id": "FORMULAS.md",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-COPIES",
+      "id": "card-1.schema.json",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-COPIES",
+      "id": "nogat_formulas.py",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/commands-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/handoff-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/result-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/server-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/obserwator/gui/web/nogat/nogat-kit.json",
+      "code": "stale_copy",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/obserwator/gui/web/nogat/tokens.css",
+      "code": "stale_copy",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "pin:Hydrolog",
+      "code": "undeclared_pin",
+      "remove_with": "proposed"
+    }
+  ]
+}
