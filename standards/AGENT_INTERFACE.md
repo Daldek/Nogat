@@ -153,6 +153,7 @@ registry. Outcomes (ERR §1) print no error document.
 
 **AGI-3.4** Where the concept applies, projects MUST use these option names:
 
+<!-- generated: shared-options from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Option | Meaning |
 |---|---|
 | `--json` | machine output |
@@ -174,6 +175,7 @@ registry. Outcomes (ERR §1) print no error document.
 | `--limit` / `--cursor` | pagination |
 | `--allow-dir` | sandbox root (MCP) |
 | `--verbose` / `--quiet` | log level |
+<!-- end generated -->
 
 *Why:* shared names let agents transfer knowledge between tools.
 

@@ -16,7 +16,8 @@ project registry (`ecosystem.yaml`) and the tooling that reads it. Profile:
   `nogat-error/1` document, exit code from `error_registry.json` (HUB-4.8).
 - Never edit generated files or blocks: `docs/ECOSYSTEM_MAP.md` and `AGENTS.md`
   come from `ecosystem.yaml` (`uv run scripts/ecosystem.py map` and `agents`),
-  the tables in `standards/ERROR_REGISTRY.md` from `error_registry.json` and
+  the tables in `standards/ERROR_REGISTRY.md` from `error_registry.json`, the
+  tables of AGI-3.4 and DEV-8.3 from `standards/vocabulary.json` and
   `design/kit/nogat-terms.html` from `nogat-terms.md` (`standard --write`).
 - `standards/legacy/`, `standards/templates/` and `standards/configs/` hold
   files of the shared standards of 2026-01-29 that preceded Nogat, kept
@@ -77,6 +78,7 @@ schemas/exchange/      nogat-handoff/1, the envelope of data handed between GUIs
 schemas/formula/       nogat-formula-card/1, the card of a formula (CMP-2.6)
 schemas/log/           nogat-log/1, one record of a server's logs (DEV-12.4)
 schemas/interface/     nogat-interface/1, the validation view of a project's committed interface/ snapshot; read only by the checker, never copied (AGI-4.5)
+schemas/vocabulary/    nogat-vocabulary/1, the schema of standards/vocabulary.json (shared option names, function prefixes)
 standards/             the standard; ci/ holds the templates projects copy
 standards/reference/   modules projects copy: nogat_logging.py (server logs); nogat_formulas.py (formula specs and checks); nogat_interface.py (interface snapshot readers: CLI, library, catalog, OpenAPI, routes, MCP, config, calls)
 design/                visual identity of every GUI: tokens.css, marks/, guidelines, mockups (DEV-15.3)

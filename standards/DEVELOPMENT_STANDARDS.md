@@ -322,6 +322,7 @@ classes, `UPPER_SNAKE_CASE` constants, `_prefix` for internal names.
 **DEV-8.3** Function name prefixes carry meaning and MUST be used
 consistently across projects:
 
+<!-- generated: function-prefixes from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Prefix | Meaning |
 |---|---|
 | `fetch_` | read live data from a remote service, no files written |
@@ -335,6 +336,7 @@ consistently across projects:
 | `sync_` | bring local store in line with a source |
 | `calculate_` | pure computation |
 | `export_` | write a derived file for users |
+<!-- end generated -->
 
 *Why:* an agent infers effects (network, writes) from the name.
 
