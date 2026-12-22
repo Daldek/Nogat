@@ -3805,6 +3805,10 @@ edge says; Obserwator moves its definitions to the new programs before
 `0.15.0`, and Retman's, Latarnik's and AGENTS.md's routes move too,
 Hydrolog's `stats flood-frequency` among them.
 
+**Carried out (2026-12-23):** Hydrolog `0.15.0` (tagged 2026-12-19) removed
+the aliases and its dependency on Meteorolog, and the registry no longer
+lists that edge; Statystyk stays a library of Hydrolog.
+
 ## ECO-109 The national services of Sweden and Finland and five registers of state borders as sources
 
 **Decision.** SMHI (Sweden's meteorological and hydrological observations),
