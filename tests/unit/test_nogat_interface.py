@@ -13,9 +13,14 @@ import jsonschema
 import pytest
 from nogat_interface import (
     read_argparse,
+    read_calls,
     read_catalog,
     read_cli,
+    read_config,
     read_library,
+    read_mcp,
+    read_openapi,
+    read_routes,
     read_typer,
     write_interface,
 )
@@ -469,3 +474,249 @@ def test_writer_rejects_unexplained_or_unknown_members(tmp_path: Path) -> None:
             tmp_path / "interface", {}, absent={**absent, "catalog.json": "   "}
         )
     assert not (tmp_path / "interface").exists()
+
+
+# --- HTTP, MCP, configuration and calls readers -----------------------------------
+# Starlette's route classes, by name: the reader duck-types them, as projects pass
+# their real FastAPI or Starlette apps.
+
+
+class Route:
+    def __init__(self, path: str, methods: set[str], name: str = "") -> None:
+        self.path, self.methods, self.name = path, methods, name
+
+
+class WebSocketRoute:
+    def __init__(self, path: str, name: str = "") -> None:
+        self.path, self.name = path, name
+
+
+class Mount:
+    def __init__(
+        self, path: str, routes: list[Any] | None = None, name: str = ""
+    ) -> None:
+        self.path, self.routes, self.name = path, routes or [], name
+
+
+class _App:
+    """A FastAPI-like app: a router and an OpenAPI that omits the GUI page."""
+
+    def __init__(self) -> None:
+        self.router = SimpleNamespace(
+            routes=[
+                Route("/api/v1/stations", {"GET", "HEAD"}, "stations"),
+                Route("/", {"GET"}, "page_index"),  # include_in_schema=False
+                Mount("/static", name="static"),  # StaticFiles: no routes
+                Mount("/admin", [Route("/users", {"POST"}, "users")]),
+                WebSocketRoute("/ws/jobs", "jobs"),
+            ]
+        )
+
+    def openapi(self) -> dict[str, Any]:
+        return {
+            "openapi": "3.1.0",
+            "info": {"title": "app", "version": "1.0.0"},
+            "paths": {"/api/v1/stations": {"get": {"operationId": "stations"}}},
+        }
+
+
+def test_page_route_is_in_routes_and_not_in_openapi() -> None:
+    app = _App()
+    routes = read_routes({"api": app}, "app")
+    openapi = read_openapi(app)
+    VALIDATOR.validate(
+        {
+            "schema": "nogat-interface/1",
+            "members": {**_members(), "routes.json": routes, "openapi.json": openapi},
+        }
+    )
+    paths = {(entry["path"], entry["kind"]) for entry in routes["apps"][0]["routes"]}
+    assert ("/", "http") in paths and "/" not in openapi["paths"]
+    assert {
+        ("/static", "mount"),
+        ("/admin", "mount"),
+        ("/admin/users", "http"),
+    } <= paths
+    assert ("/ws/jobs", "websocket") in paths
+    stations = next(
+        e for e in routes["apps"][0]["routes"] if e["path"] == "/api/v1/stations"
+    )
+    assert stations["methods"] == ["GET", "HEAD"]
+    assert openapi == app.openapi() and openapi is not app.openapi()
+
+
+def test_openapi_refuses_a_document_without_paths() -> None:
+    with pytest.raises(ValueError, match="paths"):
+        read_openapi({"openapi": "3.1.0", "info": {}})
+
+
+class _Tool:
+    """An MCP SDK ``Tool``: a pydantic model with ``model_dump``."""
+
+    def __init__(self, **data: Any) -> None:
+        self.data = data
+
+    def model_dump(self, **_: Any) -> dict[str, Any]:
+        return {key: value for key, value in self.data.items() if value is not None}
+
+
+def test_mcp_tools_sorted_with_schemas_and_validated() -> None:
+    tools = [
+        _Tool(name="app_store_list", inputSchema={"type": "object"}, title=None),
+        _Tool(
+            name="app_data_read",
+            description="Read data.",
+            inputSchema={"type": "object", "properties": {"id": {"type": "string"}}},
+            outputSchema={"type": "object"},
+            annotations={"readOnlyHint": True},
+            meta={"ignored": True},
+        ),
+    ]
+    mcp = read_mcp(tools, "app")
+    VALIDATOR.validate(
+        {"schema": "nogat-interface/1", "members": {**_members(), "mcp.json": mcp}}
+    )
+    assert [tool["name"] for tool in mcp["tools"]] == [
+        "app_data_read",
+        "app_store_list",
+    ]
+    assert set(mcp["tools"][0]) == {
+        "name",
+        "description",
+        "inputSchema",
+        "outputSchema",
+        "annotations",
+    }
+    with pytest.raises(ValueError, match="Duplicate"):
+        read_mcp([tools[0], tools[0]], "app")
+    with pytest.raises(ValueError, match="inputSchema"):
+        read_mcp([{"name": "x"}], "app")
+
+
+def _config_show(**keys: dict[str, Any]) -> str:
+    return json.dumps(
+        {
+            "schema": "app-result/1",
+            "status": "ok",
+            "result": {
+                "schema": "app-config/1",
+                "keys": keys,
+                "credentials": {"APP_TOKEN": "present", "APP_PASSWORD": "missing"},
+            },
+        }
+    )
+
+
+def test_config_keeps_defaults_marks_credentials_and_never_their_value() -> None:
+    stdout = _config_show(
+        root={"value": "/tmp/iso/data/app", "source": "default"},
+        timeout={"value": 30, "source": "default"},
+        mirrors={"value": ["/tmp/iso/cache/a"], "source": "default"},
+    )
+    config = read_config(
+        stdout,
+        "app",
+        placeholders={"/tmp/iso": "<home>", "/tmp/iso/data": "<data_dir>"},
+    )
+    VALIDATOR.validate(
+        {
+            "schema": "nogat-interface/1",
+            "members": {**_members(), "config.json": config},
+        }
+    )
+    assert config["keys"] == {
+        "APP_PASSWORD": {"secret": True},
+        "APP_TOKEN": {"secret": True},
+        "mirrors": {"secret": False, "default": ["<home>/cache/a"]},
+        "root": {"secret": False, "default": "<data_dir>/app"},
+        "timeout": {"secret": False, "default": 30},
+    }
+    assert "present" not in json.dumps(config)
+
+
+def test_config_refuses_a_key_not_at_its_default() -> None:
+    stdout = _config_show(root={"value": "/srv/app", "source": "NOGAT_CONFIG"})
+    with pytest.raises(ValueError, match="not its default"):
+        read_config(stdout, "app")
+
+
+def test_calls_sorted_deduplicated_and_validated() -> None:
+    def hook() -> dict[str, Any]:
+        return {
+            "commands": [
+                {"producer": "hydrolog", "line": "hydrolog stats mann-kendall --json"},
+                {
+                    "producer": "hydrolog",
+                    "line": "hydrolog stats characteristic --json",
+                },
+                {"producer": "hydrolog", "line": "hydrolog stats mann-kendall --json"},
+            ],
+            "rest": [
+                {"producer": "obserwator", "method": "get", "path": "/api/v1/series"}
+            ],
+        }
+
+    calls = read_calls(hook, "app")
+    VALIDATOR.validate(
+        {"schema": "nogat-interface/1", "members": {**_members(), "calls.json": calls}}
+    )
+    assert [c["line"] for c in calls["commands"]] == [
+        "hydrolog stats characteristic --json",
+        "hydrolog stats mann-kendall --json",
+    ]
+    assert calls["rest"] == [
+        {"producer": "obserwator", "method": "GET", "path": "/api/v1/series"}
+    ]
+    with pytest.raises(ValueError, match="start with /"):
+        read_calls(
+            lambda: {"rest": [{"producer": "x", "method": "GET", "path": "api"}]}, "app"
+        )
+
+
+def test_http_and_config_readers_write_byte_identical_snapshots(tmp_path: Path) -> None:
+    app = _App()
+
+    def members() -> dict[str, Any]:
+        return {
+            "openapi.json": read_openapi(app),
+            "routes.json": read_routes({"gui": app, "api": app}, "app"),
+            "config.json": read_config(
+                _config_show(root={"value": "/x", "source": "default"}), "app"
+            ),
+            "calls.json": read_calls(lambda: {"commands": [], "rest": []}, "app"),
+        }
+
+    absent = dict.fromkeys(
+        ("catalog.json", "cli.json", "mcp.json", "library.json", "errors.json"),
+        "Not exposed by this fixture.",
+    )
+    outputs = []
+    for run in ("one", "two"):
+        directory = tmp_path / run
+        write_interface(directory, members(), absent=absent)
+        outputs.append(
+            {path.name: path.read_bytes() for path in sorted(directory.iterdir())}
+        )
+    assert outputs[0] == outputs[1]
+    routes = json.loads(outputs[0]["routes.json"])
+    assert [entry["name"] for entry in routes["apps"]] == ["api", "gui"]
+
+
+class _IncludedRouter:
+    """FastAPI's lazy ``include_router()`` entry: a router and its prefix."""
+
+    def __init__(self, prefix: str, routes: list[Any]) -> None:
+        self.original_router = SimpleNamespace(routes=routes)
+        self.include_context = SimpleNamespace(prefix=prefix)
+
+
+def test_routes_of_a_lazily_included_router_carry_its_prefix() -> None:
+    nested = _IncludedRouter("/series", [Route("/{station}", {"GET"}, "series")])
+    router = SimpleNamespace(
+        routes=[_IncludedRouter("/api/v1", [nested, Route("/health", {"GET"})])]
+    )
+    routes = read_routes({"api": router}, "app")["apps"][0]["routes"]
+    assert [(entry["path"], entry["methods"]) for entry in routes] == [
+        ("/api/v1/health", ["GET"]),
+        ("/api/v1/series/{station}", ["GET"]),
+    ]
