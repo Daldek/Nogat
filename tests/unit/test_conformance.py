@@ -209,6 +209,13 @@ def _commit(directory: Path, files: dict[str, str], message: str) -> str:
     return _git(directory, "rev-parse", "HEAD")
 
 
+ABSENT_README = "# Interface snapshot\n\nUnavailable members:\n\n" + "".join(
+    f"- `{name}`: Not exposed by this fixture.\n"
+    for name in conformance.MEMBERS
+    if name != "cli.json"
+)
+
+
 @pytest.fixture
 def project_repo(tmp_path: Path) -> Path:
     """Kartograf's checkout: first without a snapshot, then with one."""
@@ -221,7 +228,8 @@ def project_repo(tmp_path: Path) -> Path:
         {
             "interface/cli.json": json.dumps(
                 {"schema": "kartograf-cli/1", "programs": []}
-            )
+            ),
+            "interface/README.md": ABSENT_README,
         },
         "snapshot",
     )
@@ -706,3 +714,196 @@ def test_run_on_every_project_skips_a_private_project(
         registry, project=None, ref=None, candidate=None
     )
     assert [t.name for t in targets] == ["Kartograf"]
+
+
+# --- NC-SCHEMA, NC-ERR, NC-PARITY and NC-PINS: one violation, one rule -------------
+
+CLEAN_ENTRY: dict[str, Any] = {
+    "name": "Gamma",
+    "profiles": [],
+    "interfaces": {"cli": "gamma", "mcp": "gamma mcp"},
+}
+CLEAN_MEMBERS: dict[str, Any] = {
+    "cli.json": {
+        "schema": "gamma-cli/1",
+        "programs": [
+            {
+                "name": "gamma",
+                "commands": [{"name": "data read", "options": []}],
+            }
+        ],
+    },
+    "mcp.json": {
+        "schema": "gamma-mcp/1",
+        "tools": [{"name": "gamma_data_read", "inputSchema": {"type": "object"}}],
+    },
+    "errors.json": {
+        "schema": "gamma-errors/1",
+        "errors": [
+            {"code": "not_found", "exit_code": 3, "http_status": 404},
+            {"code": "validation_error"},
+        ],
+    },
+}
+
+
+def _gamma(
+    tmp_path: Path,
+    members: dict[str, Any] | None = None,
+    *,
+    unexplained: str | None = None,
+) -> conformance.Tree:
+    members = CLEAN_MEMBERS if members is None else members
+    readme = "# Interface snapshot\n\nUnavailable members:\n\n" + "".join(
+        f"- `{name}`: Not exposed by this fixture.\n"
+        for name in conformance.MEMBERS
+        if name not in members and name != unexplained
+    )
+    directory = tmp_path / "Gamma"
+    directory.mkdir(parents=True)
+    _git(directory, "init", "-q", "-b", "develop")
+    files = {f"interface/{k}": json.dumps(v) for k, v in members.items()}
+    _commit(directory, {**files, "interface/README.md": readme}, "snapshot")
+    return conformance.Tree(directory, "HEAD")
+
+
+def _rules_hit(
+    tree: conformance.Tree,
+    entry: dict[str, Any] = CLEAN_ENTRY,
+    pins: list[conformance.Finding] | None = None,
+) -> dict[str, set[str]]:
+    rules = {**conformance.RULES, "NC-PINS": conformance.Pins(lambda: pins or [])}
+    findings = conformance.check(
+        [conformance.Target(entry, tree)], {"projects": [entry]}, rules=rules
+    )
+    hit: dict[str, set[str]] = {}
+    for f in findings:
+        hit.setdefault(f.rule, set()).add(f.code)
+    return hit
+
+
+def test_clean_fixture_passes_every_rule(tmp_path: Path) -> None:
+    assert _rules_hit(_gamma(tmp_path)) == {}
+
+
+def test_nc_schema_fails_alone(tmp_path: Path) -> None:
+    assert _rules_hit(_gamma(tmp_path / "a", unexplained="routes.json")) == {
+        "NC-SCHEMA": {"unexplained_absence"}
+    }
+    invalid = {**CLEAN_MEMBERS, "config.json": {"schema": "gamma-config/1"}}
+    assert _rules_hit(_gamma(tmp_path / "b", invalid)) == {
+        "NC-SCHEMA": {"invalid_snapshot"}
+    }
+
+
+def test_nc_err_fails_alone(tmp_path: Path) -> None:
+    errors = {
+        "schema": "gamma-errors/1",
+        "errors": [
+            {"code": "made_up"},
+            {"code": "not_found", "exit_code": 4, "http_status": 404},
+        ],
+    }
+    hit = _rules_hit(_gamma(tmp_path, {**CLEAN_MEMBERS, "errors.json": errors}))
+    assert hit == {"NC-ERR": {"unregistered_code", "wrong_exit_code"}}
+
+
+def test_nc_parity_fails_alone(tmp_path: Path) -> None:
+    entry = {**CLEAN_ENTRY, "interfaces": {**CLEAN_ENTRY["interfaces"], "rest": "x"}}
+    assert _rules_hit(_gamma(tmp_path / "a"), entry) == {
+        "NC-PARITY": {"interface_missing"}
+    }
+    mcp = {
+        "schema": "gamma-mcp/1",
+        "tools": [
+            {"name": "gamma_data_read", "inputSchema": {"type": "object"}},
+            {"name": "gamma_store_wipe", "inputSchema": {"type": "object"}},
+        ],
+    }
+    assert _rules_hit(_gamma(tmp_path / "b", {**CLEAN_MEMBERS, "mcp.json": mcp})) == {
+        "NC-PARITY": {"mcp_without_cli"}
+    }
+
+
+def test_nc_parity_leaves_a_catalogued_project_to_its_own_tests(tmp_path: Path) -> None:
+    mcp = {
+        "schema": "gamma-mcp/1",
+        "tools": [{"name": "gamma_store_wipe", "inputSchema": {"type": "object"}}],
+    }
+    catalog = {
+        "schema": "gamma-commands/1",
+        "tool": "gamma",
+        "version": "1.0.0",
+        "commands": [],
+    }
+    members = {**CLEAN_MEMBERS, "mcp.json": mcp, "catalog.json": catalog}
+    assert "NC-PARITY" not in _rules_hit(_gamma(tmp_path, members))
+
+
+def test_nc_pins_fails_alone(tmp_path: Path) -> None:
+    pin = conformance.Finding(
+        "Gamma",
+        "NC-PINS",
+        "pin:Kartograf",
+        "path_pin",
+        "pyproject.toml",
+        "REL-5.1",
+        "m",
+    )
+    other = conformance.Finding(
+        "Delta",
+        "NC-PINS",
+        "pin:Kartograf",
+        "path_pin",
+        "pyproject.toml",
+        "REL-5.1",
+        "m",
+    )
+    assert _rules_hit(_gamma(tmp_path), pins=[pin, other]) == {"NC-PINS": {"path_pin"}}
+
+
+def test_pins_findings_map_validate_deps_and_drift(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from packaging.specifiers import SpecifierSet
+
+    monkeypatch.setattr(ecosystem, "validate", lambda registry: ["bad entry"])
+    monkeypatch.setattr(
+        ecosystem,
+        "declared",
+        lambda registry: (
+            {
+                "affine": {"Alpha": SpecifierSet("<3"), "Beta": SpecifierSet(">=3")},
+                "numpy": {"Alpha": SpecifierSet(">=1"), "Beta": SpecifierSet(">=1")},
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        ecosystem,
+        "copy_rows",
+        lambda registry, root: [
+            ("Alpha", "schemas/nogat/a.json", "schemas/agent/a.json", "behind abc1234"),
+            ("Alpha", "schemas/nogat/b.json", "schemas/agent/b.json", "current"),
+        ],
+    )
+    monkeypatch.setattr(
+        ecosystem,
+        "pin_rows",
+        lambda registry: [
+            ("Alpha", "Kartograf", "tag v1 (pyproject.toml)", "v2", "behind"),
+            ("Retman", "Kartograf", "tag v1 (pyproject.toml)", "v2", "behind"),
+            ("Beta", "Kartograf", "path (pyproject.toml)", "v2", "path"),
+            ("Beta", "Obserwator", "commit abc (pyproject.toml)", "v2", "commit pin"),
+        ],
+    )
+    found = ecosystem.pins_findings({"outside_consumers": ["Retman"], "projects": []})
+    assert sorted((f.project, f.id, f.code, f.outside) for f in found) == [
+        ("Alpha", "copy:schemas/nogat/a.json", "stale_copy", False),
+        ("Alpha", "deps:affine", "range_conflict", False),
+        ("Alpha", "pin:Kartograf", "behind_pin", False),
+        ("Beta", "deps:affine", "range_conflict", False),
+        ("Beta", "pin:Kartograf", "path_pin", False),
+        ("Nogat", "validate:bad entry", "invalid_registry", False),
+        ("Retman", "pin:Kartograf", "behind_pin", True),
+    ]

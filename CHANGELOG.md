@@ -89,6 +89,12 @@ the standard are listed in [standards/README.md](standards/README.md).
   (`--candidate N`), an outside consumer's `outside` finding never fails nor
   enters a baseline, and `--write-baseline --entry RULE:ID --remove-with
   TEXT` adds only the findings it names.
+- Rules `NC-SCHEMA` (snapshot members valid against `nogat-interface/1`,
+  absences explained in `interface/README.md`), `NC-ERR` (codes, exit codes
+  and HTTP statuses of `errors.json` as the shared registry has them),
+  `NC-PARITY` (each interface the registry names has its member; MCP tools
+  match CLI commands in a project without a catalog) and `NC-PINS`
+  (`validate`, `deps` and `drift` as findings).
 
 ### Changed
 

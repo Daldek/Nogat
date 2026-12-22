@@ -171,26 +171,266 @@ class Context:
         return project in (self.registry.get("outside_consumers") or [])
 
 
-class NoSnapshot:
-    """NC-SCHEMA's first case: a ref without `interface/` (AGI-4.5)."""
+SCHEMAS = Path(__file__).resolve().parent.parent / "schemas"
+_ABSENT_LINE = re.compile(r"^- `(?P<name>[a-z]+\.json)`: (?P<reason>.+\S)\s*$")
+
+
+def _finding(
+    target: Target,
+    rule: str,
+    stable: str,
+    code: str,
+    place: str,
+    standard: str,
+    message: str,
+) -> Finding:
+    return Finding(target.name, rule, stable, code, place, standard, message)
+
+
+def _snapshot_validator(schemas: Path) -> Any:
+    import jsonschema
+    from referencing import Registry, Resource
+
+    schema = json.loads((schemas / "interface/interface-1.schema.json").read_text())
+    agent = [
+        json.loads((schemas / "agent" / name).read_text(encoding="utf-8"))
+        for name in ("commands-1.schema.json", "error-1.schema.json")
+    ]
+    registry = Registry().with_resources(
+        (contents["$id"], Resource.from_contents(contents)) for contents in agent
+    )
+    return jsonschema.Draft202012Validator(schema, registry=registry)
+
+
+class Schema:
+    """NC-SCHEMA: a committed snapshot exists and is valid (AGI-4.1, AGI-4.5).
+
+    A ref without `interface/` is `no_snapshot`; a member that is not JSON or
+    not valid against `schemas/interface/` is `invalid_snapshot`; a member
+    absent without its reason in `interface/README.md` is `unexplained_absence`.
+    """
 
     id = "NC-SCHEMA"
 
+    def __init__(self, schemas: Path = SCHEMAS) -> None:
+        self.schemas = schemas
+        self._validator: Any = None
+
     def check(self, target: Target, context: Context) -> list[Finding]:
-        """Return `no_snapshot` when the ref has no `interface/`."""
-        if target.tree.has_snapshot():
-            return []
-        return [
-            Finding(
-                project=target.name,
-                rule=self.id,
-                id="interface",
-                code="no_snapshot",
-                place=f"{target.tree.ref}:{INTERFACE}/",
-                standard="AGI-4.5",
-                message="no committed interface/ snapshot at this ref",
+        """Return the snapshot's own findings."""
+        tree, ref = target.tree, target.tree.ref
+        if not tree.has_snapshot():
+            return [
+                _finding(
+                    target,
+                    self.id,
+                    "interface",
+                    "no_snapshot",
+                    f"{ref}:{INTERFACE}/",
+                    "AGI-4.5",
+                    "no committed interface/ snapshot at this ref",
+                )
+            ]
+        readme = (tree.read(f"{INTERFACE}/README.md") or b"").decode("utf-8")
+        reasons = {
+            m["name"]: m["reason"]
+            for line in readme.splitlines()
+            if (m := _ABSENT_LINE.match(line))
+        }
+        findings, members = [], {}
+        for name in MEMBERS:
+            place = f"{ref}:{INTERFACE}/{name}"
+            data = tree.read(f"{INTERFACE}/{name}")
+            if data is None:
+                if name not in reasons:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            name,
+                            "unexplained_absence",
+                            place,
+                            "AGI-4.5",
+                            f"{name} is absent and interface/README.md gives no reason",
+                        )
+                    )
+                members[name] = {"absent": reasons.get(name, "unexplained")}
+                continue
+            try:
+                members[name] = json.loads(data)
+            except ValueError as e:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        name,
+                        "invalid_snapshot",
+                        place,
+                        "AGI-4.1",
+                        f"{name} is not JSON: {e}",
+                    )
+                )
+                members[name] = {"absent": "not JSON"}
+        if self._validator is None:
+            self._validator = _snapshot_validator(self.schemas)
+        document = {"schema": "nogat-interface/1", "members": members}
+        invalid: dict[str, str] = {}
+        for error in self._validator.iter_errors(document):
+            path = list(error.absolute_path)
+            name = str(path[1]) if len(path) > 1 else "interface"
+            invalid.setdefault(name, error.message)
+        for name, message in sorted(invalid.items()):
+            findings.append(
+                _finding(
+                    target,
+                    self.id,
+                    name,
+                    "invalid_snapshot",
+                    f"{ref}:{INTERFACE}/{name}",
+                    "AGI-4.1",
+                    f"{name} is not valid against nogat-interface/1: {message}",
+                )
             )
-        ]
+        return findings
+
+
+class ErrorCodes:
+    """NC-ERR: the codes a project exposes are the shared registry's (ERR §2).
+
+    The cross-project fact only: each code of `errors.json` is in Nogat's
+    `error_registry.json`, with its registered exit code and HTTP status. A
+    project's own contract tests cover the rest (AGI-5.13, AGI-6.6, AGI-7.1).
+    """
+
+    id = "NC-ERR"
+
+    def __init__(self, registry_path: Path | None = None) -> None:
+        path = registry_path or SCHEMAS.parent / "standards" / "error_registry.json"
+        entries = json.loads(path.read_text(encoding="utf-8"))["errors"]
+        self.codes = {e["code"]: e for e in entries}
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return unregistered codes and codes with other exit or HTTP codes."""
+        errors = target.tree.member("errors.json")
+        if not isinstance(errors, dict):
+            return []
+        place = f"{target.tree.ref}:{INTERFACE}/errors.json"
+        findings = []
+        for item in errors.get("errors", []):
+            code = item.get("code")
+            entry = self.codes.get(code)
+            if entry is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"code:{code}",
+                        "unregistered_code",
+                        place,
+                        "ERR-1",
+                        f"{code} is not in the error registry",
+                    )
+                )
+                continue
+            for key in ("exit_code", "http_status"):
+                if key in item and item[key] != entry[key]:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{key}:{code}",
+                            f"wrong_{key}",
+                            place,
+                            "ERR-4",
+                            f"{code} has {key} {item[key]}, registered {entry[key]}",
+                        )
+                    )
+        return findings
+
+
+_MEMBER_OF_INTERFACE = {
+    "cli": "cli.json",
+    "mcp": "mcp.json",
+    "rest": "openapi.json",
+    "python": "library.json",
+}
+
+
+class Parity:
+    """NC-PARITY where a project's own tests do not reach (AGI-1.1, AGI-1.2).
+
+    Across projects: each interface the registry names for a project has its
+    member in the snapshot (`interface_missing`). Without a business catalog,
+    whose parity the project's contract tests cover, each MCP tool
+    `<project>_<words>` has the CLI command of those words (`mcp_without_cli`).
+    """
+
+    id = "NC-PARITY"
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return interfaces without members and MCP tools without commands."""
+        tree, ref = target.tree, target.tree.ref
+        findings = []
+        interfaces = target.project.get("interfaces") or {}
+        for interface, member in sorted(_MEMBER_OF_INTERFACE.items()):
+            if interface in interfaces and tree.read(f"{INTERFACE}/{member}") is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"interface:{interface}",
+                        "interface_missing",
+                        f"{ref}:{INTERFACE}/{member}",
+                        "AGI-1.1",
+                        f"the registry names its {interface} "
+                        f"interface, but the snapshot has no {member}",
+                    )
+                )
+        mcp, cli = tree.member("mcp.json"), tree.member("cli.json")
+        if tree.member("catalog.json") is not None or not mcp or not cli:
+            return findings
+        prefix = str(target.project["name"]).lower() + "_"
+        commands = {
+            command["name"].replace(" ", "_").replace("-", "_")
+            for program in cli.get("programs", [])
+            for command in program.get("commands", [])
+        }
+        for tool in mcp.get("tools", []):
+            words = tool["name"].removeprefix(prefix)
+            if words not in commands:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"mcp:{tool['name']}",
+                        "mcp_without_cli",
+                        f"{ref}:{INTERFACE}/mcp.json",
+                        "AGI-1.2",
+                        f"MCP tool {tool['name']} has no CLI command "
+                        f"{words.replace('_', ' ')!r}",
+                    )
+                )
+        return findings
+
+
+class Pins:
+    """NC-PINS: `validate`, `deps` and `drift` as findings (HUB §4, DEV-15.6).
+
+    `ecosystem.py` gives the provider, which reads the registry and the
+    projects' checkouts as those commands do; each finding goes to its project.
+    """
+
+    id = "NC-PINS"
+
+    def __init__(self, provider: Callable[[], list[Finding]]) -> None:
+        self.provider = provider
+        self._found: list[Finding] | None = None
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the provider's findings of this project (computed once)."""
+        if self._found is None:
+            self._found = self.provider()
+        return [f for f in self._found if f.project == target.name]
 
 
 # --- the copies a project must hold (NC-COPIES, `sync`) ---------------------------
@@ -323,7 +563,11 @@ class Copies:
         return findings
 
 
-RULES: dict[str, Rule] = {rule.id: rule for rule in (NoSnapshot(), Copies())}
+RULES: dict[str, Rule] = {
+    rule.id: rule for rule in (Schema(), ErrorCodes(), Parity(), Copies())
+}
+# Rules that read the tree or the checkouts, not the snapshot, run without one.
+WITHOUT_SNAPSHOT = {"NC-SCHEMA", "NC-COPIES", "NC-PINS"}
 
 
 def check(
@@ -350,7 +594,7 @@ def check(
     for target in targets:
         snapshot = target.tree.has_snapshot()
         for rule in rules.values():
-            if not snapshot and rule.id not in ("NC-SCHEMA", "NC-COPIES"):
+            if not snapshot and rule.id not in WITHOUT_SNAPSHOT:
                 continue
             findings += rule.check(target, context)
     return sorted(set(findings))

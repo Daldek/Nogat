@@ -963,12 +963,8 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
     return rows
 
 
-def report_drift(registry: dict[str, Any]) -> int:
-    """Print active runtime pins and each project's copies of Nogat's files.
-
-    The copy table also names reference modules with no consumer copy yet:
-    a newly published module remains visible before the projects adopt it.
-    """
+def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
+    """(consumer, producer, pin, latest tag, state) of each active runtime pin."""
     by_name = {p["name"]: p for p in registry["projects"]}
     rows: list[tuple[str, str, str, str, str]] = []
     for consumer in registry["projects"]:
@@ -1011,6 +1007,16 @@ def report_drift(registry: dict[str, Any]) -> int:
                     rows.append((*who, pin, latest or "—", state))
             if not found:
                 rows.append((*who, "—", latest or "—", "not declared"))
+    return rows
+
+
+def report_drift(registry: dict[str, Any]) -> int:
+    """Print active runtime pins and each project's copies of Nogat's files.
+
+    The copy table also names reference modules with no consumer copy yet:
+    a newly published module remains visible before the projects adopt it.
+    """
+    rows = pin_rows(registry)
     _table(("consumer", "producer", "pin", "latest tag", "state"), rows)
     print()
     copies = copy_rows(registry, ROOT)
@@ -1857,6 +1863,88 @@ def conformance_targets(
     return targets
 
 
+def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
+    """NC-PINS: what `validate`, `deps` and `drift` report, as findings.
+
+    Read from the registry and the checkouts' working trees, as those commands
+    read them: registry problems (Nogat's), ranges no version satisfies (each
+    declaring project), copies of Nogat behind or modified, and pins that are
+    local paths, unreadable, undeclared or behind the producer's latest tag;
+    an outside consumer's behind pin is marked `outside` (REL-5.3).
+    """
+
+    def finding(
+        project: str,
+        stable: str,
+        code: str,
+        place: str,
+        standard: str,
+        message: str,
+        outside: bool = False,
+    ) -> conformance.Finding:
+        return conformance.Finding(
+            project, "NC-PINS", stable, code, place, standard, message, outside
+        )
+
+    found = [
+        finding(
+            "Nogat",
+            f"validate:{problem}",
+            "invalid_registry",
+            "ecosystem.yaml",
+            "HUB-2.1",
+            problem,
+        )
+        for problem in validate(registry)
+    ]
+    specs, _ = declared(registry)
+    for name, per_project in sorted(specs.items()):
+        if len(per_project) > 1 and (why := range_conflicts(per_project)):
+            found += [
+                finding(
+                    project,
+                    f"deps:{name}",
+                    "range_conflict",
+                    "python manifests",
+                    "REL-6.4",
+                    f"{name}: {why}",
+                )
+                for project in per_project
+            ]
+    for project, copy, source, state in copy_rows(registry, ROOT):
+        if state == "modified" or state.startswith("behind"):
+            found.append(
+                finding(
+                    project,
+                    f"copy:{copy}",
+                    "stale_copy",
+                    copy,
+                    "DEV-15.6",
+                    f"{copy} is {state} against Nogat's {source}",
+                )
+            )
+    outside = set(registry.get("outside_consumers") or [])
+    for consumer, producer, pin, _latest, state in pin_rows(registry):
+        code = {
+            "path": "path_pin",
+            "not declared": "undeclared_pin",
+            "behind": "behind_pin",
+        }.get(state, "unreadable_pin" if state.startswith("unreadable") else None)
+        if code is not None:
+            found.append(
+                finding(
+                    consumer,
+                    f"pin:{producer}",
+                    code,
+                    pin,
+                    "REL-5.1",
+                    f"its pin of {producer} is {state}",
+                    outside=code == "behind_pin" and consumer in outside,
+                )
+            )
+    return found
+
+
 def _baseline_path(project: str) -> Path:
     return ROOT / conformance.BASELINES / f"{project}.json"
 
@@ -1897,7 +1985,11 @@ def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
         targets = conformance_targets(
             registry, project=args.project, ref=args.ref, candidate=args.candidate
         )
-        findings = conformance.check(targets, registry, only=args.rule)
+        rules = {
+            **conformance.RULES,
+            "NC-PINS": conformance.Pins(lambda: pins_findings(registry)),
+        }
+        findings = conformance.check(targets, registry, rules=rules, only=args.rule)
         checked = [t.name for t in targets]
         baselines = _baselines(checked)
         if args.write_baseline:
