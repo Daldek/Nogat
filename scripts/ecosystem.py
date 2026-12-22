@@ -1921,6 +1921,11 @@ def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
             )
             print(f"wrote {_shown(path)}", file=sys.stderr)
             baselines[args.project] = entries
+        if args.rule is not None:  # entries of rules not run are not stale
+            baselines = {
+                p: [e for e in entries if e.rule == args.rule]
+                for p, entries in baselines.items()
+            }
         outcome = conformance.compare(findings, baselines, checked)
         document = conformance.conformance_document(targets, findings, outcome)
         if args.tables:

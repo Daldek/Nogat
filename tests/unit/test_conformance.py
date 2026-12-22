@@ -669,6 +669,20 @@ def test_main_one_project_run_writes_baseline_then_reports_stale(
     )
     assert code == 0
     assert envelope["result"]["to_remove"][0]["id"] == "interface"
+    # A run of another rule does not call the NC-SCHEMA entry stale.
+    code, envelope = _main(
+        [
+            "conformance",
+            "--project",
+            "Kartograf",
+            "--ref",
+            "HEAD",
+            "--rule",
+            "NC-COPIES",
+        ],
+        capsys,
+    )
+    assert envelope["result"]["to_remove"] == []
 
 
 def test_run_on_every_project_skips_a_private_project(
