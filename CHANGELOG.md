@@ -82,6 +82,13 @@ the standard are listed in [standards/README.md](standards/README.md).
   `std-X.Y` tag byte for byte (`tokens.css` with its DEV-15.3 comment),
   generates the project's `schemas/nogat/README.md`, and never commits;
   `--check` writes nothing, `--no-computes` leaves out the formulas copies.
+- Conformance baselines `conformance/baseline/<project>.json`
+  (`nogat-conformance-baseline/1`): each known finding by rule, project and
+  stable id names what removes it; a known finding never fails, a stale
+  entry is `to_remove` and fails only the run on every project
+  (`--candidate N`), an outside consumer's `outside` finding never fails nor
+  enters a baseline, and `--write-baseline --entry RULE:ID --remove-with
+  TEXT` adds only the findings it names.
 
 ### Changed
 
