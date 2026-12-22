@@ -90,6 +90,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   Statystyk's `statystyk series frequency`, not to Hydrolog's
   `hydrolog stats flood-frequency`, an alias that Hydrolog 0.15.0 removes
   (`AGENTS.md` regenerated).
+- Hydraulik's registry entry follows ADR-0019 Erratum 1: a SFINCS image
+  built from GPL sources is permitted at the first rented computation, with
+  corresponding GPL sources offered when an image is given to others. Current
+  execution still uses the source-built executable; downloaded ready-made
+  binaries and images remain excluded.
 
 ## [0.10.0] - 2026-12-14
 
