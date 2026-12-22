@@ -95,6 +95,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   `NC-PARITY` (each interface the registry names has its member; MCP tools
   match CLI commands in a project without a catalog) and `NC-PINS`
   (`validate`, `deps` and `drift` as findings).
+- Rules `NC-NAMES` (English names, the casing of each interface, another
+  spelling of a shared option name, names the vocabulary lists as
+  `deprecated`) and `NC-UNITS` (declared units in `UNITS`, unit suffixes that
+  agree, one unit per name across projects); `vocabulary.json` may list
+  `deprecated` names.
 
 ### Changed
 

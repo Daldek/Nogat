@@ -563,8 +563,275 @@ class Copies:
         return findings
 
 
+# --- names and units (NC-NAMES, NC-UNITS) -------------------------------------------
+
+
+@dataclass(frozen=True)
+class Name:
+    """A public name of a snapshot: its interface, the name, its unit, its place."""
+
+    interface: str
+    kind: str
+    name: str
+    unit: str | None
+    place: str
+
+
+def public_names(tree: Tree) -> list[Name]:
+    """Return the names of the CLI, the catalog and the MCP tools at the ref."""
+    ref, names = tree.ref, []
+    cli = tree.member("cli.json") or {}
+    for program in cli.get("programs", []):
+        for command in program.get("commands", []):
+            place = f"{ref}:{INTERFACE}/cli.json"
+            names.append(Name("cli", "command", command["name"], None, place))
+            for option in command.get("options", []):
+                names.append(
+                    Name("cli", "option", option["name"], option.get("unit"), place)
+                )
+    catalog = tree.member("catalog.json") or {}
+    for command in catalog.get("commands", []):
+        place = f"{ref}:{INTERFACE}/catalog.json"
+        names.append(Name("catalog", "command", command["name"], None, place))
+        for option in command.get("options", []):
+            names.append(
+                Name("catalog", "option", option["name"], option.get("unit"), place)
+            )
+    for tool in (tree.member("mcp.json") or {}).get("tools", []):
+        names.append(
+            Name("mcp", "tool", tool["name"], None, f"{ref}:{INTERFACE}/mcp.json")
+        )
+    return names
+
+
+_CASING = {
+    ("cli", "command"): re.compile(r"^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"),
+    # A Typer toggle reads as `--x/--no-x`.
+    ("cli", "option"): re.compile(
+        r"^(--[a-z][a-z0-9-]*(/--no-[a-z][a-z0-9-]*)?|-[a-zA-Z]|[a-z][a-z0-9-]*)$"
+    ),
+    ("catalog", "command"): re.compile(r"^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"),
+    ("catalog", "option"): re.compile(r"^[a-z][a-z0-9_]*$"),
+    ("mcp", "tool"): re.compile(r"^[a-z][a-z0-9_]*$"),
+}
+
+
+def _vocabulary(path: Path | None = None) -> dict[str, Any]:
+    path = path or SCHEMAS.parent / "standards" / "vocabulary.json"
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data
+
+
+def _words(name: str) -> str:
+    """Return an option's words without dashes, for comparing across interfaces."""
+    return name.lstrip("-").replace("_", "-")
+
+
+class Names:
+    """NC-NAMES: English, cased per interface, no near-duplicate, not deprecated.
+
+    The rules are AGI-1.6, AGI-3.4 and DEV-2.1.
+
+    A CLI or catalog option spelling a vocabulary name otherwise (`--outputdir`,
+    `--dir-output` beside `--output-dir`) is `near_duplicate`; a name the
+    vocabulary lists under `deprecated` is `deprecated_name`.
+    """
+
+    id = "NC-NAMES"
+
+    def __init__(self, vocabulary: Mapping[str, Any] | None = None) -> None:
+        vocabulary = vocabulary if vocabulary is not None else _vocabulary()
+        self.shared = {
+            _words(name)
+            for entry in vocabulary.get("options", [])
+            for name in entry["names"]
+            if name.startswith("--")
+        }
+        self.deprecated = {
+            _words(item["name"]): item for item in vocabulary.get("deprecated", [])
+        }
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the naming findings of the snapshot's public names."""
+        findings = []
+        for item in public_names(target.tree):
+            stable = f"{item.interface}:{item.kind}:{item.name}"
+            if not item.name.isascii():
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "not_english",
+                        item.place,
+                        "DEV-2.1",
+                        f"{item.name} is not an English identifier",
+                    )
+                )
+                continue
+            pattern = _CASING[(item.interface, item.kind)]
+            if not pattern.match(item.name):
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "wrong_casing",
+                        item.place,
+                        "AGI-1.6",
+                        f"{item.name} breaks the casing of a "
+                        f"{item.interface} {item.kind}",
+                    )
+                )
+            if item.kind != "option":
+                continue
+            words = _words(item.name)
+            if words in self.deprecated:
+                new = self.deprecated[words]["replaced_by"]
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "deprecated_name",
+                        item.place,
+                        self.deprecated[words].get("rule", "AGI-3.4"),
+                        f"{item.name} is deprecated; use {new}",
+                    )
+                )
+            elif words not in self.shared:
+                # Only another spelling of a shared name (`--outputdir`,
+                # `--dir-output`); `year` beside `years` may mean one year.
+                close = [
+                    shared
+                    for shared in sorted(self.shared)
+                    if words.replace("-", "") == shared.replace("-", "")
+                    or sorted(words.split("-")) == sorted(shared.split("-"))
+                ]
+                if close:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            stable,
+                            "near_duplicate",
+                            item.place,
+                            "AGI-3.4",
+                            f"{item.name} is close to the shared name "
+                            f"{close[0]!r} without being it",
+                        )
+                    )
+        return findings
+
+
+def _units(path: Path | None = None) -> dict[str, str]:
+    import standard
+
+    return standard.unit_suffixes(path or SCHEMAS.parent)
+
+
+class Units:
+    """NC-UNITS: known units, suffixes that agree, one unit per name (CMP-4.3).
+
+    An option's declared `unit` must be a unit of `UNITS` (`unknown_unit`); a
+    name ending in a unit suffix (`area_km2`, `--area-km2`) declares that unit
+    (`undeclared_unit`, `suffix_mismatch`); a name has one unit across the
+    projects checked (`unit_conflict`).
+    """
+
+    id = "NC-UNITS"
+
+    def __init__(self, suffixes: Mapping[str, str] | None = None) -> None:
+        suffixes = suffixes if suffixes is not None else _units()
+        self.units = {suffix[1:] for suffix in suffixes}
+
+    def _suffix(self, name: str) -> str | None:
+        parts = re.split(r"[-_]", name.lstrip("-"))
+        if len(parts) < 2:
+            return None
+        for size in (3, 2, 1):  # m3_per_s before s
+            unit = "_".join(parts[-size:])
+            if len(parts) > size and unit in self.units and unit != "in":
+                return unit
+        return None
+
+    def _declared(self, context: Context) -> dict[str, set[tuple[str, str]]]:
+        seen: dict[str, set[tuple[str, str]]] = {}
+        for other in context.targets:
+            if not other.tree.has_snapshot():
+                continue
+            for item in public_names(other.tree):
+                if item.kind == "option" and item.unit:
+                    seen.setdefault(_words(item.name), set()).add(
+                        (other.name, item.unit)
+                    )
+        return seen
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the unit findings of the snapshot's options."""
+        findings = []
+        declared = self._declared(context)
+        for item in public_names(target.tree):
+            if item.kind != "option":
+                continue
+            stable = f"{item.interface}:option:{item.name}"
+            suffix = self._suffix(item.name)
+            if item.unit is not None and item.unit not in self.units:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "unknown_unit",
+                        item.place,
+                        "CMP-4.3",
+                        f"{item.name} has unit {item.unit!r}, not in UNITS",
+                    )
+                )
+            elif suffix is not None and item.unit is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "undeclared_unit",
+                        item.place,
+                        "CMP-4.3",
+                        f"{item.name} ends in {suffix} but declares no unit",
+                    )
+                )
+            elif suffix is not None and item.unit != suffix:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "suffix_mismatch",
+                        item.place,
+                        "CMP-4.3",
+                        f"{item.name} ends in {suffix} but declares {item.unit}",
+                    )
+                )
+            units = {unit for _, unit in declared.get(_words(item.name), set())}
+            if item.unit and len(units) > 1:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "unit_conflict",
+                        item.place,
+                        "DEV-8.2",
+                        f"{_words(item.name)} has units "
+                        f"{', '.join(sorted(units))} across the projects",
+                    )
+                )
+        return findings
+
+
 RULES: dict[str, Rule] = {
-    rule.id: rule for rule in (Schema(), ErrorCodes(), Parity(), Copies())
+    rule.id: rule
+    for rule in (Schema(), ErrorCodes(), Parity(), Names(), Units(), Copies())
 }
 # Rules that read the tree or the checkouts, not the snapshot, run without one.
 WITHOUT_SNAPSHOT = {"NC-SCHEMA", "NC-COPIES", "NC-PINS"}
