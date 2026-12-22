@@ -1007,3 +1007,202 @@ def test_nc_units_one_name_one_unit_across_projects(tmp_path: Path) -> None:
         ("Gamma", "NC-UNITS", "unit_conflict"),
         ("Delta", "NC-UNITS", "unit_conflict"),
     }
+
+
+# --- NC-LIB and NC-CALLS: consumers against producers at their pins -----------------
+
+KAPPA = {"name": "Kappa", "profiles": [], "interfaces": {"python": "kappa"}}
+LAMBDA = {"name": "Lambda", "profiles": [], "interfaces": {}}
+PRODUCER_SNAPSHOT = {
+    "library.json": {
+        "schema": "kappa-library/1",
+        "exports": [
+            {"name": "read", "signature": "(point: int) -> str"},
+            {"name": "Store", "signature": "class Store()"},
+        ],
+    },
+    "catalog.json": {
+        "schema": "kappa-commands/1",
+        "tool": "kappa",
+        "version": "1.0.0",
+        "commands": [
+            {
+                "name": "stats trend",
+                "options": [
+                    {
+                        "name": "alpha",
+                        "type": "number",
+                        "required": False,
+                        "description": "level",
+                    }
+                ],
+            }
+        ],
+    },
+    "openapi.json": {
+        "openapi": "3.1.0",
+        "info": {"title": "kappa", "version": "1.0.0"},
+        "paths": {"/api/v1/series/{station}": {"get": {}}},
+    },
+}
+
+
+@pytest.fixture
+def kappa(tmp_path: Path) -> Path:
+    """Kappa: v0 before its snapshot, v1 with it."""
+    directory = tmp_path / "Kappa"
+    directory.mkdir()
+    _git(directory, "init", "-q", "-b", "develop")
+    _commit(directory, {"README.md": "x\n"}, "before")
+    _git(directory, "tag", "v0")
+    files = {f"interface/{k}": json.dumps(v) for k, v in PRODUCER_SNAPSHOT.items()}
+    _commit(directory, files, "snapshot")
+    _git(directory, "tag", "v1")
+    return directory
+
+
+def _consumer(tmp_path: Path, module: str, calls: dict[str, Any] | None = None) -> Path:
+    calls = calls or {"schema": "lambda-calls/1", "commands": [], "rest": []}
+    readme = "# Interface snapshot\n\nUnavailable members:\n\n" + "".join(
+        f"- `{name}`: Not exposed by this fixture.\n"
+        for name in conformance.MEMBERS
+        if name != "calls.json"
+    )
+    directory = tmp_path / "Lambda"
+    directory.mkdir(parents=True)
+    _git(directory, "init", "-q", "-b", "develop")
+    _commit(
+        directory,
+        {
+            "src/lambda_/mod.py": module,
+            "tests/test_mod.py": "from kappa.testing import fake\n",
+            "interface/calls.json": json.dumps(calls),
+            "interface/README.md": readme,
+        },
+        "consumer",
+    )
+    return directory
+
+
+def _lib_hit(
+    kappa: Path,
+    consumer: Path,
+    *,
+    ref: str | None = "v1",
+    outside: bool = False,
+) -> tuple[dict[str, set[str]], list[conformance.Finding]]:
+    def resolve(target: conformance.Target, producer: Any) -> conformance.Pin | None:
+        if ref is None:
+            return None
+        return conformance.Pin("tag", ref, conformance.Tree(kappa, ref))
+
+    registry = {
+        "projects": [KAPPA, LAMBDA],
+        "outside_consumers": ["Lambda"] if outside else [],
+    }
+    rules = {
+        **conformance.RULES,
+        "NC-PINS": conformance.Pins(lambda: []),
+        "NC-LIB": conformance.Library(resolve),
+        "NC-CALLS": conformance.Calls(resolve),
+    }
+    findings = conformance.check(
+        [conformance.Target(LAMBDA, conformance.Tree(consumer, "HEAD"))],
+        registry,
+        rules=rules,
+    )
+    hit: dict[str, set[str]] = {}
+    for f in findings:
+        hit.setdefault(f.rule, set()).add(f.code)
+    return hit, findings
+
+
+CLEAN_MODULE = (
+    "import kappa\nfrom kappa import read\n\n\ndef go():\n"
+    "    return read(1), kappa.Store()\n"
+)
+
+
+def test_clean_consumer_passes_every_rule(kappa: Path, tmp_path: Path) -> None:
+    assert _lib_hit(kappa, _consumer(tmp_path, CLEAN_MODULE))[0] == {}
+
+
+@pytest.mark.parametrize(
+    ("module", "code"),
+    [
+        ("from kappa import secret\n", "missing_name"),
+        ("import kappa\nkappa.hidden()\n", "missing_name"),
+        ("import kappa.internal\n", "private_module"),
+        ("from kappa.store import Store\n", "private_module"),
+    ],
+)
+def test_nc_lib_fails_alone(
+    kappa: Path, tmp_path: Path, module: str, code: str
+) -> None:
+    assert _lib_hit(kappa, _consumer(tmp_path, module))[0] == {"NC-LIB": {code}}
+
+
+def test_nc_lib_undeclared_import_and_old_pin(kappa: Path, tmp_path: Path) -> None:
+    consumer = _consumer(tmp_path, CLEAN_MODULE)
+    assert _lib_hit(kappa, consumer, ref=None)[0] == {"NC-LIB": {"undeclared_import"}}
+    assert _lib_hit(kappa, consumer, ref="v0")[0] == {"NC-LIB": {"old_pin"}}
+
+
+def test_outside_consumer_old_pin_is_listed_and_does_not_fail(
+    kappa: Path, tmp_path: Path
+) -> None:
+    consumer = _consumer(tmp_path / "a", CLEAN_MODULE)
+    hit, findings = _lib_hit(kappa, consumer, ref="v0", outside=True)
+    assert hit == {"NC-LIB": {"old_pin"}} and findings[0].outside
+    _, code = conformance.result_envelope(
+        {"projects": [{"name": "Lambda"}]}, findings, report=False, version="0"
+    )
+    assert code == 0
+    missing = _consumer(tmp_path / "b", "from kappa import secret\n")
+    hit, findings = _lib_hit(kappa, missing, outside=True)
+    assert hit == {"NC-LIB": {"missing_name"}} and not findings[0].outside
+    _, code = conformance.result_envelope(
+        {"projects": [{"name": "Lambda"}]}, findings, report=False, version="0"
+    )
+    assert code == 11
+
+
+def _calls(*commands: str, rest: tuple[str, str] | None = None) -> dict[str, Any]:
+    return {
+        "schema": "lambda-calls/1",
+        "commands": [{"producer": "kappa", "line": line} for line in commands],
+        "rest": [{"producer": "kappa", "method": m, "path": p} for m, p in [rest]]
+        if rest
+        else [],
+    }
+
+
+def test_clean_calls_pass(kappa: Path, tmp_path: Path) -> None:
+    calls = _calls(
+        "kappa stats trend --alpha 0.05 --json --lang pl",
+        rest=("GET", "/api/v1/series/12345"),
+    )
+    assert _lib_hit(kappa, _consumer(tmp_path, CLEAN_MODULE, calls))[0] == {}
+
+
+@pytest.mark.parametrize(
+    ("calls", "code"),
+    [
+        (_calls("kappa stats seasonality --json"), "unknown_command"),
+        (_calls("kappa stats trend --beta 1"), "unknown_option"),
+        (_calls(rest=("POST", "/api/v1/series/1")), "unknown_route"),
+        (_calls(rest=("GET", "/api/v1/stations")), "unknown_route"),
+    ],
+)
+def test_nc_calls_fails_alone(
+    kappa: Path, tmp_path: Path, calls: dict[str, Any], code: str
+) -> None:
+    hit, _ = _lib_hit(kappa, _consumer(tmp_path, CLEAN_MODULE, calls))
+    assert hit == {"NC-CALLS": {code}}
+
+
+def test_nc_calls_old_pin_and_unpinned(kappa: Path, tmp_path: Path) -> None:
+    calls = _calls("kappa stats trend")
+    consumer = _consumer(tmp_path, "x = 1\n", calls)
+    assert _lib_hit(kappa, consumer, ref="v0")[0] == {"NC-CALLS": {"old_pin"}}
+    assert _lib_hit(kappa, consumer, ref=None)[0] == {"NC-CALLS": {"unpinned_producer"}}

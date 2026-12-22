@@ -14,8 +14,10 @@ a project must hold with the plan of `ecosystem.py sync` (DEV-15.6, CMP-8.1).
 
 from __future__ import annotations
 
+import ast
 import json
 import re
+import shlex
 import subprocess
 import tomllib
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -93,6 +95,36 @@ class Tree:
     def has_snapshot(self) -> bool:
         """Return whether the tree holds `interface/`."""
         return any(p.startswith(f"{INTERFACE}/") for p in self.paths())
+
+    def grep(self, pattern: str, glob: str = "*.py") -> list[str]:
+        """Return the files at the ref whose text matches an extended regex."""
+        done = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.directory),
+                "grep",
+                "-l",
+                "-E",
+                pattern,
+                self.ref,
+                "--",
+                glob,
+            ],
+            capture_output=True,
+            check=False,
+        )
+        if done.returncode not in (0, 1):
+            raise ConformanceError(
+                "not_found",
+                f"{self.directory}: git grep at {self.ref} failed",
+                "git_failed",
+            )
+        prefix = f"{self.ref}:"
+        return sorted(
+            line.removeprefix(prefix)
+            for line in done.stdout.decode("utf-8").splitlines()
+        )
 
     def member(self, name: str) -> Any | None:
         """Return a parsed `interface/<name>`, or None when the snapshot lacks it."""
@@ -829,12 +861,362 @@ class Units:
         return findings
 
 
+# --- consumers against producers at their pins (NC-LIB, NC-CALLS) -------------------
+
+
+@dataclass
+class Pin:
+    """A consumer's pin of a producer: its kind, its value, the producer's tree."""
+
+    kind: str
+    value: str
+    tree: Tree
+
+
+Resolver = Callable[[Target, Mapping[str, Any]], "Pin | None"]
+
+
+def _producers(context: Context, consumer: str) -> dict[str, Mapping[str, Any]]:
+    """Return the ecosystem's import packages and their projects, but the consumer's."""
+    return {
+        str(entry["interfaces"]["python"]): entry
+        for entry in context.registry.get("projects", [])
+        if isinstance(entry.get("interfaces"), Mapping)
+        and entry["interfaces"].get("python")
+        and entry["name"] != consumer
+    }
+
+
+@dataclass(frozen=True)
+class Use:
+    """One use of a producer's package: a name, a submodule or an attribute."""
+
+    package: str
+    kind: str  # "name", "module" or "attribute"
+    name: str
+    path: str
+    line: int
+
+
+def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
+    """Return the uses of the given top-level packages in one module's source."""
+    wanted = set(packages)
+    tree = ast.parse(source, filename=path)
+    uses: list[Use] = []
+    aliases: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top, _, rest = alias.name.partition(".")
+                if top not in wanted:
+                    continue
+                if rest:
+                    uses.append(Use(top, "module", rest, path, node.lineno))
+                else:
+                    aliases[alias.asname or top] = top
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            top, _, rest = node.module.partition(".")
+            if top not in wanted:
+                continue
+            if rest:
+                uses.append(Use(top, "module", rest, path, node.lineno))
+                continue
+            for alias in node.names:
+                uses.append(Use(top, "name", alias.name, path, node.lineno))
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id in aliases
+        ):
+            uses.append(
+                Use(aliases[node.value.id], "attribute", node.attr, path, node.lineno)
+            )
+    return uses
+
+
+class Library:
+    """NC-LIB: a consumer imports only the producer's `__all__` at its pin (AGI-7.1).
+
+    Read by AST from every module of the consumer's tree outside its tests: a
+    name or attribute outside the producer's `library.json` is `missing_name`,
+    a submodule `private_module`; a producer whose tree at the pin has no
+    snapshot is `old_pin`; an ecosystem package the consumer imports without
+    declaring it is `undeclared_import`. For an outside consumer `old_pin` is
+    marked `outside` (its pin predates the snapshot); a name missing at the
+    version it pins fails as for any project.
+    """
+
+    id = "NC-LIB"
+
+    def __init__(self, resolve: Resolver) -> None:
+        self.resolve = resolve
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the consumer's import findings against its producers."""
+        producers = _producers(context, target.name)
+        if not producers:
+            return []
+        pattern = (
+            r"^\s*(import|from)\s+(" + "|".join(map(re.escape, producers)) + r")\b"
+        )
+        uses: list[Use] = []
+        for path in target.tree.grep(pattern):
+            if _ignored(path):
+                continue
+            data = target.tree.read(path)
+            if data is None:
+                continue
+            try:
+                uses += imports_of(data.decode("utf-8"), path, producers)
+            except SyntaxError:
+                continue
+        findings: list[Finding] = []
+        outside = context.outside_consumer(target.name)
+        for package in sorted({u.package for u in uses}):
+            producer = producers[package]
+            first = min(
+                (u for u in uses if u.package == package),
+                key=lambda u: (u.path, u.line),
+            )
+            pin = self.resolve(target, producer)
+            if pin is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"{package}:undeclared",
+                        "undeclared_import",
+                        f"{first.path}:{first.line}",
+                        "AGI-7.1",
+                        f"imports {package} without declaring {producer['name']}",
+                    )
+                )
+                continue
+            library = pin.tree.member("library.json")
+            if library is None:
+                findings.append(
+                    Finding(
+                        target.name,
+                        self.id,
+                        f"{package}:old_pin",
+                        "old_pin",
+                        f"{first.path}:{first.line}",
+                        "AGI-7.1",
+                        f"its pin of {producer['name']} ({pin.kind} {pin.value}) "
+                        "predates the interface snapshot",
+                        outside,
+                    )
+                )
+                continue
+            exports = {e["name"] for e in library.get("exports", [])}
+            for use in sorted(
+                {(u.kind, u.name): u for u in uses if u.package == package}.values(),
+                key=lambda u: (u.kind, u.name),
+            ):
+                place = f"{use.path}:{use.line}"
+                if use.kind == "module":
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{package}.{use.name}",
+                            "private_module",
+                            place,
+                            "AGI-7.1",
+                            f"imports the submodule {package}.{use.name}, "
+                            "outside the public API",
+                        )
+                    )
+                elif use.name not in exports:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{package}.{use.name}",
+                            "missing_name",
+                            place,
+                            "AGI-7.1",
+                            f"{package}.{use.name} is not in {producer['name']}'s "
+                            f"__all__ at {pin.kind} {pin.value}",
+                        )
+                    )
+        return findings
+
+
+_RUN_FLAGS = {"--json", "--lang", "--check", "--yes", "--quiet", "--verbose"}
+
+
+def _template(path: str) -> re.Pattern[str]:
+    parts = re.split(r"(\{[^}]+\})", path)
+    return re.compile(
+        "^"
+        + "".join("[^/]+" if p.startswith("{") else re.escape(p) for p in parts)
+        + "$"
+    )
+
+
+class Calls:
+    """NC-CALLS: stored calls exist in the producer at the pinned version (AGI-1.2).
+
+    Each command line of `calls.json` names a command of the producer's
+    `catalog.json` at the consumer's pin (`unknown_command`) with options it
+    has, besides the shared run flags (`unknown_option`); each REST call a
+    path and method of its `openapi.json` (`unknown_route`). A producer the
+    consumer does not pin is `unpinned_producer`; one without a snapshot at the
+    pin `old_pin`, marked `outside` for an outside consumer.
+    """
+
+    id = "NC-CALLS"
+
+    def __init__(self, resolve: Resolver) -> None:
+        self.resolve = resolve
+
+    def _producer(self, context: Context, name: str) -> Mapping[str, Any] | None:
+        for entry in context.registry.get("projects", []):
+            if str(entry["name"]).lower() == name.lower():
+                found: Mapping[str, Any] = entry
+                return found
+        return None
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the stored calls' findings against their producers."""
+        calls = target.tree.member("calls.json")
+        if not isinstance(calls, dict):
+            return []
+        place = f"{target.tree.ref}:{INTERFACE}/calls.json"
+        outside = context.outside_consumer(target.name)
+        findings: list[Finding] = []
+        pins: dict[str, Pin | None] = {}
+
+        def producer_tree(name: str) -> tuple[Mapping[str, Any] | None, Pin | None]:
+            entry = self._producer(context, name)
+            if entry is None:
+                return None, None
+            if name not in pins:
+                pins[name] = self.resolve(target, entry)
+            return entry, pins[name]
+
+        def member(name: str, member_name: str) -> Any | None:
+            entry, pin = producer_tree(name)
+            stable = f"{name}:pin"
+            if entry is None or pin is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "unpinned_producer",
+                        place,
+                        "AGI-1.2",
+                        f"stores calls of {name} without pinning it",
+                    )
+                )
+                return None
+            document = pin.tree.member(member_name)
+            if document is None:
+                findings.append(
+                    Finding(
+                        target.name,
+                        self.id,
+                        f"{name}:old_pin",
+                        "old_pin",
+                        place,
+                        "AGI-1.2",
+                        f"its pin of {name} ({pin.kind} {pin.value}) "
+                        "predates the interface snapshot",
+                        outside,
+                    )
+                )
+            return document
+
+        shared = _RUN_FLAGS | {
+            name
+            for entry in _vocabulary().get("options", [])
+            for name in entry["names"]
+        }
+        for call in calls.get("commands", []):
+            catalog = member(call["producer"], "catalog.json")
+            if catalog is None:
+                continue
+            words = shlex.split(call["line"])[1:]
+            head = []
+            for word in words:
+                if word.startswith("-"):
+                    break
+                head.append(word)
+            commands = {c["name"]: c for c in catalog.get("commands", [])}
+            name = next(
+                (
+                    " ".join(head[:n])
+                    for n in range(len(head), 0, -1)
+                    if " ".join(head[:n]) in commands
+                ),
+                None,
+            )
+            if name is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"{call['producer']}:{' '.join(head)}",
+                        "unknown_command",
+                        place,
+                        "AGI-1.2",
+                        f"{call['line']!r}: no such command in "
+                        f"{call['producer']}'s catalog at the pin",
+                    )
+                )
+                continue
+            options = {
+                "--" + o["name"].replace("_", "-")
+                for o in commands[name].get("options", [])
+            }
+            for word in words:
+                flag = word.split("=", 1)[0]
+                if flag.startswith("--") and flag not in options | shared:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{call['producer']}:{name}:{flag}",
+                            "unknown_option",
+                            place,
+                            "AGI-1.2",
+                            f"{call['line']!r}: {name} has no option {flag}",
+                        )
+                    )
+        for call in calls.get("rest", []):
+            openapi = member(call["producer"], "openapi.json")
+            if openapi is None:
+                continue
+            method = call["method"].lower()
+            known = any(
+                _template(path).match(call["path"]) and method in operations
+                for path, operations in openapi.get("paths", {}).items()
+            )
+            if not known:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"{call['producer']}:{call['method']} {call['path']}",
+                        "unknown_route",
+                        place,
+                        "AGI-1.2",
+                        f"{call['method']} {call['path']} is not in "
+                        f"{call['producer']}'s OpenAPI at the pin",
+                    )
+                )
+        return sorted(set(findings))
+
+
 RULES: dict[str, Rule] = {
     rule.id: rule
     for rule in (Schema(), ErrorCodes(), Parity(), Names(), Units(), Copies())
 }
 # Rules that read the tree or the checkouts, not the snapshot, run without one.
-WITHOUT_SNAPSHOT = {"NC-SCHEMA", "NC-COPIES", "NC-PINS"}
+WITHOUT_SNAPSHOT = {"NC-SCHEMA", "NC-COPIES", "NC-PINS", "NC-LIB"}
 
 
 def check(

@@ -36,7 +36,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
 from urllib.parse import urlsplit
@@ -1945,6 +1945,49 @@ def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
     return found
 
 
+def pin_resolver(registry: dict[str, Any]) -> conformance.Resolver:
+    """Return NC-LIB's and NC-CALLS' resolver: a consumer's pin of a producer.
+
+    The consumer's manifests are read at its ref; a commit or tag pin is the
+    producer's tree at that ref, a branch at `origin/<branch>`, a range or an
+    unpinned requirement at the producer's integration branch. None when the
+    consumer's manifests do not name the producer.
+    """
+    cache: dict[tuple[str, str], conformance.Pin | None] = {}
+
+    def resolve(
+        target: conformance.Target, entry: Mapping[str, Any]
+    ) -> conformance.Pin | None:
+        producer = dict(entry)
+        key = (target.name, str(producer["name"]))
+        if key in cache:
+            return cache[key]
+        directory, ref = target.tree.directory, target.tree.ref
+        read = _reader_at(directory, ref)
+        pins: list[tuple[str, str, str]] = []
+        for manifest in target.project.get("python_manifests") or []:
+            if manifest not in target.tree.paths():
+                continue
+            path = directory / manifest
+            pins += _declared_pins(
+                _requirement_lines(path, read=read), _uv_sources(path, read), producer
+            )
+        if not pins:
+            cache[key] = None
+            return None
+        kind, value, _ = pins[0]
+        if kind in ("commit", "tag"):
+            at = value
+        elif kind == "branch":
+            at = f"origin/{value}"
+        else:
+            at = integration_ref(producer)
+        cache[key] = conformance.Pin(kind, value, _tree_at(producer, at))
+        return cache[key]
+
+    return resolve
+
+
 def _baseline_path(project: str) -> Path:
     return ROOT / conformance.BASELINES / f"{project}.json"
 
@@ -1985,9 +2028,12 @@ def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
         targets = conformance_targets(
             registry, project=args.project, ref=args.ref, candidate=args.candidate
         )
+        resolver = pin_resolver(registry)
         rules = {
             **conformance.RULES,
             "NC-PINS": conformance.Pins(lambda: pins_findings(registry)),
+            "NC-LIB": conformance.Library(resolver),
+            "NC-CALLS": conformance.Calls(resolver),
         }
         findings = conformance.check(targets, registry, rules=rules, only=args.rule)
         checked = [t.name for t in targets]
