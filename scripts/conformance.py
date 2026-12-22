@@ -356,49 +356,180 @@ def check(
     return sorted(set(findings))
 
 
+# --- baselines: known findings that may only shrink (ECO-123) --------------------
+
+BASELINES = "conformance/baseline"
+
+
+@dataclass(frozen=True, order=True)
+class BaselineEntry:
+    """A known finding: rule, project and stable id, and what removes it."""
+
+    project: str
+    rule: str
+    id: str
+    code: str
+    remove_with: str
+
+    @property
+    def key(self) -> tuple[str, str, str]:
+        """Return what a finding must share to match the entry."""
+        return (self.project, self.rule, self.id)
+
+    def document(self) -> dict[str, str]:
+        """Return the entry as a JSON object, as a baseline file holds it."""
+        return {
+            "rule": self.rule,
+            "id": self.id,
+            "code": self.code,
+            "remove_with": self.remove_with,
+        }
+
+
+def read_baseline(project: str, text: str | None) -> list[BaselineEntry]:
+    """Return the entries of `conformance/baseline/<project>.json` (none if absent)."""
+    if text is None:
+        return []
+    data = json.loads(text)
+    if (
+        data.get("schema") != "nogat-conformance-baseline/1"
+        or data.get("project") != project
+    ):
+        raise ConformanceError(
+            "data_error",
+            f"{BASELINES}/{project}.json: not a baseline of {project}",
+            "invalid_baseline",
+        )
+    entries = []
+    for item in data.get("entries", []):
+        if not str(item.get("remove_with", "")).strip():
+            raise ConformanceError(
+                "data_error",
+                f"{BASELINES}/{project}.json: {item.get('rule')} {item.get('id')} "
+                "names nothing that removes it",
+                "invalid_baseline",
+            )
+        entries.append(
+            BaselineEntry(
+                project, item["rule"], item["id"], item["code"], item["remove_with"]
+            )
+        )
+    return sorted(entries)
+
+
+def baseline_text(project: str, entries: Iterable[BaselineEntry]) -> str:
+    """Return a baseline file: sorted entries, stable bytes."""
+    document = {
+        "schema": "nogat-conformance-baseline/1",
+        "project": project,
+        "entries": [e.document() for e in sorted(set(entries))],
+    }
+    return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+
+
+@dataclass
+class Outcome:
+    """Findings against the baselines: new, known, outside, and stale entries."""
+
+    new: list[Finding]
+    known: list[Finding]
+    outside: list[Finding]
+    stale: list[BaselineEntry]
+
+
+def compare(
+    findings: Sequence[Finding],
+    baselines: Mapping[str, Sequence[BaselineEntry]],
+    checked: Iterable[str],
+) -> Outcome:
+    """Sort findings by the baselines of the projects `checked`.
+
+    An outside consumer's `outside` finding is listed apart and never matched
+    or kept; a baseline entry no finding matches is stale (`to_remove`).
+    """
+    entries = {e.key: e for project in checked for e in baselines.get(project, [])}
+    new, known, outside = [], [], []
+    matched = set()
+    for finding in findings:
+        key = (finding.project, finding.rule, finding.id)
+        if finding.outside:
+            outside.append(finding)
+        elif key in entries:
+            known.append(finding)
+            matched.add(key)
+        else:
+            new.append(finding)
+    stale = sorted(e for k, e in entries.items() if k not in matched)
+    return Outcome(new=new, known=known, outside=outside, stale=stale)
+
+
 def conformance_document(
-    targets: Sequence[Target], findings: Sequence[Finding]
+    targets: Sequence[Target],
+    findings: Sequence[Finding],
+    outcome: Outcome | None = None,
 ) -> dict[str, Any]:
-    """Return the `nogat-conformance/1` document: the refs checked and every finding."""
+    """Return the `nogat-conformance/1` document: the refs checked and every finding.
+
+    A finding a baseline knows carries `known: true`; a stale baseline entry
+    is listed under `to_remove`.
+    """
+    outcome = outcome or compare(findings, {}, ())
+    known = set(outcome.known)
     return {
         "schema": "nogat-conformance/1",
         "projects": [
             {"name": t.name, "ref": t.tree.ref, "commit": t.tree.commit}
             for t in sorted(targets, key=lambda t: t.name)
         ],
-        "findings": [f.document() for f in findings],
+        "findings": [
+            {**f.document(), **({"known": True} if f in known else {})}
+            for f in findings
+        ],
+        "to_remove": [{"project": e.project, **e.document()} for e in outcome.stale],
     }
 
 
 def result_envelope(
-    document: dict[str, Any], findings: Sequence[Finding], *, report: bool, version: str
+    document: dict[str, Any],
+    findings: Sequence[Finding],
+    *,
+    report: bool,
+    version: str,
+    outcome: Outcome | None = None,
+    every: bool = False,
 ) -> tuple[dict[str, Any], int]:
-    """`nogat-result/1` around the document, and the exit code (ERR §2).
+    """Return `nogat-result/1` around the document, and the exit code (ERR §2).
 
-    Each project is a unit: `ok` without findings, `failed` (code
-    `data_error`, reason `nonconformant`) with any finding not marked
-    `outside`. `--report` lists the same and always exits 0.
+    Each project is a unit: `failed` (code `data_error`, reason
+    `nonconformant`) with a new finding, or, in the run on every project
+    (`every`), with a stale baseline entry; a known or `outside` finding never
+    fails. `report` lists the same and always exits 0.
     """
-    failing = {f.project for f in findings if not f.outside}
+    outcome = outcome or compare(findings, {}, ())
+    counts: dict[str, int] = {}
+    for finding in outcome.new:
+        counts[finding.project] = counts.get(finding.project, 0) + 1
+    if every:
+        for entry in outcome.stale:
+            counts[entry.project] = counts.get(entry.project, 0) + 1
     items = []
     for project in document["projects"]:
         name = project["name"]
-        if name in failing:
-            count = sum(1 for f in findings if f.project == name and not f.outside)
+        if name in counts:
             items.append(
                 {
                     "id": name,
                     "status": "failed",
                     "code": "data_error",
                     "reason": "nonconformant",
-                    "message": f"{count} finding(s)",
+                    "message": f"{counts[name]} new finding(s) or stale entries",
                 }
             )
         else:
             items.append({"id": name, "status": "ok"})
-    if not failing:
+    if not counts:
         status, code = "ok", 0
-    elif len(failing) < len(items):
+    elif len(counts) < len(items):
         status, code = "partial", 10
     else:
         status, code = "failed", 11
@@ -413,6 +544,42 @@ def result_envelope(
         "items": items,
     }
     return envelope, 0 if report else code
+
+
+def write_baseline_entries(
+    project: str,
+    current: Sequence[BaselineEntry],
+    findings: Sequence[Finding],
+    names: Sequence[tuple[str, str]],
+    remove_with: str,
+) -> list[BaselineEntry]:
+    """Return the project's baseline with exactly the named findings added.
+
+    `names` lists `(rule, id)` pairs; each must be a current finding of the
+    project not marked `outside`. Nothing else enters the baseline.
+    """
+    if not remove_with.strip():
+        raise ConformanceError(
+            "validation_error",
+            "--remove-with must name what removes the entries",
+            "missing_option",
+        )
+    found = {
+        (f.rule, f.id): f for f in findings if f.project == project and not f.outside
+    }
+    added = []
+    for rule, stable in names:
+        finding = found.get((rule, stable))
+        if finding is None:
+            raise ConformanceError(
+                "not_found",
+                f"{project}: no current finding {rule} {stable} to keep",
+                "no_such_finding",
+            )
+        added.append(BaselineEntry(project, rule, stable, finding.code, remove_with))
+    keep = {e.key: e for e in current}
+    keep.update({e.key: e for e in added})
+    return sorted(keep.values())
 
 
 # --- members of a candidate --------------------------------------------------------

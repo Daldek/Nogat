@@ -512,3 +512,197 @@ def test_comparison_tables_are_byte_identical_and_name_inconsistencies(
         in cli
     )
     assert "- `--limit` is a shared option of type integer (AGI-3.4)" in cli
+
+
+# --- baselines (ECO-123): known findings only shrink ------------------------------
+
+
+def _finding(
+    project: str, stable: str, *, outside: bool = False
+) -> conformance.Finding:
+    return conformance.Finding(
+        project=project,
+        rule="NC-COPIES",
+        id=stable,
+        code="missing_copy",
+        place=f"HEAD:{stable}",
+        standard="DEV-15.6",
+        message="m",
+        outside=outside,
+    )
+
+
+def _entry(project: str, stable: str) -> conformance.BaselineEntry:
+    return conformance.BaselineEntry(
+        project, "NC-COPIES", stable, "missing_copy", "the step that adds the copy"
+    )
+
+
+def _envelope(
+    findings: list[conformance.Finding],
+    baselines: dict[str, list[conformance.BaselineEntry]],
+    projects: list[str],
+    *,
+    every: bool,
+) -> tuple[dict[str, Any], int]:
+    outcome = conformance.compare(findings, baselines, projects)
+    document = {
+        "schema": "nogat-conformance/1",
+        "projects": [{"name": p} for p in projects],
+        "findings": [],
+    }
+    return conformance.result_envelope(
+        document, findings, report=False, version="0", outcome=outcome, every=every
+    )
+
+
+def test_a_new_finding_fails_a_known_one_does_not() -> None:
+    baselines = {"Alpha": [_entry("Alpha", "tokens.css")]}
+    known = [_finding("Alpha", "tokens.css")]
+    assert _envelope(known, baselines, ["Alpha"], every=False)[1] == 0
+    assert _envelope(known, baselines, ["Alpha"], every=True)[1] == 0
+    new = [*known, _finding("Alpha", "error-1.schema.json")]
+    envelope, code = _envelope(new, baselines, ["Alpha"], every=False)
+    assert code == 11 and envelope["items"][0]["status"] == "failed"
+
+
+def test_a_stale_entry_is_to_remove_and_fails_only_the_run_on_every_project() -> None:
+    baselines = {"Alpha": [_entry("Alpha", "tokens.css")]}
+    outcome = conformance.compare([], baselines, ["Alpha"])
+    assert outcome.stale == baselines["Alpha"]
+    assert _envelope([], baselines, ["Alpha"], every=False)[1] == 0
+    envelope, code = _envelope([], baselines, ["Alpha", "Beta"], every=True)
+    assert code == 10 and envelope["status"] == "partial"
+    # A project not checked never makes its entries stale.
+    assert conformance.compare([], baselines, ["Beta"]).stale == []
+
+
+def test_outside_findings_are_listed_never_fail_nor_match_a_baseline() -> None:
+    baselines = {"Retman": [_entry("Retman", "x")]}
+    outside = [_finding("Retman", "x", outside=True)]
+    outcome = conformance.compare(outside, baselines, ["Retman"])
+    assert outcome.outside == outside and outcome.known == []
+    assert outcome.stale == baselines["Retman"]
+    inside = [_finding("Retman", "y")]
+    assert _envelope(inside, {}, ["Retman"], every=True)[1] == 11
+    assert _envelope(outside, {}, ["Retman"], every=True)[1] == 0
+
+
+def test_baseline_file_round_trip_and_refusals() -> None:
+    entries = [_entry("Alpha", "b"), _entry("Alpha", "a")]
+    text = conformance.baseline_text("Alpha", entries)
+    assert text == conformance.baseline_text("Alpha", entries[::-1])
+    assert conformance.read_baseline("Alpha", text) == sorted(entries)
+    assert conformance.read_baseline("Alpha", None) == []
+    with pytest.raises(conformance.ConformanceError, match="not a baseline of Beta"):
+        conformance.read_baseline("Beta", text)
+    nameless = text.replace("the step that adds the copy", " ")
+    with pytest.raises(conformance.ConformanceError, match="names nothing"):
+        conformance.read_baseline("Alpha", nameless)
+
+
+def test_write_baseline_adds_only_the_named_current_findings() -> None:
+    findings = [_finding("Alpha", "a"), _finding("Alpha", "b"), _finding("Beta", "a")]
+    entries = conformance.write_baseline_entries(
+        "Alpha", [], findings, [("NC-COPIES", "a")], "the copy's step"
+    )
+    assert [(e.project, e.id, e.remove_with) for e in entries] == [
+        ("Alpha", "a", "the copy's step")
+    ]
+    with pytest.raises(conformance.ConformanceError) as error:
+        conformance.write_baseline_entries(
+            "Alpha", [], findings, [("NC-COPIES", "zzz")], "x"
+        )
+    assert error.value.code == "not_found"
+    with pytest.raises(conformance.ConformanceError):
+        conformance.write_baseline_entries("Alpha", [], findings, [], " ")
+
+
+def test_main_one_project_run_writes_baseline_then_reports_stale(
+    project_repo: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    root = tmp_path / "Nogat"
+    root.mkdir()
+    (root / "pyproject.toml").write_text('[project]\nversion = "0"\n')
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(project_repo.parent))
+    monkeypatch.setattr(ecosystem, "ROOT", root)
+    # Kartograf's registry entry has other findings (copies); one rule keeps
+    # the test on the baseline.
+    base = ["conformance", "--project", "Kartograf", "--ref", "HEAD~1"]
+    base += ["--rule", "NC-SCHEMA"]
+    code, _ = _main(
+        [
+            *base,
+            "--write-baseline",
+            "--entry",
+            "NC-SCHEMA:interface",
+            "--remove-with",
+            "the Kartograf snapshot step",
+        ],
+        capsys,
+    )
+    assert code == 0
+    stored = json.loads((root / "conformance/baseline/Kartograf.json").read_text())
+    assert stored["entries"] == [
+        {
+            "rule": "NC-SCHEMA",
+            "id": "interface",
+            "code": "no_snapshot",
+            "remove_with": "the Kartograf snapshot step",
+        }
+    ]
+    # At the snapshot commit the finding is gone: its entry is stale, the run passes.
+    code, envelope = _main(
+        [
+            "conformance",
+            "--project",
+            "Kartograf",
+            "--ref",
+            "HEAD",
+            "--rule",
+            "NC-SCHEMA",
+        ],
+        capsys,
+    )
+    assert code == 0
+    assert envelope["result"]["to_remove"][0]["id"] == "interface"
+    # A run of another rule does not call the NC-SCHEMA entry stale.
+    code, envelope = _main(
+        [
+            "conformance",
+            "--project",
+            "Kartograf",
+            "--ref",
+            "HEAD",
+            "--rule",
+            "NC-COPIES",
+        ],
+        capsys,
+    )
+    assert envelope["result"]["to_remove"] == []
+
+
+def test_run_on_every_project_skips_a_private_project(
+    project_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(project_repo.parent))
+    _git(project_repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    registry = {
+        "projects": [
+            {"name": "Nogat", "profiles": ["hub"], "repo": "https://x/Nogat"},
+            {**ENTRY, "repo": "https://github.com/Daldek/Kartograf"},
+            {
+                "name": "Latarnik",
+                "profiles": ["app"],
+                "visibility": "private",
+                "repo": "https://github.com/Daldek/Latarnik",
+            },
+        ]
+    }
+    targets = ecosystem.conformance_targets(
+        registry, project=None, ref=None, candidate=None
+    )
+    assert [t.name for t in targets] == ["Kartograf"]

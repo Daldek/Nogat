@@ -19,6 +19,7 @@ Usage:
     uv run scripts/ecosystem.py social [--project P] [--no-review]  # design/social/
     uv run scripts/ecosystem.py conformance [--project P [--ref R]] [--rule NC-X]
         [--report] [--candidate N [--tables]]   # NC-* rules on interface/ (ECO-123)
+        [--write-baseline --entry RULE:ID --remove-with TEXT]   # known findings
     uv run scripts/ecosystem.py sync P [--std X.Y] [--no-computes] [--check]  # copies
 
 Checkouts are resolved as siblings of Nogat or under NOGAT_WORKSPACE (HUB §3).
@@ -1856,14 +1857,77 @@ def conformance_targets(
     return targets
 
 
+def _baseline_path(project: str) -> Path:
+    return ROOT / conformance.BASELINES / f"{project}.json"
+
+
+def _baselines(projects: Sequence[str]) -> dict[str, list[conformance.BaselineEntry]]:
+    """Return the baselines of Nogat's checked-out tree for the projects checked."""
+    found = {}
+    for project in projects:
+        path = _baseline_path(project)
+        text = _read(path) if path.is_file() else None
+        found[project] = conformance.read_baseline(project, text)
+    return found
+
+
+def _entry_names(entries: Sequence[str]) -> list[tuple[str, str]]:
+    names = []
+    for entry in entries:
+        rule, _, stable = entry.partition(":")
+        if not rule or not stable:
+            raise Failure(
+                "validation_error",
+                f"--entry {entry!r}: give RULE:ID, for example NC-COPIES:tokens.css",
+                details={"reason": "invalid_value", "option": "--entry"},
+            )
+        names.append((rule, stable))
+    return names
+
+
 def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
-    """Check projects' committed snapshots and trees; print nogat-result/1."""
+    """Check projects' committed snapshots and trees; print nogat-result/1.
+
+    Findings the project's baseline knows never fail; a stale entry is
+    `to_remove`, and fails only the run on every project (`--candidate`
+    without `--project`). `--write-baseline` adds exactly the `--entry`
+    findings to one project's baseline, each naming what removes it.
+    """
     try:
         targets = conformance_targets(
             registry, project=args.project, ref=args.ref, candidate=args.candidate
         )
         findings = conformance.check(targets, registry, only=args.rule)
-        document = conformance.conformance_document(targets, findings)
+        checked = [t.name for t in targets]
+        baselines = _baselines(checked)
+        if args.write_baseline:
+            if args.project is None or not args.entry:
+                raise Failure(
+                    "validation_error",
+                    "--write-baseline needs --project and at least one --entry",
+                    details={"reason": "missing_option", "option": "--entry"},
+                )
+            entries = conformance.write_baseline_entries(
+                args.project,
+                baselines[args.project],
+                findings,
+                _entry_names(args.entry),
+                args.remove_with or "",
+            )
+            path = _baseline_path(args.project)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                conformance.baseline_text(args.project, entries), encoding="utf-8"
+            )
+            print(f"wrote {_shown(path)}", file=sys.stderr)
+            baselines[args.project] = entries
+        if args.rule is not None:  # entries of rules not run are not stale
+            baselines = {
+                p: [e for e in entries if e.rule == args.rule]
+                for p, entries in baselines.items()
+            }
+        outcome = conformance.compare(findings, baselines, checked)
+        document = conformance.conformance_document(targets, findings, outcome)
         if args.tables:
             if args.candidate is None:
                 raise Failure(
@@ -1882,7 +1946,12 @@ def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
     except conformance.ConformanceError as e:
         raise Failure(e.code, e.message, details={"reason": e.reason}) from e
     envelope, code = conformance.result_envelope(
-        document, findings, report=args.report, version=_nogat_version()
+        document,
+        findings,
+        report=args.report,
+        version=_nogat_version(),
+        outcome=outcome,
+        every=args.candidate is not None and args.project is None,
     )
     print(json.dumps(envelope, ensure_ascii=False, indent=2))
     return code
@@ -2046,6 +2115,21 @@ def _parser() -> argparse.ArgumentParser:
         type=int,
         metavar="N",
         help="check each member at its commit in candidate-N, others at develop",
+    )
+    conformance_cmd.add_argument(
+        "--write-baseline",
+        action="store_true",
+        help="add the --entry findings to --project's baseline",
+    )
+    conformance_cmd.add_argument(
+        "--entry",
+        action="append",
+        default=[],
+        metavar="RULE:ID",
+        help="a current finding to keep in the baseline, repeatable",
+    )
+    conformance_cmd.add_argument(
+        "--remove-with", help="what removes the --entry findings (kept in each entry)"
     )
     conformance_cmd.add_argument(
         "--tables",
