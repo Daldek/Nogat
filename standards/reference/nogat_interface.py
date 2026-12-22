@@ -93,7 +93,10 @@ def _argparse_options(parser: argparse.ArgumentParser) -> list[dict[str, Any]]:
     """Options on this parser, not on its child subparsers."""
     options = []
     for action in parser._actions:
-        if isinstance(action, (argparse._HelpAction, argparse._SubParsersAction)):
+        if isinstance(
+            action,
+            (argparse._HelpAction, argparse._VersionAction, argparse._SubParsersAction),
+        ):
             continue
         flags = action.option_strings
         name = next((flag for flag in flags if flag.startswith("--")), None)
@@ -185,6 +188,12 @@ def _typer_options(callback: Callable[..., Any] | None) -> list[dict[str, Any]]:
             get_args(annotation)[1:] if get_origin(annotation) is Annotated else ()
         )
         annotation = get_args(annotation)[0] if metadata else annotation
+        context_name = (
+            annotation.__name__ if isinstance(annotation, type) else str(annotation)
+        )
+        if context_name.rsplit(".", 1)[-1] == "Context":
+            # click/typer inject the context; it is not a command-line option.
+            continue
         info = next(
             (
                 item
@@ -211,6 +220,9 @@ def _typer_options(callback: Callable[..., Any] | None) -> list[dict[str, Any]]:
                 (decl for decl in declarations if decl.startswith("--")), None
             )
             name = long_flag or f"--{parameter.name.replace('_', '-')}"
+            if name == "--version" and getattr(info, "is_eager", False):
+                # Like argparse's version action: prints and exits, not an option.
+                continue
         option: dict[str, Any] = {
             "name": name,
             "type": _option_type(annotation),
@@ -381,13 +393,29 @@ def read_library(package: Any, project: str) -> dict[str, Any]:
     return {"schema": f"{project}-library/1", "exports": exports}
 
 
+COMMAND_TIMEOUT = 60.0
+
+
 def _run_command(argv: list[str]) -> str:
     """Run the project's public JSON CLI without a shell or human help text."""
-    return subprocess.run(argv, check=True, capture_output=True, text=True).stdout
+    return subprocess.run(
+        argv,
+        check=True,
+        capture_output=True,
+        stdin=subprocess.DEVNULL,
+        encoding="utf-8",
+        timeout=COMMAND_TIMEOUT,
+    ).stdout
 
 
 def _catalog_document(stdout: str) -> dict[str, Any]:
     document = json.loads(stdout)
+    if (
+        isinstance(document, dict)
+        and str(document.get("schema", "")).endswith("-result/1")
+        and isinstance(document.get("result"), dict)
+    ):
+        document = document["result"]
     if not isinstance(document, dict) or not isinstance(document.get("commands"), list):
         raise ValueError("Expected a command-catalog document with commands")
     return document

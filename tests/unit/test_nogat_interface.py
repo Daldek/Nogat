@@ -38,6 +38,7 @@ VALIDATOR = jsonschema.Draft202012Validator(SCHEMA, registry=REGISTRY)
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="app")
     root.add_argument("--config", default="local.toml")
+    root.add_argument("--version", action="version", version="app 1.0.0")
     groups = root.add_subparsers(dest="group")
     lifecycle = groups.add_parser("lifecycle")
     lifecycle.add_subparsers(dest="verb").add_parser("restart").add_argument(
@@ -72,15 +73,18 @@ def test_argparse_reader_includes_lifecycle_admin_and_inherited_options(
     ]
     assert commands["admin users"]["options"][1]["type"] == "integer"
     assert all(
-        option["name"] != "--help"
+        option["name"] not in ("--help", "--version")
         for command in commands.values()
         for option in command["options"]
     )
 
 
 class OptionInfo:
-    def __init__(self, *, param_decls: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self, *, param_decls: tuple[str, ...] = (), is_eager: bool = False
+    ) -> None:
         self.param_decls = param_decls
+        self.is_eager = is_eager
         self.default = ...
 
 
@@ -90,7 +94,12 @@ class ArgumentInfo:
 
 
 def _typer_app() -> SimpleNamespace:
-    def verbose(verbose: Annotated[bool, OptionInfo()] = False) -> None:
+    def verbose(
+        verbose: Annotated[bool, OptionInfo()] = False,
+        version: Annotated[
+            bool, OptionInfo(param_decls=("--version",), is_eager=True)
+        ] = False,
+    ) -> None:
         pass
 
     def serve(
@@ -98,7 +107,10 @@ def _typer_app() -> SimpleNamespace:
     ) -> None:
         pass
 
-    def delete(user: Annotated[str, ArgumentInfo()]) -> None:
+    class Context:
+        pass
+
+    def delete(ctx: Context, user: Annotated[str, ArgumentInfo()]) -> None:
         pass
 
     group = SimpleNamespace(
@@ -248,10 +260,16 @@ def _catalog_runner(
         for operation in operations
     ]
 
+    def envelope(document: dict[str, Any]) -> str:
+        # Real tools print `<tool>-result/1` with the document under `result` (AGI-4.2).
+        return json.dumps(
+            {"schema": f"{tool}-result/1", "status": "ok", "result": document}
+        )
+
     def run(argv: list[str]) -> str:
         calls.append(tuple(argv))
         if argv[-3:] == ["commands", "list", "--json"]:
-            return json.dumps(
+            return envelope(
                 {
                     "schema": f"{tool}-command-list/1",
                     "tool": tool,
@@ -262,9 +280,9 @@ def _catalog_runner(
         assert argv[-1] == "--json"
         if "--command" in argv:
             operation = next(op for op in operations if op["name"] == argv[-2])
-            return json.dumps(_catalog(tool, [operation]))
+            return envelope(_catalog(tool, [operation]))
         assert full_allowed, "full schema must not be requested"
-        return json.dumps(_catalog(tool, operations))
+        return envelope(_catalog(tool, operations))
 
     return run, calls
 
