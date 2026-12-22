@@ -60,6 +60,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   trees, public Python signatures and full command catalogs, and writes
   deterministic interface snapshots with documented absences (AGI-4.6,
   DEV-15.6); `drift` lists reference modules before their first consumer copy.
+- `nogat_interface.py` also reads OpenAPI and every ASGI route (GUI pages,
+  mounts, WebSockets and FastAPI's lazily included routers), the offline MCP
+  tool list, `config show --json` (defaults with portable placeholders,
+  credentials only as `secret: true`) and a project's stored calls of other
+  tools.
 
 ### Changed
 

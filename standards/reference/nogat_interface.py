@@ -1,4 +1,4 @@
-"""Read and write the committed CLI, library and command-catalog interface.
+"""Read and write the committed interface snapshot (``interface/``, AGI-4.5).
 
 Copy this reference module byte for byte into a project (DEV-15.6). It uses the
 standard library only: projects with argparse need not install Typer, and Typer
@@ -7,10 +7,17 @@ projects need not install argparse wrappers. Pass the actual project CLI tree to
 catalog and must never stand in for the project's own CLI (AGI-4.6). Projects
 without a standalone CLI may omit ``cli.json`` with a reason in the README.
 
+The HTTP, MCP, configuration and calls readers take what the project already
+has in memory: the ASGI app (``read_openapi``, ``read_routes``), the tool list
+its in-memory MCP client sees without a network (``read_mcp``, as AGI-5.13's
+test connects), the output of ``config show --json`` (``read_config``) and a
+hook the project names that returns its stored calls of other tools
+(``read_calls``). None of them imports a web or MCP framework.
+
 ``write_interface`` accepts the nine member names, split between the documents
-available and the absent members' nonempty reasons. A later reader can supply
-other members without changing the writer. Nogat validates the assembled files
-against its schema; the copied module has no dependency on that schema.
+available and the absent members' nonempty reasons. Nogat validates the
+assembled files against its schema; the copied module has no dependency on
+that schema.
 """
 
 from __future__ import annotations
@@ -28,9 +35,14 @@ from typing import Annotated, Any, get_args, get_origin, get_type_hints
 __all__ = [
     "FORMAT",
     "read_argparse",
+    "read_calls",
     "read_catalog",
     "read_cli",
+    "read_config",
     "read_library",
+    "read_mcp",
+    "read_openapi",
+    "read_routes",
     "read_typer",
     "write_interface",
 ]
@@ -475,6 +487,177 @@ def read_catalog(
         raise ValueError("Full catalog does not match commands list")
     catalog["commands"].sort(key=lambda operation: operation["name"])
     return catalog
+
+
+def read_openapi(app: Any) -> dict[str, Any]:
+    """Return the app's OpenAPI document unmodified (``app.openapi()`` or a dict).
+
+    A deep copy through JSON, so the snapshot holds exactly what a client of
+    ``/openapi.json`` reads; routes outside the schema belong to ``routes.json``.
+    """
+    document = app.openapi() if callable(getattr(app, "openapi", None)) else app
+    if not isinstance(document, Mapping) or "paths" not in document:
+        raise ValueError("Expected an OpenAPI document with paths")
+    copy: dict[str, Any] = json.loads(json.dumps(document, allow_nan=False))
+    return copy
+
+
+def _route_entries(routes: Sequence[Any], prefix: str) -> list[dict[str, Any]]:
+    entries: list[dict[str, Any]] = []
+    for route in routes:
+        included = getattr(route, "original_router", None)
+        if included is not None and hasattr(route, "include_context"):
+            # FastAPI >= 0.16x keeps include_router() lazily as one route object.
+            nested = prefix.rstrip("/") + (route.include_context.prefix or "")
+            entries += _route_entries(list(included.routes), nested)
+            continue
+        kind_name = type(route).__name__
+        path = prefix.rstrip("/") + (getattr(route, "path", "") or "")
+        path = path or "/"
+        entry: dict[str, Any] = {"path": path}
+        name = getattr(route, "name", None)
+        if name:
+            entry["name"] = str(name)
+        if kind_name in ("Mount", "Host"):
+            entry["kind"] = "mount"
+            entries.append(entry)
+            children = getattr(route, "routes", None)
+            if children:  # a sub-router; a mounted app (static files) has none
+                entries += _route_entries(list(children), path)
+        elif "WebSocket" in kind_name:
+            entry["kind"] = "websocket"
+            entries.append(entry)
+        else:
+            entry["kind"] = "http"
+            entry["methods"] = sorted(getattr(route, "methods", None) or [])
+            entries.append(entry)
+    return entries
+
+
+def read_routes(apps: Mapping[str, Any], project: str) -> dict[str, Any]:
+    """Read every route of each ASGI app from its router, GUI pages included.
+
+    ``apps`` maps a name (``api``, ``gui``) to a Starlette or FastAPI app or
+    router; routes are read by duck typing (``path``, ``methods``, ``routes``),
+    so the module never imports Starlette. A route hidden from OpenAPI
+    (``include_in_schema=False``) is listed here like any other.
+    """
+    snapshot = []
+    for name in sorted(apps):
+        router = getattr(apps[name], "router", apps[name])
+        routes = _route_entries(list(getattr(router, "routes", [])), "")
+        routes.sort(
+            key=lambda entry: (entry["path"], entry["kind"], entry.get("methods", []))
+        )
+        snapshot.append({"name": name, "routes": routes})
+    return {"schema": f"{project}-routes/1", "apps": snapshot}
+
+
+def _plain(value: Any) -> Any:
+    """Convert a pydantic model or mapping to plain JSON data."""
+    if hasattr(value, "model_dump"):
+        value = value.model_dump(mode="json", by_alias=True, exclude_none=True)
+    return json.loads(json.dumps(value, allow_nan=False, default=str))
+
+
+def read_mcp(tools: Sequence[Any], project: str) -> dict[str, Any]:
+    """Read the MCP tool list an in-memory client sees (``list_tools().tools``).
+
+    Keeps each tool's name, description, ``inputSchema`` and, when present,
+    ``outputSchema`` and ``annotations``; sorted by name.
+    """
+    keep = ("name", "description", "inputSchema", "outputSchema", "annotations")
+    entries = []
+    for tool in tools:
+        data = _plain(tool)
+        if (
+            not isinstance(data, dict)
+            or "name" not in data
+            or "inputSchema" not in data
+        ):
+            raise ValueError("Expected MCP tools with a name and an inputSchema")
+        entries.append({key: data[key] for key in keep if data.get(key) is not None})
+    names = [entry["name"] for entry in entries]
+    if len(names) != len(set(names)):
+        raise ValueError("Duplicate MCP tool names")
+    entries.sort(key=lambda entry: entry["name"])
+    return {"schema": f"{project}-mcp/1", "tools": entries}
+
+
+def read_config(
+    document: str | Mapping[str, Any],
+    project: str,
+    *,
+    placeholders: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    """Read configuration keys from ``config show --json`` (DEV-18.6), no secret.
+
+    Run the tool with an empty, isolated configuration so every key is at its
+    default; a key from any other source is refused. Each key keeps its default;
+    each credential is ``{"secret": true}`` with no value, whatever its state.
+    ``placeholders`` replaces machine-specific prefixes of string defaults
+    (``{"/tmp/x/data": "<data_dir>"}``), longest first, so the snapshot is the
+    same on every machine.
+    """
+    data = json.loads(document) if isinstance(document, str) else dict(document)
+    if str(data.get("schema", "")).endswith("-result/1") and isinstance(
+        data.get("result"), Mapping
+    ):
+        data = dict(data["result"])
+    if not isinstance(data.get("keys"), Mapping):
+        raise ValueError("Expected a config show document with keys")
+    replace = sorted((placeholders or {}).items(), key=lambda item: -len(item[0]))
+
+    def portable(value: Any) -> Any:
+        if isinstance(value, str):
+            for prefix, placeholder in replace:
+                base = prefix.rstrip("/")
+                if value == base or value.startswith(base + "/"):
+                    return placeholder + value[len(base) :]
+        if isinstance(value, list):
+            return [portable(item) for item in value]
+        return value
+
+    keys: dict[str, Any] = {}
+    for name, entry in data["keys"].items():
+        source = entry.get("source") if isinstance(entry, Mapping) else None
+        if source != "default":
+            raise ValueError(f"Key {name} comes from {source!r}, not its default")
+        keys[name] = {"secret": False, "default": _plain(portable(entry.get("value")))}
+    for name in data.get("credentials") or {}:
+        keys[name] = {"secret": True}
+    return {"schema": f"{project}-config/1", "keys": dict(sorted(keys.items()))}
+
+
+def read_calls(hook: Callable[[], Mapping[str, Any]], project: str) -> dict[str, Any]:
+    """Read the project's stored command lines and REST calls of other tools.
+
+    ``hook`` is the function the project names (for example the one that
+    builds its stored analyses' command lines); it returns ``commands``, a list
+    of ``{"producer", "line"}``, and ``rest``, a list of ``{"producer",
+    "method", "path"}``. Both are sorted and duplicates dropped.
+    """
+    stored = hook()
+    commands = {
+        (str(item["producer"]), str(item["line"]))
+        for item in stored.get("commands", [])
+    }
+    rest = {
+        (str(item["producer"]), str(item["method"]).upper(), str(item["path"]))
+        for item in stored.get("rest", [])
+    }
+    if any(not line.strip() for _, line in commands):
+        raise ValueError("A stored command line is empty")
+    if any(not path.startswith("/") for _, _, path in rest):
+        raise ValueError("A stored REST path must start with /")
+    return {
+        "schema": f"{project}-calls/1",
+        "commands": [{"producer": p, "line": line} for p, line in sorted(commands)],
+        "rest": [
+            {"producer": p, "method": method, "path": path}
+            for p, method, path in sorted(rest)
+        ],
+    }
 
 
 def write_interface(
