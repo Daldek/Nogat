@@ -89,6 +89,12 @@ the standard are listed in [standards/README.md](standards/README.md).
   (`--candidate N`), an outside consumer's `outside` finding never fails nor
   enters a baseline, and `--write-baseline --entry RULE:ID --remove-with
   TEXT` adds only the findings it names.
+- The first baselines, at the plan branches' heads of stage 3: 247 known
+  findings of 13 projects (Nogat, Szkarpawa, Statystyk, Meteorolog,
+  Oceanolog, Koga, Kartograf, Obserwator, Hydrolog, Archiwista, Hydrograf,
+  Hydraulik, Retman), each naming the step that removes it or `proposed`;
+  no `old_pin` or `behind_pin` (the milestone's pins remove them) and no
+  outside consumer's `outside` finding.
 - Rules `NC-SCHEMA` (snapshot members valid against `nogat-interface/1`,
   absences explained in `interface/README.md`), `NC-ERR` (codes, exit codes
   and HTTP statuses of `errors.json` as the shared registry has them),

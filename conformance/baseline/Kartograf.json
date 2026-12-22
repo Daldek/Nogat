@@ -1,0 +1,108 @@
+{
+  "schema": "nogat-conformance-baseline/1",
+  "project": "Kartograf",
+  "entries": [
+    {
+      "rule": "NC-COPIES",
+      "id": "FORMULAS.md",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-COPIES",
+      "id": "card-1.schema.json",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-COPIES",
+      "id": "nogat_formulas.py",
+      "code": "missing_copy",
+      "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/command-list-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/commands-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/result-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/server-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/kartograf/gui/web/nogat/nogat-basemaps.css",
+      "code": "stale_copy",
+      "remove_with": "4.153"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/kartograf/gui/web/nogat/nogat-basemaps.js",
+      "code": "stale_copy",
+      "remove_with": "4.153"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/kartograf/gui/web/nogat/nogat-kit.json",
+      "code": "stale_copy",
+      "remove_with": "4.153"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/kartograf/gui/web/nogat/nogat-terms-operator.md",
+      "code": "stale_copy",
+      "remove_with": "4.153"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/kartograf/gui/web/nogat/nogat-terms.html",
+      "code": "stale_copy",
+      "remove_with": "4.153"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/kartograf/gui/web/nogat/nogat-terms.md",
+      "code": "stale_copy",
+      "remove_with": "4.153"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/kartograf/gui/web/nogat/tokens.css",
+      "code": "stale_copy",
+      "remove_with": "4.153"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:bbox",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:min_density",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    }
+  ]
+}
