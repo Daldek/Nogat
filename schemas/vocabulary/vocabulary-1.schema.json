@@ -49,6 +49,20 @@
         }
       }
     },
+    "deprecated": {
+      "description": "Names whose release has passed: no project may use them any more (NC-NAMES).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "replaced_by", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "pattern": "^(--[a-z][a-z0-9-]*|[a-z][a-z0-9_]*)$"},
+          "replaced_by": {"type": "string", "minLength": 1},
+          "rule": {"$ref": "#/$defs/rule"}
+        }
+      }
+    },
     "verbs": {
       "type": "array",
       "items": {

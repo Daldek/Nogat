@@ -907,3 +907,103 @@ def test_pins_findings_map_validate_deps_and_drift(
         ("Nogat", "validate:bad entry", "invalid_registry", False),
         ("Retman", "pin:Kartograf", "behind_pin", True),
     ]
+
+
+# --- NC-NAMES and NC-UNITS ---------------------------------------------------------
+
+
+def _with_options(*options: dict[str, Any]) -> dict[str, Any]:
+    cli = {
+        "schema": "gamma-cli/1",
+        "programs": [
+            {
+                "name": "gamma",
+                "commands": [{"name": "data read", "options": list(options)}],
+            }
+        ],
+    }
+    return {**CLEAN_MEMBERS, "cli.json": cli}
+
+
+def _option(name: str, unit: str | None = None) -> dict[str, Any]:
+    option: dict[str, Any] = {"name": name, "type": "string", "required": False}
+    if unit is not None:
+        option["unit"] = unit
+    return option
+
+
+def test_clean_names_and_units_pass(tmp_path: Path) -> None:
+    members = _with_options(
+        _option("--output-dir"),
+        _option("--area-km2", "km2"),
+        _option("--depth", "mm"),
+        _option("--year"),  # beside the shared `--years`: another meaning
+        _option("--series/--no-series"),
+    )
+    assert _rules_hit(_gamma(tmp_path, members)) == {}
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [
+        ("--głębokość", "not_english"),
+        ("--Output_Dir", "wrong_casing"),
+        ("--outputdir", "near_duplicate"),
+        ("--dir-output", "near_duplicate"),
+    ],
+)
+def test_nc_names_fails_alone(tmp_path: Path, name: str, code: str) -> None:
+    hit = _rules_hit(_gamma(tmp_path, _with_options(_option(name))))
+    assert hit == {"NC-NAMES": {code}}
+
+
+def test_nc_names_flags_a_deprecated_name(tmp_path: Path) -> None:
+    vocabulary = {
+        "options": [],
+        "deprecated": [
+            {
+                "name": "--hietogram-type",
+                "replaced_by": "--hyetograph-type",
+                "rule": "AGI-1.6",
+            }
+        ],
+    }
+    tree = _gamma(tmp_path, _with_options(_option("--hietogram-type")))
+    findings = conformance.Names(vocabulary).check(
+        conformance.Target(CLEAN_ENTRY, tree), conformance.Context({})
+    )
+    assert [(f.code, f.standard) for f in findings] == [("deprecated_name", "AGI-1.6")]
+
+
+@pytest.mark.parametrize(
+    ("option", "code"),
+    [
+        (_option("--depth", "furlong"), "unknown_unit"),
+        (_option("--area-km2"), "undeclared_unit"),
+        (_option("--flow-m3-per-s", "l_per_s"), "suffix_mismatch"),
+    ],
+)
+def test_nc_units_fails_alone(
+    tmp_path: Path, option: dict[str, Any], code: str
+) -> None:
+    assert _rules_hit(_gamma(tmp_path, _with_options(option))) == {"NC-UNITS": {code}}
+
+
+def test_nc_units_one_name_one_unit_across_projects(tmp_path: Path) -> None:
+    gamma = _gamma(tmp_path / "g", _with_options(_option("--depth", "mm")))
+    delta = _gamma(tmp_path / "d", _with_options(_option("--depth", "cm")))
+    delta_entry = {**CLEAN_ENTRY, "name": "Delta"}
+    rules = {**conformance.RULES, "NC-PINS": conformance.Pins(lambda: [])}
+    findings = conformance.check(
+        [
+            conformance.Target(CLEAN_ENTRY, gamma),
+            conformance.Target(delta_entry, delta),
+        ],
+        {"projects": [CLEAN_ENTRY, delta_entry]},
+        rules=rules,
+    )
+    # Delta reuses Gamma's MCP tool names, which NC-PARITY reports apart.
+    assert {(f.project, f.rule, f.code) for f in findings if f.rule != "NC-PARITY"} == {
+        ("Gamma", "NC-UNITS", "unit_conflict"),
+        ("Delta", "NC-UNITS", "unit_conflict"),
+    }
