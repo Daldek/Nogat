@@ -55,7 +55,7 @@ the standard are listed in [standards/README.md](standards/README.md).
   `schemas/interface/`, with checks for missing members and secret
   defaults; an interface's gate checks freshness and Nogat checks
   candidate commits outside its gate. ECO-124 assigns deterministic
-  API and CLI comparison tables to the checker in card 3.7.
+  API and CLI comparison tables to the checker.
 
 ### Changed
 

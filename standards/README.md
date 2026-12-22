@@ -158,8 +158,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     newer producer than an outside consumer's pin under `NC-LIB`,
     `NC-CALLS` or `NC-PINS` are listed with a `request` issue instead of
     failing (AGI-4.5 to AGI-4.7, DEV-11.4, ECO-123).
-  - Nogat's checker in card 3.7 generates deterministic cross-project API
-    and CLI comparison tables from the candidate's committed snapshots
+  - Nogat's checker generates deterministic cross-project API and CLI
+    comparison tables from the candidate's committed snapshots
     into `docs/`, each with inconsistencies (ECO-124).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
