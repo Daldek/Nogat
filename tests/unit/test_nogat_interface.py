@@ -7,7 +7,7 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal, Optional, Union
 
 import jsonschema
 import pytest
@@ -214,6 +214,37 @@ def test_library_exports_functions_classes_constants_and_stable_defaults() -> No
         "(config: dict[str, int] = {'a': 1, 'z': 2}) -> None"
     )
     assert "private" not in signatures
+
+
+type _Name = str
+type _Pairs[T] = dict[T, T]
+
+
+def test_library_signatures_have_one_form_on_every_python() -> None:
+    def fetch(
+        mode: Optional[Literal["a", "b"]] = None,  # noqa: UP045
+        rows: dict[str, Optional[Any]] = {},  # noqa: B006, UP045
+        then: Callable[[int, Union[str, None]], None] | None = None,  # noqa: UP007
+        root: Union[str, Path] = "x",  # noqa: UP007
+        many: tuple[int, ...] = (),
+        note: Annotated[Optional[int], "m"] = None,  # noqa: UP045
+        alias: _Pairs[int] | _Name = "",
+    ) -> Optional[list[Any]]:  # noqa: UP045
+        raise NotImplementedError
+
+    path = f"{Path.__module__}.Path"
+    library = read_library(SimpleNamespace(__all__=["fetch"], fetch=fetch), "app")
+    assert library["exports"][0]["signature"] == (
+        "(mode: Literal['a', 'b'] | None = None, rows: dict[str, Any | None] = {}, "
+        "then: collections.abc.Callable[[int, str | None], None] | None = None, "
+        f"root: str | {path} = 'x', many: tuple[int, ...] = (), "
+        "note: Annotated[int | None, 'm'] = None, alias: _Pairs[int] | _Name = '') "
+        "-> list[Any] | None"
+    )
+    unions = SimpleNamespace(__all__=["A", "B"], A=int | str, B=Union[int, str])  # noqa: UP007
+    assert {e["signature"] for e in read_library(unions, "app")["exports"]} == {
+        "constant: typing.Union"
+    }
 
 
 def _operation(name: str, tool: str = "app") -> dict[str, Any]:
@@ -616,7 +647,7 @@ def test_config_keeps_defaults_marks_credentials_and_never_their_value() -> None
     config = read_config(
         stdout,
         "app",
-        placeholders={"/tmp/iso": "<home>", "/tmp/iso/data": "<data_dir>"},
+        placeholders={"<home>": "/tmp/iso", "<data_dir>": "/tmp/iso/data"},
     )
     VALIDATOR.validate(
         {
@@ -632,6 +663,37 @@ def test_config_keeps_defaults_marks_credentials_and_never_their_value() -> None
         "timeout": {"secret": False, "default": 30},
     }
     assert "present" not in json.dumps(config)
+
+
+def test_config_directories_that_are_one_path_keep_their_own_placeholders() -> None:
+    """macOS has one directory for data and state (platformdirs)."""
+    one = "/Users/x/Library/Application Support/nogat"
+    stdout = _config_show(
+        data_dir={"value": one, "source": "default"},
+        state_dir={"value": one, "source": "default"},
+        root={"value": one + "/app", "source": "default"},
+        beside={"value": one + "-other", "source": "default"},
+    )
+    placeholders = {"<data_dir>": one, "<state_dir>": one}
+    keys = read_config(stdout, "app", placeholders=placeholders)["keys"]
+    assert {name: keys[name].get("default") for name in keys if name.islower()} == {
+        "beside": one + "-other",
+        "data_dir": "<data_dir>",
+        "root": "<data_dir>/app",
+        "state_dir": "<state_dir>",
+    }
+
+
+def test_config_paths_of_windows_are_written_as_everywhere() -> None:
+    data = "C:\\Users\\x\\AppData\\Local\\nogat"
+    stdout = _config_show(
+        cache_dir={"value": data + "\\Cache", "source": "default"},
+        root={"value": data + "\\app\\keys.json", "source": "default"},
+    )
+    placeholders = {"<data_dir>": data, "<cache_dir>": data + "\\Cache"}
+    keys = read_config(stdout, "app", placeholders=placeholders)["keys"]
+    assert keys["cache_dir"]["default"] == "<cache_dir>"
+    assert keys["root"]["default"] == "<data_dir>/app/keys.json"
 
 
 def test_config_refuses_a_key_not_at_its_default() -> None:
