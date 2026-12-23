@@ -719,7 +719,7 @@ projects:
     repo: https://github.com/Daldek/Latarnik
     visibility: private
     distribution: {pypi: null, import_name: null}
-    interfaces: {cli: null, mcp: null, rest: /api/v1, python: null, ports: {front: 8100, home: 8101}}
+    interfaces: {cli: latarnik, mcp: null, rest: /api/v1, python: null, ports: {front: 8100, home: 8101}}
     data_sources: []
     provides: []
     depends_on:

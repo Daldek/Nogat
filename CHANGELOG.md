@@ -221,6 +221,10 @@ the standard are listed in [standards/README.md](standards/README.md).
 - `nogat_interface.py`: an option a child parser defines again is listed once,
   a paged `commands schema` is read command by command, and Python 3.13 writes
   `pathlib.Path` as the other versions do.
+- `nogat_logging.py` passes mypy 2.5 in strict mode, and a record logged with
+  `exc_info=False` is written; before, it was lost to the reduced error of the
+  log's own failure (DEV-12.4).
+- The registry names Latarnik's command line, `latarnik`.
 
 ## [0.10.0] - 2026-12-14
 

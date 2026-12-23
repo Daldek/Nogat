@@ -625,7 +625,7 @@ class _AppHandler(logging.Handler):
         try:
             info = record.exc_info
             exc_info = None
-            if info is not None and info[1] is not None:
+            if info and info[1] is not None:
                 exc_info = (type(info[1]), info[1], info[2])
             event = getattr(record, "event", None)
             self._log.application(
