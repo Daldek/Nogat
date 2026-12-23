@@ -1047,7 +1047,9 @@ class Library:
                     continue
                 if use.kind == "module" and use.name in public:
                     inner = f"{use.name}.{use.member}"
-                    if use.member in {"", "*"} | public[use.name] or inner in public:
+                    # `__all__` lists the public names: a re-export passes it on.
+                    taken = {"", "*", "__all__"} | public[use.name]
+                    if use.member in taken or inner in public:
                         continue
                     findings.append(
                         _finding(

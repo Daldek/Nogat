@@ -174,6 +174,7 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 - The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
   4.0 for its discharge, water levels and catchment boundaries (DEV-20.12).
+- `NC-LIB` accepts `__all__` of a public module, which a re-export passes on.
 - `nogat-server/1`: the base of an API major on the document's own host is
   relative to the document, `{"1": "../v1"}`, in the schema's description and
   examples (AGI-6.7).

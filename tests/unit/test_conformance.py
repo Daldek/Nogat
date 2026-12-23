@@ -1518,6 +1518,7 @@ def test_nc_lib_fails_alone(
         "import kappa.client\n",
         "import kappa.client as c\nc.call()\n",
         "from kappa import client\n",
+        "from kappa.client import *\nfrom kappa.client import __all__ as __all__\n",
     ],
 )
 def test_nc_lib_takes_a_module_the_producer_names_public(
