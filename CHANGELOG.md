@@ -8,6 +8,9 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- `conformance` rules `NC-HTTP` (served routes and OpenAPI against AGI §6) and
+  `NC-DEPLOY` (registered ports, credentials from files, addresses in the
+  shared table); `config.json` of a snapshot takes a credential's `files`.
 - Standard 1.12 in preparation, ECO-125, the deployment rules: an account per
   service with encrypted credentials (DEV-18.8), the modes of directories
   (DEV-18.9), job logs in the journal (DEV-12.10), the table of addresses

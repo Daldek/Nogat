@@ -21,6 +21,24 @@
       "remove_with": "6.72"
     },
     {
+      "rule": "NC-DEPLOY",
+      "id": "CLMS_CREDENTIALS",
+      "code": "credential_from_environment",
+      "remove_with": "4.70"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "port:server",
+      "code": "port_not_declared",
+      "remove_with": "4.69"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "client-key",
+      "code": "no_client_key",
+      "remove_with": "4.69"
+    },
+    {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/command-list-1.schema.json",
       "code": "stale_copy",
@@ -43,6 +61,18 @@
       "id": "copy:schemas/nogat/result-1.schema.json",
       "code": "stale_copy",
       "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/server-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "4.69"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:scripts/nogat_interface.py",
+      "code": "stale_copy",
+      "remove_with": "4.69"
     },
     {
       "rule": "NC-PINS",
@@ -85,6 +115,12 @@
       "id": "copy:src/kartograf/gui/web/nogat/tokens.css",
       "code": "stale_copy",
       "remove_with": "4.153"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/kartograf/server/nogat_logging.py",
+      "code": "stale_copy",
+      "remove_with": "4.69"
     },
     {
       "rule": "NC-UNITS",

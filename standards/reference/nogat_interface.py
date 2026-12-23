@@ -665,7 +665,9 @@ def read_config(
 
     Run the tool with an empty, isolated configuration so every key is at its
     default; a key from any other source is refused. Each key keeps its default;
-    each credential is ``{"secret": true}`` with no value, whatever its state.
+    each credential is ``{"secret": true}`` with no value, whatever its state, and
+    with the ``files`` it names, the fixed key file and the variable of another one
+    (DEV-13.1).
     ``placeholders`` names the machine's directories
     (``{"<data_dir>": "/tmp/x/data"}``) that string defaults are written with, the
     longest directory first and ``/`` between the parts, so the snapshot is the
@@ -714,8 +716,12 @@ def read_config(
             "secret": False,
             "default": _plain(portable(entry.get("value"), name)),
         }
-    for name in data.get("credentials") or {}:
+    credentials = data.get("credentials") or {}
+    for name in credentials:
         keys[name] = {"secret": True}
+        entry = credentials[name] if isinstance(credentials, Mapping) else None
+        if isinstance(entry, Mapping) and entry.get("files"):
+            keys[name]["files"] = [str(file) for file in entry["files"]]
     return {"schema": f"{project}-config/1", "keys": dict(sorted(keys.items()))}
 
 
