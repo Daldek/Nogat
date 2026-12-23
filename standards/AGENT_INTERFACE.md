@@ -638,9 +638,16 @@ caller's never queue behind each other (ECO-120).
 
 ## 7. Python library
 
-**AGI-7.1** The public API is exactly `__all__` of the top-level package;
-everything else is private and changes without notice. A contract test imports
-every name in `__all__` and type-checks a consumer snippet with mypy.
+**AGI-7.1** The public API is exactly `__all__` of the top-level package and of
+each module the project names public: its `library.json` lists that module with
+its names (AGI-4.5) and USAGE says what it is for. A module is named public
+only where the top level cannot hold its names without loading what most
+callers do not need (test helpers, the hooks of a server, a client with its own
+extra), and importing the top level loads none of them. Everything else is
+private and changes without notice. A contract test imports every name of each
+`__all__` and type-checks a consumer snippet with mypy.
+*Why:* one top level holding every helper would load them for everyone
+(ECO-126).
 
 **AGI-7.2** One public function per catalog command, keyword-only arguments
 named as catalog options, typed, returning document objects (AGI-4.4), raising

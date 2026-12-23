@@ -221,6 +221,23 @@ type _Name = str
 type _Pairs[T] = dict[T, T]
 
 
+def test_library_lists_the_modules_named_public() -> None:
+    def call() -> None: ...
+
+    package = SimpleNamespace(__name__="app", __all__=["VERSION"], VERSION="1")
+    client = SimpleNamespace(__name__="app.client", __all__=["call"], call=call)
+    library = read_library(package, "app", modules=[client])
+    assert library["modules"] == [
+        {"name": "app.client", "exports": [{"name": "call", "signature": "() -> None"}]}
+    ]
+    members = {**_members(), "library.json": library}
+    VALIDATOR.validate({"schema": "nogat-interface/1", "members": members})
+    assert "modules" not in read_library(package, "app")
+    foreign = SimpleNamespace(__name__="other.client", __all__=[])
+    with pytest.raises(ValueError, match="no submodule of app"):
+        read_library(package, "app", modules=[foreign])
+
+
 def test_library_signatures_have_one_form_on_every_python() -> None:
     def fetch(
         mode: Optional[Literal["a", "b"]] = None,  # noqa: UP045
@@ -233,7 +250,7 @@ def test_library_signatures_have_one_form_on_every_python() -> None:
     ) -> Optional[list[Any]]:  # noqa: UP045
         raise NotImplementedError
 
-    path = f"{Path.__module__}.Path"
+    path = "pathlib.Path"
     library = read_library(SimpleNamespace(__all__=["fetch"], fetch=fetch), "app")
     assert library["exports"][0]["signature"] == (
         "(mode: Literal['a', 'b'] | None = None, rows: dict[str, Any | None] = {}, "

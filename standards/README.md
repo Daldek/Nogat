@@ -141,6 +141,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     `NC-DEPLOY` hold the served routes, the OpenAPI document, ports,
     credentials and addresses to AGI §6, DEV §13 and DEV §18 (DEV-18.6 amended,
     AGI-4.7).
+  - A project may name public modules beside its top level, each with its
+    `__all__` and listed in `library.json`; every other submodule stays private
+    (AGI-7.1 amended, ECO-126).
 - 1.11 (on `develop`, unpublished):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own

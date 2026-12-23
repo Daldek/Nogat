@@ -463,19 +463,41 @@ def _signature(value: Any) -> str:
     return f"class {rendered}" if inspect.isclass(value) else rendered
 
 
-def read_library(package: Any, project: str) -> dict[str, Any]:
-    """Snapshot exactly a top-level package's ``__all__`` and its signatures.
+def read_library(
+    package: Any, project: str, *, modules: Sequence[Any] = ()
+) -> dict[str, Any]:
+    """Snapshot a package's public API: its ``__all__`` and its public modules'.
+
+    ``modules`` are the imported submodules the project names public (AGI-7.1);
+    each has an ``__all__`` of its own.
 
     Classes have ``class (constructor signature)``; non-callable constants have
     ``constant: module.Type``. This avoids reading possibly secret constant
     values and distinguishes both from a function's callable signature.
     """
-    names = list(package.__all__)
+    library: dict[str, Any] = {
+        "schema": f"{project}-library/1",
+        "exports": _exports(package),
+    }
+    if modules:
+        named = sorted(modules, key=lambda module: str(module.__name__))
+        prefix = f"{package.__name__}."
+        if not all(module.__name__.startswith(prefix) for module in named):
+            raise ValueError(f"A public module is no submodule of {package.__name__}")
+        library["modules"] = [
+            {"name": module.__name__, "exports": _exports(module)} for module in named
+        ]
+    return library
+
+
+def _exports(module: Any) -> list[dict[str, str]]:
+    """Each name of a module's ``__all__`` with its signature, sorted."""
+    names = list(module.__all__)
     if len(names) != len(set(names)):
         raise ValueError("Duplicate public name in __all__")
     exports = []
     for name in sorted(names):
-        value = getattr(package, name)
+        value = getattr(module, name)
         if get_origin(value) in (Union, types.UnionType):
             signature = "constant: typing.Union"  # one class since Python 3.14
         elif callable(value):
@@ -484,7 +506,7 @@ def read_library(package: Any, project: str) -> dict[str, Any]:
             kind = type(value)
             signature = f"constant: {kind.__module__}.{kind.__qualname__}"
         exports.append({"name": name, "signature": signature})
-    return {"schema": f"{project}-library/1", "exports": exports}
+    return exports
 
 
 COMMAND_TIMEOUT = 60.0

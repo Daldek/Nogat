@@ -1322,6 +1322,12 @@ PRODUCER_SNAPSHOT = {
             {"name": "read", "signature": "(point: int) -> str"},
             {"name": "Store", "signature": "class Store()"},
         ],
+        "modules": [
+            {
+                "name": "kappa.client",
+                "exports": [{"name": "call", "signature": "() -> None"}],
+            }
+        ],
     },
     "catalog.json": {
         "schema": "kappa-commands/1",
@@ -1436,12 +1442,30 @@ def test_clean_consumer_passes_every_rule(kappa: Path, tmp_path: Path) -> None:
         ("import kappa\nkappa.hidden()\n", "missing_name"),
         ("import kappa.internal\n", "private_module"),
         ("from kappa.store import Store\n", "private_module"),
+        ("from kappa.client._http import get\n", "private_module"),
+        ("from kappa.client import call, retry\n", "missing_name"),
+        ("import kappa.client as c\nc.retry()\n", "missing_name"),
     ],
 )
 def test_nc_lib_fails_alone(
     kappa: Path, tmp_path: Path, module: str, code: str
 ) -> None:
     assert _lib_hit(kappa, _consumer(tmp_path, module))[0] == {"NC-LIB": {code}}
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "from kappa.client import call\n",
+        "import kappa.client\n",
+        "import kappa.client as c\nc.call()\n",
+        "from kappa import client\n",
+    ],
+)
+def test_nc_lib_takes_a_module_the_producer_names_public(
+    kappa: Path, tmp_path: Path, module: str
+) -> None:
+    assert _lib_hit(kappa, _consumer(tmp_path, module))[0] == {}
 
 
 def test_nc_lib_undeclared_import_and_old_pin(kappa: Path, tmp_path: Path) -> None:
