@@ -452,8 +452,9 @@ class Parity:
 class Pins:
     """NC-PINS: `validate`, `deps` and `drift` as findings (HUB §4, DEV-15.6).
 
-    `ecosystem.py` gives the provider, which reads the registry and the
-    projects' checkouts as those commands do; each finding goes to its project.
+    `ecosystem.py` gives the provider, which reads the registry and each
+    project's tree at the ref it is checked at, not the working tree those
+    commands read; each finding goes to its project.
     """
 
     id = "NC-PINS"
@@ -2137,7 +2138,6 @@ TOKENS_COMMENT = (
     "/* Copied from Nogat design/tokens.css at {ref} (commit {commit}, DEV-15.3). "
     "Do not edit here:\n   change Nogat, then copy again. */\n"
 )
-_LEADING_COMMENT = re.compile(rb"\A/\*.*?\*/\r?\n", re.DOTALL)
 README = "schemas/nogat/README.md"
 
 
@@ -2187,9 +2187,9 @@ def plan_sync(
     version is in preparation), byte for byte: each copy NC-COPIES requires,
     to each path that already holds it or its default place, and every other
     copy the project holds, `held` naming the source of each path;
-    `tokens.css` gets DEV-15.3's comment naming the ref in place of any
-    leading comment; `computes=False` leaves the computes-only copies out. The
-    generated README beside the project's error registry lists what was copied.
+    `tokens.css` gets DEV-15.3's comment naming the ref before Nogat's bytes;
+    `computes=False` leaves the computes-only copies out. The generated README
+    beside the project's error registry lists what was copied.
     """
     dropped = set() if computes else {"nogat_formulas.py", "card-1.schema.json"}
     sources = {
@@ -2209,8 +2209,7 @@ def plan_sync(
     for path, source in sorted(sources.items()):
         data = read_source(source)
         if PurePosixPath(source).name == "tokens.css":
-            body = _LEADING_COMMENT.sub(b"", data, count=1)
-            data = TOKENS_COMMENT.format(ref=ref, commit=commit[:7]).encode() + body
+            data = TOKENS_COMMENT.format(ref=ref, commit=commit[:7]).encode() + data
         writes.append(Write(path, data, source))
     lines = [
         "# Copies of Nogat",

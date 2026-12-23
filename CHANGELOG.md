@@ -225,6 +225,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   `exc_info=False` is written; before, it was lost to the reduced error of the
   log's own failure (DEV-12.4).
 - The registry names Latarnik's command line, `latarnik`.
+- `sync` writes `tokens.css` whole under the comment of DEV-15.3; it dropped
+  the file's own first comment, so `drift` read each synced copy as `modified`.
+- `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
+  its other rules do, not in the checkout's working tree.
 
 ## [0.10.0] - 2026-12-14
 

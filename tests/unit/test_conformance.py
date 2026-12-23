@@ -919,7 +919,7 @@ def test_pins_findings_map_validate_deps_and_drift(
     monkeypatch.setattr(
         ecosystem,
         "declared",
-        lambda registry: (
+        lambda registry, trees: (
             {
                 "affine": {"Alpha": SpecifierSet("<3"), "Beta": SpecifierSet(">=3")},
                 "numpy": {"Alpha": SpecifierSet(">=1"), "Beta": SpecifierSet(">=1")},
@@ -930,7 +930,7 @@ def test_pins_findings_map_validate_deps_and_drift(
     monkeypatch.setattr(
         ecosystem,
         "copy_rows",
-        lambda registry, root: [
+        lambda registry, root, trees: [
             ("Alpha", "schemas/nogat/a.json", "schemas/agent/a.json", "behind abc1234"),
             ("Alpha", "schemas/nogat/b.json", "schemas/agent/b.json", "current"),
         ],
@@ -938,14 +938,15 @@ def test_pins_findings_map_validate_deps_and_drift(
     monkeypatch.setattr(
         ecosystem,
         "pin_rows",
-        lambda registry: [
+        lambda registry, trees: [
             ("Alpha", "Kartograf", "tag v1 (pyproject.toml)", "v2", "behind"),
             ("Retman", "Kartograf", "tag v1 (pyproject.toml)", "v2", "behind"),
             ("Beta", "Kartograf", "path (pyproject.toml)", "v2", "path"),
             ("Beta", "Obserwator", "commit abc (pyproject.toml)", "v2", "commit pin"),
         ],
     )
-    found = ecosystem.pins_findings({"outside_consumers": ["Retman"], "projects": []})
+    registry: dict[str, Any] = {"outside_consumers": ["Retman"], "projects": []}
+    found = ecosystem.pins_findings(registry, [])
     assert sorted((f.project, f.id, f.code, f.outside) for f in found) == [
         ("Alpha", "copy:schemas/nogat/a.json", "stale_copy", False),
         ("Alpha", "deps:affine", "range_conflict", False),
@@ -954,6 +955,63 @@ def test_pins_findings_map_validate_deps_and_drift(
         ("Beta", "pin:Kartograf", "path_pin", False),
         ("Nogat", "validate:bad entry", "invalid_registry", False),
         ("Retman", "pin:Kartograf", "behind_pin", True),
+    ]
+
+
+def test_pins_findings_read_the_ref_not_the_working_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The checkout sits on an old branch: the copy and the pin of the ref count."""
+    root = tmp_path / "_nogat"
+    schema = "schemas/agent/result-1.schema.json"
+    for directory in (root, tmp_path / "Alpha", tmp_path / "Producer"):
+        directory.mkdir()
+        _git(directory, "init", "-q", "-b", "develop")
+    _commit(root, {schema: "1\n"}, "old")
+    _commit(root, {schema: "2\n"}, "new")
+    _commit(tmp_path / "Producer", {"README.md": "x"}, "release")
+    _git(tmp_path / "Producer", "tag", "v2.0.0")
+
+    def files(copy: str, pin: str) -> dict[str, str]:
+        source = f"producer @ git+https://github.com/Daldek/Producer.git@{pin}"
+        return {
+            "schemas/nogat/result-1.schema.json": copy,
+            "pyproject.toml": f'[project]\ndependencies = ["{source}"]\n',
+        }
+
+    alpha = tmp_path / "Alpha"
+    _commit(alpha, files("1\n", "v1.0.0"), "old")
+    _git(alpha, "switch", "-q", "-c", "plan/stage-9")
+    _commit(alpha, files("2\n", "v2.0.0"), "new")
+    _git(alpha, "switch", "-q", "develop")
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(tmp_path))
+    monkeypatch.setattr(ecosystem, "ROOT", root)
+    monkeypatch.setattr(ecosystem, "validate", lambda registry: [])
+    entry: dict[str, Any] = {
+        "name": "Alpha",
+        "profiles": ["tool"],
+        "repo": "https://github.com/Daldek/Alpha",
+        "distribution": {"pypi": None, "import_name": "alpha"},
+        "python_manifests": ["pyproject.toml"],
+        "depends_on": [{"project": "Producer", "kind": "runtime", "status": "active"}],
+    }
+    producer = {
+        "name": "Producer",
+        "profiles": ["tool"],
+        "repo": "https://github.com/Daldek/Producer",
+        "distribution": {"pypi": None, "import_name": "producer"},
+        "depends_on": [],
+    }
+
+    def found(ref: str) -> list[tuple[str, str]]:
+        target = conformance.Target(entry, conformance.Tree(alpha, ref))
+        registry = {"projects": [entry, producer]}
+        return [(f.id, f.code) for f in ecosystem.pins_findings(registry, [target])]
+
+    assert found("plan/stage-9") == []
+    assert found("develop") == [
+        ("copy:schemas/nogat/result-1.schema.json", "stale_copy"),
+        ("pin:Producer", "behind_pin"),
     ]
 
 
