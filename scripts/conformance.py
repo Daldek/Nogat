@@ -519,7 +519,8 @@ def _emits(project: Mapping[str, Any], kind: str) -> bool:
 def required_copies(project: Mapping[str, Any]) -> list[Required]:
     """Return the copies DEV-15.6 and CMP-8.1 require of a project, by its entry.
 
-    A `tool` not built on Szkarpawa holds the agent schemas `commands-1`,
+    A `tool` with a CLI, an MCP server or REST (a library has none, DEV §1)
+    that is not built on Szkarpawa holds the agent schemas `commands-1`,
     `result-1` and `error-1` with `error_registry.json`, and
     `command-list-1` when it emits `<tool>-command-list/1`; a GUI (an `app`, or
     a `gui` interface) holds `tokens.css` (DEV-15.3). With `computes: true` a
@@ -529,8 +530,10 @@ def required_copies(project: Mapping[str, Any]) -> list[Required]:
     """
     profiles = set(project.get("profiles") or [])
     szkarpawa = _on_szkarpawa(project)
+    interfaces = project.get("interfaces") or {}
+    library = not any(interfaces.get(kind) for kind in ("cli", "mcp", "rest"))
     names: list[tuple[str, bool]] = []
-    if "tool" in profiles and not szkarpawa:
+    if "tool" in profiles and not szkarpawa and not library:
         names += [
             ("commands-1.schema.json", False),
             ("result-1.schema.json", False),
@@ -539,7 +542,7 @@ def required_copies(project: Mapping[str, Any]) -> list[Required]:
         ]
         if _emits(project, "command-list"):
             names.append(("command-list-1.schema.json", False))
-    if "app" in profiles or "gui" in (project.get("interfaces") or {}):
+    if "app" in profiles or "gui" in interfaces:
         names.append(("tokens.css", False))
     required = [Required(n, SOURCES[n], computes_only=c) for n, c in names]
     if project.get("computes"):

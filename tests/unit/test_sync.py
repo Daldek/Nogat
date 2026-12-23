@@ -106,6 +106,16 @@ def test_tool_on_szkarpawa_takes_schemas_through_it(tmp_path: Path) -> None:
     assert _missing(entry, {"docs/FORMULAS.md": "x"}, tmp_path) == []
 
 
+def test_a_library_needs_no_agent_schemas(tmp_path: Path) -> None:
+    # No CLI, MCP or REST of its own: no catalog, so nothing to validate (DEV §1).
+    entry = {
+        "name": "Alpha",
+        "profiles": ["tool"],
+        "interfaces": {"cli": None, "mcp": None, "rest": None, "python": "alpha"},
+    }
+    assert _missing(entry, {"README.md": "x"}, tmp_path) == []
+
+
 def test_gui_requires_tokens(tmp_path: Path) -> None:
     app = {"name": "Beta", "profiles": ["app"], "computes": False}
     assert _missing(app, {"README.md": "x"}, tmp_path) == ["tokens.css"]
