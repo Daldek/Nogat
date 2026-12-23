@@ -1,0 +1,1741 @@
+"""The conformance checker of the standard (ECO-123): rules over committed snapshots.
+
+`uv run scripts/ecosystem.py conformance` reads each project's committed
+`interface/` (AGI-4.5) and tree at a git ref, never running the project, and
+reports findings of the `NC-*` rules as one `nogat-conformance/1` document
+inside `nogat-result/1`. It runs at a candidate's member commits, outside
+Nogat's gate; the gate runs only the tests of this module, on fixtures.
+
+This module holds the logic: reading a tree at a ref, the rule interface, the
+rules, the document, the API and CLI comparison tables (ECO-124) and the copies
+a project must hold with the plan of `ecosystem.py sync` (DEV-15.6, CMP-8.1).
+`ecosystem.py` resolves the projects, refs and candidates and prints.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+import shlex
+import subprocess
+import tomllib
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+from typing import Any, Protocol
+
+INTERFACE = "interface"
+MEMBERS = (
+    "catalog.json",
+    "cli.json",
+    "mcp.json",
+    "openapi.json",
+    "routes.json",
+    "library.json",
+    "config.json",
+    "errors.json",
+    "calls.json",
+)
+
+
+class ConformanceError(Exception):
+    """A tree that cannot be read; `code` is a code of the error registry."""
+
+    def __init__(self, code: str, message: str, reason: str) -> None:
+        super().__init__(message)
+        self.code, self.message, self.reason = code, message, reason
+
+
+# --- reading a project at a ref, never running it ----------------------------------
+
+
+def _git(directory: Path, *args: str) -> bytes:
+    done = subprocess.run(
+        ["git", "-C", str(directory), *args], capture_output=True, check=False
+    )
+    if done.returncode:
+        why = done.stderr.decode("utf-8", "replace").strip().splitlines()[-1:]
+        raise ConformanceError(
+            "not_found",
+            f"{directory}: git {' '.join(args)}: {why[0] if why else done.returncode}",
+            "git_failed",
+        )
+    return done.stdout
+
+
+@dataclass
+class Tree:
+    """A project's files at a git ref, read with git alone (no checkout)."""
+
+    directory: Path
+    ref: str
+    _paths: list[str] | None = field(default=None, repr=False)
+
+    @property
+    def commit(self) -> str:
+        """Return the full commit the ref names."""
+        return (
+            _git(self.directory, "rev-parse", f"{self.ref}^{{commit}}").decode().strip()
+        )
+
+    def paths(self) -> list[str]:
+        """Every file of the tree at the ref, sorted."""
+        if self._paths is None:
+            out = _git(self.directory, "ls-tree", "-r", "-z", "--name-only", self.ref)
+            self._paths = sorted(p for p in out.decode("utf-8").split("\0") if p)
+        return self._paths
+
+    def read(self, path: str) -> bytes | None:
+        """Return the bytes of `path` at the ref, or None when the tree lacks it."""
+        if path not in self.paths():
+            return None
+        return _git(self.directory, "show", f"{self.ref}:{path}")
+
+    def has_snapshot(self) -> bool:
+        """Return whether the tree holds `interface/`."""
+        return any(p.startswith(f"{INTERFACE}/") for p in self.paths())
+
+    def grep(self, pattern: str, glob: str = "*.py") -> list[str]:
+        """Return the files at the ref whose text matches an extended regex."""
+        done = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.directory),
+                "grep",
+                "-l",
+                "-E",
+                pattern,
+                self.ref,
+                "--",
+                glob,
+            ],
+            capture_output=True,
+            check=False,
+        )
+        if done.returncode not in (0, 1):
+            raise ConformanceError(
+                "not_found",
+                f"{self.directory}: git grep at {self.ref} failed",
+                "git_failed",
+            )
+        prefix = f"{self.ref}:"
+        return sorted(
+            line.removeprefix(prefix)
+            for line in done.stdout.decode("utf-8").splitlines()
+        )
+
+    def member(self, name: str) -> Any | None:
+        """Return a parsed `interface/<name>`, or None when the snapshot lacks it."""
+        data = self.read(f"{INTERFACE}/{name}")
+        return None if data is None else json.loads(data)
+
+
+# --- findings, rules and the document ---------------------------------------------
+
+
+@dataclass(frozen=True, order=True)
+class Finding:
+    """One finding: rule id, project, stable id, its place and the standard's rule.
+
+    `id` is stable across runs (an operation id, an option, a route, a file
+    name), so a baseline can name it; `outside` marks an outside consumer's
+    finding against a producer version newer than its pin (ECO-123).
+    """
+
+    project: str
+    rule: str
+    id: str
+    code: str
+    place: str
+    standard: str
+    message: str
+    outside: bool = False
+
+    def document(self) -> dict[str, Any]:
+        """Return the finding as a JSON object."""
+        data: dict[str, Any] = {
+            "rule": self.rule,
+            "project": self.project,
+            "id": self.id,
+            "code": self.code,
+            "place": self.place,
+            "standard": self.standard,
+            "message": self.message,
+        }
+        if self.outside:
+            data["outside"] = True
+        return data
+
+
+@dataclass
+class Target:
+    """A project to check: its registry entry and its tree at a ref."""
+
+    project: Mapping[str, Any]
+    tree: Tree
+
+    @property
+    def name(self) -> str:
+        """Return the project's name."""
+        return str(self.project["name"])
+
+
+class Rule(Protocol):
+    """A rule of the checker: an `NC-*` id and a check of one target."""
+
+    id: str
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the findings of the rule on one target."""
+
+
+@dataclass
+class Context:
+    """What every rule may read besides its target: the registry and the targets."""
+
+    registry: Mapping[str, Any]
+    targets: Sequence[Target] = ()
+
+    def outside_consumer(self, project: str) -> bool:
+        """Whether the registry lists `project` in `outside_consumers` (REL-5.3)."""
+        return project in (self.registry.get("outside_consumers") or [])
+
+
+SCHEMAS = Path(__file__).resolve().parent.parent / "schemas"
+_ABSENT_LINE = re.compile(r"^- `(?P<name>[a-z]+\.json)`: (?P<reason>.+\S)\s*$")
+
+
+def _finding(
+    target: Target,
+    rule: str,
+    stable: str,
+    code: str,
+    place: str,
+    standard: str,
+    message: str,
+) -> Finding:
+    return Finding(target.name, rule, stable, code, place, standard, message)
+
+
+def _snapshot_validator(schemas: Path) -> Any:
+    import jsonschema
+    from referencing import Registry, Resource
+
+    schema = json.loads((schemas / "interface/interface-1.schema.json").read_text())
+    agent = [
+        json.loads((schemas / "agent" / name).read_text(encoding="utf-8"))
+        for name in ("commands-1.schema.json", "error-1.schema.json")
+    ]
+    registry = Registry().with_resources(
+        (contents["$id"], Resource.from_contents(contents)) for contents in agent
+    )
+    return jsonschema.Draft202012Validator(schema, registry=registry)
+
+
+class Schema:
+    """NC-SCHEMA: a committed snapshot exists and is valid (AGI-4.1, AGI-4.5).
+
+    A ref without `interface/` is `no_snapshot`; a member that is not JSON or
+    not valid against `schemas/interface/` is `invalid_snapshot`; a member
+    absent without its reason in `interface/README.md` is `unexplained_absence`.
+    """
+
+    id = "NC-SCHEMA"
+
+    def __init__(self, schemas: Path = SCHEMAS) -> None:
+        self.schemas = schemas
+        self._validator: Any = None
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the snapshot's own findings."""
+        tree, ref = target.tree, target.tree.ref
+        if not tree.has_snapshot():
+            return [
+                _finding(
+                    target,
+                    self.id,
+                    "interface",
+                    "no_snapshot",
+                    f"{ref}:{INTERFACE}/",
+                    "AGI-4.5",
+                    "no committed interface/ snapshot at this ref",
+                )
+            ]
+        readme = (tree.read(f"{INTERFACE}/README.md") or b"").decode("utf-8")
+        reasons = {
+            m["name"]: m["reason"]
+            for line in readme.splitlines()
+            if (m := _ABSENT_LINE.match(line))
+        }
+        findings, members = [], {}
+        for name in MEMBERS:
+            place = f"{ref}:{INTERFACE}/{name}"
+            data = tree.read(f"{INTERFACE}/{name}")
+            if data is None:
+                if name not in reasons:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            name,
+                            "unexplained_absence",
+                            place,
+                            "AGI-4.5",
+                            f"{name} is absent and interface/README.md gives no reason",
+                        )
+                    )
+                members[name] = {"absent": reasons.get(name, "unexplained")}
+                continue
+            try:
+                members[name] = json.loads(data)
+            except ValueError as e:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        name,
+                        "invalid_snapshot",
+                        place,
+                        "AGI-4.1",
+                        f"{name} is not JSON: {e}",
+                    )
+                )
+                members[name] = {"absent": "not JSON"}
+        if self._validator is None:
+            self._validator = _snapshot_validator(self.schemas)
+        document = {"schema": "nogat-interface/1", "members": members}
+        invalid: dict[str, str] = {}
+        for error in self._validator.iter_errors(document):
+            path = list(error.absolute_path)
+            name = str(path[1]) if len(path) > 1 else "interface"
+            invalid.setdefault(name, error.message)
+        for name, message in sorted(invalid.items()):
+            findings.append(
+                _finding(
+                    target,
+                    self.id,
+                    name,
+                    "invalid_snapshot",
+                    f"{ref}:{INTERFACE}/{name}",
+                    "AGI-4.1",
+                    f"{name} is not valid against nogat-interface/1: {message}",
+                )
+            )
+        return findings
+
+
+class ErrorCodes:
+    """NC-ERR: the codes a project exposes are the shared registry's (ERR §2).
+
+    The cross-project fact only: each code of `errors.json` is in Nogat's
+    `error_registry.json`, with its registered exit code and HTTP status. A
+    project's own contract tests cover the rest (AGI-5.13, AGI-6.6, AGI-7.1).
+    """
+
+    id = "NC-ERR"
+
+    def __init__(self, registry_path: Path | None = None) -> None:
+        path = registry_path or SCHEMAS.parent / "standards" / "error_registry.json"
+        entries = json.loads(path.read_text(encoding="utf-8"))["errors"]
+        self.codes = {e["code"]: e for e in entries}
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return unregistered codes and codes with other exit or HTTP codes."""
+        errors = target.tree.member("errors.json")
+        if not isinstance(errors, dict):
+            return []
+        place = f"{target.tree.ref}:{INTERFACE}/errors.json"
+        findings = []
+        for item in errors.get("errors", []):
+            code = item.get("code")
+            entry = self.codes.get(code)
+            if entry is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"code:{code}",
+                        "unregistered_code",
+                        place,
+                        "ERR-1",
+                        f"{code} is not in the error registry",
+                    )
+                )
+                continue
+            for key in ("exit_code", "http_status"):
+                if key in item and item[key] != entry[key]:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{key}:{code}",
+                            f"wrong_{key}",
+                            place,
+                            "ERR-4",
+                            f"{code} has {key} {item[key]}, registered {entry[key]}",
+                        )
+                    )
+        return findings
+
+
+_MEMBER_OF_INTERFACE = {
+    "cli": "cli.json",
+    "mcp": "mcp.json",
+    "rest": "openapi.json",
+    "python": "library.json",
+}
+
+
+class Parity:
+    """NC-PARITY where a project's own tests do not reach (AGI-1.1, AGI-1.2).
+
+    Across projects: each interface the registry names for a project has its
+    member in the snapshot (`interface_missing`). Without a business catalog,
+    whose parity the project's contract tests cover, each MCP tool
+    `<project>_<words>` has the CLI command of those words (`mcp_without_cli`).
+    """
+
+    id = "NC-PARITY"
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return interfaces without members and MCP tools without commands."""
+        tree, ref = target.tree, target.tree.ref
+        findings = []
+        interfaces = target.project.get("interfaces") or {}
+        for interface, member in sorted(_MEMBER_OF_INTERFACE.items()):
+            # `null` in the registry says the project has no such interface.
+            declared = interfaces.get(interface) is not None
+            if declared and tree.read(f"{INTERFACE}/{member}") is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"interface:{interface}",
+                        "interface_missing",
+                        f"{ref}:{INTERFACE}/{member}",
+                        "AGI-1.1",
+                        f"the registry names its {interface} "
+                        f"interface, but the snapshot has no {member}",
+                    )
+                )
+        mcp, cli = tree.member("mcp.json"), tree.member("cli.json")
+        if tree.member("catalog.json") is not None or not mcp or not cli:
+            return findings
+        prefix = str(target.project["name"]).lower() + "_"
+        commands = {
+            command["name"].replace(" ", "_").replace("-", "_")
+            for program in cli.get("programs", [])
+            for command in program.get("commands", [])
+        }
+        for tool in mcp.get("tools", []):
+            words = tool["name"].removeprefix(prefix)
+            if words not in commands:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"mcp:{tool['name']}",
+                        "mcp_without_cli",
+                        f"{ref}:{INTERFACE}/mcp.json",
+                        "AGI-1.2",
+                        f"MCP tool {tool['name']} has no CLI command "
+                        f"{words.replace('_', ' ')!r}",
+                    )
+                )
+        return findings
+
+
+class Pins:
+    """NC-PINS: `validate`, `deps` and `drift` as findings (HUB §4, DEV-15.6).
+
+    `ecosystem.py` gives the provider, which reads the registry and the
+    projects' checkouts as those commands do; each finding goes to its project.
+    """
+
+    id = "NC-PINS"
+
+    def __init__(self, provider: Callable[[], list[Finding]]) -> None:
+        self.provider = provider
+        self._found: list[Finding] | None = None
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the provider's findings of this project (computed once)."""
+        if self._found is None:
+            self._found = self.provider()
+        return [f for f in self._found if f.project == target.name]
+
+
+# --- the copies a project must hold (NC-COPIES, `sync`) ---------------------------
+
+
+@dataclass(frozen=True)
+class Required:
+    """A file a project must hold: its name, Nogat's source, how it is made."""
+
+    name: str
+    source: str | None  # Nogat's path, None for a generated file never copied
+    computes_only: bool = False
+    place: str | None = None  # a fixed path in the project, else anywhere by name
+
+    @property
+    def copied(self) -> bool:
+        """Return whether the file is a copy of Nogat's, not generated."""
+        return self.source is not None
+
+
+SOURCES = {
+    "commands-1.schema.json": "schemas/agent/commands-1.schema.json",
+    "command-list-1.schema.json": "schemas/agent/command-list-1.schema.json",
+    "result-1.schema.json": "schemas/agent/result-1.schema.json",
+    "error-1.schema.json": "schemas/agent/error-1.schema.json",
+    "error_registry.json": "standards/error_registry.json",
+    "card-1.schema.json": "schemas/formula/card-1.schema.json",
+    "nogat_formulas.py": "standards/reference/nogat_formulas.py",
+    "tokens.css": "design/tokens.css",
+}
+
+
+def _on_szkarpawa(project: Mapping[str, Any]) -> bool:
+    """Tell whether a tool is built on Szkarpawa, which carries its copies."""
+    return any(
+        isinstance(edge, Mapping) and edge.get("project") == "Szkarpawa"
+        for edge in project.get("depends_on") or []
+    )
+
+
+def _emits(project: Mapping[str, Any], kind: str) -> bool:
+    name = str(project["name"]).lower()
+    return any(
+        isinstance(item, Mapping) and item.get("id") == f"{name}-{kind}/1"
+        for item in project.get("provides") or []
+    )
+
+
+def required_copies(project: Mapping[str, Any]) -> list[Required]:
+    """Return the copies DEV-15.6 and CMP-8.1 require of a project, by its entry.
+
+    A `tool` not built on Szkarpawa holds the agent schemas `commands-1`,
+    `result-1` and `error-1` with `error_registry.json`, and
+    `command-list-1` when it emits `<tool>-command-list/1`; a GUI (an `app`, or
+    a `gui` interface) holds `tokens.css` (DEV-15.3). With `computes: true` a
+    project holds the generated `docs/FORMULAS.md` (CMP-2.6), never copied,
+    and, unless built on Szkarpawa, `nogat_formulas.py` and `card-1.schema.json`
+    (CMP-8.1).
+    """
+    profiles = set(project.get("profiles") or [])
+    szkarpawa = _on_szkarpawa(project)
+    names: list[tuple[str, bool]] = []
+    if "tool" in profiles and not szkarpawa:
+        names += [
+            ("commands-1.schema.json", False),
+            ("result-1.schema.json", False),
+            ("error-1.schema.json", False),
+            ("error_registry.json", False),
+        ]
+        if _emits(project, "command-list"):
+            names.append(("command-list-1.schema.json", False))
+    if "app" in profiles or "gui" in (project.get("interfaces") or {}):
+        names.append(("tokens.css", False))
+    required = [Required(n, SOURCES[n], computes_only=c) for n, c in names]
+    if project.get("computes"):
+        if not szkarpawa:
+            required += [
+                Required("nogat_formulas.py", SOURCES["nogat_formulas.py"], True),
+                Required("card-1.schema.json", SOURCES["card-1.schema.json"], True),
+            ]
+        required.append(Required("FORMULAS.md", None, True, place="docs/FORMULAS.md"))
+    return sorted(required, key=lambda r: r.name)
+
+
+def _ignored(path: str) -> bool:
+    parts = PurePosixPath(path).parts
+    return bool(parts) and parts[0] in {"tests", "test", ".venv", "node_modules"}
+
+
+def holding(tree_paths: Iterable[str], required: Required) -> list[str]:
+    """Return the paths of a tree holding a required file (by name or place)."""
+    if required.place is not None:
+        return [p for p in tree_paths if p == required.place]
+    return [
+        p
+        for p in tree_paths
+        if PurePosixPath(p).name == required.name and not _ignored(p)
+    ]
+
+
+class Copies:
+    """NC-COPIES: each reference copy the project's entry requires is in its tree.
+
+    It reads the whole tree at the ref, so a copy that was never added is found
+    missing (`missing_copy`); a copy that is behind or modified stays a finding
+    of `drift`.
+    """
+
+    id = "NC-COPIES"
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return `missing_copy` for each required file the tree lacks."""
+        paths = target.tree.paths()
+        findings = []
+        for required in required_copies(target.project):
+            if holding(paths, required):
+                continue
+            how = "generated (CMP-2.6)" if not required.copied else "copied (DEV-15.6)"
+            findings.append(
+                Finding(
+                    project=target.name,
+                    rule=self.id,
+                    id=required.name,
+                    code="missing_copy",
+                    place=f"{target.tree.ref}:{required.place or required.name}",
+                    standard="CMP-8.1" if required.computes_only else "DEV-15.6",
+                    message=f"{required.name} is required and {how}, but absent",
+                )
+            )
+        return findings
+
+
+# --- names and units (NC-NAMES, NC-UNITS) -------------------------------------------
+
+
+@dataclass(frozen=True)
+class Name:
+    """A public name of a snapshot: its interface, the name, its unit, its place."""
+
+    interface: str
+    kind: str
+    name: str
+    unit: str | None
+    place: str
+
+
+def public_names(tree: Tree) -> list[Name]:
+    """Return the names of the CLI, the catalog and the MCP tools at the ref."""
+    ref, names = tree.ref, []
+    cli = tree.member("cli.json") or {}
+    for program in cli.get("programs", []):
+        for command in program.get("commands", []):
+            place = f"{ref}:{INTERFACE}/cli.json"
+            names.append(Name("cli", "command", command["name"], None, place))
+            for option in command.get("options", []):
+                names.append(
+                    Name("cli", "option", option["name"], option.get("unit"), place)
+                )
+    catalog = tree.member("catalog.json") or {}
+    for command in catalog.get("commands", []):
+        place = f"{ref}:{INTERFACE}/catalog.json"
+        names.append(Name("catalog", "command", command["name"], None, place))
+        for option in command.get("options", []):
+            names.append(
+                Name("catalog", "option", option["name"], option.get("unit"), place)
+            )
+    for tool in (tree.member("mcp.json") or {}).get("tools", []):
+        names.append(
+            Name("mcp", "tool", tool["name"], None, f"{ref}:{INTERFACE}/mcp.json")
+        )
+    return names
+
+
+_CASING = {
+    ("cli", "command"): re.compile(r"^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"),
+    # A Typer toggle reads as `--x/--no-x`.
+    ("cli", "option"): re.compile(
+        r"^(--[a-z][a-z0-9-]*(/--no-[a-z][a-z0-9-]*)?|-[a-zA-Z]|[a-z][a-z0-9-]*)$"
+    ),
+    ("catalog", "command"): re.compile(r"^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"),
+    ("catalog", "option"): re.compile(r"^[a-z][a-z0-9_]*$"),
+    ("mcp", "tool"): re.compile(r"^[a-z][a-z0-9_]*$"),
+}
+
+
+def _vocabulary(path: Path | None = None) -> dict[str, Any]:
+    path = path or SCHEMAS.parent / "standards" / "vocabulary.json"
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data
+
+
+def _words(name: str) -> str:
+    """Return an option's words without dashes, for comparing across interfaces."""
+    return name.lstrip("-").replace("_", "-")
+
+
+class Names:
+    """NC-NAMES: English, cased per interface, no near-duplicate, not deprecated.
+
+    The rules are AGI-1.6, AGI-3.4 and DEV-2.1.
+
+    A CLI or catalog option spelling a vocabulary name otherwise (`--outputdir`,
+    `--dir-output` beside `--output-dir`) is `near_duplicate`; a name the
+    vocabulary lists under `deprecated` is `deprecated_name`.
+    """
+
+    id = "NC-NAMES"
+
+    def __init__(self, vocabulary: Mapping[str, Any] | None = None) -> None:
+        vocabulary = vocabulary if vocabulary is not None else _vocabulary()
+        self.shared = {
+            _words(name)
+            for entry in vocabulary.get("options", [])
+            for name in entry["names"]
+            if name.startswith("--")
+        }
+        self.deprecated = {
+            _words(item["name"]): item for item in vocabulary.get("deprecated", [])
+        }
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the naming findings of the snapshot's public names."""
+        findings = []
+        for item in public_names(target.tree):
+            stable = f"{item.interface}:{item.kind}:{item.name}"
+            if not item.name.isascii():
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "not_english",
+                        item.place,
+                        "DEV-2.1",
+                        f"{item.name} is not an English identifier",
+                    )
+                )
+                continue
+            pattern = _CASING[(item.interface, item.kind)]
+            if not pattern.match(item.name):
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "wrong_casing",
+                        item.place,
+                        "AGI-1.6",
+                        f"{item.name} breaks the casing of a "
+                        f"{item.interface} {item.kind}",
+                    )
+                )
+            if item.kind != "option":
+                continue
+            words = _words(item.name)
+            if words in self.deprecated:
+                new = self.deprecated[words]["replaced_by"]
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "deprecated_name",
+                        item.place,
+                        self.deprecated[words].get("rule", "AGI-3.4"),
+                        f"{item.name} is deprecated; use {new}",
+                    )
+                )
+            elif words not in self.shared:
+                # Only another spelling of a shared name (`--outputdir`,
+                # `--dir-output`); `year` beside `years` may mean one year.
+                close = [
+                    shared
+                    for shared in sorted(self.shared)
+                    if words.replace("-", "") == shared.replace("-", "")
+                    or sorted(words.split("-")) == sorted(shared.split("-"))
+                ]
+                if close:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            stable,
+                            "near_duplicate",
+                            item.place,
+                            "AGI-3.4",
+                            f"{item.name} is close to the shared name "
+                            f"{close[0]!r} without being it",
+                        )
+                    )
+        return findings
+
+
+def _units(path: Path | None = None) -> dict[str, str]:
+    import standard
+
+    return standard.unit_suffixes(path or SCHEMAS.parent)
+
+
+class Units:
+    """NC-UNITS: known units, suffixes that agree, one unit per name (CMP-4.3).
+
+    An option's declared `unit` must be a unit of `UNITS` (`unknown_unit`); a
+    name ending in a unit suffix (`area_km2`, `--area-km2`) declares that unit
+    (`undeclared_unit`, `suffix_mismatch`); a name has one unit across the
+    projects checked (`unit_conflict`).
+    """
+
+    id = "NC-UNITS"
+
+    def __init__(self, suffixes: Mapping[str, str] | None = None) -> None:
+        suffixes = suffixes if suffixes is not None else _units()
+        self.units = {suffix[1:] for suffix in suffixes}
+
+    def _suffix(self, name: str) -> str | None:
+        parts = re.split(r"[-_]", name.lstrip("-"))
+        if len(parts) < 2:
+            return None
+        for size in (3, 2, 1):  # m3_per_s before s
+            unit = "_".join(parts[-size:])
+            if len(parts) > size and unit in self.units and unit != "in":
+                return unit
+        return None
+
+    def _declared(self, context: Context) -> dict[str, set[tuple[str, str]]]:
+        seen: dict[str, set[tuple[str, str]]] = {}
+        for other in context.targets:
+            if not other.tree.has_snapshot():
+                continue
+            for item in public_names(other.tree):
+                if item.kind == "option" and item.unit:
+                    seen.setdefault(_words(item.name), set()).add(
+                        (other.name, item.unit)
+                    )
+        return seen
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the unit findings of the snapshot's options."""
+        findings = []
+        declared = self._declared(context)
+        for item in public_names(target.tree):
+            if item.kind != "option":
+                continue
+            stable = f"{item.interface}:option:{item.name}"
+            suffix = self._suffix(item.name)
+            if item.unit is not None and item.unit not in self.units:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "unknown_unit",
+                        item.place,
+                        "CMP-4.3",
+                        f"{item.name} has unit {item.unit!r}, not in UNITS",
+                    )
+                )
+            elif suffix is not None and item.unit is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "undeclared_unit",
+                        item.place,
+                        "CMP-4.3",
+                        f"{item.name} ends in {suffix} but declares no unit",
+                    )
+                )
+            elif suffix is not None and item.unit != suffix:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "suffix_mismatch",
+                        item.place,
+                        "CMP-4.3",
+                        f"{item.name} ends in {suffix} but declares {item.unit}",
+                    )
+                )
+            units = {unit for _, unit in declared.get(_words(item.name), set())}
+            if item.unit and len(units) > 1:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "unit_conflict",
+                        item.place,
+                        "DEV-8.2",
+                        f"{_words(item.name)} has units "
+                        f"{', '.join(sorted(units))} across the projects",
+                    )
+                )
+        return findings
+
+
+# --- consumers against producers at their pins (NC-LIB, NC-CALLS) -------------------
+
+
+@dataclass
+class Pin:
+    """A consumer's pin of a producer: its kind, its value, the producer's tree."""
+
+    kind: str
+    value: str
+    tree: Tree
+
+
+Resolver = Callable[[Target, Mapping[str, Any]], "Pin | None"]
+
+
+def _producers(context: Context, consumer: str) -> dict[str, Mapping[str, Any]]:
+    """Return the ecosystem's import packages and their projects, but the consumer's."""
+    return {
+        str(entry["interfaces"]["python"]): entry
+        for entry in context.registry.get("projects", [])
+        if isinstance(entry.get("interfaces"), Mapping)
+        and entry["interfaces"].get("python")
+        and entry["name"] != consumer
+    }
+
+
+@dataclass(frozen=True)
+class Use:
+    """One use of a producer's package: a name, a submodule or an attribute."""
+
+    package: str
+    kind: str  # "package", "name", "module" or "attribute"
+    name: str
+    path: str
+    line: int
+
+
+def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
+    """Return the uses of the given top-level packages in one module's source."""
+    wanted = set(packages)
+    tree = ast.parse(source, filename=path)
+    uses: list[Use] = []
+    aliases: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top, _, rest = alias.name.partition(".")
+                if top not in wanted:
+                    continue
+                if rest:
+                    uses.append(Use(top, "module", rest, path, node.lineno))
+                else:
+                    uses.append(Use(top, "package", "", path, node.lineno))
+                    aliases[alias.asname or top] = top
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            top, _, rest = node.module.partition(".")
+            if top not in wanted:
+                continue
+            if rest:
+                uses.append(Use(top, "module", rest, path, node.lineno))
+                continue
+            for alias in node.names:
+                uses.append(Use(top, "name", alias.name, path, node.lineno))
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id in aliases
+        ):
+            uses.append(
+                Use(aliases[node.value.id], "attribute", node.attr, path, node.lineno)
+            )
+    return uses
+
+
+class Library:
+    """NC-LIB: a consumer imports only the producer's `__all__` at its pin (AGI-7.1).
+
+    Read by AST from every module of the consumer's tree outside its tests: a
+    name or attribute outside the producer's `library.json` is `missing_name`,
+    a submodule `private_module`; a producer whose tree at the pin has no
+    snapshot is `old_pin`; an ecosystem package the consumer imports without
+    declaring it is `undeclared_import`. For an outside consumer `old_pin` is
+    marked `outside` (its pin predates the snapshot); a name missing at the
+    version it pins fails as for any project.
+    """
+
+    id = "NC-LIB"
+
+    def __init__(self, resolve: Resolver) -> None:
+        self.resolve = resolve
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the consumer's import findings against its producers."""
+        producers = _producers(context, target.name)
+        if not producers:
+            return []
+        pattern = (
+            r"^\s*(import|from)\s+(" + "|".join(map(re.escape, producers)) + r")\b"
+        )
+        uses: list[Use] = []
+        for path in target.tree.grep(pattern):
+            if _ignored(path):
+                continue
+            data = target.tree.read(path)
+            if data is None:
+                continue
+            try:
+                uses += imports_of(data.decode("utf-8"), path, producers)
+            except SyntaxError:
+                continue
+        findings: list[Finding] = []
+        outside = context.outside_consumer(target.name)
+        for package in sorted({u.package for u in uses}):
+            producer = producers[package]
+            first = min(
+                (u for u in uses if u.package == package),
+                key=lambda u: (u.path, u.line),
+            )
+            pin = self.resolve(target, producer)
+            if pin is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"{package}:undeclared",
+                        "undeclared_import",
+                        f"{first.path}:{first.line}",
+                        "AGI-7.1",
+                        f"imports {package} without declaring {producer['name']}",
+                    )
+                )
+                continue
+            library = pin.tree.member("library.json")
+            if library is None:
+                findings.append(
+                    Finding(
+                        target.name,
+                        self.id,
+                        f"{package}:old_pin",
+                        "old_pin",
+                        f"{first.path}:{first.line}",
+                        "AGI-7.1",
+                        f"its pin of {producer['name']} ({pin.kind} {pin.value}) "
+                        "predates the interface snapshot",
+                        outside,
+                    )
+                )
+                continue
+            exports = {e["name"] for e in library.get("exports", [])}
+            for use in sorted(
+                {
+                    (u.kind, u.name): u
+                    for u in uses
+                    if u.package == package and u.kind != "package"
+                }.values(),
+                key=lambda u: (u.kind, u.name),
+            ):
+                place = f"{use.path}:{use.line}"
+                if use.kind == "module":
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{package}.{use.name}",
+                            "private_module",
+                            place,
+                            "AGI-7.1",
+                            f"imports the submodule {package}.{use.name}, "
+                            "outside the public API",
+                        )
+                    )
+                elif use.name not in exports:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{package}.{use.name}",
+                            "missing_name",
+                            place,
+                            "AGI-7.1",
+                            f"{package}.{use.name} is not in {producer['name']}'s "
+                            f"__all__ at {pin.kind} {pin.value}",
+                        )
+                    )
+        return findings
+
+
+_RUN_FLAGS = {"--json", "--lang", "--check", "--yes", "--quiet", "--verbose"}
+
+
+def _template(path: str) -> re.Pattern[str]:
+    parts = re.split(r"(\{[^}]+\})", path)
+    return re.compile(
+        "^"
+        + "".join("[^/]+" if p.startswith("{") else re.escape(p) for p in parts)
+        + "$"
+    )
+
+
+class Calls:
+    """NC-CALLS: stored calls exist in the producer at the pinned version (AGI-1.2).
+
+    Each command line of `calls.json` names a command of the producer's
+    `catalog.json` at the consumer's pin (`unknown_command`) with options it
+    has, besides the shared run flags (`unknown_option`); each REST call a
+    path and method of its `openapi.json` (`unknown_route`). A producer the
+    consumer does not pin is `unpinned_producer`; one without a snapshot at the
+    pin `old_pin`, marked `outside` for an outside consumer.
+    """
+
+    id = "NC-CALLS"
+
+    def __init__(self, resolve: Resolver) -> None:
+        self.resolve = resolve
+
+    def _producer(self, context: Context, name: str) -> Mapping[str, Any] | None:
+        for entry in context.registry.get("projects", []):
+            if str(entry["name"]).lower() == name.lower():
+                found: Mapping[str, Any] = entry
+                return found
+        return None
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the stored calls' findings against their producers."""
+        calls = target.tree.member("calls.json")
+        if not isinstance(calls, dict):
+            return []
+        place = f"{target.tree.ref}:{INTERFACE}/calls.json"
+        outside = context.outside_consumer(target.name)
+        findings: list[Finding] = []
+        pins: dict[str, Pin | None] = {}
+
+        def producer_tree(name: str) -> tuple[Mapping[str, Any] | None, Pin | None]:
+            entry = self._producer(context, name)
+            if entry is None:
+                return None, None
+            if name not in pins:
+                pins[name] = self.resolve(target, entry)
+            return entry, pins[name]
+
+        def member(name: str, member_name: str) -> Any | None:
+            entry, pin = producer_tree(name)
+            stable = f"{name}:pin"
+            if entry is None or pin is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        stable,
+                        "unpinned_producer",
+                        place,
+                        "AGI-1.2",
+                        f"stores calls of {name} without pinning it",
+                    )
+                )
+                return None
+            document = pin.tree.member(member_name)
+            if document is None:
+                findings.append(
+                    Finding(
+                        target.name,
+                        self.id,
+                        f"{name}:old_pin",
+                        "old_pin",
+                        place,
+                        "AGI-1.2",
+                        f"its pin of {name} ({pin.kind} {pin.value}) "
+                        "predates the interface snapshot",
+                        outside,
+                    )
+                )
+            return document
+
+        shared = _RUN_FLAGS | {
+            name
+            for entry in _vocabulary().get("options", [])
+            for name in entry["names"]
+        }
+        for call in calls.get("commands", []):
+            catalog = member(call["producer"], "catalog.json")
+            if catalog is None:
+                continue
+            words = shlex.split(call["line"])[1:]
+            head = []
+            for word in words:
+                if word.startswith("-"):
+                    break
+                head.append(word)
+            commands = {c["name"]: c for c in catalog.get("commands", [])}
+            name = next(
+                (
+                    " ".join(head[:n])
+                    for n in range(len(head), 0, -1)
+                    if " ".join(head[:n]) in commands
+                ),
+                None,
+            )
+            if name is None:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"{call['producer']}:{' '.join(head)}",
+                        "unknown_command",
+                        place,
+                        "AGI-1.2",
+                        f"{call['line']!r}: no such command in "
+                        f"{call['producer']}'s catalog at the pin",
+                    )
+                )
+                continue
+            options = {
+                "--" + o["name"].replace("_", "-")
+                for o in commands[name].get("options", [])
+            }
+            for word in words:
+                flag = word.split("=", 1)[0]
+                if flag.startswith("--") and flag not in options | shared:
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{call['producer']}:{name}:{flag}",
+                            "unknown_option",
+                            place,
+                            "AGI-1.2",
+                            f"{call['line']!r}: {name} has no option {flag}",
+                        )
+                    )
+        for call in calls.get("rest", []):
+            openapi = member(call["producer"], "openapi.json")
+            if openapi is None:
+                continue
+            method = call["method"].lower()
+            known = any(
+                _template(path).match(call["path"]) and method in operations
+                for path, operations in openapi.get("paths", {}).items()
+            )
+            if not known:
+                findings.append(
+                    _finding(
+                        target,
+                        self.id,
+                        f"{call['producer']}:{call['method']} {call['path']}",
+                        "unknown_route",
+                        place,
+                        "AGI-1.2",
+                        f"{call['method']} {call['path']} is not in "
+                        f"{call['producer']}'s OpenAPI at the pin",
+                    )
+                )
+        return sorted(set(findings))
+
+
+RULES: dict[str, Rule] = {
+    rule.id: rule
+    for rule in (Schema(), ErrorCodes(), Parity(), Names(), Units(), Copies())
+}
+# Rules that read the tree or the checkouts, not the snapshot, run without one.
+WITHOUT_SNAPSHOT = {"NC-SCHEMA", "NC-COPIES", "NC-PINS", "NC-LIB"}
+
+
+def check(
+    targets: Sequence[Target],
+    registry: Mapping[str, Any],
+    *,
+    rules: Mapping[str, Rule] | None = None,
+    only: str | None = None,
+) -> list[Finding]:
+    """Run the rules (or the one `only` names) on every target; sorted findings.
+
+    A target without `interface/` gets `no_snapshot` and only the rules that
+    read its tree, not its snapshot (NC-COPIES).
+    """
+    rules = dict(rules or RULES)
+    if only is not None:
+        if only not in rules:
+            raise ConformanceError(
+                "validation_error", f"unknown rule {only}", "unknown_rule"
+            )
+        rules = {only: rules[only]}
+    context = Context(registry=registry, targets=targets)
+    findings: list[Finding] = []
+    for target in targets:
+        snapshot = target.tree.has_snapshot()
+        for rule in rules.values():
+            if not snapshot and rule.id not in WITHOUT_SNAPSHOT:
+                continue
+            findings += rule.check(target, context)
+    return sorted(set(findings))
+
+
+# --- baselines: known findings that may only shrink (ECO-123) --------------------
+
+BASELINES = "conformance/baseline"
+
+
+@dataclass(frozen=True, order=True)
+class BaselineEntry:
+    """A known finding: rule, project and stable id, and what removes it."""
+
+    project: str
+    rule: str
+    id: str
+    code: str
+    remove_with: str
+
+    @property
+    def key(self) -> tuple[str, str, str]:
+        """Return what a finding must share to match the entry."""
+        return (self.project, self.rule, self.id)
+
+    def document(self) -> dict[str, str]:
+        """Return the entry as a JSON object, as a baseline file holds it."""
+        return {
+            "rule": self.rule,
+            "id": self.id,
+            "code": self.code,
+            "remove_with": self.remove_with,
+        }
+
+
+def read_baseline(project: str, text: str | None) -> list[BaselineEntry]:
+    """Return the entries of `conformance/baseline/<project>.json` (none if absent)."""
+    if text is None:
+        return []
+    data = json.loads(text)
+    if (
+        data.get("schema") != "nogat-conformance-baseline/1"
+        or data.get("project") != project
+    ):
+        raise ConformanceError(
+            "data_error",
+            f"{BASELINES}/{project}.json: not a baseline of {project}",
+            "invalid_baseline",
+        )
+    entries = []
+    for item in data.get("entries", []):
+        if not str(item.get("remove_with", "")).strip():
+            raise ConformanceError(
+                "data_error",
+                f"{BASELINES}/{project}.json: {item.get('rule')} {item.get('id')} "
+                "names nothing that removes it",
+                "invalid_baseline",
+            )
+        entries.append(
+            BaselineEntry(
+                project, item["rule"], item["id"], item["code"], item["remove_with"]
+            )
+        )
+    return sorted(entries)
+
+
+def baseline_text(project: str, entries: Iterable[BaselineEntry]) -> str:
+    """Return a baseline file: sorted entries, stable bytes."""
+    document = {
+        "schema": "nogat-conformance-baseline/1",
+        "project": project,
+        "entries": [e.document() for e in sorted(set(entries))],
+    }
+    return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+
+
+@dataclass
+class Outcome:
+    """Findings against the baselines: new, known, outside, and stale entries."""
+
+    new: list[Finding]
+    known: list[Finding]
+    outside: list[Finding]
+    stale: list[BaselineEntry]
+
+
+def compare(
+    findings: Sequence[Finding],
+    baselines: Mapping[str, Sequence[BaselineEntry]],
+    checked: Iterable[str],
+) -> Outcome:
+    """Sort findings by the baselines of the projects `checked`.
+
+    An outside consumer's `outside` finding is listed apart and never matched
+    or kept; a baseline entry no finding matches is stale (`to_remove`).
+    """
+    entries = {e.key: e for project in checked for e in baselines.get(project, [])}
+    new, known, outside = [], [], []
+    matched = set()
+    for finding in findings:
+        key = (finding.project, finding.rule, finding.id)
+        if finding.outside:
+            outside.append(finding)
+        elif key in entries:
+            known.append(finding)
+            matched.add(key)
+        else:
+            new.append(finding)
+    stale = sorted(e for k, e in entries.items() if k not in matched)
+    return Outcome(new=new, known=known, outside=outside, stale=stale)
+
+
+def conformance_document(
+    targets: Sequence[Target],
+    findings: Sequence[Finding],
+    outcome: Outcome | None = None,
+) -> dict[str, Any]:
+    """Return the `nogat-conformance/1` document: the refs checked and every finding.
+
+    A finding a baseline knows carries `known: true`; a stale baseline entry
+    is listed under `to_remove`.
+    """
+    outcome = outcome or compare(findings, {}, ())
+    known = set(outcome.known)
+    return {
+        "schema": "nogat-conformance/1",
+        "projects": [
+            {"name": t.name, "ref": t.tree.ref, "commit": t.tree.commit}
+            for t in sorted(targets, key=lambda t: t.name)
+        ],
+        "findings": [
+            {**f.document(), **({"known": True} if f in known else {})}
+            for f in findings
+        ],
+        "to_remove": [{"project": e.project, **e.document()} for e in outcome.stale],
+    }
+
+
+def result_envelope(
+    document: dict[str, Any],
+    findings: Sequence[Finding],
+    *,
+    report: bool,
+    version: str,
+    outcome: Outcome | None = None,
+    every: bool = False,
+) -> tuple[dict[str, Any], int]:
+    """Return `nogat-result/1` around the document, and the exit code (ERR §2).
+
+    Each project is a unit: `failed` (code `data_error`, reason
+    `nonconformant`) with a new finding, or, in the run on every project
+    (`every`), with a stale baseline entry; a known or `outside` finding never
+    fails. `report` lists the same and always exits 0.
+    """
+    outcome = outcome or compare(findings, {}, ())
+    counts: dict[str, int] = {}
+    for finding in outcome.new:
+        counts[finding.project] = counts.get(finding.project, 0) + 1
+    if every:
+        for entry in outcome.stale:
+            counts[entry.project] = counts.get(entry.project, 0) + 1
+    items = []
+    for project in document["projects"]:
+        name = project["name"]
+        if name in counts:
+            items.append(
+                {
+                    "id": name,
+                    "status": "failed",
+                    "code": "data_error",
+                    "reason": "nonconformant",
+                    "message": f"{counts[name]} new finding(s) or stale entries",
+                }
+            )
+        else:
+            items.append({"id": name, "status": "ok"})
+    if not counts:
+        status, code = "ok", 0
+    elif len(counts) < len(items):
+        status, code = "partial", 10
+    else:
+        status, code = "failed", 11
+    envelope = {
+        "schema": "nogat-result/1",
+        "tool": "nogat",
+        "version": version,
+        "command": "ecosystem conformance",
+        "check": False,
+        "status": status,
+        "result": document,
+        "items": items,
+    }
+    return envelope, 0 if report else code
+
+
+def write_baseline_entries(
+    project: str,
+    current: Sequence[BaselineEntry],
+    findings: Sequence[Finding],
+    names: Sequence[tuple[str, str]],
+    remove_with: str,
+) -> list[BaselineEntry]:
+    """Return the project's baseline with exactly the named findings added.
+
+    `names` lists `(rule, id)` pairs; each must be a current finding of the
+    project not marked `outside`. Nothing else enters the baseline.
+    """
+    if not remove_with.strip():
+        raise ConformanceError(
+            "validation_error",
+            "--remove-with must name what removes the entries",
+            "missing_option",
+        )
+    found = {
+        (f.rule, f.id): f for f in findings if f.project == project and not f.outside
+    }
+    added = []
+    for rule, stable in names:
+        finding = found.get((rule, stable))
+        if finding is None:
+            raise ConformanceError(
+                "not_found",
+                f"{project}: no current finding {rule} {stable} to keep",
+                "no_such_finding",
+            )
+        added.append(BaselineEntry(project, rule, stable, finding.code, remove_with))
+    keep = {e.key: e for e in current}
+    keep.update({e.key: e for e in added})
+    return sorted(keep.values())
+
+
+# --- members of a candidate --------------------------------------------------------
+
+
+def candidate_members(text: str) -> dict[str, str]:
+    """Return the commit of each member in a candidate's `members.toml` (REL-6.4)."""
+    data = tomllib.loads(text)
+    data.pop("runs", None)
+    return {name: str(table["commit"]) for name, table in data.items()}
+
+
+# --- the comparison tables (ECO-124) -----------------------------------------------
+
+
+def _cell(text: object) -> str:
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def _refs_table(targets: Sequence[Target]) -> list[str]:
+    lines = ["| Project | Ref | Commit |", "|---|---|---|"]
+    lines += [
+        f"| {t.name} | `{t.tree.ref}` | `{t.tree.commit[:12]}` |"
+        for t in sorted(targets, key=lambda t: t.name)
+    ]
+    return lines
+
+
+def api_table(targets: Sequence[Target], label: str) -> str:
+    """Markdown comparing every member's routes and OpenAPI paths, page routes too."""
+    rows: list[tuple[str, str, str, str, str, str]] = []
+    issues: list[str] = []
+    for target in sorted(targets, key=lambda t: t.name):
+        routes = target.tree.member("routes.json")
+        openapi = target.tree.member("openapi.json") or {"paths": {}}
+        documented = set(openapi.get("paths", {}))
+        if routes is None:
+            issues.append(f"{target.name}: no `routes.json` in its snapshot")
+            continue
+        http_paths = set()
+        for app in routes.get("apps", []):
+            for route in app.get("routes", []):
+                path, kind = route["path"], route["kind"]
+                methods = ",".join(route.get("methods", [])) or "–"
+                in_api = "yes" if path in documented else "no"
+                rows.append((target.name, app["name"], kind, methods, path, in_api))
+                if kind == "http":
+                    http_paths.add(path)
+                if (
+                    kind == "http"
+                    and path.startswith("/api/")
+                    and path not in documented
+                ):
+                    issues.append(
+                        f"{target.name}: `{path}` serves the API but is absent "
+                        "from its OpenAPI"
+                    )
+        for path in sorted(documented - http_paths):
+            issues.append(f"{target.name}: OpenAPI path `{path}` has no route")
+        if "/health" not in http_paths:
+            issues.append(f"{target.name}: no `/health` route (AGI-6.11)")
+    lines = [
+        "# API comparison",
+        "",
+        (
+            f"Generated by `uv run scripts/ecosystem.py conformance {label} --tables` "
+            "from the members' committed `interface/` snapshots; do not edit."
+        ),
+        "",
+        *_refs_table(targets),
+        "",
+        "| Project | App | Kind | Methods | Path | In OpenAPI |",
+        "|---|---|---|---|---|---|",
+    ]
+    for project, app, kind, methods, path, in_api in sorted(rows):
+        lines.append(
+            f"| {project} | {app} | {kind} | {methods} | `{_cell(path)}` | {in_api} |"
+        )
+    lines += ["", "## Inconsistencies", ""]
+    lines += [f"- {issue}" for issue in sorted(set(issues))] or ["None."]
+    return "\n".join(lines) + "\n"
+
+
+def cli_table(
+    targets: Sequence[Target], label: str, vocabulary: Mapping[str, Any] | None = None
+) -> str:
+    """Markdown comparing every member's catalog operations and CLI commands."""
+    shared = {
+        name: entry["type"][name]
+        for entry in (vocabulary or {}).get("options", [])
+        for name in entry["names"]
+    }
+    rows: list[tuple[str, str, str, str]] = []
+    issues: list[str] = []
+    option_types: dict[str, set[tuple[str, str]]] = {}
+    for target in sorted(targets, key=lambda t: t.name):
+        cli = target.tree.member("cli.json")
+        catalog = target.tree.member("catalog.json")
+        commands: set[str] = set()
+        for program in (cli or {}).get("programs", []):
+            for command in program.get("commands", []):
+                name = command["name"]
+                full = name if name == program["name"] else f"{program['name']} {name}"
+                commands.add(name)
+                options = sorted(o["name"] for o in command.get("options", []))
+                rows.append((target.name, "cli", full, " ".join(options) or "–"))
+                for option in command.get("options", []):
+                    option_types.setdefault(option["name"], set()).add(
+                        (target.name, option["type"])
+                    )
+        for operation in (catalog or {}).get("commands", []):
+            rows.append((target.name, "catalog", operation["name"], "–"))
+            if cli is not None and operation["name"] not in commands:
+                issues.append(
+                    f"{target.name}: catalog operation `{operation['name']}` "
+                    "has no CLI command of that name"
+                )
+        if cli is None:
+            issues.append(f"{target.name}: no `cli.json` in its snapshot")
+    for option, uses in sorted(option_types.items()):
+        types = {kind for _, kind in uses}
+        if len(types) > 1:
+            listed = ", ".join(f"{p} {k}" for p, k in sorted(uses))
+            issues.append(f"`{option}` has different types across tools: {listed}")
+        if option in shared and any(kind != shared[option] for kind in types):
+            issues.append(
+                f"`{option}` is a shared option of type {shared[option]} (AGI-3.4), "
+                f"used as {', '.join(sorted(types))}"
+            )
+    lines = [
+        "# CLI comparison",
+        "",
+        (
+            f"Generated by `uv run scripts/ecosystem.py conformance {label} --tables` "
+            "from the members' committed `interface/` snapshots; do not edit."
+        ),
+        "",
+        *_refs_table(targets),
+        "",
+        "| Project | Source | Command | Options |",
+        "|---|---|---|---|",
+    ]
+    lines += [
+        f"| {p} | {s} | `{_cell(c)}` | {_cell(o)} |" for p, s, c, o in sorted(rows)
+    ]
+    lines += ["", "## Inconsistencies", ""]
+    lines += [f"- {issue}" for issue in sorted(set(issues))] or ["None."]
+    return "\n".join(lines) + "\n"
+
+
+TABLES = {"docs/API_COMPARISON.md": "api", "docs/CLI_COMPARISON.md": "cli"}
+
+
+def comparison_tables(
+    targets: Sequence[Target], label: str, vocabulary: Mapping[str, Any] | None = None
+) -> dict[str, str]:
+    """Both tables by their path in Nogat's `docs/`, from snapshots alone."""
+    return {
+        "docs/API_COMPARISON.md": api_table(targets, label),
+        "docs/CLI_COMPARISON.md": cli_table(targets, label, vocabulary),
+    }
+
+
+# --- sync: the copies from a tag of the standard -----------------------------------
+
+TOKENS_COMMENT = (
+    "/* Copied from Nogat design/tokens.css at tag {tag} (commit {commit}, DEV-15.3). "
+    "Do not edit here:\n   change Nogat, then copy again. */\n"
+)
+_LEADING_COMMENT = re.compile(rb"\A/\*.*?\*/\r?\n", re.DOTALL)
+README = "schemas/nogat/README.md"
+
+
+@dataclass(frozen=True)
+class Write:
+    """One file `sync` writes: the project's path, the bytes and their source."""
+
+    path: str
+    data: bytes
+    source: str
+
+
+def default_place(project: Mapping[str, Any], required: Required) -> str:
+    """Where a copy goes when the project holds none yet."""
+    if required.name == "nogat_formulas.py":
+        return f"src/{str(project['name']).lower()}/nogat_formulas.py"
+    if required.name == "tokens.css":
+        return f"src/{str(project['name']).lower()}/gui/web/nogat/tokens.css"
+    return f"schemas/nogat/{required.name}"
+
+
+def plan_sync(
+    project: Mapping[str, Any],
+    project_paths: Sequence[str],
+    read_source: Callable[[str], bytes],
+    *,
+    tag: str,
+    commit: str,
+    computes: bool = True,
+) -> list[Write]:
+    """Return the files `sync` writes into a project's checkout, README included.
+
+    Each copy NC-COPIES requires, from Nogat's `tag`, byte for byte, to each
+    path that already holds it or its default place; `tokens.css` gets
+    DEV-15.3's comment naming the tag in place of any leading comment;
+    `computes=False` leaves the computes-only copies out. The generated
+    `schemas/nogat/README.md` lists what was copied.
+    """
+    writes: list[Write] = []
+    for required in required_copies(project):
+        if not required.copied or (required.computes_only and not computes):
+            continue
+        assert required.source is not None
+        data = read_source(required.source)
+        if required.name == "tokens.css":
+            body = _LEADING_COMMENT.sub(b"", data, count=1)
+            data = TOKENS_COMMENT.format(tag=tag, commit=commit[:7]).encode() + body
+        for path in holding(project_paths, required) or [
+            default_place(project, required)
+        ]:
+            writes.append(Write(path, data, required.source))
+    writes.sort(key=lambda w: w.path)
+    lines = [
+        "# Copies of Nogat",
+        "",
+        (
+            f"Generated by `uv run scripts/ecosystem.py sync {project['name']}` from "
+            f"Nogat's tag `{tag}` (commit `{commit[:12]}`); do not edit. Each file "
+            "is a byte-for-byte copy (DEV-15.6), `tokens.css` apart from its "
+            "leading comment (DEV-15.3)."
+        ),
+        "",
+        "| File | Source in Nogat |",
+        "|---|---|",
+        *[f"| `{w.path}` | `{w.source}` |" for w in writes],
+    ]
+    writes.append(Write(README, ("\n".join(lines) + "\n").encode(), "generated"))
+    return writes
+
+
+def apply_sync(directory: Path, writes: Sequence[Write], *, check: bool) -> list[str]:
+    """Write the planned files into `directory`; return one line per file.
+
+    Each line is `unchanged`, `would write` (with `check`) or `wrote`, then
+    the path and its source. `check` writes nothing; nothing is committed.
+    """
+    lines = []
+    for write in writes:
+        target = directory / write.path
+        if target.is_file() and target.read_bytes() == write.data:
+            state = "unchanged"
+        elif check:
+            state = "would write"
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(write.data)
+            state = "wrote"
+        lines.append(f"{state} {write.path} ({write.source})")
+    return lines

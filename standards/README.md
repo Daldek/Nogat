@@ -147,6 +147,26 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     the set; a tag missing from that checkout makes the consumer
     `unreadable`. `set check` writes nothing, and its table stays out of
     `release-sets/` (REL-5.3, REL-6.4, HUB-2.1 and HUB-4.9 amended, ECO-122).
+  - Every project with an interface commits a freshness-checked
+    `interface/` snapshot (`nogat-interface/1`); the nine members cover
+    catalog, CLI, MCP, OpenAPI, every ASGI route, public library,
+    configuration defaults and secret markers, errors and stored calls.
+    Absent members are named with reasons in `interface/README.md`;
+    the schema lives only in Nogat. The `NC-*` checker reads the candidate
+    commits outside Nogat's gate, which tests the checker on fixtures.
+    Baselines shrink through named Nogat work steps; only findings from a
+    newer producer than an outside consumer's pin under `NC-LIB`,
+    `NC-CALLS` or `NC-PINS` are listed with a `request` issue instead of
+    failing (AGI-4.5 to AGI-4.7, DEV-11.4, ECO-123).
+  - Nogat's checker generates deterministic cross-project API and CLI
+    comparison tables from the candidate's committed snapshots
+    into `docs/`, each with inconsistencies (ECO-124).
+  - The shared option names of AGI-3.4 and the function prefixes of DEV-8.3
+    live in `standards/vocabulary.json` (`nogat-vocabulary/1`, its schema in
+    `schemas/vocabulary/`), each with its meaning, type, unit and the rule
+    that defines it; both tables are generated from it. Provider ids stay in
+    the registry's `data_sources`, and the unit suffix map is derived from
+    `UNITS` of the formulas reference module, never kept apart (CMP-4.3).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
@@ -236,8 +256,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     until its first phase of work (DEV §1, ECO-110).
   - Hydraulik holds the hydrodynamic engines (SFINCS, SWMM, D-Flow FM next,
     XBeach later), never bundled, installed or pulled, found by a setting,
-    `PATH` or a Docker image the user has, D-Flow FM by a build recipe the
-    user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
+    `PATH` or a Docker image the user has, SFINCS only built from its GPL
+    sources, D-Flow FM by a build recipe the user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
     dependency one way. Hydraulik owns `hydraulik-boundary/1`, boundaries by
     role in NetCDF CF (time series, profiles, Q(h), harmonic level), and
     later `hydraulik-waves/1`; the registry gains the sources `c3s`,

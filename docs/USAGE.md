@@ -49,7 +49,7 @@ uv run scripts/ecosystem.py agents --check  # fail when AGENTS.md is stale
 uv run scripts/ecosystem.py deps            # compare third-party dependencies across checkouts
 uv run scripts/ecosystem.py drift           # compare consumers' pins with producers' latest tags, and copies of Nogat's files
 uv run scripts/ecosystem.py standard        # check the standard's IDs, links, budgets, generated tables
-uv run scripts/ecosystem.py set check       # compare consumers' pins with the release set candidate
+uv run scripts/ecosystem.py set check       # compare consumers' pins with the release set candidate (--ref BRANCH: at that branch where a consumer has it)
 ```
 
 `deps` and `drift` read the projects' checkouts next to Nogat, or under

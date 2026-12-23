@@ -131,6 +131,8 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-119](#eco-119-one-api-page-of-the-kit-for-every-rest-server) | One API page of the kit for every REST server | accepted | 2026-12-15 |
 | [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | accepted | 2026-12-16 |
 | [ECO-122](#eco-122-plan-branches-and-light-checks-per-step-rounds-released-before-nogat-github-releases-by-hand-outside-consumers-and-tag-pins) | Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand, outside consumers and tag pins | accepted | 2026-12-16 |
+| [ECO-123](#eco-123-committed-interface-snapshots-and-a-checker-at-candidate-commits) | Committed interface snapshots and a checker at candidate commits | accepted | 2026-12-22 |
+| [ECO-124](#eco-124-candidate-api-and-cli-comparison-tables-from-committed-snapshots) | Candidate API and CLI comparison tables from committed snapshots | accepted | 2026-12-22 |
 
 ---
 
@@ -3803,6 +3805,10 @@ edge says; Obserwator moves its definitions to the new programs before
 `0.15.0`, and Retman's, Latarnik's and AGENTS.md's routes move too,
 Hydrolog's `stats flood-frequency` among them.
 
+**Carried out (2026-12-23):** Hydrolog `0.15.0` (tagged 2026-12-19) removed
+the aliases and its dependency on Meteorolog, and the registry no longer
+lists that edge; Statystyk stays a library of Hydrolog.
+
 ## ECO-109 The national services of Sweden and Finland and five registers of state borders as sources
 
 **Decision.** SMHI (Sweden's meteorological and hydrological observations),
@@ -3976,6 +3982,13 @@ and Obserwator; it gains the sources `c3s`, `cmems-models`, `ehype` and
 are ECO-112, but EMODnet's, which comes when Kartograf adds the source. Koga
 takes E-HYPE only from SMHI's CC BY 4.0 records on Zenodo, never from
 HypeWeb (decided on 2026-12-10).
+
+**Amended (2026-12-23, Hydraulik's ADR-0019, Erratum 1):** SFINCS runs only
+from its GPL sources: an executable the user compiled, or an image that a
+recipe built from those sources, never a ready-made binary or image. The
+image is built at the first rented computation, not in advance, and one given
+to others comes with the offer of the corresponding sources. Hydraulik runs
+the executable only until its container execution exists.
 
 ## ECO-112 The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE
 
@@ -4512,3 +4525,90 @@ stage by `nogat` v0.11.0 with standard 1.11, and the rounds of its fourth
 stage by v0.12.0 with standard 1.12. The interim practice ends for each
 project with its release workflow (ADOPTION_PLAN 6.1), and the members'
 first PyPI releases and MCP Registry entries follow it (6.2, 6.3).
+
+## ECO-123 Committed interface snapshots and a checker at candidate commits
+
+**Decision.** Every project with an interface commits `interface/` in format
+`nogat-interface/1`, with `catalog.json`, `cli.json`, `mcp.json`,
+`openapi.json`, `routes.json`, `library.json`, `config.json`, `errors.json`
+and `calls.json` wherever it can produce them. Generated members carry
+`<project>-<kind>/1`; catalogs keep `<tool>-commands/1` and OpenAPI its
+native format. `catalog.json` contains the complete unmodified catalog:
+when the full `commands schema --json` exceeds DOC-1.7 or needs a selection,
+enumerate `commands list --json` and assemble the unmodified entries from
+`commands schema --command "<group> <verb>" --json`. The CLI tree is distinct
+from that business catalog; `routes.json` includes every route of every
+ASGI app, even pages and private routes; `library.json` lists `__all__` and
+signatures; `config.json` records every key with its non-secret default or
+`secret: true` without a credential value or default; `calls.json` records
+the cross-project command lines and REST calls of a project's code and
+documented examples, never those an operator stored in a deployment (its
+projects, its schedules), which are checked when that deployment is updated.
+An app that lacks
+`config show` or a catalog commits the members it can generate and lists
+each absent member by name and reason in `interface/README.md`. Nogat's
+`schemas/interface/interface-1.schema.json` describes the assembled
+snapshot; projects never copy it, only the Nogat checker reads it. Each
+project's gate fails on a stale snapshot.
+
+Nogat's `uv run scripts/ecosystem.py conformance` reads the snapshots from
+git at the candidate's member commits, never starting those projects. Its
+rules are `NC-SCHEMA`, `NC-ERR`, `NC-PARITY`, `NC-COPIES`, `NC-NAMES`,
+`NC-UNITS`, `NC-LIB`, `NC-CALLS`, `NC-PINS`, `NC-HTTP`, `NC-DEPLOY`, `NC-CLI`
+and `NC-DATA`; each rule applies to every project's own interface, including
+Oceanolog and Koga. Nogat's gate runs only the checker's fixture tests,
+never a run across repositories. A rule's known findings enter Nogat's
+baselines once, in the Nogat step that adds the rule or writes the first
+baselines; afterwards they only shrink, and only a Nogat step whose plan
+names the change may edit a baseline. The one exception: when a pin moves
+from a release without a snapshot (`old_pin`) to one that has it, the older
+findings that become visible enter once, in a step that names them.
+
+The registry's `outside_consumers` names Hydraulik and Retman (and may name
+Latarnik later). Every rule still applies to an outside consumer's own
+interface. Only its `NC-LIB`, `NC-CALLS` or `NC-PINS` finding caused by a
+producer version newer than its own pin is marked `outside`: list it with
+the `request` issue in that consumer's repository, never fail on it and
+never baseline it; a finding against its pinned version fails normally.
+Until Retman has a snapshot, only its imports are read. A private project's
+checker run and baseline remain in that project's repository.
+
+**Why.** A checked-in snapshot shows interface changes at review time, and
+the project's gate catches a stale one. Nogat's CI has only Nogat checked
+out, so its gate cannot safely check floating refs in other repositories;
+candidate commits give the cross-project run a reproducible input. Keeping
+the schema in Nogat avoids asking projects to copy it before the standard
+is tagged; limited outside findings keep a lagging pin visible without
+exempting a consumer's own broken interface.
+
+**Rejected.** Run the checker across projects in Nogat's gate: an unrelated
+merge into a producer could make that gate red. Copy the new schema into
+each project: no released standard yet carries it. Exempt every outside
+consumer finding: a broken local interface would pass unnoticed. Store a
+private project's findings in Nogat's public baseline: it would disclose
+private project details.
+
+**Consequence.** Standard 1.11 adds AGI-4.5 to AGI-4.7 and DEV-11.4. The
+checker and its candidate run, rules and baseline workflow enter in their
+own stages; the source snapshots are committed by the projects.
+
+## ECO-124 Candidate API and CLI comparison tables from committed snapshots
+
+**Decision.** `ecosystem.py` generates two deterministic human-readable
+comparison tables from the candidate members' committed `interface/`
+snapshots: API from `openapi.json` and `routes.json`, CLI from
+`catalog.json` and `cli.json`. Their Markdown is committed in Nogat's
+`docs/`, includes an inconsistencies section in each table, and is
+generated by the checker in the step that adds it, after the snapshot
+readers; it never starts a candidate member.
+
+**Why.** Comparing the same committed inputs used by the checker makes
+differences between projects visible to reviewers without a second
+manual register of their interfaces.
+
+**Rejected.** Tables typed by hand or produced from live member
+installations: either could disagree with the candidate's recorded
+interfaces and change between runs.
+
+**Consequence.** Standard 1.11 records the comparison outputs; the checker's
+step adds their generator and its reproducibility tests.

@@ -1,0 +1,300 @@
+{
+  "schema": "nogat-conformance-baseline/1",
+  "project": "Meteorolog",
+  "entries": [
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.directions",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.events",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.joint",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.catalog.envelope",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.catalog.options",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.cli",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.exceptions",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.nogat_formulas",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.tool",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:air_density_kgm3",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:calm_ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:class_bounds_ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:direction_deg",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:frost_tmin_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:growing_base_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:gust_factor_min_speed_ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:gust_ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:heating_base_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:heating_limit_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:hot_tmax_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:ice_tmax_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:percentiles",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:speed_ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:summer_tmax_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:thresholds_ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:tmax_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:tmean_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:tmin_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:tropical_tmin_c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--air-density-kgm3",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--calm-ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--class-bounds-ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--direction-deg",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--frost-tmin-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--growing-base-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--gust-factor-min-speed-ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--gust-ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--heating-base-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--heating-limit-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--hot-tmax-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--ice-tmax-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--percentiles",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--speed-ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--summer-tmax-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--thresholds-ms",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--tmax-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--tmean-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--tmin-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--tropical-tmin-c",
+      "code": "unknown_unit",
+      "remove_with": "proposed"
+    }
+  ]
+}

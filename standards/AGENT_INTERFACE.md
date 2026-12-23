@@ -153,6 +153,7 @@ registry. Outcomes (ERR §1) print no error document.
 
 **AGI-3.4** Where the concept applies, projects MUST use these option names:
 
+<!-- generated: shared-options from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Option | Meaning |
 |---|---|
 | `--json` | machine output |
@@ -174,6 +175,7 @@ registry. Outcomes (ERR §1) print no error document.
 | `--limit` / `--cursor` | pagination |
 | `--allow-dir` | sandbox root (MCP) |
 | `--verbose` / `--quiet` | log level |
+<!-- end generated -->
 
 *Why:* shared names let agents transfer knowledge between tools.
 
@@ -255,6 +257,34 @@ units.
 
 **AGI-4.4** Library functions return typed document objects with `to_dict()`
 and `to_json()`; the dictionary is identical to the CLI/MCP/REST result.
+
+**AGI-4.5** Every project with an interface commits its `interface/` snapshot
+in format `nogat-interface/1`: `catalog.json`, `cli.json`, `mcp.json`,
+`openapi.json`, `routes.json`, `library.json`, `config.json`, `errors.json`
+and `calls.json`, wherever that member exists. An unavailable member has its
+name and reason in `interface/README.md`; only Nogat validates the assembled
+snapshot against `schemas/interface/interface-1.schema.json`, which projects
+do not copy.
+*Why:* the snapshot exposes interface changes in a commit without coupling
+projects to an unpublished schema (ECO-123).
+
+**AGI-4.6** `catalog.json` preserves every unmodified command entry of the
+complete `<tool>-commands/1` catalog: enumerate `commands list` and assemble
+`commands schema --command "<group> <verb>" --json` when the full answer
+exceeds DOC-1.7 or needs a command. `cli.json` separately covers the whole
+CLI tree, `routes.json` every route of every ASGI app including pages and
+private routes, `library.json` the signatures of `__all__`, `config.json` the
+default of each non-secret key and `secret: true` without a default for a
+credential, and `calls.json` the cross-project CLI and REST calls of its code and
+documented examples, never a deployment's stored ones;
+generated members carry `<project>-<kind>/1` while OpenAPI keeps its native
+format.
+
+**AGI-4.7** Nogat's `uv run scripts/ecosystem.py conformance` reads committed
+snapshots at candidate member commits and applies the `NC-*` rules; its own
+gate tests the checker on fixtures rather than running it across projects.
+Known findings may be baselined only by named Nogat work steps, and the
+baselines shrink as the findings are cleared (ECO-123).
 
 ---
 

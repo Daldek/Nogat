@@ -1,0 +1,132 @@
+{
+  "schema": "nogat-conformance-baseline/1",
+  "project": "Archiwista",
+  "entries": [
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.cache.defaults",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.core.coverage",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.core.parser_2000",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.core.sheet_parser",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.download",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.download.campaigns",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.notices",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.providers.pl.bdot10k",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.providers.pl.gugik_orto",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.providers.pl.prg",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.providers.pl.skorowidz",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.providers.pl.skorowidz_wfs",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.sources.descriptor",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.sources.registry",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.sources.variants",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.transport.http",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.transport.unit_package",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:area_id",
+      "code": "wrong_casing",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/archiwista/web/nogat/nogat-kit.json",
+      "code": "stale_copy",
+      "remove_with": "4.24"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "deps:affine",
+      "code": "range_conflict",
+      "remove_with": "proposed"
+    }
+  ]
+}

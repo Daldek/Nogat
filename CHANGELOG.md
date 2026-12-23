@@ -8,6 +8,16 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- `set check --ref <branch>` reads each consumer at its branch of that name,
+  local or on origin, where it has one (a milestone's plan branches), else at
+  its integration ref, and names the ref read in the manifest column
+  (HUB-4.9).
+- `set apply` moves a `tag` source of `[tool.uv.sources]` whose tag, peeled in
+  the producer's fetched checkout, names another commit than the set's to a
+  `rev` at the set's commit; a tag that names it stays (HUB-4.9).
+- A candidate's README says that every consumer but the registry's outside
+  consumers pins each member, by the commit or by a tag that names it;
+  candidate-26's README regenerated.
 - DEV-15.20 and ECO-117, standard 1.11: a GUI's server answers a path no
   route serves with `404`, never a page (under `/api/` the error document of
   `not_found`), and a path under the admin API that no admin route serves
@@ -50,9 +60,85 @@ the standard are listed in [standards/README.md](standards/README.md).
   hostile copy of the sample and on documents it cannot draw.
 - Standard 1.11, unpublished: the version lines of `standards/`,
   `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
+- AGI-4.5 to AGI-4.7 and DEV-11.4, standard 1.11 (ECO-123):
+  the committed `nogat-interface/1` snapshot format and its schema in
+  `schemas/interface/`, with checks for missing members and secret
+  defaults; an interface's gate checks freshness and Nogat checks
+  candidate commits outside its gate. ECO-124 assigns deterministic
+  API and CLI comparison tables to the checker.
+- A copied `nogat_interface.py` reference module reads argparse and Typer CLI
+  trees, public Python signatures and full command catalogs, and writes
+  deterministic interface snapshots with documented absences (AGI-4.6,
+  DEV-15.6); `drift` lists reference modules before their first consumer copy.
+- `nogat_interface.py` also reads OpenAPI and every ASGI route (GUI pages,
+  mounts, WebSockets and FastAPI's lazily included routers), the offline MCP
+  tool list, `config show --json` (defaults with portable placeholders,
+  credentials only as `secret: true`) and a project's stored calls of other
+  tools.
+- `nogat_interface.py` writes the same snapshot on every Python version and
+  system: it renders signatures itself (`X | None` for `Optional`, no
+  `typing.`), keeps a placeholder for each directory where two are one path
+  (`read_config`'s `placeholders` map a placeholder to its directory), and
+  writes `/` in paths and LF at line ends.
+- `standards/vocabulary.json` (`nogat-vocabulary/1`) holds AGI-3.4's shared
+  option names and DEV-8.3's function prefixes with meaning, type, unit and
+  rule; `standard --write` generates both tables from it, and `standard`
+  fails on a duplicate name, an entry without a rule or a unit outside
+  `UNITS`.
+- `uv run scripts/ecosystem.py conformance` (`scripts/conformance.py`, ECO-123)
+  reads each project's committed `interface/` and tree at a git ref, never
+  running it, and prints `nogat-result/1` with one `nogat-conformance/1`
+  document: `--project`, `--ref`, `--rule`, `--report` and `--candidate N`
+  (members at their commits from the tree or `origin/chore/candidate-N`, the
+  others at their branch `--ref` where they have it, else at `develop`; a
+  project with neither an interface nor a checkout is left out);
+  `NC-SCHEMA` reports `no_snapshot` and `NC-COPIES` each copy a project's
+  registry entry requires but its tree lacks (`missing_copy`). `--tables`
+  writes the API and CLI comparison tables to `docs/` (ECO-124).
+- `uv run scripts/ecosystem.py sync <project>` copies those files from a
+  `std-X.Y` tag byte for byte (`tokens.css` with its DEV-15.3 comment),
+  generates the project's `schemas/nogat/README.md`, and never commits;
+  `--check` writes nothing, `--no-computes` leaves out the formulas copies.
+- Conformance baselines `conformance/baseline/<project>.json`
+  (`nogat-conformance-baseline/1`): each known finding by rule, project and
+  stable id names what removes it; a known finding never fails, a stale
+  entry is `to_remove` and fails only the run on every project
+  (`--candidate N`), an outside consumer's `outside` finding never fails nor
+  enters a baseline, and `--write-baseline --entry RULE:ID --remove-with
+  TEXT` adds only the findings it names.
+- The first baselines hold the known findings of thirteen projects (Nogat,
+  Szkarpawa, Statystyk, Meteorolog, Oceanolog, Koga, Kartograf, Obserwator,
+  Hydrolog, Archiwista, Hydrograf, Hydraulik, Retman), each naming what
+  removes it; no `old_pin` or `behind_pin` and no outside consumer's
+  `outside` finding. Findings that a pin without a snapshot hid enter once
+  when the pin moves (ECO-123).
+- `NC-PARITY` reads an interface the registry gives as `null` as absent, and
+  `NC-LIB` reports a bare import of a producer the project does not declare.
+- Rules `NC-SCHEMA` (snapshot members valid against `nogat-interface/1`,
+  absences explained in `interface/README.md`), `NC-ERR` (codes, exit codes
+  and HTTP statuses of `errors.json` as the shared registry has them),
+  `NC-PARITY` (each interface the registry names has its member; MCP tools
+  match CLI commands in a project without a catalog) and `NC-PINS`
+  (`validate`, `deps` and `drift` as findings).
+- Rules `NC-NAMES` (English names, the casing of each interface, another
+  spelling of a shared option name, names the vocabulary lists as
+  `deprecated`) and `NC-UNITS` (declared units in `UNITS`, unit suffixes that
+  agree, one unit per name across projects); `vocabulary.json` may list
+  `deprecated` names.
+- Rules `NC-LIB` (a consumer's imports, read by AST outside its tests, within
+  the producer's `library.json` at the pinned version; `old_pin` for a pin
+  before the snapshot, `undeclared_import`) and `NC-CALLS` (stored command
+  lines and REST calls against the producer's catalog and OpenAPI at the
+  pin); an outside consumer's `old_pin` is marked `outside`.
 
 ### Changed
 
+- The registry marks Latarnik `private`: `conformance` leaves it out of a run
+  on every project.
+- The registry drops Hydrolog's dependency on Meteorolog, which Hydrolog
+  0.15.0 removed (ECO-108 carried out; the map regenerated), and the
+  adoption plan's tools row takes credentials from a key file or the file
+  `<NAME>_FILE` names (DEV-13.1), no longer from the environment.
 - DEV-13.1, DEV-18.4, AGI-3.5 and DEV-15.13, standard 1.11 (ECO-121): a
   credential comes from a key file at a fixed path, mode `0600`,
   `<config>/nogat/keys/<project>-<name>.key` for what a project reads and
@@ -90,6 +176,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   Statystyk's `statystyk series frequency`, not to Hydrolog's
   `hydrolog stats flood-frequency`, an alias that Hydrolog 0.15.0 removes
   (`AGENTS.md` regenerated).
+- Hydraulik's registry entry follows ADR-0019 Erratum 1: a SFINCS image
+  built from GPL sources is permitted at the first rented computation, with
+  corresponding GPL sources offered when an image is given to others. Current
+  execution still uses the source-built executable; downloaded ready-made
+  binaries and images remain excluded.
 
 ## [0.10.0] - 2026-12-14
 

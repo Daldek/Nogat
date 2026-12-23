@@ -322,6 +322,7 @@ classes, `UPPER_SNAKE_CASE` constants, `_prefix` for internal names.
 **DEV-8.3** Function name prefixes carry meaning and MUST be used
 consistently across projects:
 
+<!-- generated: function-prefixes from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Prefix | Meaning |
 |---|---|
 | `fetch_` | read live data from a remote service, no files written |
@@ -335,6 +336,7 @@ consistently across projects:
 | `sync_` | bring local store in line with a source |
 | `calculate_` | pure computation |
 | `export_` | write a derived file for users |
+<!-- end generated -->
 
 *Why:* an agent infers effects (network, writes) from the name.
 
@@ -403,6 +405,12 @@ carrying `code` (from the shared registry), `message`, `details`
 **DEV-11.3** Validation MUST happen at system boundaries (CLI, MCP, REST,
 public functions) and MUST name the offending option and allowed values.
 *Why:* agents repair calls from `details`; silent coercion hides mistakes.
+
+**DEV-11.4** A project with an interface MUST fail its gate when its
+committed `interface/` snapshot is stale against its current interface
+(AGI-4.5).
+*Why:* the snapshot is evidence of an interface change only when its gate
+enforces freshness (ECO-123).
 
 ---
 
@@ -597,8 +605,8 @@ missing or refused.
 (ECO-058).
 
 **DEV-15.6** Files of Nogat's kit, tokens, marks, social image (DEV-15.18),
-schemas and reference module (DEV-12.9) are copied byte for byte and never
-edited in the project (a token
+schemas and reference modules (DEV-12.9, CMP-8.1, AGI-4.6) are copied byte
+for byte and never edited in the project (a token
 copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
 and copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1). Szkarpawa, the framework of the computation tools, is no copy but

@@ -1,4 +1,7 @@
-"""`set check` with outside consumers and pins by tag (HUB-4.9, REL-5.3, REL-6.4)."""
+"""`set check` and `set apply` with outside consumers, pins by tag and plan branches.
+
+HUB-4.9, REL-5.3, REL-6.4.
+"""
 
 from __future__ import annotations
 
@@ -239,3 +242,104 @@ def test_set_check_leaves_members_toml_and_the_release_sets_unchanged(
     assert ("Away", "Producer", earlier[:7], "outside") in _rows(
         capsys.readouterr().out
     )
+
+
+OTHER_URL = "https://github.com/Daldek/Other"
+
+
+def _tagged_manifest(producer_tag: str) -> str:
+    """A consumer's pyproject with tag sources of the producer and of a stranger."""
+    return (
+        '[project]\nname = "app"\ndependencies = ["producer>=0.1", "other>=1"]\n'
+        "[tool.uv.sources]\n"
+        f'producer = {{ git = "{URL}", tag = "{producer_tag}" }}\n'
+        f'other = {{ git = "{OTHER_URL}", tag = "{producer_tag}" }}\n'
+    )
+
+
+def _apply_registry() -> dict[str, Any]:
+    return {
+        "projects": [
+            _project("Producer"),
+            _project("Other"),
+            _project("App", python_manifests=["pyproject.toml"]),
+        ]
+    }
+
+
+def test_set_apply_moves_a_tag_source_whose_tag_names_another_commit(
+    tmp_path: Path, producer: tuple[Path, str, str]
+) -> None:
+    _, commit, _ = producer
+    app = tmp_path / "app"
+    app.mkdir()
+    manifest = app / "pyproject.toml"
+    manifest.write_text(_tagged_manifest("v0.0.9"), encoding="utf-8")
+
+    changed = ecosystem.apply_set(_apply_registry(), {"Producer": commit}, "App", app)
+
+    assert changed == [manifest]
+    assert manifest.read_text(encoding="utf-8") == _tagged_manifest("v0.0.9").replace(
+        f'"{URL}", tag = "v0.0.9"', f'"{URL}", rev = "{commit}"'
+    )
+
+
+def test_set_apply_keeps_a_tag_source_whose_tag_names_the_sets_commit(
+    tmp_path: Path, producer: tuple[Path, str, str]
+) -> None:
+    _, commit, _ = producer
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "pyproject.toml").write_text(_tagged_manifest("v0.2.0"), encoding="utf-8")
+
+    assert (
+        ecosystem.apply_set(_apply_registry(), {"Producer": commit}, "App", app) == []
+    )
+
+
+def test_set_apply_moves_the_tag_of_a_source_table(
+    tmp_path: Path, producer: tuple[Path, str, str]
+) -> None:
+    _, commit, _ = producer
+    app = tmp_path / "app"
+    app.mkdir()
+    text = (
+        '[project]\nname = "app"\ndependencies = ["producer>=0.1"]\n'
+        "[tool.uv.sources.producer]\n"
+        f'git = "{URL}"\n'
+        "tag = 'v0.0.9'\n"
+        "[tool.ruff]\nline-length = 88\n"
+    )
+    (app / "pyproject.toml").write_text(text, encoding="utf-8")
+
+    ecosystem.apply_set(_apply_registry(), {"Producer": commit}, "App", app)
+
+    assert (app / "pyproject.toml").read_text(encoding="utf-8") == text.replace(
+        "tag = 'v0.0.9'", f"rev = '{commit}'"
+    )
+
+
+def test_set_check_ref_reads_a_consumer_at_its_plan_branch_where_it_has_one(
+    tmp_path: Path,
+    producer: tuple[Path, str, str],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _, commit, earlier = producer
+    registry = _registry(tmp_path, {"Planned": earlier, "Steady": commit}, [])
+    planned = tmp_path / "Planned"
+    _git(planned, "switch", "-q", "-c", "plan/x")
+    requirement = f"producer @ git+{URL}@{commit}"
+    (planned / "pyproject.toml").write_text(
+        f'[project]\nname = "x"\ndependencies = ["{requirement}"]\n', encoding="utf-8"
+    )
+    _git(planned, "commit", "-q", "-am", "pin")
+    directory = _set(tmp_path, commit)
+
+    with pytest.raises(ecosystem.Failure):
+        ecosystem.check_set(registry, directory)
+    capsys.readouterr()
+
+    assert ecosystem.check_set(registry, directory, ref="plan/x") == 0
+    out = capsys.readouterr().out
+    assert "plan/x:pyproject.toml" in out
+    assert "origin/develop:pyproject.toml" in out
