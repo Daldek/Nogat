@@ -431,18 +431,20 @@ it agrees with the catalog.
 
 **AGI-6.7** Every server answers `GET /api/v1/server` with `nogat-server/1`
 (`schemas/exchange/server-1.schema.json`), one entry for itself: its tool,
-version, API majors with their bases, capabilities in its own words and, where
-it has them, its OGC API, instance and lines. A server with a command catalog
-serves its `commands list` at `/api/v1/commands/list`, each entry with its
-`rest` as served. A front answers the same document on every host it serves,
-from its last refresh: one entry per service of the deployment, the host's own
-first with references relative to the document and the others absolute, each
-with the tool's fields and the front's `gui`, `terms` and `state`; on an
-address of its own, which serves no GUI, every entry is absolute. A second
-computation that a GUI's page calls is served at `/<tool>/api/v1/` of the GUI's
-host, its entry's `api` naming that base. A tool's own server names no `gui`
-and no `terms`. The document describes a server; whether it is alive is
-`/health` (AGI-6.11), which a monitor checks instead.
+version, API majors with their bases (`{"1": "../v1"}`, relative to the
+document, so that it reads right behind any prefix), capabilities in its own
+words and, where it has them, its OGC API, instance and lines. A server with a
+command catalog serves its `commands list` at `/api/v1/commands/list`, each
+entry with its `rest` as served. A front answers the same document on every
+host it serves, from its last refresh: one entry per service of the deployment,
+the host's own first with references relative to the document and the others
+absolute, each with the tool's fields and the front's `gui`, `terms` and
+`state`; on an address of its own, which serves no GUI, every entry is
+absolute. A second computation that a GUI's page calls is served at
+`/<tool>/api/v1/` of the GUI's host, its entry's `api` naming that base. A
+tool's own server names no `gui` and no `terms`. The document describes a
+server; whether it is alive is `/health` (AGI-6.11), which a monitor checks
+instead.
 *Why:* one request at one address finds every service, whether the address is a
 tool's own server or a front (ECO-094, ECO-095, ECO-120).
 
@@ -465,9 +467,22 @@ attachment (DEV-19.21). A front keeps no tool's key and passes none: a run
 whose `rest.key` is true answers `403 forbidden`, reason `public_read_only`, at
 the front and at a tool serving a front (AGI-6.13), which answers a `network`
 command from its cache of the provider only (the table's second row).
+
+A tool declares for each source how long its server keeps an answer, counted
+from the request to the provider. The provider's written terms decide where
+they set a time or forbid a copy. Where they were read and say nothing, current
+data are asked for again after 10 minutes and served for at most an hour, with
+the time they were fetched, an answer read per station for 10 minutes, and
+lists of stations, indexes and capabilities for a day. A `Cache-Control` of the
+provider is no term, but terms that point to it make it one. A source whose
+terms nobody has read, or that are shown only to an account's holder, is not
+kept and no public server serves it. The declaration permits no serving: that
+stays the operator's setting per source (DEV-20.8).
 *Why:* a public server must neither spend a provider's quota per visitor nor
 let a visitor write; the catalog already knows which command does which
-(ECO-095).
+(ECO-095); silence of the terms forbids no copy, and asking a provider once per
+visitor is what providers forbid; an hour bridges an outage without passing old
+data off as current (ECO-128).
 
 **AGI-6.9** A server listens on 127.0.0.1, or on its compose network in a
 container, and takes the client's address and scheme only from
@@ -477,29 +492,54 @@ address that is no trusted proxy. It writes relative `Location` headers and
 links (a job's `Location: jobs/<id>`), so that its documents read right behind
 any prefix, but the links of OGC API, which are absolute: it builds them from
 the request's `Host`, its scheme and the prefix a trusted proxy sends in
-`X-Forwarded-Prefix`, empty without it, never from `X-Forwarded-Host`, so that
-they name the address its client used. A server serves its OGC API under
-`/ogcapi/` of its own host, its map tiles as OGC API – Tiles (AGI-6.1), and
-keeps it there for work on one computer. Each collection's id is unique in the
-ecosystem and registered in `ecosystem.yaml` (`interfaces.ogcapi`), so that a
-front may serve the collections of several servers at one address: it composes
-the landing page, `conformance`, the union of their classes, and `collections`,
-the union of their lists, from the servers' own, their links naming that
-address; it passes `/ogcapi/collections/<id>` and every path below it unchanged
-to the server that owns `<id>`, drops the collections of a server that does not
-answer, and rewrites no answer. It limits each client to `request_limit`
-requests in `request_window` seconds (300 in 60 by default; `429 rate_limited`
-with `Retry-After` above), and keeps its own logs (DEV §12) and an empty CORS.
-A server serving a front (AGI-6.13) takes no client address: it counts each
-client key as one client under its `request_limit` and `request_window`, which
-the deployment sizes for the front's whole traffic, ignores `X-Forwarded-For`,
-and takes `X-Forwarded-Proto` and `X-Forwarded-Prefix` from an authenticated
-request only.
+`X-Forwarded-Prefix`, read only where a setting says that the proxy sets it,
+empty without it, never from `X-Forwarded-Host`, so that they name the address
+its client used. A server serves its OGC API under `/ogcapi/` of its own host,
+its map tiles as OGC API – Tiles (AGI-6.1), and keeps it there for work on one
+computer. Each collection's id is unique in the ecosystem and registered in
+`ecosystem.yaml` (`interfaces.ogcapi`), so that a front may serve the
+collections of several servers at one address: it composes the landing page,
+`conformance`, the union of their classes, and `collections`, the union of
+their lists, from the servers' own, their links naming that address; it passes
+`/ogcapi/collections/<id>` and every path below it unchanged to the server that
+owns `<id>`, drops the collections of a server that does not answer, and
+rewrites no answer. It limits each client to `request_limit` requests in
+`request_window` seconds (300 in 60 by default; `429 rate_limited` with
+`Retry-After` above), a client being an IPv4 address or an IPv6 /64 network,
+and keeps its own logs (DEV §12) and an empty CORS. A deployment's proxy sets
+or clears `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Prefix`
+itself, since most pass on what their client sent. A server serving a front
+(AGI-6.13) takes no client address: it counts each client key as one client
+under its `request_limit` and `request_window`, which the deployment sizes for
+the front's whole traffic, ignores `X-Forwarded-For`, and takes
+`X-Forwarded-Proto` and `X-Forwarded-Prefix` from an authenticated request
+only.
+
+Without a key file it answers only for the hosts it knows, whatever the port:
+`localhost`, the loopback addresses and those its settings name, such as the
+addresses of its own pages; a request for another `Host` answers
+`403 forbidden`, reason `invalid_host`. It takes no write from a page of
+another site: a method other than `GET`, `HEAD` and `OPTIONS`, or a WebSocket,
+answers `403 forbidden`, reason `cross_site`, when it carries
+`Sec-Fetch-Site: cross-site` or, where that header is absent or `same-site`, an
+`Origin` that is none of those hosts. A program that sends no `Host`, `Origin`
+or `Sec-Fetch-Site` passes, and `/health` answers for any name (AGI-6.11). A
+request with a client's key (AGI-6.13) is checked for neither, since no page
+holds the key: the front checks both for its visitors.
+
+With a key file and without, the body of a `POST` is `application/json` or of
+another type the server names, else `400 validation_error`, reason
+`content_type`, and a path with a control character answers `404 not_found`,
+reason `unknown_route`, before any key or run is checked. A WebSocket the
+server refuses is closed before it is accepted.
 *Why:* a client's limit counts per client only when the address comes from the
 one proxy in front; a proxy that rewrites no body needs relative links, while
 QGIS follows an OGC API `href` as it comes, so a server builds it from the
 address its client used, at its own host and at a front's alike (ECO-095,
-ECO-120).
+ECO-120); a page of any site can make a person's browser read a server on their
+computer or network under a name of its own, or write to it, one IPv6
+subscriber holds a whole /64, and a router may take `run%0A` for `run`
+(ECO-127).
 
 **AGI-6.10** A command whose run can outlast a request carries `long: true`
 in its catalog and is served as a job, `nogat-job/1`

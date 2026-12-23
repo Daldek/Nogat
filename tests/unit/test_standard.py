@@ -189,23 +189,13 @@ def test_generated_problems_missing_block(tmp_path: Path) -> None:
     ]
 
 
-def _stores(*clis: str | None) -> dict[str, Any]:
-    """Registry with one project per CLI; each provides a store."""
+def _stores(*ids: str) -> dict[str, Any]:
+    """Registry with one project per id, the store it provides, and one other."""
+    provided = [(name, "store") for name in ids] + [("other-doc/1", "document")]
     return {
         "projects": [
-            {
-                "name": f"P{n}",
-                "interfaces": {"cli": cli},
-                "provides": [{"id": f"p{n}-store", "kind": "store", "summary": "s"}],
-            }
-            for n, cli in enumerate(clis)
-        ]
-        + [
-            {
-                "name": "Other",
-                "interfaces": {"cli": "other"},
-                "provides": [{"id": "other-doc", "kind": "document", "summary": "s"}],
-            }
+            {"name": f"P{n}", "provides": [{"id": name, "kind": kind, "summary": "s"}]}
+            for n, (name, kind) in enumerate(provided)
         ]
     }
 
@@ -217,26 +207,23 @@ def _marker_tree(root: Path, sentence: str) -> Path:
 
 def test_marker_problems_match_the_stores_of_the_registry(tmp_path: Path) -> None:
     root = _marker_tree(
-        tmp_path, "The markers are `a-store.json`\nand `b-store.json`; a tool looks."
+        tmp_path, "The markers are `a-store.json`\nand `a-data.json`; a tool looks."
     )
-    assert standard.marker_problems(root, _stores("a", "b")) == []
+    assert standard.marker_problems(root, _stores("a-store/1", "a-data/1")) == []
 
 
 def test_marker_problems_report_a_store_without_its_marker(tmp_path: Path) -> None:
     root = _marker_tree(tmp_path, "The markers are `a-store.json`; a tool looks.")
-    assert standard.marker_problems(root, _stores("a", "b")) == [
+    assert standard.marker_problems(root, _stores("a-store/1", "b-store/1")) == [
         "standards/DEVELOPMENT_STANDARDS.md: DEV-19.12 lists markers "
         "['a-store.json'], the registry's stores have "
         "['a-store.json', 'b-store.json']"
     ]
 
 
-def test_marker_problems_report_a_store_without_cli_and_a_missing_list(
-    tmp_path: Path,
-) -> None:
+def test_marker_problems_report_a_missing_list(tmp_path: Path) -> None:
     root = _marker_tree(tmp_path, "No list here.")
-    assert standard.marker_problems(root, _stores(None)) == [
-        "P0: provides a store but has no CLI, so no marker name (DEV-19.12)",
+    assert standard.marker_problems(root, _stores("a-store/1")) == [
         "standards/DEVELOPMENT_STANDARDS.md: marker list not found "
         "(The markers are (?P<names>[^;]+);)",
     ]

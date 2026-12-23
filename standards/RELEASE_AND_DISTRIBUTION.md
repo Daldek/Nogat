@@ -29,6 +29,20 @@ the kit are compared by their hashes (DEV-15.6), not by its version.
 *Why:* ECO-072; nothing is released, so a raised number marks no version
 any user could have.
 
+**REL-1.5** From `1.0.0`, a release announces what the next major removes at
+least six months before that major: in the CHANGELOG („Deprecated”), in the
+CLI's output and help, as `deprecated: true` in OpenAPI and, on an HTTP route
+that goes away, in each of its answers as `Deprecation` (RFC 9745), the day it
+was deprecated, and `Sunset` (RFC 8594), the earliest day of that major. A
+project has one such day, one constant in its code, named in its CHANGELOG. A
+release may move it later, never earlier, and moves it when it announces
+something less than six months ahead. A setting, a default or a server's mode
+is announced to its operator, at start and in `config show`, not by these
+headers. An installed version keeps what it has. A security fix need not wait.
+*Why:* a client plans by one date, and only a major removes; the headers speak
+of the resource asked for, so on a setting they would announce the end of a
+route that stays; a date can be postponed but not brought forward (ECO-129).
+
 ## 2. Release procedure
 
 **REL-2.1** A release needs the author's approval for each merge and for the
