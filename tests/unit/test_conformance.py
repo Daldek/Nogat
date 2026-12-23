@@ -858,6 +858,8 @@ def test_nc_parity_fails_alone(tmp_path: Path) -> None:
     assert _rules_hit(_gamma(tmp_path / "a"), entry) == {
         "NC-PARITY": {"interface_missing"}
     }
+    none = {**CLEAN_ENTRY, "interfaces": {**CLEAN_ENTRY["interfaces"], "rest": None}}
+    assert _rules_hit(_gamma(tmp_path / "none"), none) == {}
     mcp = {
         "schema": "gamma-mcp/1",
         "tools": [
@@ -1191,6 +1193,14 @@ def test_nc_lib_undeclared_import_and_old_pin(kappa: Path, tmp_path: Path) -> No
     consumer = _consumer(tmp_path, CLEAN_MODULE)
     assert _lib_hit(kappa, consumer, ref=None)[0] == {"NC-LIB": {"undeclared_import"}}
     assert _lib_hit(kappa, consumer, ref="v0")[0] == {"NC-LIB": {"old_pin"}}
+
+
+def test_nc_lib_a_bare_import_needs_a_declared_dependency(
+    kappa: Path, tmp_path: Path
+) -> None:
+    consumer = _consumer(tmp_path, "import kappa\n")
+    assert _lib_hit(kappa, consumer)[0] == {}
+    assert _lib_hit(kappa, consumer, ref=None)[0] == {"NC-LIB": {"undeclared_import"}}
 
 
 def test_outside_consumer_old_pin_is_listed_and_does_not_fail(
