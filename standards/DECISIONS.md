@@ -4714,6 +4714,12 @@ first PyPI releases and MCP Registry entries follow it (6.2, 6.3).
 
 ## ECO-123 Committed interface snapshots and a checker at candidate commits
 
+**Amended (2026-12-24):** `NC-CALLS` also checks the calls of a producer that
+the registry declares as a program or a server (HUB-2.6), which no manifest
+pins: at its commit in the candidate, else its branch. An outside consumer's
+are checked against the producer's newest release, and what is found there is
+marked `outside`, since that consumer pins no version of it.
+
 **Decision.** Every project with an interface commits `interface/` in format
 `nogat-interface/1`, with `catalog.json`, `cli.json`, `mcp.json`,
 `openapi.json`, `routes.json`, `library.json`, `config.json`, `errors.json`

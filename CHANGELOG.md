@@ -174,10 +174,16 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 - The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
   4.0 for its discharge, water levels and catchment boundaries (DEV-20.12).
-- `NC-LIB` accepts `__all__` of a public module, which a re-export passes on.
 - `nogat-server/1`: the base of an API major on the document's own host is
   relative to the document, `{"1": "../v1"}`, in the schema's description and
-  examples (AGI-6.7).
+  examples, and so are `ogcapi`, `gui` and `terms` in the examples (AGI-6.7).
+- `drift`, `set check` and `NC-PINS` ask for no pin of a dependency without
+  `library` in `via`, a program or a server; `NC-CALLS` checks its stored calls,
+  an outside consumer's against the producer's newest release; `validate`
+  refuses a circle of package dependencies (HUB-2.6, REL-6.6).
+- `NC-LIB` accepts `__all__` of a public module, which a re-export passes on.
+- The registry: Szkarpawa and Latarnik depend on Tuga; Hydraulik reads
+  Oceanolog's files, a dependency of kind `data`.
 - `standard` compares the markers of DEV-19.12 with the ids of the registry's
   stores, Obserwator's data root and Koga's store included.
 - The registry follows Hydrolog's ADR-0083: Hydrolog no longer depends on

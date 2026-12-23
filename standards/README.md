@@ -124,6 +124,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     (DEV-20.12 amended, ECO-088).
   - `nogat-server/1` gives a base of its own host relative to the document,
     `../v1`, right behind any prefix (AGI-6.7 amended).
+  - A program a project runs or a server it calls is a dependency without
+    `library` in `via`: no manifest pins it, it sets no release order, and
+    `NC-CALLS` checks its stored calls (HUB-2.6 and REL-6.6 amended, ECO-123).
   - DEV-19.12 names the markers of all four stores, Koga's and Obserwator's data
     root among them; the registry has Tuga, the servers' shared layer
     (ECO-120).

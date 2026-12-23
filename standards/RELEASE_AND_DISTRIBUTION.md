@@ -211,8 +211,9 @@ in the member and produces a new candidate.
 
 **REL-6.6** After verification each member is released by REL-2.1; its
 release pull request changes only what REL-2.1 lists, and any other change
-needs a new candidate. Members are released producers first, in the
-dependency order of the registry (`depends_on`, planned edges included).
+needs a new candidate. Members are released producers first, in the order of
+the registry's package dependencies (`library` in `via`, HUB-2.6, planned edges
+included); a program call or a file read sets no order.
 `nogat` is released last by the same procedure; its release pull request puts
 the candidate's set in place (`pyproject.toml` and `uv.lock`) with each
 member's commit replaced by its tag (HUB-7.2). A verified round MAY release

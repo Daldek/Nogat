@@ -1105,20 +1105,24 @@ def _template(path: str) -> re.Pattern[str]:
 
 
 class Calls:
-    """NC-CALLS: stored calls exist in the producer at the pinned version (AGI-1.2).
+    """NC-CALLS: stored calls exist in the version the consumer uses (AGI-1.2).
 
     Each command line of `calls.json` names a command of the producer's
     `catalog.json` at the consumer's pin (`unknown_command`) with options it
     has, besides the shared run flags (`unknown_option`); each REST call a
-    path and method of its `openapi.json` (`unknown_route`). A producer the
-    consumer does not pin is `unpinned_producer`; one without a snapshot at the
-    pin `old_pin`, marked `outside` for an outside consumer.
+    path and method of its `openapi.json` (`unknown_route`). Without a pin the
+    version is the one `programs` gives, for a producer the consumer runs as a
+    program or calls as a server (HUB-2.6). One it neither pins nor declares
+    so is `unpinned_producer`, one without a snapshot `old_pin`. For an outside
+    consumer `old_pin` and every finding against a version it does not pin are
+    marked `outside`.
     """
 
     id = "NC-CALLS"
 
-    def __init__(self, resolve: Resolver) -> None:
+    def __init__(self, resolve: Resolver, programs: Resolver) -> None:
         self.resolve = resolve
+        self.programs = programs
 
     def _producer(self, context: Context, name: str) -> Mapping[str, Any] | None:
         for entry in context.registry.get("projects", []):
@@ -1136,47 +1140,49 @@ class Calls:
         outside = context.outside_consumer(target.name)
         findings: list[Finding] = []
         pins: dict[str, Pin | None] = {}
+        unpinned: set[str] = set()
 
-        def producer_tree(name: str) -> tuple[Mapping[str, Any] | None, Pin | None]:
-            entry = self._producer(context, name)
-            if entry is None:
-                return None, None
+        def used(name: str) -> Pin | None:
             if name not in pins:
-                pins[name] = self.resolve(target, entry)
-            return entry, pins[name]
+                entry = self._producer(context, name)
+                pin = None if entry is None else self.resolve(target, entry)
+                if pin is None:
+                    unpinned.add(name)
+                    pin = None if entry is None else self.programs(target, entry)
+                pins[name] = pin
+            return pins[name]
 
-        def member(name: str, member_name: str) -> Any | None:
-            entry, pin = producer_tree(name)
-            stable = f"{name}:pin"
-            if entry is None or pin is None:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        stable,
-                        "unpinned_producer",
-                        place,
-                        "AGI-1.2",
-                        f"stores calls of {name} without pinning it",
-                    )
+        def add(name: str, stable: str, code: str, message: str) -> None:
+            apart = pins[name] is not None and (code == "old_pin" or name in unpinned)
+            findings.append(
+                Finding(
+                    target.name,
+                    self.id,
+                    f"{name}:{stable}",
+                    code,
+                    place,
+                    "AGI-1.2",
+                    message,
+                    outside and apart,
                 )
-                return None
+            )
+
+        def member(name: str, member_name: str) -> tuple[Any | None, str]:
+            pin = used(name)
+            if pin is None:
+                add(
+                    name,
+                    "pin",
+                    "unpinned_producer",
+                    f"stores calls of {name}, which it neither pins nor declares "
+                    "in the registry as a program or server it calls",
+                )
+                return None, ""
+            at = f"{name} at {pin.kind} {pin.value}"
             document = pin.tree.member(member_name)
             if document is None:
-                findings.append(
-                    Finding(
-                        target.name,
-                        self.id,
-                        f"{name}:old_pin",
-                        "old_pin",
-                        place,
-                        "AGI-1.2",
-                        f"its pin of {name} ({pin.kind} {pin.value}) "
-                        "predates the interface snapshot",
-                        outside,
-                    )
-                )
-            return document
+                add(name, "old_pin", "old_pin", f"{at} predates the interface snapshot")
+            return document, at
 
         shared = _RUN_FLAGS | {
             name
@@ -1184,7 +1190,7 @@ class Calls:
             for name in entry["names"]
         }
         for call in calls.get("commands", []):
-            catalog = member(call["producer"], "catalog.json")
+            catalog, at = member(call["producer"], "catalog.json")
             if catalog is None:
                 continue
             words = shlex.split(call["line"])[1:]
@@ -1203,17 +1209,11 @@ class Calls:
                 None,
             )
             if name is None:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        f"{call['producer']}:{' '.join(head)}",
-                        "unknown_command",
-                        place,
-                        "AGI-1.2",
-                        f"{call['line']!r}: no such command in "
-                        f"{call['producer']}'s catalog at the pin",
-                    )
+                add(
+                    call["producer"],
+                    " ".join(head),
+                    "unknown_command",
+                    f"{call['line']!r}: no such command in the catalog of {at}",
                 )
                 continue
             options = {
@@ -1223,19 +1223,14 @@ class Calls:
             for word in words:
                 flag = word.split("=", 1)[0]
                 if flag.startswith("--") and flag not in options | shared:
-                    findings.append(
-                        _finding(
-                            target,
-                            self.id,
-                            f"{call['producer']}:{name}:{flag}",
-                            "unknown_option",
-                            place,
-                            "AGI-1.2",
-                            f"{call['line']!r}: {name} has no option {flag}",
-                        )
+                    add(
+                        call["producer"],
+                        f"{name}:{flag}",
+                        "unknown_option",
+                        f"{call['line']!r}: {name} of {at} has no option {flag}",
                     )
         for call in calls.get("rest", []):
-            openapi = member(call["producer"], "openapi.json")
+            openapi, at = member(call["producer"], "openapi.json")
             if openapi is None:
                 continue
             method = call["method"].lower()
@@ -1244,17 +1239,11 @@ class Calls:
                 for path, operations in openapi.get("paths", {}).items()
             )
             if not known:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        f"{call['producer']}:{call['method']} {call['path']}",
-                        "unknown_route",
-                        place,
-                        "AGI-1.2",
-                        f"{call['method']} {call['path']} is not in "
-                        f"{call['producer']}'s OpenAPI at the pin",
-                    )
+                add(
+                    call["producer"],
+                    f"{call['method']} {call['path']}",
+                    "unknown_route",
+                    f"{call['method']} {call['path']} is not in the OpenAPI of {at}",
                 )
         return sorted(set(findings))
 
