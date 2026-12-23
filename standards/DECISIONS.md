@@ -3983,6 +3983,12 @@ are ECO-112, but EMODnet's, which comes when Kartograf adds the source. Koga
 takes E-HYPE only from SMHI's CC BY 4.0 records on Zenodo, never from
 HypeWeb (decided on 2026-12-10).
 
+**Amended (2026-12-23, Hydraulik's ADR-0019, Erratum 1):** SFINCS runs only
+from its GPL sources: an executable the user compiled, or an image that a
+recipe built from those sources, never a ready-made binary or image. An
+image given to others comes with the offer of the corresponding sources.
+Hydraulik runs the executable only until its container execution exists.
+
 ## ECO-112 The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE
 
 **Decision.** DEV §20 gains four rows after GU, at the orders 21 to 24, no
@@ -4543,9 +4549,9 @@ project's gate fails on a stale snapshot.
 
 Nogat's `uv run scripts/ecosystem.py conformance` reads the snapshots from
 git at the candidate's member commits, never starting those projects. Its
-rules are `NC-SCHEMA`, `NC-ERR`, `NC-PARITY`, `NC-NAMES`, `NC-UNITS`,
-`NC-LIB`, `NC-CALLS`, `NC-PINS`, `NC-HTTP`, `NC-DEPLOY`, `NC-CLI` and
-`NC-DATA`; each rule applies to every project's own interface, including
+rules are `NC-SCHEMA`, `NC-ERR`, `NC-PARITY`, `NC-COPIES`, `NC-NAMES`,
+`NC-UNITS`, `NC-LIB`, `NC-CALLS`, `NC-PINS`, `NC-HTTP`, `NC-DEPLOY`, `NC-CLI`
+and `NC-DATA`; each rule applies to every project's own interface, including
 Oceanolog and Koga. Nogat's gate runs only the checker's fixture tests,
 never a run across repositories. A rule's known findings enter Nogat's
 baselines once, in the Nogat step that adds the rule or writes the first

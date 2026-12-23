@@ -405,7 +405,9 @@ class Parity:
         findings = []
         interfaces = target.project.get("interfaces") or {}
         for interface, member in sorted(_MEMBER_OF_INTERFACE.items()):
-            if interface in interfaces and tree.read(f"{INTERFACE}/{member}") is None:
+            # `null` in the registry says the project has no such interface.
+            declared = interfaces.get(interface) is not None
+            if declared and tree.read(f"{INTERFACE}/{member}") is None:
                 findings.append(
                     _finding(
                         target,
@@ -892,7 +894,7 @@ class Use:
     """One use of a producer's package: a name, a submodule or an attribute."""
 
     package: str
-    kind: str  # "name", "module" or "attribute"
+    kind: str  # "package", "name", "module" or "attribute"
     name: str
     path: str
     line: int
@@ -913,6 +915,7 @@ def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
                 if rest:
                     uses.append(Use(top, "module", rest, path, node.lineno))
                 else:
+                    uses.append(Use(top, "package", "", path, node.lineno))
                     aliases[alias.asname or top] = top
         elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
             top, _, rest = node.module.partition(".")
@@ -1011,7 +1014,11 @@ class Library:
                 continue
             exports = {e["name"] for e in library.get("exports", [])}
             for use in sorted(
-                {(u.kind, u.name): u for u in uses if u.package == package}.values(),
+                {
+                    (u.kind, u.name): u
+                    for u in uses
+                    if u.package == package and u.kind != "package"
+                }.values(),
                 key=lambda u: (u.kind, u.name),
             ):
                 place = f"{use.path}:{use.line}"
