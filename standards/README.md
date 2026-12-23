@@ -119,6 +119,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     months ahead, with one `Sunset` day per project (REL-1.5, ECO-129).
   - A product with PMAXTP data names the edition of the atlas and the day its
     values were fetched (DEV-20.2 amended, ECO-130).
+  - CAMELS-PL's licence covers what its depositors may license: a paid service
+    or work uses what it took from IMGW-PIB only with IMGW-PIB's written answer
+    (DEV-20.12 amended, ECO-088).
   - `nogat-server/1` gives a base of its own host relative to the document,
     `../v1`, right behind any prefix (AGI-6.7 amended).
   - DEV-19.12 names the markers of all four stores, Koga's and Obserwator's data

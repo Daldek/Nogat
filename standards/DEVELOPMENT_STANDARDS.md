@@ -1440,27 +1440,31 @@ them carries SG.
 results derived from them carries Z.
 *Why:* ČÚZK's open data are under CC BY 4.0, §3(a)(1) (ECO-068).
 
-**DEV-20.12** A product with CAMELS-PL data carries L for the release they
-come from, and LP once they were processed (DEV-20.1). What CAMELS-PL took
-from IMGW-PIB (discharge, water levels, catchment boundaries) and what is
-derived from it carry S and P as well, and the terms line RD (DEV-20.7);
-what is derived from E-OBS carries E and RE, and its catchment time series,
-which CAMELS-PL's licence leaves out, follow the E-OBS data policy instead
-of CC BY 4.0, so a GUI or a REST API serves them only where its deployment
-turns them on; what is derived from G2DC-PL+ carries D. The licence is that
-of the release's Zenodo record. L stands in full, the citation its
-release's data description asks for, wherever a product carries its lines:
-in files and their `ATTRIBUTION.txt`, the fields `attribution`, a
-GeoPackage layer's description, the dialog behind the strip and a guide
-that cites the data; only the strip of a GUI view shows it as LK (DEV-20.5).
+**DEV-20.12** A product with CAMELS-PL data carries L for the release they come
+from, and LP once they were processed (DEV-20.1). What CAMELS-PL took from
+IMGW-PIB (discharge, water levels, catchment boundaries) and what is derived
+from it carry S and P as well, and the terms line RD (DEV-20.7); what is
+derived from E-OBS carries E and RE, and its catchment time series, which
+CAMELS-PL's licence leaves out, follow the E-OBS data policy instead of CC BY
+4.0, so a GUI or a REST API serves them only where its deployment turns them
+on; what is derived from G2DC-PL+ carries D. The licence is that of the
+release's Zenodo record. It covers what the depositors may license: a service
+or a work for payment uses what CAMELS-PL took from IMGW-PIB only with
+IMGW-PIB's written answer, and until then leaves it out. L stands in full, the
+citation its release's data description asks for, wherever a product carries
+its lines: in files and their `ATTRIBUTION.txt`, the fields `attribution`, a
+GeoPackage layer's description, the dialog behind the strip and a guide that
+cites the data; only the strip of a GUI view shows it as LK (DEV-20.5).
 *Why:* CC BY 4.0, §3(a)(1); the record names IMGW-PIB as the source of these
 data and leaves the E-OBS series to the E-OBS policy, which allows
-non-commercial research and education only (ECO-086); the record governs,
-not the data description's „1 License”, which also lists CC BY-NC 4.0, and
-CAMELS-PL's CC BY 4.0 cannot lift IMGW-PIB's terms, which the same series
-taken straight from IMGW-PIB carry as RD (ECO-088); the data description's
-„2 Citation” asks for its citation of the exact release, which L carries
-wherever a product has room (ECO-100).
+non-commercial research and education only (ECO-086); the record governs, not
+the data description's „1 License”, which also lists CC BY-NC 4.0, and
+CAMELS-PL's CC BY 4.0 cannot lift IMGW-PIB's terms, which the same series taken
+straight from IMGW-PIB carry as RD (ECO-088); CC BY 4.0, §1(g), grants only
+what the licensor has authority to license, and Prawo wodne, art. 385 ust. 5,
+asks business use of the state service's information for an agreement; the data
+description's „2 Citation” asks for its citation of the exact release, which L
+carries wherever a product has room (ECO-100).
 
 **DEV-20.13** A product with PIG-PIB data (the points, readings and
 automatic measurements of its Monitoring Wód Podziemnych) or results

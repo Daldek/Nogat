@@ -2560,6 +2560,11 @@ row once its terms give the wording.
 
 ## ECO-088 CAMELS-PL's data from IMGW-PIB carry RD; its licence is its Zenodo record's
 
+**Clarified (2026-12-23):** CC BY 4.0 covers what the depositors may license.
+Free, non-earning use is allowed on every reading; a paid service or work uses
+what CAMELS-PL took from IMGW-PIB only with IMGW-PIB's written answer
+(DEV-20.12).
+
 **Decision.** What CAMELS-PL took from IMGW-PIB (discharge, water levels,
 catchment boundaries) and what is derived from it carry, besides L (and
 LP), S and P, the terms line RD „Regulamin danych IMGW-PIB:

@@ -43,7 +43,7 @@ data_sources:
     name: CAMELS-PL (catchments, gauges, attributes, signatures, forcing and simulations of 869 IMGW-PIB gauges; Zenodo)
     country: PL
     url: https://doi.org/10.5281/zenodo.20133182
-    licence: CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education)
+    licence: CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education); its discharge, water levels and catchment boundaries come from IMGW-PIB, whose terms apply beside it
   - id: pig
     name: "PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)"
     country: PL
