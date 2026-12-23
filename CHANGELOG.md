@@ -75,6 +75,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   tool list, `config show --json` (defaults with portable placeholders,
   credentials only as `secret: true`) and a project's stored calls of other
   tools.
+- `nogat_interface.py` writes the same snapshot on every Python version and
+  system: it renders signatures itself (`X | None` for `Optional`, no
+  `typing.`), keeps a placeholder for each directory where two are one path
+  (`read_config`'s `placeholders` map a placeholder to its directory), and
+  writes `/` in paths and LF at line ends.
 - `standards/vocabulary.json` (`nogat-vocabulary/1`) holds AGI-3.4's shared
   option names and DEV-8.3's function prefixes with meaning, type, unit and
   rule; `standard --write` generates both tables from it, and `standard`
