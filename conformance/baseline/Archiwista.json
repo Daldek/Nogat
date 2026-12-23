@@ -256,12 +256,6 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:src/archiwista/web/nogat/nogat-kit.json",
-      "code": "stale_copy",
-      "remove_with": "4.24"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "deps:affine",
       "code": "range_conflict",
       "remove_with": "the projects' ranges of affine meet"

@@ -164,6 +164,14 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- Kit `2.0.0`, breaking (ECO-120): `design/kit/` holds the API page of a REST
+  server alone, its three files unchanged since `1.6.0`. A project's copy of
+  the former GUI components is its own code: `drift` no longer compares it, nor
+  a copy of the manifest `nogat-kit.json`, and `sync` leaves both as they are.
+- The registry's `own_components` names the directory of the GUI components a
+  project keeps as its own code, Archiwista's `src/archiwista/web/nogat`, and
+  `drift` lists it (HUB-2.1, HUB-4.1); the known findings on copies of the
+  removed kit files leave the baselines.
 - The registry marks Latarnik `private`: `conformance` leaves it out of a run
   on every project.
 - The registry drops Hydrolog's dependency on Meteorolog, which Hydrolog
@@ -212,6 +220,15 @@ the standard are listed in [standards/README.md](standards/README.md).
   corresponding GPL sources offered when an image is given to others. Current
   execution still uses the source-built executable; downloaded ready-made
   binaries and images remain excluded.
+
+### Removed
+
+- The kit's app menu, sources strip, hand-off module, base maps, map legend,
+  charts, command builder and admin panel, with their guidelines, specimens and
+  tests, and the mockups of Hydrograf and Hydrolog: Latarnik's own code from
+  now on (ECO-120).
+- The regulamin and its template for other operators, with `scripts/terms.py`:
+  their text is written in Latarnik alone (ECO-120).
 
 ### Fixed
 

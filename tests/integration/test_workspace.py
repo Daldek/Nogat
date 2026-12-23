@@ -902,6 +902,39 @@ def test_copies_of_nogat_files_are_current_behind_or_modified(
     ]
 
 
+def test_a_projects_own_components_are_no_copies_and_its_api_page_is(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    nogat = workspace / "_nogat"
+    page = "design/kit/nogat-api-docs.html"
+    _repository(
+        nogat,
+        {
+            page: "page\n",
+            "design/kit/nogat-kit.json": "manifest 1\n",
+            "design/kit/nogat-chart.js": "chart\n",
+        },
+    )
+    _git(nogat, "rm", "-q", "design/kit/nogat-chart.js")
+    _repository(nogat, {"design/kit/nogat-kit.json": "manifest 2\n"})
+    _repository(
+        workspace / "Alpha",
+        {
+            "api/nogat-api-docs.html": "page\n",
+            "web/nogat/nogat-kit.json": "manifest 1\n",
+            "web/nogat/nogat-chart.js": "chart, edited\n",
+        },
+    )
+    registry = {"projects": [_project("Alpha", own_components="web/nogat")]}
+    monkeypatch.setattr(ecosystem, "ROOT", nogat)
+    assert ecosystem.report_drift(registry) == 0
+    copies = capsys.readouterr().out.split("\n\n")[1].splitlines()[1:]
+    assert [line.split() for line in copies] == [
+        ["Alpha", "api/nogat-api-docs.html", page, "current"],
+        ["Alpha", "web/nogat", "—", "own", "components"],
+    ]
+
+
 def test_a_social_image_is_compared_with_its_own_projects_only(
     workspace: Path,
 ) -> None:

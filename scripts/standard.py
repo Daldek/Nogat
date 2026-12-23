@@ -54,15 +54,8 @@ MARKERS = re.compile(r"The markers are (?P<names>[^;]+);")
 # Directories with legacy files kept verbatim until replaced (DOC-11.1).
 LEGACY = ("standards/legacy/", "standards/templates/", "standards/configs/")
 # History cites a requirement as it was when written; a retired ID may stand
-# here and nowhere else. design/ and scripts/terms.py hold the GUI kit that
-# the retired rules of DEV §15 defined, until the kit's 2.0.0 (ECO-120).
-CITES_RETIRED = (
-    "CHANGELOG.md",
-    "standards/DECISIONS.md",
-    "release-sets/",
-    "design/",
-    "scripts/terms.py",
-)
+# here and nowhere else.
+CITES_RETIRED = ("CHANGELOG.md", "standards/DECISIONS.md", "release-sets/")
 CITING_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".json", ".toml"}
 
 

@@ -101,6 +101,11 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     DEV-15.22 is new: a GUI's own routes under `/api/`, its admin API under
     `/api/admin/`, `/api/v1/` the tool's API alone (DEV-12.9, DEV-15.6,
     DEV-15.20, DEV-15.21 and DEV-18.1 amended, ECO-120).
+  - The kit becomes `2.0.0`, the API page alone, with the author's consent: its
+    GUI components, their guidelines and the regulamin leave Nogat, a copy of
+    the components made before is its project's own, and the registry's
+    `own_components` names the directory of a project that keeps one
+    (DEV-15.6, DEV-20.5, HUB-2.1, HUB-4.1 and REL-1.4 amended, ECO-120).
   - A server that serves a front, a calling tool or a network edge gives each a
     key of its own, in a key file that names its clients, sent as
     `Authorization: Bearer`; its reasons are `front_key_missing` and

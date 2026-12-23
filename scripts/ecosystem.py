@@ -47,7 +47,6 @@ import guide
 import jsonschema
 import social
 import standard
-import terms
 import yaml
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.specifiers import SpecifierSet
@@ -76,7 +75,8 @@ VERSIONLESS = {"README.md", "DECISIONS.md"}
 INCLUDE = re.compile(r"^(-r|--requirement)(\s+|=)(?P<path>\S+)")
 OPTION = re.compile(r"\s+--?[A-Za-z]")
 # What projects copy of Nogat (DEV-15.6): files, and directories filtered by
-# `nogat_sources`. Of design/social/, each GUI copies only its own project's
+# `nogat_sources`. Of design/kit/, each REST server copies the API page and not
+# the manifest (AGI-6.12); of design/social/, each GUI only its own project's
 # og-image.png (ECO-102).
 COPIED_PATHS = (
     "schemas/agent",
@@ -93,6 +93,7 @@ COPIED_PATHS = (
     "design/social",
 )
 COPIED_SCHEMAS = ("schemas/agent", "schemas/exchange", "schemas/formula", "schemas/log")
+KIT_MANIFEST = "design/kit/nogat-kit.json"
 SOCIAL_IMAGE = "og-image.png"
 COPY_HEADER = re.compile(rb"\A/\*.*?\*/(\r?\n)?", re.DOTALL)
 
@@ -862,8 +863,8 @@ def nogat_sources(root: Path) -> list[str]:
 
     Agent, exchange, formula-card and log schemas, the error registry, the
     reference modules for logs, formulas and interface snapshots (DEV-15.6),
-    the tokens, the marks, every file of the kit and each project's social
-    `og-image.png` (ECO-102); paths relative to `root`, sorted.
+    the tokens, the marks, the kit's API page without its manifest and each
+    project's social `og-image.png` (ECO-102); paths relative to `root`, sorted.
     """
     listed = _git(
         root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *COPIED_PATHS
@@ -874,7 +875,7 @@ def nogat_sources(root: Path) -> list[str]:
         parent, suffix = pure.parent.as_posix(), pure.suffix
         if (
             path in COPIED_PATHS
-            or path.startswith("design/kit/")
+            or (parent == "design/kit" and path != KIT_MANIFEST)
             or (parent in COPIED_SCHEMAS and suffix == ".json")
             or (parent == "design/marks" and suffix == ".svg")
             or _social_owner(path) is not None
@@ -1075,14 +1076,20 @@ def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
 def report_drift(registry: dict[str, Any]) -> int:
     """Print active runtime pins and each project's copies of Nogat's files.
 
-    The copy table also names reference modules with no consumer copy yet:
-    a newly published module remains visible before the projects adopt it.
+    The copy table also names the directory whose GUI components are a
+    project's own code (DEV-15.6), and reference modules with no consumer copy
+    yet: a newly published module remains visible before the projects adopt it.
     """
     rows = pin_rows(registry)
     _table(("consumer", "producer", "pin", "latest tag", "state"), rows)
     print()
     copies = copy_rows(registry, ROOT)
     copied_sources = {source for _, _, source, _ in copies}
+    copies.extend(
+        (project["name"], project["own_components"], "—", "own components")
+        for project in registry["projects"]
+        if "own_components" in project
+    )
     copies.extend(
         ("—", "—", source, "not copied")
         for source in nogat_sources(ROOT)
@@ -1852,9 +1859,8 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
     """Run the checks of scripts/standard.py; Failure when any finds a problem.
 
     Generated outputs: the error tables of ERROR_REGISTRY.md and
-    schemas/agent/error-1.schema.json, both from error_registry.json; the
-    tables of AGI-3.4 and DEV-8.3 from vocabulary.json; and the kit's terms
-    page design/kit/nogat-terms.html from nogat-terms.md.
+    schemas/agent/error-1.schema.json, both from error_registry.json; and the
+    tables of AGI-3.4 and DEV-8.3 from vocabulary.json.
     """
     errors = _read_json(STANDARDS / "error_registry.json")
     vocabulary = _read_json(VOCABULARY)
@@ -1871,7 +1877,6 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
             "function-prefixes": tables["function-prefixes"]
         }
     schema = standard.error_schema(errors)
-    page = terms.build(_read(terms.SOURCE))
     if write:
         for path, blocks in documents.items():
             text = _read(path)
@@ -1879,10 +1884,9 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
             if fresh != text:
                 path.write_text(fresh, encoding="utf-8")
                 print(f"wrote {_shown(path)}")
-        for target, content in ((ERROR_SCHEMA, schema), (terms.PAGE, page)):
-            if not target.is_file() or _read(target) != content:
-                target.write_text(content, encoding="utf-8")
-                print(f"wrote {_shown(target)}")
+        if not ERROR_SCHEMA.is_file() or _read(ERROR_SCHEMA) != schema:
+            ERROR_SCHEMA.write_text(schema, encoding="utf-8")
+            print(f"wrote {_shown(ERROR_SCHEMA)}")
     stale = [
         *(
             problem
@@ -1890,7 +1894,6 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
             for problem in standard.generated_problems(path, blocks, _shown(path))
         ),
         *standard.file_problems(ERROR_SCHEMA, schema, _shown(ERROR_SCHEMA)),
-        *standard.file_problems(terms.PAGE, page, _shown(terms.PAGE)),
     ]
     problems = [
         *standard.id_problems(ROOT),

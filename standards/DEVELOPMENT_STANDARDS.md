@@ -625,11 +625,12 @@ keeps only the leading comment of DEV-15.3); a change is made in Nogat and
 copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1). The GUI components and the regulamin that were the kit's until
 `2.0.0` are Latarnik's own; a copy of the components made before is its
-project's own (ECO-120). Szkarpawa, the framework of the computation tools, is
-no copy but a run-time dependency pinned by its tag (REL-5.1): it copies the
-schemas, `error_registry.json`, the reference modules it uses and the kit's API
-page (AGI-6.12), and a tool on it takes them through it instead of copies of
-its own (ECO-106, ECO-119).
+project's own, and a project that keeps one names its directory in the registry
+(`own_components`, HUB-2.1; ECO-120). Szkarpawa, the framework of the
+computation tools, is no copy but a run-time dependency pinned by its tag
+(REL-5.1): it copies the schemas, `error_registry.json`, the reference modules
+it uses and the kit's API page (AGI-6.12), and a tool on it takes them through
+it instead of copies of its own (ECO-106, ECO-119).
 *Why:* copies that drift unseen split the shared look and contracts again; four
 copies of one framework would be four fixes per defect, and two copies of one
 module in a process two versions of it (ECO-106).
@@ -1326,37 +1327,35 @@ every surface with the data or results derived from them:
 then the terms lines of DEV-20.7, in order; a later write to the same place
 merges its lines in, each once and in order.
 
-A GUI view shows one strip for all its data, the kit's `<nogat-sources>`,
-not one per panel, card, chart or popup: 12 px in the muted text colour, at
-most two lines at 1440 px for one IMGW-PIB family (S and P, or PS and PP)
-with the short forms, a third allowed when the view shows both. On a screen
-up to 860 px wide it is one line: the lines start on it, cut with an
-ellipsis, and „więcej” unfolds them in place (ECO-080). It holds the
-on-screen lines S, P, PS, PP, CK, WK, GK, SK and ZK, those the view's data
-need, each once in the order of DEV-20.4, a short form in the place of its
-full line; then the lines the GUI declares for it (the kit's
-`screen-lines`), each once in the order declared: another line of the
-view's data in full or in its short form of the table (L as LK, CM and OM
-in full), or the line of a provider the table does not hold that the
-deployment declares (an operator's own network), in full or in the short
-form the deployment gives it. It ends with „Źródła i warunki”, which
-opens a dialog with every line of the view's data and the terms lines of
-DEV-20.7, and with „Regulamin” where the GUI serves one. A GUI
-with a welcome window shows the same full content there on the first
-visit; one without it reaches the dialog from the strip. Files, exports,
-PNG and SVG images, print views, hand-offs and the fields `attribution` and
-`terms_notice` keep the full lines.
+A GUI view shows one strip for all its data, not one per panel, card, chart or
+popup: 12 px in the muted text colour, at most two lines at 1440 px for one
+IMGW-PIB family (S and P, or PS and PP) with the short forms, a third allowed
+when the view shows both. On a screen up to 860 px wide it is one line: the
+lines start on it, cut with an ellipsis, and „więcej” unfolds them in place
+(ECO-080). It holds the on-screen lines S, P, PS, PP, CK, WK, GK, SK and ZK,
+those the view's data need, each once in the order of DEV-20.4, a short form in
+the place of its full line; then the lines the GUI declares for it, each once
+in the order declared: another line of the view's data in full or in its short
+form of the table (L as LK, CM and OM in full), or the line of a provider the
+table does not hold that the deployment declares (an operator's own network),
+in full or in the short form the deployment gives it. It ends with „Źródła i
+warunki”, which opens a dialog with every line of the view's data and the terms
+lines of DEV-20.7, and with „Regulamin” where the GUI serves one. A GUI with a
+welcome window shows the same full content there on the first visit; one
+without it reaches the dialog from the strip. Files, exports, PNG and SVG
+images, print views, hand-offs and the fields `attribution` and `terms_notice`
+keep the full lines.
 
-*Why:* the terms bind every product made with the data (ECO-060); the
-IMGW-PIB and PMAXTP terms require their sentences on the product, while CC
-BY 4.0 lets a link carry ČHMÚ's details (ECO-064) and PIG-PIB's (ECO-092);
-GUGiK, ISRIC and ČÚZK are named the same way, their full lines one click
-away (ECO-068); a line the kit does not know reaches the strip only as the
-GUI declares it (ECO-087), CAMELS-PL's citation as LK, its DOI and licence
-linked (ECO-100), and Copernicus Marine's credit in full, since its licence
-asks it visible on the page giving access to the data (ECO-104); a paste
-target such as HEC-RAS's table takes values only, so the lines of a copy
-stay beside its button (ECO-094).
+*Why:* the terms bind every product made with the data (ECO-060); the IMGW-PIB
+and PMAXTP terms require their sentences on the product, while CC BY 4.0 lets a
+link carry ČHMÚ's details (ECO-064) and PIG-PIB's (ECO-092); GUGiK, ISRIC and
+ČÚZK are named the same way, their full lines one click away (ECO-068); a line
+of none of these reaches the strip only as the GUI declares it (ECO-087),
+CAMELS-PL's citation as LK, its DOI and licence linked (ECO-100), and
+Copernicus Marine's credit in full, since its licence asks it visible on the
+page giving access to the data (ECO-104); a paste target such as HEC-RAS's
+table takes values only, so the lines of a copy stay beside its button
+(ECO-094).
 
 **DEV-20.6** A JSON document, result or hand-off (`nogat-handoff/1`) with such data has
 `attribution`, an array of the lines as strings. A consumer shows the lines it
