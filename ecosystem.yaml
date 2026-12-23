@@ -700,7 +700,7 @@ projects:
     profiles: [app]
     status: research
     repo: https://github.com/Daldek/Latarnik
-    visibility: public
+    visibility: private
     distribution: {pypi: null, import_name: null}
     interfaces: {cli: null, mcp: null, rest: /api/v1, python: null}
     routes:

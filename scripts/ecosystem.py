@@ -1922,8 +1922,11 @@ def conformance_targets(
     """Return the projects to check and their refs (ECO-123).
 
     With `candidate`, each member at its commit in that candidate and every
-    other public project at its integration branch; else `project` at `ref`
-    (its integration branch by default), or every public project.
+    other public project at its branch `ref`, local or on origin, where it has
+    one (a milestone's plan branches), else at its integration branch; without
+    it `project` at `ref` (its integration branch by default), or every public
+    project. A project without any interface in the registry and without a
+    checkout has nothing to read: a run on every project leaves it out.
     """
     public = [
         p
@@ -1932,15 +1935,26 @@ def conformance_targets(
     ]
     chosen = [_project(registry, project)] if project is not None else public
     commits = _candidate_commits(candidate) if candidate is not None else {}
-    if ref is not None and project is None:
+    if ref is not None and project is None and candidate is None:
         raise Failure(
             "validation_error",
-            "--ref needs --project",
+            "--ref needs --project or --candidate",
             details={"reason": "missing_option", "option": "--project"},
         )
     targets = []
     for entry in chosen:
-        at = ref or commits.get(entry["name"]) or integration_ref(entry)
+        repo = checkout(entry)
+        if (
+            project is None
+            and not any((entry.get("interfaces") or {}).values())
+            and entry["name"] not in commits
+            and not (repo / ".git").exists()
+        ):
+            continue
+        if candidate is None:
+            at = ref or integration_ref(entry)
+        else:
+            at = commits.get(entry["name"]) or _consumer_ref(repo, entry, ref)
         targets.append(conformance.Target(entry, _tree_at(entry, at)))
     return targets
 
@@ -2329,7 +2343,10 @@ def _parser() -> argparse.ArgumentParser:
     )
     conformance_cmd.add_argument("--project", help="check this project only")
     conformance_cmd.add_argument(
-        "--ref", help="git ref of --project (default: its integration branch)"
+        "--ref",
+        help="git ref of --project (default: its integration branch); with "
+        "--candidate, the branch to read each project that is no member at, "
+        "where it has one",
     )
     conformance_cmd.add_argument("--rule", help="run this NC-* rule only")
     conformance_cmd.add_argument(
@@ -2339,7 +2356,8 @@ def _parser() -> argparse.ArgumentParser:
         "--candidate",
         type=int,
         metavar="N",
-        help="check each member at its commit in candidate-N, others at develop",
+        help="check each member at its commit in candidate-N, the others at --ref or "
+        "develop",
     )
     conformance_cmd.add_argument(
         "--write-baseline",
