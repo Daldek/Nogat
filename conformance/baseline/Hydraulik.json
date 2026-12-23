@@ -10,6 +10,12 @@
     },
     {
       "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
       "id": "pin:Kartograf",
       "code": "undeclared_pin",
       "remove_with": "proposed"

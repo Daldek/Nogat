@@ -3,6 +3,36 @@
   "project": "Statystyk",
   "entries": [
     {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.catalog.envelope",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.cli",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.exceptions",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.nogat_formulas",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.tool",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
       "rule": "NC-UNITS",
       "id": "catalog:option:directions",
       "code": "unknown_unit",

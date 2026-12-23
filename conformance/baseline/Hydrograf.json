@@ -21,6 +21,90 @@
       "remove_with": "6.72"
     },
     {
+      "rule": "NC-LIB",
+      "id": "hydrolog.catalog",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.exceptions",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.morphometry",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.morphometry.profile",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.nogat_formulas",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.operations",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.precipitation",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.routing.document",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.runoff",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.testing",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "hydrolog.time",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.providers.pl.skorowidz",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.sources.edition",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "kartograf.testing",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
       "rule": "NC-NAMES",
       "id": "cli:command:scripts.analyze_watershed",
       "code": "wrong_casing",

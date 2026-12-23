@@ -3,6 +3,66 @@
   "project": "Oceanolog",
   "entries": [
     {
+      "rule": "NC-LIB",
+      "id": "statystyk.catalog.notices",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.directions",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.events",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.joint",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.operations",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.operations.series",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.cli",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.exceptions",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.nogat_formulas",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.tool",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
       "rule": "NC-UNITS",
       "id": "catalog:option:axis",
       "code": "unknown_unit",
