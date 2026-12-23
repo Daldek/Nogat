@@ -389,6 +389,51 @@ def test_candidate_takes_member_commits_from_tree_or_branch(
     ]
 
 
+def test_candidate_run_reads_the_others_at_the_named_branch(
+    project_repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Koga is no member and has the plan branch; Goniec has nothing to read."""
+    first = _git(project_repo, "rev-parse", "HEAD~1")
+    root, _ = _nogat_root(tmp_path, f'[Kartograf]\ncommit = "{first}"\n')
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(project_repo.parent))
+    monkeypatch.setattr(ecosystem, "ROOT", root)
+    koga, retman = (
+        _snapshot_repo(project_repo.parent, name, {}) for name in ("Koga", "Retman")
+    )
+    for repo in (koga, retman):
+        _git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    _git(koga, "branch", "plan/stage-9")
+    base = "https://github.com/Daldek/"
+    others = [
+        {"name": n, "profiles": ["tool"], "repo": base + n, "interfaces": {"cli": n}}
+        for n in ("Koga", "Retman")
+    ]
+    goniec = {**others[0], "name": "Goniec", "repo": base + "Goniec"}
+    registry = {
+        "projects": [
+            {**ENTRY, "repo": base + "Kartograf"},
+            *others,
+            {**goniec, "interfaces": {"cli": None}},
+        ]
+    }
+
+    def refs(registry: dict[str, Any], ref: str | None) -> dict[str, str]:
+        found = ecosystem.conformance_targets(
+            registry, project=None, ref=ref, candidate=90
+        )
+        return {t.name: t.tree.ref for t in found}
+
+    assert refs(registry, "plan/stage-9") == {
+        "Kartograf": first,
+        "Koga": "plan/stage-9",
+        "Retman": "origin/develop",
+    }
+    assert refs(registry, None)["Koga"] == "origin/develop"
+    registry["projects"][-1] = goniec  # a missing checkout of an interface fails
+    with pytest.raises(ecosystem.Failure, match="no checkout"):
+        refs(registry, None)
+
+
 # --- the comparison tables (ECO-124) -----------------------------------------------
 
 

@@ -89,7 +89,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   reads each project's committed `interface/` and tree at a git ref, never
   running it, and prints `nogat-result/1` with one `nogat-conformance/1`
   document: `--project`, `--ref`, `--rule`, `--report` and `--candidate N`
-  (members at their commits from the tree or `origin/chore/candidate-N`);
+  (members at their commits from the tree or `origin/chore/candidate-N`, the
+  others at their branch `--ref` where they have it, else at `develop`; a
+  project with neither an interface nor a checkout is left out);
   `NC-SCHEMA` reports `no_snapshot` and `NC-COPIES` each copy a project's
   registry entry requires but its tree lacks (`missing_copy`). `--tables`
   writes the API and CLI comparison tables to `docs/` (ECO-124).
@@ -129,6 +131,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- The registry marks Latarnik `private`: `conformance` leaves it out of a run
+  on every project.
 - The registry drops Hydrolog's dependency on Meteorolog, which Hydrolog
   0.15.0 removed (ECO-108 carried out; the map regenerated), and the
   adoption plan's tools row takes credentials from a key file or the file
