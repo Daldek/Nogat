@@ -110,7 +110,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   Szkarpawa, Statystyk, Meteorolog, Oceanolog, Koga, Kartograf, Obserwator,
   Hydrolog, Archiwista, Hydrograf, Hydraulik, Retman), each naming what
   removes it; no `old_pin` or `behind_pin` and no outside consumer's
-  `outside` finding.
+  `outside` finding. Findings that a pin without a snapshot hid enter once
+  when the pin moves (ECO-123).
+- `NC-PARITY` reads an interface the registry gives as `null` as absent, and
+  `NC-LIB` reports a bare import of a producer the project does not declare.
 - Rules `NC-SCHEMA` (snapshot members valid against `nogat-interface/1`,
   absences explained in `interface/README.md`), `NC-ERR` (codes, exit codes
   and HTTP statuses of `errors.json` as the shared registry has them),

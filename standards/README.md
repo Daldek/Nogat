@@ -256,8 +256,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     until its first phase of work (DEV §1, ECO-110).
   - Hydraulik holds the hydrodynamic engines (SFINCS, SWMM, D-Flow FM next,
     XBeach later), never bundled, installed or pulled, found by a setting,
-    `PATH` or a Docker image the user has, D-Flow FM by a build recipe the
-    user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
+    `PATH` or a Docker image the user has, SFINCS only built from its GPL
+    sources, D-Flow FM by a build recipe the user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
     dependency one way. Hydraulik owns `hydraulik-boundary/1`, boundaries by
     role in NetCDF CF (time series, profiles, Q(h), harmonic level), and
     later `hydraulik-waves/1`; the registry gains the sources `c3s`,
