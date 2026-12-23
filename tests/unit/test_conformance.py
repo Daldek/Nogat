@@ -1208,6 +1208,32 @@ def _option(name: str, unit: str | None = None) -> dict[str, Any]:
     return option
 
 
+def _program(name: str, *options: dict[str, Any]) -> dict[str, Any]:
+    command = {"name": name, "options": list(options)}
+    cli = {
+        "schema": "gamma-cli/1",
+        "programs": [{"name": "scripts.clean_up", "commands": [command]}],
+    }
+    return {**CLEAN_MEMBERS, "cli.json": cli}
+
+
+def test_a_module_program_and_a_positional_keep_their_python_names(
+    tmp_path: Path,
+) -> None:
+    members = _program("scripts.clean_up", _option("area_id"))
+    assert _rules_hit(_gamma(tmp_path / "a", members)).get("NC-NAMES") is None
+    other = _program("scripts.other_one", _option("--area_id"), _option("Area_Id"))
+    findings = conformance.Names().check(
+        conformance.Target(CLEAN_ENTRY, _gamma(tmp_path / "b", other)),
+        conformance.Context({"projects": [CLEAN_ENTRY]}),
+    )
+    assert {f.id for f in findings} == {
+        "cli:command:scripts.other_one",
+        "cli:option:--area_id",
+        "cli:option:Area_Id",
+    }
+
+
 def test_clean_names_and_units_pass(tmp_path: Path) -> None:
     members = _with_options(
         _option("--output-dir"),

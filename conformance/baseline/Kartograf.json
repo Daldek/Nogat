@@ -42,25 +42,25 @@
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/command-list-1.schema.json",
       "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/commands-1.schema.json",
       "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/error_registry.json",
       "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/result-1.schema.json",
       "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",
@@ -126,13 +126,13 @@
       "rule": "NC-UNITS",
       "id": "catalog:option:bbox",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:min_density",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]
 }
