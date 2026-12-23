@@ -86,7 +86,7 @@ flowchart LR
   Statystyk -. planned: cli/file .-> Obserwator
   Meteorolog -. planned: cli/file .-> Obserwator
   Oceanolog -. planned: cli/file .-> Obserwator
-  Obserwator -- library/file --> Hydrolog
+  Obserwator -. file, no package .-> Hydrolog
   Kartograf -. file, no package .-> Hydrolog
   Szkarpawa -- library --> Hydrolog
   Statystyk -- library --> Hydrolog
@@ -154,7 +154,7 @@ flowchart LR
 | Obserwator | Statystyk | optional | planned | cli, file | `statystyk-result/1` |
 | Obserwator | Meteorolog | optional | planned | cli, file | `meteorolog-result/1` |
 | Obserwator | Oceanolog | optional | planned | cli, file | `oceanolog-result/1` |
-| Hydrolog | Obserwator | optional | active | library, file | `obserwator-pmaxtp`, `obserwator-series-csv` |
+| Hydrolog | Obserwator | data | active | file | `obserwator-series-csv` |
 | Hydrolog | Kartograf | data | active | file | `kartograf-files` |
 | Hydrolog | Szkarpawa | runtime | active | library | `szkarpawa` |
 | Hydrolog | Statystyk | runtime | active | library | `statystyk-python-api` |
@@ -199,7 +199,7 @@ flowchart LR
 - **Obserwator → Statystyk**: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
 - **Obserwator → Meteorolog**: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
 - **Obserwator → Oceanolog**: Planned (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
-- **Hydrolog → Obserwator**: uses `fetch_pmaxtp`; precip pmaxtp, and the PMAXTP source of the GUI's Hydrogram zlewni, take the PMAXTP depth of a point from fetch_pmaxtp (extra pmaxtp, Hydrolog ADR-0018; the only command that goes online); stats commands read series CSV exported by `obserwator series export --output FILE`, and `commands batch` runs the calls of Obserwator's analyses build over its series export files (ECO-059). „Wczytaj z Obserwatora” opening Obserwator's hand-off is planned.
+- **Hydrolog → Obserwator**: No package dependency (Hydrolog ADR-0083); the stats and hydrometrics commands read series CSV exported by `obserwator series export --output FILE`, and `commands batch` runs the calls of Obserwator's analyses build over its series export files (ECO-059). A design rainfall takes a depth or a depth-duration curve the user gives, for a point in Poland from `obserwator pmaxtp fetch`.
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
 - **Hydrolog → Szkarpawa**: Since Hydrolog 0.13.0 (ECO-106), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
 - **Hydrolog → Statystyk**: Since Hydrolog 0.14.0 (ECO-105); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
@@ -269,7 +269,7 @@ flowchart LR
 | `obserwator-commands/1` | catalog | Retman, Archiwista | One command with options, x-obserwator metadata and errors (command_schema, obserwator commands schema) behind CLI, REST and MCP, with validate_command, run_command, check_command, format_command. |
 | `obserwator-archives` | dataset | Retman | IMGW-PIB and ČHMÚ archive files as published (ZIP, CSV, JSON), as plain files under their server path (datasets download --output-dir) or as store versions; since v3.3.0 (ECO-092), PIG-PIB's pages of its Monitoring Wód Podziemnych as published. |
 | `obserwator-series-csv` | dataset | Hydrolog, Hydraulik, Retman, Goniec (planned) | CSV export of series with units and IMGW-PIB attribution (series export --output FILE). |
-| `obserwator-pmaxtp` | document | Hydrolog, Hydrograf, Hydraulik | PMAXTP design precipitation quantiles per grid cell (fetch_pmaxtp, PMaXTPResult). |
+| `obserwator-pmaxtp` | document | Hydrograf, Hydraulik | PMAXTP design precipitation quantiles per grid cell (fetch_pmaxtp, PMaXTPResult). |
 | `obserwator-testing` | library | Retman | obserwator.testing builds an offline store (archives, series, catalog) with the real writers and the marker, for the contract tests and probes of consumers (DEV-10.6). |
 | `obserwator-data/1` | store | Archiwista | Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root &lt;data_dir&gt;/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI. |
 | `obserwator-analyses/1` | dataset | — | Results of the station analyses computed by Hydrolog (ADR-016), one version per provider under analyses/versions/ of the data root, each result Hydrolog's answer with the series and Hydrolog versions it came from (analyses build, list, read, export). |
@@ -290,7 +290,7 @@ flowchart LR
 | `hydrolog-command-list/1` | catalog | Retman, Latarnik (planned) | Summary of every command from list_commands and hydrolog commands list (paged), since 0.11.0 with each one's check twin and server route rest {method, path, key}; the first step of discovery. |
 | `hydrolog-commands/1` | catalog | Retman | One command with options, effects, errors and examples (command_schema, hydrolog commands schema) behind CLI, MCP, hydrolog.operations and, since 0.11.0, hydrolog server, with validate_command, check_command, run_command; since 0.11.0 its rest and long. |
 | `hydrolog-python-api` | library | Hydrograf, Hydraulik | Calculation classes (ConcentrationTime, HydrographGenerator, NashIUH, the four hyetographs) and routing (Hydrograph, the reach classes, RoutingNetwork). |
-| `hydrolog-server` | service | — | Since 0.11.0 (Hydrolog ADR-0075, ECO-095): hydrolog server (extra server), 127.0.0.1:8070 by default — each catalog command with a route at its rest, /api/v1/&lt;group&gt;/&lt;verb&gt;, answering hydrolog-result/1 or a problem document, no file path taken (403 forbidden); nogat-server/1 at GET /api/v1/server, OpenAPI 3.1 at /api/v1/openapi.json; commands batch and route network also as nogat-job/1 jobs at POST /api/v1/jobs; X-API-Key for commands batch and config show; precip pmaxtp answered from a cache of a day; the client's address from a trusted proxy's X-Forwarded-For. |
+| `hydrolog-server` | service | — | Since 0.11.0 (Hydrolog ADR-0075, ECO-095): hydrolog server (extra server), 127.0.0.1:8070 by default — each catalog command with a route at its rest, /api/v1/&lt;group&gt;/&lt;verb&gt;, answering hydrolog-result/1 or a problem document, no file path taken (403 forbidden); nogat-server/1 at GET /api/v1/server, OpenAPI 3.1 at /api/v1/openapi.json; commands batch and route network also as nogat-job/1 jobs at POST /api/v1/jobs; X-API-Key for commands batch and config show; the client's address from a trusted proxy's X-Forwarded-For. |
 | `hydrolog-gui` | service | — | Browser GUI over the catalog (extra gui), served by hydrolog gui serve, 127.0.0.1:8070 by default; since 0.11.0 a client of hydrolog server's /api/v1 in the same process, keeping no session, cookie or upload on the server. |
 | `hydrolog-series/1` | document | Obserwator, Archiwista | A station's series for the statistics (daily values with dates, or an annual extreme of each year), the payload of a nogat-handoff/1 that the GUI's Statystyka przepływów opens (Hydrolog ADR-0020). |
 | `hydrolog-testing` | library | Hydraulik | hydrolog.testing builds network documents, the tables route network writes and the precip hyetograph envelope with the real code, offline, for the contract tests of consumers (DEV-10.6, Hydrolog ADR-0011). |

@@ -164,6 +164,14 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- The registry follows Hydrolog's ADR-0083: Hydrolog no longer depends on
+  Obserwator and only reads its series files (kind `data`), and a design
+  rainfall takes a depth you give, for a point in Poland from
+  `obserwator pmaxtp fetch`. Latarnik's entry names its `python_manifests`
+  (HUB-2.8).
+- 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
+  Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
+  options removed with `precip pmaxtp`.
 - Kit `2.0.0`, breaking (ECO-120): `design/kit/` holds the API page of a REST
   server alone, its three files unchanged since `1.6.0`. A project's copy of
   the former GUI components is its own code: `drift` no longer compares it, nor

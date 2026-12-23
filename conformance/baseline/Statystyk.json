@@ -34,31 +34,13 @@
     },
     {
       "rule": "NC-LIB",
-      "id": "szkarpawa.catalog.envelope",
-      "code": "private_module",
-      "remove_with": "Szkarpawa names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
       "id": "szkarpawa.cli",
       "code": "private_module",
       "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-LIB",
-      "id": "szkarpawa.exceptions",
-      "code": "private_module",
-      "remove_with": "Szkarpawa names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
       "id": "szkarpawa.nogat_formulas",
-      "code": "private_module",
-      "remove_with": "Szkarpawa names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "szkarpawa.tool",
       "code": "private_module",
       "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
