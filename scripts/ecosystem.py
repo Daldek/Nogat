@@ -2279,7 +2279,12 @@ def _latest_standard_tag() -> str:
 
 
 def run_sync(registry: dict[str, Any], args: argparse.Namespace) -> int:
-    """Copy what NC-COPIES requires from a std-X.Y tag into a project's checkout."""
+    """Refresh a project's copies of Nogat in its checkout (DEV-15.6).
+
+    What NC-COPIES requires and every other copy the project holds, from a
+    std-X.Y tag or `--ref`. A file named like a source that equals no version
+    of it is no copy `sync` may overwrite: it is named and left.
+    """
     project = _project(registry, args.project)
     directory = checkout(project)
     if not (directory / ".git").exists():
@@ -2288,21 +2293,35 @@ def run_sync(registry: dict[str, Any], args: argparse.Namespace) -> int:
             f"{project['name']}: no checkout at {_shown(directory)}",
             details={"reason": "no_checkout"},
         )
-    tag = f"std-{args.std}" if args.std else _latest_standard_tag()
-    commit = _git(ROOT, "rev-parse", f"{tag}^{{commit}}").strip()
+    ref = args.ref or (f"std-{args.std}" if args.std else _latest_standard_tag())
+    commit = _git(ROOT, "rev-parse", f"{ref}^{{commit}}").strip()
+    available = set(
+        _git(ROOT, "ls-tree", "-r", "-z", "--name-only", commit).split("\0")
+    )
+    held, left = {}, {}
+    for _, path, source, state in copy_rows({"projects": [project]}, ROOT):
+        if state == "modified":
+            left[path] = f"no version of Nogat's {source}"
+        elif source not in available:
+            left[path] = f"{source} is not in {ref}"
+        else:
+            held[path] = source
     listed = _git(
         directory, "ls-files", "-z", "--cached", "--others", "--exclude-standard"
     )
     writes = conformance.plan_sync(
         project,
         sorted(p for p in listed.split("\0") if p),
-        lambda source: _git_bytes(ROOT, "show", f"{tag}:{source}"),
-        tag=tag,
+        lambda source: _git_bytes(ROOT, "show", f"{commit}:{source}"),
+        ref=ref,
         commit=commit,
         computes=not args.no_computes,
+        held=held,
     )
     for line in conformance.apply_sync(directory, writes, check=args.check):
         print(line)
+    for path in sorted(set(left) - {w.path for w in writes}):
+        print(f"left {path}: {left[path]}")
     return 0
 
 
@@ -2455,10 +2474,14 @@ def _parser() -> argparse.ArgumentParser:
         help="also write docs/API_COMPARISON.md and docs/CLI_COMPARISON.md",
     )
     sync_cmd = sub.add_parser(
-        "sync", help="copy the files NC-COPIES requires from a std-X.Y tag"
+        "sync", help="refresh a project's copies of Nogat from a std-X.Y tag"
     )
     sync_cmd.add_argument("project", help="project whose checkout gets the copies")
-    sync_cmd.add_argument("--std", help="standard version X.Y (default: the latest)")
+    sync_from = sync_cmd.add_mutually_exclusive_group()
+    sync_from.add_argument("--std", help="standard version X.Y (default: the latest)")
+    sync_from.add_argument(
+        "--ref", help="a ref of Nogat instead, for a version still in preparation"
+    )
     sync_cmd.add_argument(
         "--no-computes",
         action="store_true",
