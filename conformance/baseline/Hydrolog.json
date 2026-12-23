@@ -3,6 +3,120 @@
   "project": "Hydrolog",
   "entries": [
     {
+      "rule": "NC-LIB",
+      "id": "statystyk._types",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.duration",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.events",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.frequency",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.intervals",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "statystyk.tool",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa._settings",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.catalog.lines",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.catalog.options",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.catalog.spec",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.cli",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.exceptions",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.mcp.server",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.nogat_formulas",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.nogat_logging",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.server",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.server._app",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.server._problems",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-LIB",
+      "id": "szkarpawa.tool",
+      "code": "private_module",
+      "remove_with": "proposed"
+    },
+    {
       "rule": "NC-PINS",
       "id": "copy:src/hydrolog/gui/web/nogat/nogat-basemaps.css",
       "code": "stale_copy",
