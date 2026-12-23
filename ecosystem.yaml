@@ -383,7 +383,7 @@ projects:
         command: hydrolog tc watershed
       - task: Compute effective precipitation of a rain by SCS-CN
         command: hydrolog scs effective
-      - task: Build a design hyetograph (block, triangular, Beta, Euler II)
+      - task: Build a design hyetograph of a rain depth you give (block, triangular, Beta, Euler II)
         command: hydrolog precip hyetograph
       - task: Compute the design direct-runoff hydrograph of a watershed
         command: hydrolog hydrograph generate
@@ -426,7 +426,7 @@ projects:
         summary: Calculation classes (ConcentrationTime, HydrographGenerator, NashIUH, the four hyetographs) and routing (Hydrograph, the reach classes, RoutingNetwork).
       - id: hydrolog-server
         kind: service
-        summary: "Since 0.11.0 (Hydrolog ADR-0075, ECO-095): hydrolog server (extra server), 127.0.0.1:8070 by default — each catalog command with a route at its rest, /api/v1/<group>/<verb>, answering hydrolog-result/1 or a problem document, no file path taken (403 forbidden); nogat-server/1 at GET /api/v1/server, OpenAPI 3.1 at /api/v1/openapi.json; commands batch and route network also as nogat-job/1 jobs at POST /api/v1/jobs; X-API-Key for commands batch and config show; precip pmaxtp answered from a cache of a day; the client's address from a trusted proxy's X-Forwarded-For."
+        summary: "Since 0.11.0 (Hydrolog ADR-0075, ECO-095): hydrolog server (extra server), 127.0.0.1:8070 by default — each catalog command with a route at its rest, /api/v1/<group>/<verb>, answering hydrolog-result/1 or a problem document, no file path taken (403 forbidden); nogat-server/1 at GET /api/v1/server, OpenAPI 3.1 at /api/v1/openapi.json; commands batch and route network also as nogat-job/1 jobs at POST /api/v1/jobs; X-API-Key for commands batch and config show; the client's address from a trusted proxy's X-Forwarded-For."
       - id: hydrolog-gui
         kind: service
         summary: Browser GUI over the catalog (extra gui), served by hydrolog gui serve, 127.0.0.1:8070 by default; since 0.11.0 a client of hydrolog server's /api/v1 in the same process, keeping no session, cookie or upload on the server.
@@ -438,12 +438,11 @@ projects:
         summary: hydrolog.testing builds network documents, the tables route network writes and the precip hyetograph envelope with the real code, offline, for the contract tests of consumers (DEV-10.6, Hydrolog ADR-0011).
     depends_on:
       - project: Obserwator
-        kind: optional
+        kind: data
         status: active
-        via: [library, file]
-        exchange: [obserwator-pmaxtp, obserwator-series-csv]
-        uses: [fetch_pmaxtp]
-        note: precip pmaxtp, and the PMAXTP source of the GUI's Hydrogram zlewni, take the PMAXTP depth of a point from fetch_pmaxtp (extra pmaxtp, Hydrolog ADR-0018; the only command that goes online); stats commands read series CSV exported by `obserwator series export --output FILE`, and `commands batch` runs the calls of Obserwator's analyses build over its series export files (ECO-059). „Wczytaj z Obserwatora” opening Obserwator's hand-off is planned.
+        via: [file]
+        exchange: [obserwator-series-csv]
+        note: No package dependency (Hydrolog ADR-0083); the stats and hydrometrics commands read series CSV exported by `obserwator series export --output FILE`, and `commands batch` runs the calls of Obserwator's analyses build over its series export files (ECO-059). A design rainfall takes a depth or a depth-duration curve the user gives, for a point in Poland from `obserwator pmaxtp fetch`.
       - project: Kartograf
         kind: data
         status: active
@@ -718,6 +717,7 @@ projects:
     profiles: [app]
     status: research
     repo: https://github.com/Daldek/Latarnik
+    python_manifests: [pyproject.toml]
     visibility: private
     distribution: {pypi: null, import_name: null}
     interfaces: {cli: latarnik, mcp: null, rest: /api/v1, python: null, ports: {front: 8100, home: 8101}}

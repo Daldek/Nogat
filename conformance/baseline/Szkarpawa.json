@@ -1,42 +1,5 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Szkarpawa",
-  "entries": [
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/nogat_interface.py",
-      "code": "stale_copy",
-      "remove_with": "4.14-p5"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/nogat_logging.py",
-      "code": "stale_copy",
-      "remove_with": "4.14-p5"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/schemas/nogat/handoff-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.14-p5"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/schemas/nogat/record-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.14-p5"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/schemas/nogat/server-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.14-p5"
-    }
-  ]
+  "entries": []
 }

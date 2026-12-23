@@ -88,45 +88,9 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/handoff-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.73"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/record-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.73"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/server-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.73"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:scripts/nogat_interface.py",
-      "code": "stale_copy",
-      "remove_with": "4.73"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "copy:src/obserwator/gui/web/nogat/tokens.css",
       "code": "stale_copy",
       "remove_with": "6.96-p1"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/obserwator/nogat_logging.py",
-      "code": "stale_copy",
-      "remove_with": "4.73"
     },
     {
       "rule": "NC-PINS",

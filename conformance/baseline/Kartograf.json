@@ -40,51 +40,9 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/command-list-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/commands-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/result-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/server-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.69"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:scripts/nogat_interface.py",
-      "code": "stale_copy",
-      "remove_with": "4.69"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "copy:src/kartograf/gui/web/nogat/tokens.css",
       "code": "stale_copy",
       "remove_with": "4.153"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/kartograf/server/nogat_logging.py",
-      "code": "stale_copy",
-      "remove_with": "4.69"
     },
     {
       "rule": "NC-UNITS",

@@ -208,18 +208,6 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:latitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:longitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "catalog:option:lutz_forest_pct",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
@@ -258,12 +246,6 @@
       "rule": "NC-UNITS",
       "id": "catalog:option:polygon_areas_km2",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:probability_percent",
-      "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
@@ -334,18 +316,6 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "cli:option:--latitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--longitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "cli:option:--lutz-forest-pct",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
@@ -384,12 +354,6 @@
       "rule": "NC-UNITS",
       "id": "cli:option:--polygon-areas-km2",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--probability-percent",
-      "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
