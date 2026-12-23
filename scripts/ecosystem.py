@@ -28,6 +28,7 @@ Checkouts are resolved as siblings of Nogat or under NOGAT_WORKSPACE (HUB §3).
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -949,6 +950,34 @@ def _sha256(path: Path) -> str | None:
         return None
 
 
+def _reexports_formulas(path: str, data: bytes) -> bool:
+    """Whether a `nogat_formulas.py` is Szkarpawa's module under another name.
+
+    Exactly a docstring and the star import with its `__all__`: a tool on
+    Szkarpawa keeps no copy (ECO-106), and such a file has nothing to go stale.
+    """
+    if PurePosixPath(path).name != "nogat_formulas.py":
+        return False
+    try:
+        body = ast.parse(data).body
+    except SyntaxError:
+        return False
+    if (
+        body
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+    ):
+        body = body[1:]
+    names = [
+        [(alias.name, alias.asname) for alias in node.names]
+        for node in body
+        if isinstance(node, ast.ImportFrom)
+        and node.module == "szkarpawa.nogat_formulas"
+        and node.level == 0
+    ]
+    return len(body) == 2 and names == [[("*", None)], [("__all__", "__all__")]]
+
+
 def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
     """(project, copy, source, state) of each project's copy of a Nogat file (HUB-4.1).
 
@@ -956,7 +985,8 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
     an `og-image.png` only like its own project's in design/social/;
     its working-tree bytes, without a leading `Copied from Nogat` comment,
     are `current` when they equal Nogat's working tree, `behind <commit>`
-    when they equal an older version on Nogat's HEAD, else `modified`.
+    when they equal an older version on Nogat's HEAD, else `modified`. A
+    re-export of Szkarpawa's `nogat_formulas` is no copy and has no row.
     """
     sources = nogat_sources(root)
     versions = source_versions(root, sources)
@@ -978,6 +1008,8 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
                 data = without_copy_header((directory / path).read_bytes())
             except OSError:
                 continue  # tracked but deleted or unreadable in the working tree
+            if _reexports_formulas(path, data):
+                continue
             digest = hashlib.sha256(data).hexdigest()
             for source in by_name[PurePosixPath(path).name]:
                 owner = _social_owner(source)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import types
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -363,6 +364,55 @@ def test_catalog_requiring_command_never_calls_unavailable_full_endpoint() -> No
         ("app", "commands", "schema", "--command", "data read", "--json"),
         ("app", "commands", "schema", "--command", "store list", "--json"),
     ]
+
+
+def test_catalog_reads_each_operation_when_the_full_answer_is_one_page() -> None:
+    ops = [_operation("data read"), _operation("store list")]
+    run, calls = _catalog_runner("app", ops, full_allowed=True)
+
+    def paged(argv: list[str]) -> str:
+        document = json.loads(run(argv))
+        page: dict[str, Any] = {"total": 2, "truncated": False}
+        if argv[-3:] == ["commands", "schema", "--json"]:
+            body = document.get("result", document)
+            body["commands"] = body["commands"][:1]
+            page = {"total": 2, "truncated": True, "next_cursor": "MQ=="}
+        document.get("result", document)["page"] = page
+        return json.dumps(document)
+
+    assert read_catalog(["app"], run=paged) == _catalog("app", ops)
+    assert calls[-1] == (
+        *("app", "commands", "schema"),
+        *("--command", "store list", "--json"),
+    )
+
+
+def test_an_option_a_child_parser_defines_again_is_listed_once() -> None:
+    parser = argparse.ArgumentParser(prog="app")
+    parser.add_argument("--lang", default="en")
+    child = parser.add_subparsers().add_parser("read")
+    child.add_argument("--lang", default="pl")
+    child.add_argument("--year", type=int)
+    commands = read_argparse(parser, "app")["programs"][0]["commands"]
+    options = next(c["options"] for c in commands if c["name"] == "read")
+    assert [(o["name"], o["default"]) for o in options] == [
+        ("--lang", "pl"),
+        ("--year", None),
+    ]
+
+
+def test_a_path_is_written_alike_where_pathlib_is_a_package() -> None:
+    """Python 3.13 keeps the classes of pathlib in `pathlib._local`."""
+    local = type("Path", (), {"__module__": "pathlib._local"})
+
+    def read(path: Any, default: Any = local) -> None: ...
+
+    read.__annotations__ = {"path": local, "default": Any, "return": None}
+    package = types.SimpleNamespace(__all__=["read"], read=read)
+    (export,) = read_library(package, "app")["exports"]
+    assert export["signature"] == (
+        "(path: pathlib.Path, default: Any = pathlib.Path) -> None"
+    )
 
 
 def test_catalog_refuses_a_missing_operation_in_a_full_response() -> None:

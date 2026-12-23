@@ -6,7 +6,7 @@
       "rule": "NC-CALLS",
       "id": "Hydrolog:pin",
       "code": "unpinned_producer",
-      "remove_with": "proposed"
+      "remove_with": "the registry and the project's manifest name the same dependency (HUB-2.6)"
     },
     {
       "rule": "NC-COPIES",
@@ -90,7 +90,7 @@
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/error_registry.json",
       "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",
@@ -138,7 +138,7 @@
       "rule": "NC-PINS",
       "id": "pin:Hydrolog",
       "code": "undeclared_pin",
-      "remove_with": "proposed"
+      "remove_with": "the registry and the project's manifest name the same dependency (HUB-2.6)"
     }
   ]
 }

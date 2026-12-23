@@ -48,31 +48,31 @@
       "rule": "NC-LIB",
       "id": "szkarpawa.cli",
       "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-LIB",
       "id": "szkarpawa.exceptions",
       "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-LIB",
       "id": "szkarpawa.tool",
       "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:bbox",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--bbox",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]
 }

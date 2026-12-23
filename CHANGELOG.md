@@ -203,6 +203,15 @@ the standard are listed in [standards/README.md](standards/README.md).
   execution still uses the source-built executable; downloaded ready-made
   binaries and images remain excluded.
 
+### Fixed
+
+- `conformance`: a program run as a Python module and a positional argument
+  keep their Python names, and a re-export of `szkarpawa.nogat_formulas` is no
+  stale copy; 24 false entries leave the baselines.
+- `nogat_interface.py`: an option a child parser defines again is listed once,
+  a paged `commands schema` is read command by command, and Python 3.13 writes
+  `pathlib.Path` as the other versions do.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added

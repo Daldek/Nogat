@@ -619,7 +619,11 @@ def public_names(tree: Tree) -> list[Name]:
     for program in cli.get("programs", []):
         for command in program.get("commands", []):
             place = f"{ref}:{INTERFACE}/cli.json"
-            names.append(Name("cli", "command", command["name"], None, place))
+            # A program run as a Python module (`python -m scripts.clean`) is
+            # named by its module path, not cased as a command.
+            module = "." in command["name"] and command["name"] == program["name"]
+            kind = "program" if module else "command"
+            names.append(Name("cli", kind, command["name"], None, place))
             for option in command.get("options", []):
                 names.append(
                     Name("cli", "option", option["name"], option.get("unit"), place)
@@ -641,9 +645,10 @@ def public_names(tree: Tree) -> list[Name]:
 
 _CASING = {
     ("cli", "command"): re.compile(r"^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"),
-    # A Typer toggle reads as `--x/--no-x`.
+    ("cli", "program"): re.compile(r"^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)+$"),
+    # A Typer toggle reads as `--x/--no-x`; a positional is named as its parameter.
     ("cli", "option"): re.compile(
-        r"^(--[a-z][a-z0-9-]*(/--no-[a-z][a-z0-9-]*)?|-[a-zA-Z]|[a-z][a-z0-9-]*)$"
+        r"^(--[a-z][a-z0-9-]*(/--no-[a-z][a-z0-9-]*)?|-[a-zA-Z]|[a-z][a-z0-9_-]*)$"
     ),
     ("catalog", "command"): re.compile(r"^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"),
     ("catalog", "option"): re.compile(r"^[a-z][a-z0-9_]*$"),

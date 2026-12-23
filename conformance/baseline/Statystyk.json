@@ -36,55 +36,55 @@
       "rule": "NC-LIB",
       "id": "szkarpawa.catalog.envelope",
       "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-LIB",
       "id": "szkarpawa.cli",
       "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-LIB",
       "id": "szkarpawa.exceptions",
       "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-LIB",
       "id": "szkarpawa.nogat_formulas",
       "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-LIB",
       "id": "szkarpawa.tool",
       "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Szkarpawa names it public, or the project stops importing it"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:directions",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:exceedance_percents",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--directions",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--exceedance-percents",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]
 }

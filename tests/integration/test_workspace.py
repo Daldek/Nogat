@@ -773,6 +773,27 @@ RECORD = "schemas/log/record-1.schema.json"
 CARD = "schemas/formula/card-1.schema.json"
 
 
+def test_a_reexport_of_szkarpawas_formulas_is_no_copy(workspace: Path) -> None:
+    nogat = workspace / "_nogat"
+    _repository(nogat, {"standards/reference/nogat_formulas.py": FORMULAS})
+    reexport = (
+        '"""The formulas under this name."""\n\n'
+        "from szkarpawa.nogat_formulas import *  # noqa: F403\n"
+        "from szkarpawa.nogat_formulas import __all__ as __all__\n"
+    )
+    _repository(workspace / "Alpha", {"src/alpha/nogat_formulas.py": reexport})
+    more = reexport + "\nTOLERANCE = 0.1\n"
+    _repository(workspace / "Beta", {"src/beta/nogat_formulas.py": more})
+    projects = [
+        _project("Nogat", profiles=["hub"]),
+        _project("Alpha"),
+        _project("Beta"),
+    ]
+    assert [
+        (row[0], row[3]) for row in ecosystem.copy_rows({"projects": projects}, nogat)
+    ] == [("Beta", "modified")]
+
+
 def test_copies_of_nogat_files_are_current_behind_or_modified(
     workspace: Path,
 ) -> None:
