@@ -9,26 +9,8 @@
       "remove_with": "proposed"
     },
     {
-      "rule": "NC-PARITY",
-      "id": "interface:mcp",
-      "code": "interface_missing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PARITY",
-      "id": "interface:python",
-      "code": "interface_missing",
-      "remove_with": "proposed"
-    },
-    {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/handoff-1.schema.json",
       "code": "stale_copy",
       "remove_with": "proposed"
     },

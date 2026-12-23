@@ -9,32 +9,8 @@
       "remove_with": "proposed"
     },
     {
-      "rule": "NC-PARITY",
-      "id": "interface:mcp",
-      "code": "interface_missing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PARITY",
-      "id": "interface:rest",
-      "code": "interface_missing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "pin:Hydrolog",
-      "code": "undeclared_pin",
-      "remove_with": "proposed"
-    },
-    {
       "rule": "NC-PINS",
       "id": "pin:Kartograf",
-      "code": "undeclared_pin",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "pin:Obserwator",
       "code": "undeclared_pin",
       "remove_with": "proposed"
     },

@@ -153,18 +153,6 @@
       "remove_with": "proposed"
     },
     {
-      "rule": "NC-PARITY",
-      "id": "interface:mcp",
-      "code": "interface_missing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PARITY",
-      "id": "interface:python",
-      "code": "interface_missing",
-      "remove_with": "proposed"
-    },
-    {
       "rule": "NC-PINS",
       "id": "copy:frontend/css/tokens.css",
       "code": "stale_copy",

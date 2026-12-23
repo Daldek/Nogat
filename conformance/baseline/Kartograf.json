@@ -46,12 +46,6 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/server-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "copy:src/kartograf/gui/web/nogat/nogat-basemaps.css",
       "code": "stale_copy",
       "remove_with": "4.153"

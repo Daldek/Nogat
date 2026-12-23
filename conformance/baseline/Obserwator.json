@@ -28,31 +28,7 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/commands-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/handoff-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/result-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/server-1.schema.json",
       "code": "stale_copy",
       "remove_with": "proposed"
     },
