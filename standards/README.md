@@ -51,8 +51,8 @@ must be easy to discover, judge and call correctly, and safe to develop.
     goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa, koga;
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
-    obserwator, hydrolog, retman, archiwista, hydraulik, statystyk,
-    meteorolog, oceanolog; `<TOOL>` is its upper case;
+    obserwator, hydrolog, retman, archiwista, hydraulik, latarnik,
+    statystyk, meteorolog, oceanolog; `<TOOL>` is its upper case;
   - `<package>`: the Python import name (`distribution.import_name`);
   - `<folder>`: a plugin's folder in QGIS (`distribution.qgis`).
 
