@@ -246,6 +246,21 @@ def validate(registry: dict[str, Any]) -> list[str]:
                     f"already served by {owner} (AGI-6.9)"
                 )
 
+    ports: dict[int, str] = {}
+    for p in registry["projects"]:
+        interfaces = p["interfaces"]
+        if (interfaces["rest"] or interfaces.get("gui")) and "ports" not in interfaces:
+            problems.append(
+                f"{p['name']}: its server has no registered port (HUB-2.10)"
+            )
+        for server, port in interfaces.get("ports", {}).items():
+            here = f"{p['name']} ({server})"
+            holder = ports.setdefault(port, here)
+            if holder != here:
+                problems.append(
+                    f"{here}: port {port} is already registered by {holder} (HUB-2.10)"
+                )
+
     for p in registry["projects"]:
         name = p["name"]
         for source in p["data_sources"]:
@@ -1970,7 +1985,11 @@ def conformance_targets(
         repo = checkout(entry)
         if (
             project is None
-            and not any((entry.get("interfaces") or {}).values())
+            and not any(
+                value
+                for key, value in (entry.get("interfaces") or {}).items()
+                if key != "ports"
+            )
             and entry["name"] not in commits
             and not (repo / ".git").exists()
         ):

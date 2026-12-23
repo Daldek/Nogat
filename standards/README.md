@@ -121,6 +121,21 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
   - `nogat-log/1` admits `site` in an access record, the GUI a front served the
     request for; the reference module takes it as an argument (DEV-12.4 and
     DEV-12.9 amended, ECO-120).
+  - A credential comes from its fixed key file, then from the file
+    `<NAME>_FILE` names, and never from a variable that holds it, a one-off
+    command included (`credential_in_environment`); `config show` names the
+    file of each and one the fixed file hides (DEV-13.1, DEV-18.4, DEV-18.6 and
+    AGI-3.5 amended, ECO-125). ECO-121 is amended.
+  - A production host runs each service as a system unit on an account of its
+    own with encrypted credentials, one `nogat.toml` for all and one rule for
+    the modes of directories (DEV-18.8, DEV-18.9); its jobs log to the journal,
+    kept 14 days (DEV-12.10; DEV-12.7 and DEV-17.6 amended, ECO-125). ECO-066
+    and ECO-073 are amended.
+  - `[nogat.services.<service>]` of `nogat.toml` holds the address of each
+    computation a tool or a front calls (DEV-18.1 amended, ECO-125).
+  - Every server has a registered default port, `interfaces.ports`, each port
+    once in the registry, which `validate` checks (HUB-2.10, HUB-2.1 amended,
+    ECO-125).
 - 1.11 (on `develop`, unpublished):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own

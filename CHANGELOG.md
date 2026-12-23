@@ -8,6 +8,14 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Standard 1.12 in preparation, ECO-125, the deployment rules: an account per
+  service with encrypted credentials (DEV-18.8), the modes of directories
+  (DEV-18.9), job logs in the journal (DEV-12.10), the table of addresses
+  `[nogat.services]` (DEV-18.1), no credential from a variable's value
+  (DEV-13.1).
+- The registry's `interfaces.ports`: a default port for every server;
+  `validate` refuses a port two servers hold and a server without one
+  (HUB-2.10).
 - Standard 1.12 in preparation, ECO-120: Latarnik is the required front of a
   public deployment, in a private repository, and the tools serve computation
   only; AGI-6.13 (a client's key), DEV-15.22 (a GUI's own routes) and the
