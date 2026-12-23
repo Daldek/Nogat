@@ -180,12 +180,18 @@
             "required": ["secret"],
             "properties": {
               "secret": {"type": "boolean"},
-              "default": {}
+              "default": {},
+              "files": {
+                "description": "Of a credential only: where it is read from, in order (DEV-13.1): the fixed key file as `keys/<project>-<name>.key`, then the variable that names another file, `<NAME>_FILE`.",
+                "type": "array",
+                "minItems": 1,
+                "items": {"type": "string", "minLength": 1}
+              }
             },
             "additionalProperties": false,
             "if": {"properties": {"secret": {"const": true}}, "required": ["secret"]},
             "then": {"not": {"required": ["default"]}},
-            "else": {"required": ["default"]}
+            "else": {"required": ["default"], "not": {"required": ["files"]}}
           }
         }
       }

@@ -24,6 +24,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
+from urllib.parse import urljoin
 
 INTERFACE = "interface"
 MEMBERS = (
@@ -1218,9 +1219,462 @@ class Calls:
         return sorted(set(findings))
 
 
+# What a proxy of a tool's server passes besides the API: documents and redirects.
+_PUBLIC_PATHS = {
+    "/",
+    "/health",
+    "/llms.txt",
+    "/openapi.json",
+    "/docs",
+    "/redoc",
+    "/api/docs",
+}
+# A GUI's own routes, which DEV-15.22 keeps under /api/, never under /api/v1/.
+_GUI_GROUPS = {"admin", "feedback", "stats", "terms"}
+_OPERATIONS = {"get", "put", "post", "delete", "patch"}
+_API = "/api/v1"
+
+
+def _shape(path: str) -> str:
+    """Return a path with every parameter as `{}`, for comparing templates."""
+    return re.sub(r"\{[^}]+\}", "{}", path)
+
+
+def _serves_a_client(target: Target, registry: Mapping[str, Any]) -> bool:
+    """Whether a project of the registry reaches the target's server over REST."""
+    return any(
+        dep["project"] == target.name and "rest" in dep.get("via", [])
+        for entry in registry.get("projects", [])
+        if "plugin" not in entry.get("profiles", [])
+        for dep in entry.get("depends_on", [])
+    )
+
+
+class Http:
+    """NC-HTTP: the served routes and the OpenAPI document follow AGI §6.
+
+    `routes.json`: each app answers `/health` (`no_health`) and one of them
+    `/api/v1/openapi.json` (`no_openapi_route`); an app that is a tool's API
+    serves nothing beside `/api/v1/`, `/ogcapi/`, `/health` and the documents
+    (`foreign_prefix`); map tiles are under `/ogcapi/` (`tiles_outside_ogcapi`)
+    and a GUI's own routes outside `/api/v1/` (`gui_route_in_api`); every
+    other route of `/api/v1/`, but one that refuses a command the catalog does
+    not serve, is in the document (`undocumented_route`).
+    `openapi.json`: its `servers` URL resolves to `/api/v1` (`servers_url`), no
+    path repeats it (`repeated_prefix`), each is served (`unserved_path`), a
+    job's parameter is `job_id` (`job_parameter`), an operation that answers
+    `401` names its security (`undeclared_security`) by schemes the document
+    has (`unknown_scheme`), a write with a cookie its CSRF header
+    (`missing_csrf`), errors are `application/problem+json`
+    (`not_problem_json`), and a server that a front or a tool calls declares
+    their key, HTTP `bearer` (`no_client_key`).
+    """
+
+    id = "NC-HTTP"
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the findings on the snapshot's routes and OpenAPI document."""
+        found: dict[str, Finding] = {}
+        ref = target.tree.ref
+
+        def add(
+            stable: str, code: str, member: str, standard: str, message: str
+        ) -> None:
+            place = f"{ref}:{INTERFACE}/{member}"
+            found.setdefault(
+                stable,
+                _finding(target, self.id, stable, code, place, standard, message),
+            )
+
+        routes = target.tree.member("routes.json")
+        openapi = target.tree.member("openapi.json")
+        catalog = target.tree.member("catalog.json")
+        commands = catalog.get("commands", []) if isinstance(catalog, dict) else []
+        if not isinstance(routes, dict) or "apps" not in routes:
+            routes = None
+        if not isinstance(openapi, dict) or "paths" not in openapi:
+            openapi = None
+        documented = self._document(openapi, routes, add) if openapi else None
+        if routes:
+            self._routes(routes, documented, commands, add)
+        if openapi and _serves_a_client(target, context.registry):
+            schemes = openapi.get("components", {}).get("securitySchemes") or {}
+            if not any(
+                s.get("type") == "http" and str(s.get("scheme")).lower() == "bearer"
+                for s in schemes.values()
+            ):
+                add(
+                    "client-key",
+                    "no_client_key",
+                    "openapi.json",
+                    "AGI-6.13",
+                    "a front or a tool calls this server, but its document declares "
+                    "no client key (HTTP bearer)",
+                )
+        return sorted(found.values())
+
+    def _routes(
+        self,
+        routes: Mapping[str, Any],
+        documented: set[str] | None,
+        commands: Sequence[Mapping[str, Any]],
+        add: Any,
+    ) -> None:
+        apps = routes["apps"]
+        # A command the catalog says is not served keeps a route that refuses it.
+        refused = {
+            f"{_API}/{c['name'].replace(' ', '/')}"
+            for c in commands
+            if c.get("rest") is None
+        }
+        own = _GUI_GROUPS - {c["name"].split(" ")[0] for c in commands}
+        for app in apps:
+            paths = [r["path"] for r in app["routes"]]
+            if "/health" not in paths:
+                add(
+                    f"health:{app['name']}",
+                    "no_health",
+                    "routes.json",
+                    "AGI-6.11",
+                    f"the app {app['name']} serves no /health",
+                )
+            for route in app["routes"]:
+                path = route["path"]
+                parts = path.strip("/").split("/")
+                if "tiles" in parts and parts[0] != "ogcapi":
+                    at = "/" + "/".join(parts[: parts.index("tiles") + 1])
+                    add(
+                        at,
+                        "tiles_outside_ogcapi",
+                        "routes.json",
+                        "AGI-6.1",
+                        f"map tiles at {at}/, not OGC API - Tiles under /ogcapi/",
+                    )
+                elif path == _API or path.startswith(f"{_API}/"):
+                    if path not in refused:
+                        self._api_route(path, parts, route, documented, own, add)
+                elif (
+                    app["name"] == "api"
+                    and path not in _PUBLIC_PATHS
+                    and parts[0] != "ogcapi"
+                ):
+                    add(
+                        path,
+                        "foreign_prefix",
+                        "routes.json",
+                        "AGI-6.1",
+                        f"the tool's server serves {path} outside /api/v1/, "
+                        "/ogcapi/ and /health",
+                    )
+        if not any(
+            r["path"] == f"{_API}/openapi.json" for app in apps for r in app["routes"]
+        ):
+            add(
+                "openapi",
+                "no_openapi_route",
+                "routes.json",
+                "AGI-6.2",
+                f"no app serves {_API}/openapi.json",
+            )
+
+    @staticmethod
+    def _api_route(
+        path: str,
+        parts: Sequence[str],
+        route: Mapping[str, Any],
+        documented: set[str] | None,
+        own: set[str],
+        add: Any,
+    ) -> None:
+        group = parts[2] if len(parts) > 2 else ""
+        if group in own:
+            add(
+                f"{_API}/{group}",
+                "gui_route_in_api",
+                "routes.json",
+                "DEV-15.22",
+                f"{_API}/{group} is a GUI's own route: under /api/, not {_API}/",
+            )
+            return
+        if (
+            documented is None
+            or route["kind"] != "http"
+            or group in {"", "docs", "openapi.json"}
+            or ":path}" in path
+        ):
+            return
+        if _shape(path) not in documented:
+            add(
+                path,
+                "undocumented_route",
+                "routes.json",
+                "AGI-6.2",
+                f"{path} is served but not in the OpenAPI document",
+            )
+
+    def _document(
+        self, openapi: Mapping[str, Any], routes: Mapping[str, Any] | None, add: Any
+    ) -> set[str]:
+        """Check the document; return the served shapes of its paths."""
+        member = "openapi.json"
+        servers = [str(s.get("url", "")) for s in openapi.get("servers") or []]
+        bases = {
+            urljoin(f"{_API}/openapi.json", url).rstrip("/") if "://" not in url else ""
+            for url in servers
+        }
+        if bases != {_API}:
+            add(
+                "servers",
+                "servers_url",
+                member,
+                "AGI-6.2",
+                f"servers {servers or 'absent'} must be one relative URL that "
+                f"resolves to {_API}",
+            )
+        repeated = [
+            p for p in openapi["paths"] if p == _API or p.startswith(f"{_API}/")
+        ]
+        if repeated and bases == {_API}:
+            add(
+                "paths",
+                "repeated_prefix",
+                member,
+                "AGI-6.2",
+                f"{len(repeated)} path(s) repeat {_API}, which servers already names",
+            )
+        served = (
+            {_shape(r["path"]) for app in routes["apps"] for r in app["routes"]}
+            if routes
+            else None
+        )
+        schemes = openapi.get("components", {}).get("securitySchemes") or {}
+        documented, plain = set(), 0
+        for path, item in openapi["paths"].items():
+            # In a document whose paths start at the root, so do its other pages.
+            rooted = path in repeated or (repeated and path in _PUBLIC_PATHS)
+            full = path if rooted else f"{_API}{path}"
+            documented.add(_shape(full))
+            if served is not None and _shape(full) not in served:
+                add(
+                    f"path:{path}",
+                    "unserved_path",
+                    member,
+                    "AGI-6.2",
+                    f"{full} is in the document but no app serves it",
+                )
+            job = re.search(r"/jobs/\{([^}]+)\}", path)
+            if job and job[1] != "job_id":
+                add(
+                    f"job:{path}",
+                    "job_parameter",
+                    member,
+                    "AGI-6.10",
+                    f"{path} names a job's id {job[1]!r}, not 'job_id'",
+                )
+            for method, operation in item.items():
+                if method not in _OPERATIONS:
+                    continue
+                label = f"{method.upper()} {path}"
+                self._security(label, method, operation, openapi, schemes, add)
+                plain += sum(
+                    "application/problem+json" not in response.get("content", {})
+                    for status, response in operation.get("responses", {}).items()
+                    if status[0] in "45" and "$ref" not in response
+                )
+        if plain:
+            add(
+                "errors",
+                "not_problem_json",
+                member,
+                "AGI-6.3",
+                f"{plain} error response(s) are not application/problem+json",
+            )
+        return documented
+
+    @staticmethod
+    def _security(
+        label: str,
+        method: str,
+        operation: Mapping[str, Any],
+        openapi: Mapping[str, Any],
+        schemes: Mapping[str, Mapping[str, Any]],
+        add: Any,
+    ) -> None:
+        required = operation.get("security", openapi.get("security"))
+        if required is None:
+            if "401" in operation.get("responses", {}):
+                add(
+                    f"security:{label}",
+                    "undeclared_security",
+                    "openapi.json",
+                    "AGI-6.2",
+                    f"{label} answers 401 but names no security",
+                )
+            return
+        for name in sorted({n for option in required for n in option} - set(schemes)):
+            add(
+                f"scheme:{name}",
+                "unknown_scheme",
+                "openapi.json",
+                "AGI-6.2",
+                f"{label} names the security scheme {name}, which the document lacks",
+            )
+        for option in required:
+            where = {schemes.get(name, {}).get("in") for name in option}
+            if method != "get" and "cookie" in where and "header" not in where:
+                add(
+                    "csrf",
+                    "missing_csrf",
+                    "openapi.json",
+                    "AGI-6.2",
+                    f"{label} writes with a cookie but names no CSRF header with it",
+                )
+
+
+class Deploy:
+    """NC-DEPLOY: `config.json` follows the deployment rules (DEV §13, §18).
+
+    Ports: each server the registry gives a port has its key, `port` or
+    `<server>_port`, at that default (`port_not_declared`, `port_differs`).
+    Credentials: each lists its `files`, the fixed key file first and the
+    variable `*_FILE` second; without them its value comes from the
+    environment (`credential_from_environment`), with another order or a lone
+    `*_FILE` the fixed file is missing (`no_fixed_key_file`). Addresses: a key
+    with another tool's address stands outside the shared table
+    (`own_address`), and a `services` key holds `tool` and `url` per service
+    and nothing else (`malformed_services`).
+    """
+
+    id = "NC-DEPLOY"
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the findings on the snapshot's configuration."""
+        config = target.tree.member("config.json")
+        if not isinstance(config, dict) or "keys" not in config:
+            return []
+        keys: Mapping[str, Mapping[str, Any]] = config["keys"]
+        place = f"{target.tree.ref}:{INTERFACE}/config.json"
+        findings: list[Finding] = []
+
+        def add(stable: str, code: str, standard: str, message: str) -> None:
+            findings.append(
+                _finding(target, self.id, stable, code, place, standard, message)
+            )
+
+        ports = (target.project.get("interfaces") or {}).get("ports") or {}
+        for server, port in ports.items():
+            names = [f"{server}_port"] + (["port"] if server == "server" else [])
+            declared = [keys[n].get("default") for n in names if n in keys]
+            if not declared:
+                add(
+                    f"port:{server}",
+                    "port_not_declared",
+                    "HUB-2.10",
+                    f"the {server}'s registered port {port} is no key of config show",
+                )
+            elif declared[0] != port:
+                add(
+                    f"port:{server}",
+                    "port_differs",
+                    "HUB-2.10",
+                    f"the {server}'s default port is {declared[0]}, registered {port}",
+                )
+        self._credentials(target, keys, add)
+        self._addresses(target, context, keys, add)
+        return sorted(findings)
+
+    @staticmethod
+    def _credentials(
+        target: Target, keys: Mapping[str, Mapping[str, Any]], add: Any
+    ) -> None:
+        project = str(target.project["name"]).lower()
+        fixed = re.compile(rf"^keys/{re.escape(project)}-[a-z0-9-]+\.key$")
+        named = {
+            f.casefold() for entry in keys.values() for f in entry.get("files", [])
+        }
+        for name, entry in keys.items():
+            if not entry["secret"]:
+                continue
+            files = entry.get("files")
+            if files is None and name.casefold().endswith("_file"):
+                if name.casefold() not in named:
+                    add(
+                        name,
+                        "no_fixed_key_file",
+                        "DEV-13.1",
+                        f"{name} names a file, but no credential lists the fixed "
+                        "key file before it",
+                    )
+            elif files is None:
+                add(
+                    name,
+                    "credential_from_environment",
+                    "DEV-13.1",
+                    f"{name} lists no files: its value comes from the environment",
+                )
+            elif (
+                len(files) != 2
+                or not fixed.match(files[0])
+                or not files[1].endswith("_FILE")
+            ):
+                add(
+                    name,
+                    "no_fixed_key_file",
+                    "DEV-13.1",
+                    f"{name} reads {files}, not keys/{project}-<name>.key and then "
+                    "the file of <NAME>_FILE",
+                )
+
+    @staticmethod
+    def _addresses(
+        target: Target,
+        context: Context,
+        keys: Mapping[str, Mapping[str, Any]],
+        add: Any,
+    ) -> None:
+        others = {
+            str(entry["name"]).lower()
+            for entry in context.registry.get("projects", [])
+            if entry["name"] != target.name
+        }
+        for name in keys:
+            words = name.lower().split("_")
+            if words[-1] in {"url", "address"} and others & set(words[:-1]):
+                add(
+                    name,
+                    "own_address",
+                    "DEV-18.1",
+                    f"{name} holds a computation's address outside [nogat.services]",
+                )
+        services = keys.get("services", {}).get("default")
+        if services is None:
+            return
+        if not isinstance(services, dict) or not all(
+            isinstance(entry, dict)
+            and set(entry) == {"tool", "url"}
+            and re.match(r"^https?://[^/@?#]+(/[^?#]*)?$", str(entry["url"]))
+            for entry in services.values()
+        ):
+            add(
+                "services",
+                "malformed_services",
+                "DEV-18.1",
+                "services must map each service to exactly its tool and url",
+            )
+
+
 RULES: dict[str, Rule] = {
     rule.id: rule
-    for rule in (Schema(), ErrorCodes(), Parity(), Names(), Units(), Copies())
+    for rule in (
+        Schema(),
+        ErrorCodes(),
+        Parity(),
+        Names(),
+        Units(),
+        Copies(),
+        Http(),
+        Deploy(),
+    )
 }
 # Rules that read the tree or the checkouts, not the snapshot, run without one.
 WITHOUT_SNAPSHOT = {"NC-SCHEMA", "NC-COPIES", "NC-PINS", "NC-LIB"}

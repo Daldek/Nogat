@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import subprocess
 from copy import deepcopy
@@ -954,6 +955,234 @@ def test_pins_findings_map_validate_deps_and_drift(
         ("Nogat", "validate:bad entry", "invalid_registry", False),
         ("Retman", "pin:Kartograf", "behind_pin", True),
     ]
+
+
+# --- NC-HTTP and NC-DEPLOY ---------------------------------------------------------
+
+
+def _http(path: str, *methods: str) -> dict[str, Any]:
+    return {"kind": "http", "path": path, "methods": list(methods or ("GET",))}
+
+
+def _served() -> dict[str, Any]:
+    """The snapshot of a server that a tool calls: every rule of AGI §6 kept."""
+    problem = {"content": {"application/problem+json": {}}, "description": "No."}
+    ok = {"description": "Fine."}
+    routes = [
+        _http("/health"),
+        _http("/docs"),
+        _http("/ogcapi/collections/{id}/map/tiles/{set}"),
+        _http("/api/v1/openapi.json"),
+        _http("/api/v1/docs/"),
+        _http("/api/v1/{rest:path}"),
+        _http("/api/v1/data/read"),
+        _http("/api/v1/data/write", "POST"),
+        _http("/api/v1/jobs/{id}"),
+    ]
+    gui = [_http("/"), _http("/health"), _http("/api/admin/stats"), *routes[3:]]
+    return {
+        **CLEAN_MEMBERS,
+        "routes.json": {
+            "schema": "gamma-routes/1",
+            "apps": [{"name": "api", "routes": routes}, {"name": "gui", "routes": gui}],
+        },
+        "openapi.json": {
+            "openapi": "3.1.0",
+            "info": {"title": "Gamma", "version": "1.0.0"},
+            "servers": [{"url": "../v1"}],
+            "paths": {
+                "/data/read": {"get": {"responses": {"200": ok, "400": problem}}},
+                "/data/write": {
+                    "post": {
+                        "security": [
+                            {"Client": [], "Key": []},
+                            {"Cookie": [], "C": []},
+                        ],
+                        "responses": {"200": ok, "401": problem},
+                    }
+                },
+                "/jobs/{job_id}": {"get": {"responses": {"200": ok}}},
+            },
+            "components": {
+                "securitySchemes": {
+                    "Client": {"type": "http", "scheme": "bearer"},
+                    "Key": {"type": "apiKey", "in": "header", "name": "X-API-Key"},
+                    "Cookie": {"type": "apiKey", "in": "cookie", "name": "session"},
+                    "C": {"type": "apiKey", "in": "header", "name": "X-CSRF"},
+                }
+            },
+        },
+        "config.json": {
+            "schema": "gamma-config/1",
+            "keys": {
+                "port": {"secret": False, "default": 8123},
+                "gui_port": {"secret": False, "default": 8124},
+                "services": {
+                    "secret": False,
+                    "default": {
+                        "delta": {"tool": "delta", "url": "https://delta.example.org"}
+                    },
+                },
+                "GAMMA_API_KEY": {
+                    "secret": True,
+                    "files": ["keys/gamma-api.key", "GAMMA_API_KEY_FILE"],
+                },
+            },
+        },
+    }
+
+
+SERVED_ENTRY: dict[str, Any] = {
+    "name": "Gamma",
+    "profiles": ["tool"],
+    "interfaces": {"rest": "x", "ports": {"server": 8123, "gui": 8124}},
+    "depends_on": [],
+}
+_SECRET: dict[str, Any] = {"secret": True}
+# A server's required copies (NC-COPIES) have tests of their own.
+SERVED_RULES = {k: v for k, v in conformance.RULES.items() if k != "NC-COPIES"}
+CALLER: dict[str, Any] = {
+    "name": "Delta",
+    "profiles": ["tool"],
+    "depends_on": [{"project": "Gamma", "via": ["rest"]}],
+}
+
+
+def _served_hits(tmp_path: Path, members: dict[str, Any]) -> dict[str, set[str]]:
+    findings = conformance.check(
+        [conformance.Target(SERVED_ENTRY, _gamma(tmp_path, members))],
+        {"projects": [SERVED_ENTRY, CALLER]},
+        rules=SERVED_RULES,
+    )
+    hit: dict[str, set[str]] = {}
+    for f in findings:
+        hit.setdefault(f.rule, set()).add(f.code)
+    return hit
+
+
+def test_a_conformant_server_passes_every_rule(tmp_path: Path) -> None:
+    assert _served_hits(tmp_path, _served()) == {}
+
+
+def _drop(app: dict[str, Any], path: str) -> list[dict[str, Any]]:
+    app["routes"] = [r for r in app["routes"] if r["path"] != path]
+    return list(app["routes"])
+
+
+def _add(app: dict[str, Any], path: str) -> None:
+    app["routes"].append(_http(path))
+
+
+@pytest.mark.parametrize(
+    ("code", "change"),
+    [
+        ("no_health", lambda a, o: _drop(a[1], "/health")),
+        (
+            "no_openapi_route",
+            lambda a, o: [_drop(x, "/api/v1/openapi.json") for x in a],
+        ),
+        ("foreign_prefix", lambda a, o: _add(a[0], "/internal/state")),
+        ("foreign_prefix", lambda a, o: _add(a[0], "/api/feedback")),
+        ("tiles_outside_ogcapi", lambda a, o: _add(a[1], "/api/tiles/{z}/{x}/{y}")),
+        ("gui_route_in_api", lambda a, o: _add(a[1], "/api/v1/admin/stats")),
+        ("undocumented_route", lambda a, o: _add(a[0], "/api/v1/data/secret")),
+        ("servers_url", lambda a, o: o.pop("servers")),
+        (
+            "servers_url",
+            lambda a, o: o.update(servers=[{"url": "/api/v1"}, {"url": "/"}]),
+        ),
+        (
+            "servers_url",
+            lambda a, o: o.update(servers=[{"url": "https://x.org/api/v1"}]),
+        ),
+        (
+            "repeated_prefix",
+            lambda a, o: o["paths"].update(
+                {"/api/v1/data/read": o["paths"].pop("/data/read")}
+            ),
+        ),
+        ("unserved_path", lambda a, o: o["paths"].update({"/data/gone": {}})),
+        (
+            "job_parameter",
+            lambda a, o: o["paths"].update(
+                {"/jobs/{id}": o["paths"].pop("/jobs/{job_id}")}
+            ),
+        ),
+        (
+            "undeclared_security",
+            lambda a, o: o["paths"]["/data/write"]["post"].pop("security"),
+        ),
+        ("unknown_scheme", lambda a, o: o["components"]["securitySchemes"].pop("Key")),
+        (
+            "missing_csrf",
+            lambda a, o: o["paths"]["/data/write"]["post"].update(
+                security=[{"Cookie": []}]
+            ),
+        ),
+        (
+            "not_problem_json",
+            lambda a, o: o["paths"]["/data/read"]["get"]["responses"].update(
+                {"404": {"description": "No.", "content": {"application/json": {}}}}
+            ),
+        ),
+        (
+            "no_client_key",
+            lambda a, o: o["components"]["securitySchemes"]["Client"].update(
+                scheme="basic"
+            ),
+        ),
+    ],
+)
+def test_nc_http_fails_alone(tmp_path: Path, code: str, change: Any) -> None:
+    members = copy.deepcopy(_served())
+    change(members["routes.json"]["apps"], members["openapi.json"])
+    assert _served_hits(tmp_path, members) == {"NC-HTTP": {code}}
+
+
+def test_a_server_nobody_calls_needs_no_client_key(tmp_path: Path) -> None:
+    members = _served()
+    del members["openapi.json"]["components"]["securitySchemes"]["Client"]
+    security = members["openapi.json"]["paths"]["/data/write"]["post"]["security"]
+    del security[0]["Client"]
+    target = conformance.Target(SERVED_ENTRY, _gamma(tmp_path, members))
+    registry = {"projects": [SERVED_ENTRY]}
+    assert conformance.check([target], registry, rules=SERVED_RULES) == []
+
+
+@pytest.mark.parametrize(
+    ("code", "change"),
+    [
+        ("port_not_declared", lambda k: k.pop("gui_port")),
+        ("port_differs", lambda k: k["port"].update(default=8070)),
+        # A reader of the environment's value, alone or beside the file it names.
+        ("credential_from_environment", lambda k: k["GAMMA_API_KEY"].pop("files")),
+        # A reader of the named file only, without the fixed key file.
+        (
+            "no_fixed_key_file",
+            lambda k: k.update(GAMMA_API_KEY_FILE=k.pop("GAMMA_API_KEY") and _SECRET),
+        ),
+        (
+            "no_fixed_key_file",
+            lambda k: k["GAMMA_API_KEY"]["files"].reverse(),
+        ),
+        (
+            "own_address",
+            lambda k: k.update(delta_url={"secret": False, "default": "https://d.org"}),
+        ),
+        (
+            "malformed_services",
+            lambda k: k["services"]["default"]["delta"].pop("tool"),
+        ),
+        (
+            "malformed_services",
+            lambda k: k["services"]["default"]["delta"].update(url="https://u:p@d.org"),
+        ),
+    ],
+)
+def test_nc_deploy_fails_alone(tmp_path: Path, code: str, change: Any) -> None:
+    members = copy.deepcopy(_served())
+    change(members["config.json"]["keys"])
+    assert _served_hits(tmp_path, members) == {"NC-DEPLOY": {code}}
 
 
 # --- NC-NAMES and NC-UNITS ---------------------------------------------------------

@@ -9,6 +9,42 @@
       "remove_with": "6.72"
     },
     {
+      "rule": "NC-DEPLOY",
+      "id": "CDSAPI_KEY",
+      "code": "credential_from_environment",
+      "remove_with": "4.32"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "CDSAPI_URL",
+      "code": "credential_from_environment",
+      "remove_with": "4.32"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "KOGA_API_KEY",
+      "code": "credential_from_environment",
+      "remove_with": "4.33"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "KOGA_API_KEY_FILE",
+      "code": "no_fixed_key_file",
+      "remove_with": "4.33"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "port:server",
+      "code": "port_not_declared",
+      "remove_with": "4.33"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /jobs",
+      "code": "undeclared_security",
+      "remove_with": "4.33"
+    },
+    {
       "rule": "NC-LIB",
       "id": "szkarpawa.cli",
       "code": "private_module",

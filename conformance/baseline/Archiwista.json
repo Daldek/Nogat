@@ -3,6 +3,120 @@
   "project": "Archiwista",
   "entries": [
     {
+      "rule": "NC-HTTP",
+      "id": "/api/v1/admin",
+      "code": "gui_route_in_api",
+      "remove_with": "4.78"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "/api/v1/feedback",
+      "code": "gui_route_in_api",
+      "remove_with": "4.78"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "/api/v1/local-layers/tiles",
+      "code": "tiles_outside_ogcapi",
+      "remove_with": "4.79-p2"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "/api/v1/projects/{project}/files/{file_id}/snapshots/{label}/tiles",
+      "code": "tiles_outside_ogcapi",
+      "remove_with": "4.79-p2"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "/api/v1/projects/{project}/files/{file_id}/tiles",
+      "code": "tiles_outside_ogcapi",
+      "remove_with": "4.79-p2"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "/api/v1/stores/{store}/versions/{version:path}/tiles",
+      "code": "tiles_outside_ogcapi",
+      "remove_with": "4.79-p2"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "csrf",
+      "code": "missing_csrf",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "job:/api/v1/jobs/{job}",
+      "code": "job_parameter",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "job:/api/v1/jobs/{job}/cancel",
+      "code": "job_parameter",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "job:/api/v1/jobs/{job}/events",
+      "code": "job_parameter",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "job:/api/v1/jobs/{job}/log",
+      "code": "job_parameter",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "job:/api/v1/jobs/{job}/plan",
+      "code": "job_parameter",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "job:/api/v1/jobs/{job}/retry",
+      "code": "job_parameter",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /api/v1/server",
+      "code": "undeclared_security",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /api/v1/session/methods",
+      "code": "undeclared_security",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /api/v1/session",
+      "code": "undeclared_security",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /api/v1/session/login",
+      "code": "undeclared_security",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /api/v1/session/proxy",
+      "code": "undeclared_security",
+      "remove_with": "4.79-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "servers",
+      "code": "servers_url",
+      "remove_with": "4.79-p1"
+    },
+    {
       "rule": "NC-LIB",
       "id": "kartograf.cache.defaults",
       "code": "private_module",
@@ -115,6 +229,36 @@
       "id": "copy:schemas/nogat/error_registry.json",
       "code": "stale_copy",
       "remove_with": "proposed"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/handoff-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "4.78"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/record-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "4.78"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/server-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "4.78"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:scripts/nogat_interface.py",
+      "code": "stale_copy",
+      "remove_with": "4.78"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/archiwista/nogat_logging.py",
+      "code": "stale_copy",
+      "remove_with": "4.78"
     },
     {
       "rule": "NC-PINS",

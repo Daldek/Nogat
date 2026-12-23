@@ -824,10 +824,11 @@ export.
 the size of a store.
 
 **DEV-18.6** Every `tool` has `<tool> config show --json`: each key with its
-value and source, each credential name with present or missing and the file
-it comes from, a file that `<TOOL>_<NAME>_FILE` names but the fixed one hides
-reported as hidden, the store root
-with its source (DEV-19.2) and its size. `nogat doctor` uses only this command.
+value and source, each credential under `credentials` by its name,
+`{state, files, source, hidden}`: `present` or `missing`, the two places it is
+read from in order (`["keys/<tool>-<name>.key", "<TOOL>_<NAME>_FILE"]`), the
+one it came from and whether the fixed file hides another, the store root with
+its source (DEV-19.2) and its size. `nogat doctor` uses only this command.
 *Why:* `nogat` learns a tool's settings from the tool, not from a copy of its
 rules; a forgotten file at the fixed path would silently replace the credential
 a unit was given (ECO-125).

@@ -136,6 +136,11 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
   - Every server has a registered default port, `interfaces.ports`, each port
     once in the registry, which `validate` checks (HUB-2.10, HUB-2.1 amended,
     ECO-125).
+  - `config show` lists each credential with the files it is read from and
+    whether the fixed one hides another; the checker's rules `NC-HTTP` and
+    `NC-DEPLOY` hold the served routes, the OpenAPI document, ports,
+    credentials and addresses to AGI §6, DEV §13 and DEV §18 (DEV-18.6 amended,
+    AGI-4.7).
 - 1.11 (on `develop`, unpublished):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own

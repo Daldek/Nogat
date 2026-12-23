@@ -16,6 +16,12 @@
     },
     {
       "rule": "NC-PINS",
+      "id": "copy:scripts/nogat_interface.py",
+      "code": "stale_copy",
+      "remove_with": "4.84-p1"
+    },
+    {
+      "rule": "NC-PINS",
       "id": "pin:Kartograf",
       "code": "undeclared_pin",
       "remove_with": "proposed"

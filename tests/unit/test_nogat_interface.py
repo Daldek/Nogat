@@ -665,6 +665,16 @@ def test_config_keeps_defaults_marks_credentials_and_never_their_value() -> None
     assert "present" not in json.dumps(config)
 
 
+def test_config_keeps_the_files_of_a_credential_and_not_its_state() -> None:
+    files = ["keys/app-api.key", "APP_API_KEY_FILE"]
+    entry = {"state": "present", "files": files, "source": files[0], "hidden": False}
+    document = {"keys": {}, "credentials": {"APP_API_KEY": entry}}
+    config = read_config(document, "app")
+    assert config["keys"] == {"APP_API_KEY": {"secret": True, "files": files}}
+    members = {**_members(), "config.json": config}
+    VALIDATOR.validate({"schema": "nogat-interface/1", "members": members})
+
+
 def test_config_directories_that_are_one_path_keep_their_own_placeholders() -> None:
     """macOS has one directory for data and state (platformdirs)."""
     one = "/Users/x/Library/Application Support/nogat"
