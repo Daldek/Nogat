@@ -211,7 +211,7 @@ projects:
         summary: "Since v0.10.0 (ECO-093, Kartograf ADR-063): kartograf server (extra server), 127.0.0.1:8065 by default, read only — the catalog, the queries without paths, the plans of the data commands (POST /api/v1/<group>/download?check=true, the detached plan) and script generate, each route its catalog entry's rest, a run or a path from a client refused as forbidden — with nogat-server/1 at GET /api/v1/server (capabilities catalog, plan and script), OpenAPI 3.1 at /api/v1/openapi.json, plans limited per client, the client's address from a trusted proxy's X-Forwarded-For, no key taken and no data byte passing through it; behind Latarnik its /api/v1/… is /kartograf/v1/…."
       - id: kartograf-gui
         kind: service
-        summary: Since v0.10.0 (ECO-093, ADR-063), the browser GUI of plans and scripts (extra gui), served with kartograf server's /api/v1 by kartograf gui serve, 127.0.0.1:8065 by default; a data command's form, an area on a map over the kit's shared base maps, its checked plan, then the line or a script to copy.
+        summary: Since v0.10.0 (ECO-093, ADR-063), the browser GUI of plans and scripts (extra gui), served with kartograf server's /api/v1 by kartograf gui serve, 127.0.0.1:8065 by default; a data command's form, an area on a map over shared base maps, its checked plan, then the line or a script to copy.
     depends_on: []
 
   - name: Obserwator
@@ -647,6 +647,7 @@ projects:
     status: active
     repo: https://github.com/Daldek/Archiwista
     python_manifests: [pyproject.toml]
+    own_components: src/archiwista/web/nogat
     visibility: public
     distribution: {pypi: null, import_name: archiwista}
     interfaces: {cli: archiwista, mcp: null, rest: /api/v1, python: null, ports: {server: 8090}}

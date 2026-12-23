@@ -34,16 +34,17 @@ history rewrites; the registry references repositories instead.
 fields are those of `schemas/ecosystem.schema.json`, shown below;
 `outside_consumers` (the consumers `set check` does not hold to the set,
 HUB-4.9), `python_manifests`, `branch` (the branch holding a project's code
-when it is not `develop`, HUB-4.9), `routes`, `interfaces.gui` (the command
-that serves the project's browser GUI on the user's computer, given only by a
-project that has one), `interfaces.ogcapi` (the ids of the collections its
-server serves under `/ogcapi/`, each unique in the registry, AGI-6.9; a
-collection served only by some instances is listed too), `interfaces.ports`
-(HUB-2.10), `computes` (true for a project whose formulas fall
-under CMP §1; absent means false), `distribution.qgis` (a plugin's folder,
-DEV §1, DEV-5.1, given by a plugin only) and, in a dependency, `uses` and
-`note` are optional. `visibility` is `private` for a project whose repository
-is closed (DEV §1); no public project depends on it.
+when it is not `develop`, HUB-4.9), `own_components` (the directory of the GUI
+components a project keeps as its own code, DEV-15.6), `routes`,
+`interfaces.gui` (the command that serves the project's browser GUI on the
+user's computer, given only by a project that has one), `interfaces.ogcapi`
+(the ids of the collections its server serves under `/ogcapi/`, each unique in
+the registry, AGI-6.9; a collection served only by some instances is listed
+too), `interfaces.ports` (HUB-2.10), `computes` (true for a project whose
+formulas fall under CMP §1; absent means false), `distribution.qgis` (a
+plugin's folder, DEV §1, DEV-5.1, given by a plugin only) and, in a dependency,
+`uses` and `note` are optional. `visibility` is `private` for a project whose
+repository is closed (DEV §1); no public project depends on it.
 
 ```yaml
 schema: nogat-ecosystem/1
@@ -157,11 +158,12 @@ active runtime or optional dependency, the consumer's pin from its
 `python_manifests` against the producer's latest `v*` tag, and states whether
 it is current, behind, a commit or branch pin, or a range that excludes the
 latest tag. It also reports each project's copies of Nogat's schemas, error
-registry, reference module (DEV-12.9), tokens, marks and kit as current,
-behind (the Nogat commit named) or modified (DEV-15.6). `sync <project>`
-refreshes every such copy in the project's checkout from a tag of the
-standard, or from `--ref` while a version is in preparation, adds the ones the
-project must hold and lists them in the README beside its error registry;
+registry, reference modules (DEV-12.9), tokens, marks, social image and the
+kit's API page as current, behind (the Nogat commit named) or modified
+(DEV-15.6), and names the directory of a project's own components.
+`sync <project>` refreshes every such copy in the project's checkout from a tag
+of the standard, or from `--ref` while a version is in preparation, adds the ones
+the project must hold and lists them in the README beside its error registry;
 `--check` writes nothing and names each copy that is behind.
 
 **HUB-4.2** `nogat mcp config --client claude|cursor|codex|vscode` prints a

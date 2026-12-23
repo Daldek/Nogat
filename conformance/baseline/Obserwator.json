@@ -118,12 +118,6 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:src/obserwator/gui/web/nogat/nogat-kit.json",
-      "code": "stale_copy",
-      "remove_with": "6.96-p1"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "copy:src/obserwator/gui/web/nogat/tokens.css",
       "code": "stale_copy",
       "remove_with": "6.96-p1"

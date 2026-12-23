@@ -286,42 +286,6 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-basemaps.css",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-basemaps.js",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-kit.json",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-terms-operator.md",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-terms.html",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-terms.md",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "copy:schemas/nogat/command-list-1.schema.json",
       "code": "stale_copy",
       "remove_with": "the project copies the file again from Nogat (DEV-15.6)"

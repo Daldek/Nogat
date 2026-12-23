@@ -76,42 +76,6 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:src/kartograf/gui/web/nogat/nogat-basemaps.css",
-      "code": "stale_copy",
-      "remove_with": "4.153"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/kartograf/gui/web/nogat/nogat-basemaps.js",
-      "code": "stale_copy",
-      "remove_with": "4.153"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/kartograf/gui/web/nogat/nogat-kit.json",
-      "code": "stale_copy",
-      "remove_with": "4.153"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/kartograf/gui/web/nogat/nogat-terms-operator.md",
-      "code": "stale_copy",
-      "remove_with": "4.153"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/kartograf/gui/web/nogat/nogat-terms.html",
-      "code": "stale_copy",
-      "remove_with": "4.153"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/kartograf/gui/web/nogat/nogat-terms.md",
-      "code": "stale_copy",
-      "remove_with": "4.153"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "copy:src/kartograf/gui/web/nogat/tokens.css",
       "code": "stale_copy",
       "remove_with": "4.153"

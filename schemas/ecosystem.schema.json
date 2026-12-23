@@ -68,6 +68,11 @@
           "uniqueItems": true,
           "items": {"type": "string", "pattern": "^[^/~][^:]*$"}
         },
+        "own_components": {
+          "description": "Repository-relative directory whose GUI components, copied from Nogat's kit before its 2.0.0, are the project's own code (DEV-15.6).",
+          "type": "string",
+          "pattern": "^[^/~][^:]*$"
+        },
         "visibility": {"enum": ["public", "private"]},
         "distribution": {
           "type": "object",
