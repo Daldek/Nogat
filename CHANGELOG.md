@@ -8,6 +8,10 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- `sync <project>` refreshes every copy of Nogat's files the project holds, not
+  only the required ones, from a tag or `--ref`, leaves a file that is no
+  version of its source, and lists each copy with its SHA-256 beside the
+  project's error registry (HUB-4.1).
 - Standard 1.12 in preparation, ECO-126: `library.json` takes the `modules` a
   project names public, `nogat_interface.read_library` writes them and `NC-LIB`
   accepts an import from them (AGI-7.1).

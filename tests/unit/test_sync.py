@@ -150,7 +150,7 @@ def _sync(
                 capture_output=True,
             ).stdout
         ),
-        tag="std-1.0",
+        ref="std-1.0",
         commit=commit,
         computes=computes,
     )
@@ -185,11 +185,11 @@ def test_sync_writes_tag_bytes_readme_and_is_idempotent(
     ):
         assert (project / name).read_text() == NOGAT_FILES[source]
     tokens = (project / "src/alpha/gui/web/nogat/tokens.css").read_text()
-    assert tokens.startswith("/* Copied from Nogat design/tokens.css at tag std-1.0 ")
+    assert tokens.startswith("/* Copied from Nogat design/tokens.css at std-1.0 ")
     assert tokens.endswith(":root { --x: 1; }\n")  # the tag's body, not the tree's
     assert "Nogat's own header" not in tokens
     readme = (project / "schemas/nogat/README.md").read_text()
-    assert "Nogat's tag `std-1.0`" in readme
+    assert "Nogat's `std-1.0`" in readme
     assert (
         "| `src/alpha/nogat_formulas.py` | `standards/reference/nogat_formulas.py` |"
         in readme
@@ -227,3 +227,41 @@ def test_sync_command_reads_the_latest_tag(
     assert (project / "schemas/nogat/error_registry.json").read_text() == (
         NOGAT_FILES["standards/error_registry.json"]
     )
+
+
+def test_sync_refreshes_every_copy_the_project_holds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    exchange = "schemas/exchange/server-1.schema.json"
+    logging = "standards/reference/nogat_logging.py"
+    root = _repo(tmp_path / "Nogat", {**NOGAT_FILES, exchange: "1\n", logging: "a\n"})
+    _git(root, "tag", "std-1.0")
+    (root / exchange).write_text("2\n")
+    (root / logging).write_text("b\n")
+    _git(root, "-c", "user.name=t", "-c", "user.email=t@e.org", "commit", "-qam", "2")
+    copies = "src/alpha/schemas/nogat"
+    project = _repo(
+        tmp_path / "ws" / "Kartograf",
+        {
+            f"{copies}/error_registry.json": "old\n",
+            f"{copies}/server-1.schema.json": "1\n",
+            "src/alpha/nogat_logging.py": "edited here\n",
+        },
+    )
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setattr(ecosystem, "ROOT", root)
+    sync = ["sync", "Kartograf", "--no-computes", "--ref", "develop"]
+    assert ecosystem.main([*sync, "--check"]) == 0
+    out = capsys.readouterr().out
+    assert f"would write {copies}/server-1.schema.json ({exchange})" in out
+    assert f"left src/alpha/nogat_logging.py: no version of Nogat's {logging}" in out
+    assert (project / copies / "server-1.schema.json").read_text() == "1\n"
+    assert ecosystem.main(sync) == 0
+    assert (project / copies / "server-1.schema.json").read_text() == "2\n"
+    assert (project / "src/alpha/nogat_logging.py").read_text() == "edited here\n"
+    readme = (project / copies / "README.md").read_text()
+    assert f"| `{copies}/server-1.schema.json` | `{exchange}` | `" in readme
+    assert not (project / "schemas/nogat/README.md").exists()
+    capsys.readouterr()
+    assert ecosystem.main([*sync, "--check"]) == 0
+    assert "would write" not in capsys.readouterr().out

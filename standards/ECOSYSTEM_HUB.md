@@ -158,7 +158,11 @@ active runtime or optional dependency, the consumer's pin from its
 it is current, behind, a commit or branch pin, or a range that excludes the
 latest tag. It also reports each project's copies of Nogat's schemas, error
 registry, reference module (DEV-12.9), tokens, marks and kit as current,
-behind (the Nogat commit named) or modified (DEV-15.6).
+behind (the Nogat commit named) or modified (DEV-15.6). `sync <project>`
+refreshes every such copy in the project's checkout from a tag of the
+standard, or from `--ref` while a version is in preparation, adds the ones the
+project must hold and lists them in the README beside its error registry;
+`--check` writes nothing and names each copy that is behind.
 
 **HUB-4.2** `nogat mcp config --client claude|cursor|codex|vscode` prints a
 configuration with every ecosystem MCP server, from registry data.
