@@ -904,6 +904,7 @@ class Use:
     name: str
     path: str
     line: int
+    member: str = ""  # what is taken from the submodule `name`, where it is named
 
 
 def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
@@ -912,6 +913,7 @@ def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
     tree = ast.parse(source, filename=path)
     uses: list[Use] = []
     aliases: dict[str, str] = {}
+    modules: dict[str, tuple[str, str]] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -920,6 +922,8 @@ def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
                     continue
                 if rest:
                     uses.append(Use(top, "module", rest, path, node.lineno))
+                    if alias.asname:
+                        modules[alias.asname] = (top, rest)
                 else:
                     uses.append(Use(top, "package", "", path, node.lineno))
                     aliases[alias.asname or top] = top
@@ -927,29 +931,31 @@ def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
             top, _, rest = node.module.partition(".")
             if top not in wanted:
                 continue
-            if rest:
-                uses.append(Use(top, "module", rest, path, node.lineno))
-                continue
             for alias in node.names:
-                uses.append(Use(top, "name", alias.name, path, node.lineno))
+                if rest:
+                    use = Use(top, "module", rest, path, node.lineno, alias.name)
+                else:
+                    use = Use(top, "name", alias.name, path, node.lineno)
+                uses.append(use)
     for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Attribute)
-            and isinstance(node.value, ast.Name)
-            and node.value.id in aliases
-        ):
-            uses.append(
-                Use(aliases[node.value.id], "attribute", node.attr, path, node.lineno)
-            )
+        if not isinstance(node, ast.Attribute) or not isinstance(node.value, ast.Name):
+            continue
+        name = node.value.id
+        if name in aliases:
+            uses.append(Use(aliases[name], "attribute", node.attr, path, node.lineno))
+        elif name in modules:
+            top, rest = modules[name]
+            uses.append(Use(top, "module", rest, path, node.lineno, node.attr))
     return uses
 
 
 class Library:
-    """NC-LIB: a consumer imports only the producer's `__all__` at its pin (AGI-7.1).
+    """NC-LIB: a consumer imports only the producer's public API at its pin (AGI-7.1).
 
-    Read by AST from every module of the consumer's tree outside its tests: a
-    name or attribute outside the producer's `library.json` is `missing_name`,
-    a submodule `private_module`; a producer whose tree at the pin has no
+    The API is the top level's `__all__` and that of each module `library.json`
+    names public. Read by AST from every module of the consumer's tree outside
+    its tests: a name or attribute outside it is `missing_name`, any other
+    submodule `private_module`; a producer whose tree at the pin has no
     snapshot is `old_pin`; an ecosystem package the consumer imports without
     declaring it is `undeclared_import`. For an outside consumer `old_pin` is
     marked `outside` (its pin predates the snapshot); a name missing at the
@@ -1019,16 +1025,38 @@ class Library:
                 )
                 continue
             exports = {e["name"] for e in library.get("exports", [])}
+            public = {
+                m["name"].partition(".")[2]: {e["name"] for e in m["exports"]}
+                for m in library.get("modules", [])
+            }
             for use in sorted(
                 {
-                    (u.kind, u.name): u
+                    (u.kind, u.name, u.member if u.name in public else ""): u
                     for u in uses
                     if u.package == package and u.kind != "package"
                 }.values(),
-                key=lambda u: (u.kind, u.name),
+                key=lambda u: (u.kind, u.name, u.member),
             ):
                 place = f"{use.path}:{use.line}"
-                if use.kind == "module":
+                if use.kind != "module" and use.name in public:
+                    continue
+                if use.kind == "module" and use.name in public:
+                    inner = f"{use.name}.{use.member}"
+                    if use.member in {"", "*"} | public[use.name] or inner in public:
+                        continue
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{package}.{inner}",
+                            "missing_name",
+                            place,
+                            "AGI-7.1",
+                            f"{package}.{inner} is not in the __all__ of that public "
+                            f"module at {pin.kind} {pin.value}",
+                        )
+                    )
+                elif use.kind == "module":
                     findings.append(
                         _finding(
                             target,

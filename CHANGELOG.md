@@ -8,6 +8,9 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Standard 1.12 in preparation, ECO-126: `library.json` takes the `modules` a
+  project names public, `nogat_interface.read_library` writes them and `NC-LIB`
+  accepts an import from them (AGI-7.1).
 - `conformance` rules `NC-HTTP` (served routes and OpenAPI against AGI §6) and
   `NC-DEPLOY` (registered ports, credentials from files, addresses in the
   shared table); `config.json` of a snapshot takes a credential's `files`.

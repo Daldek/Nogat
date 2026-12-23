@@ -148,21 +148,34 @@
       }
     },
     "library": {
-      "description": "Exactly the names of the top-level package's __all__, each with its public signature.",
+      "description": "Exactly the project's public API (AGI-7.1): the names of the top-level package's __all__ and of each module the project names public, each with its public signature.",
       "type": "object",
       "required": ["schema", "exports"],
       "properties": {
         "schema": {"type": "string", "pattern": "^[a-z][a-z0-9]*-library/1$"},
-        "exports": {
+        "exports": {"$ref": "#/$defs/library_exports"},
+        "modules": {
           "type": "array",
+          "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["name", "signature"],
+            "required": ["name", "exports"],
             "properties": {
-              "name": {"type": "string", "minLength": 1},
-              "signature": {"type": "string", "minLength": 1}
+              "name": {"type": "string", "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)+$"},
+              "exports": {"$ref": "#/$defs/library_exports"}
             }
           }
+        }
+      }
+    },
+    "library_exports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "signature"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "signature": {"type": "string", "minLength": 1}
         }
       }
     },

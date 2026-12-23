@@ -135,6 +135,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-123](#eco-123-committed-interface-snapshots-and-a-checker-at-candidate-commits) | Committed interface snapshots and a checker at candidate commits | accepted | 2026-12-22 |
 | [ECO-124](#eco-124-candidate-api-and-cli-comparison-tables-from-committed-snapshots) | Candidate API and CLI comparison tables from committed snapshots | accepted | 2026-12-22 |
 | [ECO-125](#eco-125-deployments-an-account-per-service-encrypted-credentials-registered-ports-one-table-of-addresses) | Deployments: an account per service, encrypted credentials, registered ports, one table of addresses | accepted | 2026-12-23 |
+| [ECO-126](#eco-126-public-modules-a-project-names-beside-its-top-level) | Public modules a project names beside its top level | accepted | 2026-12-23 |
 
 ---
 
@@ -4824,3 +4825,25 @@ server moves to its registered port and each reader to the order of files in
 its own repository; a tool past `1.0` keeps a deprecated name or port until its
 next major (REL-1.1). Each host moves to accounts and encrypted credentials
 after a trial of its own.
+
+## ECO-126 Public modules a project names beside its top level
+
+**Decision.** Beside `__all__` of its top-level package a project may name
+modules public, each with an `__all__` of its own. `library.json` lists each
+with its names and signatures, and the checker accepts an import from them and
+refuses every other submodule (AGI-7.1, `NC-LIB`).
+
+**Why.** Frameworks and producers serve consumers with narrow needs: the tests
+of a tool, the hooks of a server, a client with an extra of its own. Their
+consumers imported private modules, since the top level could offer these names
+only by loading them for every caller, against AGI-7.3.
+
+**Rejected.** Every name on the top level: heavy imports and one crowded
+namespace. Every module without a leading underscore public: a producer would
+promise modules it never meant to, and could move none. A list kept only in the
+documentation: the checker could not read it.
+
+**Consequence.** Standard 1.12 amends AGI-7.1; `nogat-interface/1` takes the
+optional `modules` in `library.json`, within the same version (AGI-4.1). Each
+producer decides which modules it names, and its consumers' findings leave the
+baselines as it does.
