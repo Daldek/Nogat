@@ -10,15 +10,15 @@
     },
     {
       "rule": "NC-DEPLOY",
-      "id": "CDSAPI_KEY",
-      "code": "credential_from_environment",
-      "remove_with": "4.32"
+      "id": "CDSAPI_KEY_FILE",
+      "code": "no_fixed_key_file",
+      "remove_with": "4.33"
     },
     {
       "rule": "NC-DEPLOY",
-      "id": "CDSAPI_URL",
-      "code": "credential_from_environment",
-      "remove_with": "4.32"
+      "id": "CDSAPI_URL_FILE",
+      "code": "no_fixed_key_file",
+      "remove_with": "4.33"
     },
     {
       "rule": "NC-DEPLOY",
