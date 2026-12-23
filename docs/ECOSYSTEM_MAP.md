@@ -99,7 +99,7 @@ flowchart LR
   Kartograf -- cli --> Hydraulik
   Obserwator -- library/file --> Hydraulik
   Hydrolog -- library/file --> Hydraulik
-  Oceanolog -- file --> Hydraulik
+  Oceanolog -. file, no package .-> Hydraulik
   Kartograf -- library --> Retman
   Obserwator -- library --> Retman
   Hydrolog -- library --> Retman
@@ -108,6 +108,7 @@ flowchart LR
   Obserwator -- library/store --> Archiwista
   Hydrolog -. file, no package .-> Archiwista
   Obserwator -. planned: rest .-> Goniec
+  Tuga -- library --> Latarnik
   Obserwator -. planned: rest .-> Latarnik
   Hydrolog -. planned: rest .-> Latarnik
   Statystyk -. planned: rest .-> Latarnik
@@ -118,7 +119,7 @@ flowchart LR
   Statystyk -- library --> Meteorolog
   Szkarpawa -- library --> Oceanolog
   Statystyk -- library --> Oceanolog
-  Tuga -. planned: library .-> Szkarpawa
+  Tuga -- library --> Szkarpawa
   Hydraulik -. planned: library/file .-> Koga
   Szkarpawa -. planned: library .-> Koga
   Obserwator -. planned: library .-> Koga
@@ -169,7 +170,7 @@ flowchart LR
 | Hydraulik | Kartograf | optional | active | cli | `kartograf-files`, `kartograf-commands/1`, `kartograf-result/1`, `kartograf-download/1`, `kartograf-plan/1`, `kartograf-error/1` |
 | Hydraulik | Obserwator | optional | active | library, file | `obserwator-pmaxtp`, `obserwator-result/1`, `obserwator-series-csv` |
 | Hydraulik | Hydrolog | optional | active | library, file | `hydrolog-python-api`, `hydrolog-result/1`, `hydrolog-hydrograph-csv`, `hydrolog-testing` |
-| Hydraulik | Oceanolog | optional | active | file | `oceanolog-result/1` |
+| Hydraulik | Oceanolog | data | active | file | `oceanolog-result/1` |
 | Retman | Kartograf | optional | active | library | `kartograf-command-list/1`, `kartograf-commands/1`, `kartograf-result/1`, `kartograf-download/1`, `kartograf-error/1`, `kartograf-meta/1` |
 | Retman | Obserwator | optional | active | library | `obserwator-command-list/1`, `obserwator-commands/1`, `obserwator-result/1`, `obserwator-plan/1`, `obserwator-store/1`, `obserwator-archives`, `obserwator-series-csv`, `obserwator-testing` |
 | Retman | Hydrolog | optional | active | library | `hydrolog-command-list/1`, `hydrolog-commands/1`, `hydrolog-result/1` |
@@ -178,6 +179,7 @@ flowchart LR
 | Archiwista | Obserwator | optional | active | library, store | `obserwator-store/1`, `obserwator-meta/1`, `obserwator-series/1`, `obserwator-observation/1`, `chmu-json/1`, `obserwator-data/1`, `obserwator-commands/1` |
 | Archiwista | Hydrolog | data | active | file | `hydrolog-series/1` |
 | Goniec | Obserwator | runtime | planned | rest | `obserwator-ogcapi`, `obserwator-result/1`, `obserwator-series-csv`, `obserwator-hec` |
+| Latarnik | Tuga | runtime | active | library | `tuga` |
 | Latarnik | Obserwator | runtime | planned | rest | `obserwator-command-list/1`, `obserwator-result/1`, `obserwator-ogcapi` |
 | Latarnik | Hydrolog | runtime | planned | rest | `hydrolog-command-list/1`, `hydrolog-result/1`, `watershed-parameters` |
 | Latarnik | Statystyk | runtime | planned | rest | `statystyk-result/1` |
@@ -188,7 +190,7 @@ flowchart LR
 | Meteorolog | Statystyk | runtime | active | library | `statystyk-python-api` |
 | Oceanolog | Szkarpawa | runtime | active | library | `szkarpawa` |
 | Oceanolog | Statystyk | runtime | active | library | `statystyk-python-api` |
-| Szkarpawa | Tuga | runtime | planned | library | `tuga`, `tuga-testing` |
+| Szkarpawa | Tuga | runtime | active | library | `tuga`, `tuga-testing` |
 | Koga | Hydraulik | runtime | planned | library, file | `hydraulik-python-api`, `hydraulik-boundary/1` |
 | Koga | Szkarpawa | runtime | planned | library | `szkarpawa` |
 | Koga | Obserwator | runtime | planned | library | `obserwator-store/1`, `obserwator-series/1` |
@@ -221,6 +223,7 @@ flowchart LR
 - **Archiwista → Obserwator**: Extra archiwista[obserwator] (IMGW-1..14); ČHMÚ (IMGW-15..19). Downloads into a raw root through Obserwator's library (store sync); the adapter reads series, station catalogs and analyses from Obserwator's data root (obserwator-data.json). In a deployment Archiwista, on the host of the data, is the only writer of Obserwator's raw root (ECO-113); since 0.8.0 (A-ADR-065) its schedule (the [[schedule]] tables of its config.toml, shown and edited in „Harmonogram”) runs every scheduled provider download as a download job of the actor scheduler, each one call of an Obserwator command checked against obserwator-commands/1, with Obserwator v3.10.0 (the watermarks in the raw root, --pace-minutes, --dns-wait-minutes, --last-years). Its default store nogat takes Obserwator's raw root and data root as Obserwator resolves them from nogat.toml (A-ADR-066). obserwator_data reads the data root's copy at <data_dir>/obserwator.
 - **Archiwista → Hydrolog**: No package dependency; the station card's „Kopiuj do Hydrologa” and „Plik przekazania” (and `archiwista stations handoff`) write nogat-handoff/1 around hydrolog-series/1 (Archiwista A-ADR-052), which Hydrolog's „Wczytaj z Archiwisty” opens.
 - **Goniec → Obserwator**: Planned for Goniec 0.1 (ECO-094, ECO-120); no package dependency. Connects by default to a front's own address, where it reads nogat-server/1 (AGI-6.7) and the one OGC API point over the tools' collections (AGI-6.9), any server's address still possible; adds the collections as QGIS's own OAPIF layers, reads stations, current data and series through /api/v1 of the host nogat-server/1 names and copies or saves the server's CSV, HEC tables and DSS files as served; computes nothing.
+- **Latarnik → Tuga**: ECO-120; Latarnik's own server stands behind Tuga's layer, and it reaches the tools' servers through tuga.client (extra client).
 - **Latarnik → Obserwator**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its collections at the one OGC API point of the front's own address (AGI-6.9).
 - **Latarnik → Hydrolog**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13).
 - **Latarnik → Statystyk**: Planned (ECO-120); no package dependency. The second computation of Hydrolog's GUI, served at /statystyk/api/v1/ of its host (AGI-6.7) over the front's key (AGI-6.13).
@@ -231,7 +234,7 @@ flowchart LR
 - **Meteorolog → Statystyk**: Since Meteorolog 0.1.0 (ECO-105); dependencies go one way, so Meteorolog never depends on Hydrolog.
 - **Oceanolog → Szkarpawa**: Since Oceanolog 0.1.0 (ECO-106); a git dependency pinned by tag (REL-5.1).
 - **Oceanolog → Statystyk**: Since Oceanolog 0.1.0 (ECO-105), after Statystyk's tag.
-- **Szkarpawa → Tuga**: Planned (ECO-120); Szkarpawa's server takes Tuga's layer with the clients' keys and its cache of providers' answers, so that every tool on it has them, and runs Tuga's conformance suite in its tests.
+- **Szkarpawa → Tuga**: ECO-120; Szkarpawa's server takes Tuga's layer with the clients' keys and its cache of providers' answers, so that every tool on it has them, and runs Tuga's conformance suite in its tests.
 - **Koga → Hydraulik**: Planned for Koga 0.1.0 (ECO-111), pinned by tag (REL-5.1); Koga describes its domain, forcing and outputs independently of the engine and runs them on Hydraulik's engines (SFINCS first in the pilot, then D-Flow FM 2D), and writes its exports natively in hydraulik-boundary/1, which Hydraulik's child models read; dependencies go one way, so Hydraulik never depends on Koga.
 - **Koga → Szkarpawa**: Planned for Koga 0.1.0 (ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs started as user units (DEV-17.6).
 - **Koga → Obserwator**: Planned for Koga 0.1.0, pinned by tag (REL-5.1); tide-gauge sea level with its datum (in part since Obserwator v3.9.4), IMGW-PIB's coastal and lagoon telemetry, wind and river discharge from a store synced for each run, never the GUI's /api/; validation uses Obserwator's series, never GESLA directly.
@@ -357,8 +360,8 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `tuga` | library | Szkarpawa (planned) | Planned for 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1). |
-| `tuga-testing` | library | Szkarpawa (planned) | Planned for 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process. |
+| `tuga` | library | Latarnik, Szkarpawa | Planned for 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1). |
+| `tuga-testing` | library | Szkarpawa | Planned for 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process. |
 
 ### Koga
 

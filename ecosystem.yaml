@@ -597,7 +597,7 @@ projects:
         uses: [BlockHyetograph, TriangularHyetograph, BetaHyetograph, EulerIIHyetograph]
         note: rainfall build takes the hyetograph shape from the classes (extra rainfall) or from the document that hydrolog precip hyetograph --json prints; swmm run --inflow and model couple --inflow read the tables <id>.csv of hydrolog route network --output-dir as the inflow of one node (ADR-0009); the contract tests read both formats as hydrolog.testing builds them (ADR-0010). Since v0.1.0 (ECO-111), boundary build reads hydrolog-hydrograph-csv into hydraulik-boundary/1 as a discharge boundary.
       - project: Oceanolog
-        kind: optional
+        kind: data
         status: active
         via: [file]
         exchange: [oceanolog-result/1]
@@ -725,6 +725,12 @@ projects:
     data_sources: []
     provides: []
     depends_on:
+      - project: Tuga
+        kind: runtime
+        status: active
+        via: [library]
+        exchange: [tuga]
+        note: ECO-120; Latarnik's own server stands behind Tuga's layer, and it reaches the tools' servers through tuga.client (extra client).
       - project: Obserwator
         kind: runtime
         status: planned
@@ -886,10 +892,10 @@ projects:
     depends_on:
       - project: Tuga
         kind: runtime
-        status: planned
+        status: active
         via: [library]
         exchange: [tuga, tuga-testing]
-        note: Planned (ECO-120); Szkarpawa's server takes Tuga's layer with the clients' keys and its cache of providers' answers, so that every tool on it has them, and runs Tuga's conformance suite in its tests.
+        note: ECO-120; Szkarpawa's server takes Tuga's layer with the clients' keys and its cache of providers' answers, so that every tool on it has them, and runs Tuga's conformance suite in its tests.
 
   - name: Tuga
     summary: "Server layer of the tools: clients' keys, limits, trusted proxy, /health, provider cache, client."

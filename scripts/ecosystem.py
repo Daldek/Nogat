@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import graphlib
 import hashlib
 import json
 import os
@@ -302,6 +303,10 @@ def validate(registry: dict[str, Any]) -> list[str]:
                 f"outside_consumers: {name} has no python_manifests (HUB-4.9)"
             )
 
+    if (cycle := _package_cycle(registry)) is not None:
+        problems.append(
+            f"package dependencies form a circle: {', '.join(cycle)} (REL-6.6)"
+        )
     problems.extend(guide.route_problems(registry))
 
     for s in _strings(registry):
@@ -1073,12 +1078,35 @@ def copy_rows(
     return rows
 
 
+def _names_package(dep: Mapping[str, Any]) -> bool:
+    """Whether a dependency is a package a manifest pins: `library` in `via` (HUB-2.6).
+
+    A program the consumer runs, a server it calls or a file it reads is none.
+    """
+    return "library" in dep["via"]
+
+
+def _package_cycle(registry: dict[str, Any]) -> list[str] | None:
+    """Return projects whose package dependencies form a circle, planned ones too."""
+    graph = {
+        p["name"]: [d["project"] for d in p["depends_on"] if _names_package(d)]
+        for p in registry["projects"]
+    }
+    try:
+        graphlib.TopologicalSorter(graph).prepare()
+    except graphlib.CycleError as e:
+        cycle: list[str] = e.args[1]
+        return cycle
+    return None
+
+
 def pin_rows(
     registry: dict[str, Any], trees: Trees | None = None
 ) -> list[tuple[str, str, str, str, str]]:
     """(consumer, producer, pin, latest tag, state) of each active runtime pin.
 
-    The manifests are those of the checkouts' working trees, or of `trees`.
+    The manifests are those of the checkouts' working trees, or of `trees`. A
+    dependency without a package (HUB-2.6) has a row only where they pin one.
     """
     by_name = {p["name"]: p for p in registry["projects"]}
     rows: list[tuple[str, str, str, str, str]] = []
@@ -1122,7 +1150,7 @@ def pin_rows(
                     pin = f"{kind} {shown} ({where})" if value else f"{kind} ({where})"
                     state = _state(kind, value, latest)
                     rows.append((*who, pin, latest or "—", state))
-            if not found:
+            if not found and _names_package(dep):
                 rows.append((*who, "—", latest or "—", "not declared"))
     return rows
 
@@ -1436,8 +1464,9 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
     consumer's branch `ref`, local or on origin, when it has one: the
     manifest column names the ref read), and nothing is written. A
     consumer is compared with every member and with the producers of its
-    active runtime and optional dependencies; such a dependency that the
-    manifests do not declare is listed as `not declared`. A tag pin of a
+    active runtime and optional dependencies; such a dependency on a package
+    (HUB-2.6) that the manifests do not declare is listed as `not declared`. A
+    tag pin of a
     member is compared as the commit the tag names in the producer's fetched
     checkout, an annotated tag peeled; a tag the checkout lacks makes the
     consumer unreadable (REL-5.3). The pins of a consumer in the registry's
@@ -1458,11 +1487,13 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
         if not manifests:
             continue
         name = consumer["name"]
-        edges = {
-            dep["project"]
+        active = [
+            dep
             for dep in consumer["depends_on"]
             if dep["status"] == "active" and dep["kind"] in ("runtime", "optional")
-        }
+        ]
+        edges = {dep["project"] for dep in active}
+        packages = {dep["project"] for dep in active if _names_package(dep)}
         repo = checkout(consumer)
         read_at = integration_ref(consumer)
         try:
@@ -1501,7 +1532,7 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
                     except Failure as e:
                         state = f"unreadable: {e.message}"
                     rows.append((*who, where, (commit or "—")[:7], pinned, state))
-            if not found and producer["name"] in edges:
+            if not found and producer["name"] in packages:
                 rows.append((*who, read_at, (commit or "—")[:7], "—", "not declared"))
     _table(("consumer", "producer", "manifest", "set", "pinned", "state"), rows)
     unreadable = sorted({r[0] for r in rows if r[5].startswith("unreadable")})
@@ -2228,6 +2259,47 @@ def pin_resolver(registry: dict[str, Any]) -> conformance.Resolver:
     return resolve
 
 
+def program_resolver(
+    registry: dict[str, Any], *, ref: str | None, candidate: int | None
+) -> conformance.Resolver:
+    """Return NC-CALLS' resolver of a producer the consumer uses without a pin.
+
+    None unless the registry gives the consumer an active dependency on it `via`
+    a program or a server (HUB-2.6). An outside consumer meets the producer's
+    newest release (None without one); any other the producer's commit in
+    `candidate`, else its branch `ref` where it has one, else its integration
+    branch.
+    """
+    outside = set(registry.get("outside_consumers") or [])
+    commits = _candidate_commits(candidate) if candidate is not None else {}
+
+    def resolve(
+        target: conformance.Target, entry: Mapping[str, Any]
+    ) -> conformance.Pin | None:
+        producer = dict(entry)
+        name = str(producer["name"])
+        if not any(
+            dep["project"] == name
+            and dep["status"] == "active"
+            and not {"cli", "mcp", "rest", "service"}.isdisjoint(dep["via"])
+            for dep in target.project["depends_on"]
+        ):
+            return None
+        repo = checkout(producer)
+        if target.name in outside:
+            tag = _latest_tag(repo)
+            if tag is None:
+                return None
+            return conformance.Pin("release", tag, _tree_at(producer, tag))
+        if name in commits:
+            commit = commits[name]
+            return conformance.Pin("commit", commit, _tree_at(producer, commit))
+        at = _consumer_ref(repo, producer, ref)
+        return conformance.Pin("branch", at, _tree_at(producer, at))
+
+    return resolve
+
+
 def _baseline_path(project: str) -> Path:
     return ROOT / conformance.BASELINES / f"{project}.json"
 
@@ -2273,7 +2345,10 @@ def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
             **conformance.RULES,
             "NC-PINS": conformance.Pins(lambda: pins_findings(registry, targets)),
             "NC-LIB": conformance.Library(resolver),
-            "NC-CALLS": conformance.Calls(resolver),
+            "NC-CALLS": conformance.Calls(
+                resolver,
+                program_resolver(registry, ref=args.ref, candidate=args.candidate),
+            ),
         }
         findings = conformance.check(targets, registry, rules=rules, only=args.rule)
         checked = [t.name for t in targets]

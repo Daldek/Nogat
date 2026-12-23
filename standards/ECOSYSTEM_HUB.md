@@ -98,11 +98,15 @@ Versioned document kinds keep their own id (`kartograf-meta/1`).
 
 **HUB-2.6** Each `depends_on` entry records `status`, `via` and `exchange`,
 the ids from the producer's `provides` that cross the boundary; entries MAY
-add `uses` (public symbols) and `note`. Exchanges without a package
-dependency (reading exported files or another project's store markers) use
-kind `data`.
+add `uses` (public symbols) and `note`. A dependency on a package has `library`
+in `via`, and the consumer's manifests pin it. A program the consumer runs or a
+server it calls (`cli`, `mcp`, `rest`, `service`) is `runtime` or `optional`
+without `library`, and no manifest names it. Reading exported files or another
+project's store markers alone is kind `data`. Two projects MAY depend on each
+other in these ways, never by packages (`validate` checks it).
 *Why:* the dependency graph alone does not tell which formats a producer
-must keep stable or which consumer breaks when a document kind changes.
+must keep stable or which consumer breaks when a document kind changes; a
+program runs in an environment of its own, so a pin of it would say nothing.
 
 **HUB-2.7** External data sources are defined once in top-level
 `data_sources` (`id`, `name`, `country`, `url`, `licence`); projects list the

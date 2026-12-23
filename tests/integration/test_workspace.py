@@ -445,6 +445,27 @@ def test_set_check_compares_both_pin_forms_at_the_integration_ref(
     assert ecosystem.check_set(registry, directory) == 0
 
 
+def test_a_program_call_and_the_files_read_back_ask_for_no_pin(
+    workspace: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Data runs Compute, which reads Data's files (HUB-2.6): both are members,
+    # and neither manifest names the other.
+    call = {**_dep("Compute"), "kind": "optional", "via": ["cli", "file"]}
+    read = {**_dep("Data"), "kind": "data", "via": ["file"]}
+    for name in ("Data", "Compute"):
+        _published(workspace, name, _pyproject("numpy>=1.26"))
+    registry = {
+        "projects": [
+            _project("Data", python_manifests=["pyproject.toml"], depends_on=[call]),
+            _project("Compute", python_manifests=["pyproject.toml"], depends_on=[read]),
+        ]
+    }
+    directory = _set(workspace, {"Data": SET, "Compute": OLD})
+    assert ecosystem.check_set(registry, directory) == 0
+    assert _rows(capsys.readouterr().out) == set()
+    assert ecosystem.pin_rows(registry) == []
+
+
 def test_set_check_reports_a_consumer_it_cannot_read(
     workspace: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

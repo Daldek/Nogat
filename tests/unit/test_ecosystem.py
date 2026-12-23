@@ -344,6 +344,18 @@ def test_validate_refuses_a_public_project_on_a_private_one() -> None:
     ]
 
 
+def test_validate_refuses_a_circle_of_packages_only() -> None:
+    # Obserwator runs Hydrolog, which reads Obserwator's files: no circle.
+    registry, obserwator = _registry_with("Obserwator")
+    assert ecosystem.validate(registry) == []
+    hydrolog = next(p for p in registry["projects"] if p["name"] == "Hydrolog")
+    for project, producer in ((obserwator, "Hydrolog"), (hydrolog, "Obserwator")):
+        edge = next(d for d in project["depends_on"] if d["project"] == producer)
+        edge["via"] = ["library"]
+    (problem,) = ecosystem.validate(registry)
+    assert problem.startswith("package dependencies form a circle: ")
+
+
 def test_validate_refuses_routes_of_a_private_project() -> None:
     registry, latarnik = _registry_with("Latarnik")
     latarnik["routes"] = [{"task": "Ask the front", "command": "GET /api/v1/server"}]

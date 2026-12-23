@@ -993,7 +993,14 @@ def test_pins_findings_read_the_ref_not_the_working_tree(
         "repo": "https://github.com/Daldek/Alpha",
         "distribution": {"pypi": None, "import_name": "alpha"},
         "python_manifests": ["pyproject.toml"],
-        "depends_on": [{"project": "Producer", "kind": "runtime", "status": "active"}],
+        "depends_on": [
+            {
+                "project": "Producer",
+                "kind": "runtime",
+                "status": "active",
+                "via": ["library"],
+            }
+        ],
     }
     producer = {
         "name": "Producer",
@@ -1455,12 +1462,18 @@ def _lib_hit(
     consumer: Path,
     *,
     ref: str | None = "v1",
+    program: str | None = None,
     outside: bool = False,
 ) -> tuple[dict[str, set[str]], list[conformance.Finding]]:
     def resolve(target: conformance.Target, producer: Any) -> conformance.Pin | None:
         if ref is None:
             return None
         return conformance.Pin("tag", ref, conformance.Tree(kappa, ref))
+
+    def run(target: conformance.Target, producer: Any) -> conformance.Pin | None:
+        if program is None:
+            return None
+        return conformance.Pin("release", program, conformance.Tree(kappa, program))
 
     registry = {
         "projects": [KAPPA, LAMBDA],
@@ -1470,7 +1483,7 @@ def _lib_hit(
         **conformance.RULES,
         "NC-PINS": conformance.Pins(lambda: []),
         "NC-LIB": conformance.Library(resolve),
-        "NC-CALLS": conformance.Calls(resolve),
+        "NC-CALLS": conformance.Calls(resolve, run),
     }
     findings = conformance.check(
         [conformance.Target(LAMBDA, conformance.Tree(consumer, "HEAD"))],
@@ -1518,6 +1531,7 @@ def test_nc_lib_fails_alone(
         "import kappa.client\n",
         "import kappa.client as c\nc.call()\n",
         "from kappa import client\n",
+        "from kappa.client import *\nfrom kappa.client import __all__ as __all__\n",
     ],
 )
 def test_nc_lib_takes_a_module_the_producer_names_public(
@@ -1598,3 +1612,49 @@ def test_nc_calls_old_pin_and_unpinned(kappa: Path, tmp_path: Path) -> None:
     consumer = _consumer(tmp_path, "x = 1\n", calls)
     assert _lib_hit(kappa, consumer, ref="v0")[0] == {"NC-CALLS": {"old_pin"}}
     assert _lib_hit(kappa, consumer, ref=None)[0] == {"NC-CALLS": {"unpinned_producer"}}
+
+
+def test_nc_calls_checks_a_program_no_manifest_pins(
+    kappa: Path, tmp_path: Path
+) -> None:
+    known = _consumer(tmp_path / "a", "x = 1\n", _calls("kappa stats trend"))
+    assert _lib_hit(kappa, known, ref=None, program="v1")[0] == {}
+    wrong = _consumer(tmp_path / "b", "x = 1\n", _calls("kappa stats trend --beta 1"))
+    hit, findings = _lib_hit(kappa, wrong, ref=None, program="v1")
+    assert hit == {"NC-CALLS": {"unknown_option"}} and not findings[0].outside
+    # An outside consumer moves at its own pace: listed, never failing (ECO-123).
+    hit, findings = _lib_hit(kappa, wrong, ref=None, program="v1", outside=True)
+    assert hit == {"NC-CALLS": {"unknown_option"}} and findings[0].outside
+    # At the version it pins, the same call fails.
+    assert not _lib_hit(kappa, wrong, outside=True)[1][0].outside
+
+
+@pytest.mark.parametrize(
+    ("consumer", "ref", "via", "expected"),
+    [
+        ("Lambda", None, ["cli"], ("branch", "origin/develop")),
+        ("Lambda", "plan/stage-9", ["cli", "file"], ("branch", "plan/stage-9")),
+        ("Outer", "plan/stage-9", ["cli"], ("release", "v1")),
+        ("Lambda", None, ["file"], None),
+    ],
+)
+def test_the_version_of_a_program_a_consumer_runs(
+    kappa: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    consumer: str,
+    ref: str | None,
+    via: list[str],
+    expected: tuple[str, str] | None,
+) -> None:
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(kappa.parent))
+    _git(kappa, "branch", "plan/stage-9")
+    _git(kappa, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    producer = {**KAPPA, "repo": "https://github.com/Daldek/Kappa"}
+    edge = {"project": "Kappa", "kind": "optional", "status": "active", "via": via}
+    entry = {**LAMBDA, "name": consumer, "depends_on": [edge]}
+    registry = {"projects": [producer, entry], "outside_consumers": ["Outer"]}
+    resolve = ecosystem.program_resolver(registry, ref=ref, candidate=None)
+    found = resolve(
+        conformance.Target(entry, conformance.Tree(kappa, "HEAD")), producer
+    )
+    assert (None if found is None else (found.kind, found.value)) == expected

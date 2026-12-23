@@ -66,8 +66,8 @@ def test_a_service_without_what_a_client_needs_is_refused(key: str) -> None:
         _service(api={"0": "../v0"}),
         _service(tool="Obserwator"),
         _service(capabilities=["series", "series"]),
-        _service(terms={"url": "/terms.html"}),
-        _service(terms={"url": "/terms.html", "version": "1"}),
+        _service(terms={"url": "../../terms.html"}),
+        _service(terms={"url": "../../terms.html", "version": "1"}),
         _service(state="down"),
     ],
     ids=[
@@ -94,11 +94,19 @@ def test_capabilities_are_the_tools_own_words() -> None:
 
 
 @pytest.mark.parametrize("prefix", ["", "/hydrolog"])
-def test_the_base_of_the_own_host_is_right_behind_any_prefix(prefix: str) -> None:
-    document = f"https://tools.example.org{prefix}/api/v1/server"
-    for example in SCHEMA["examples"]:
-        base = urljoin(document, example["services"][0]["api"]["1"])
-        assert base == f"https://tools.example.org{prefix}/api/v1"
+def test_references_of_the_own_host_are_right_behind_any_prefix(prefix: str) -> None:
+    root = f"https://tools.example.org{prefix}"
+    tool, front = (example["services"][0] for example in SCHEMA["examples"])
+    named = [
+        (tool["api"]["1"], "/api/v1"),
+        (tool["ogcapi"], "/ogcapi/"),
+        (front["api"]["1"], "/api/v1"),
+        (front["ogcapi"], "/ogcapi/"),
+        (front["gui"], "/"),
+        (front["terms"]["url"], "/terms.html"),
+    ]
+    for reference, path in named:
+        assert urljoin(f"{root}/api/v1/server", reference) == root + path
 
 
 def test_a_major_beside_v1_and_an_absolute_base_are_taken() -> None:
