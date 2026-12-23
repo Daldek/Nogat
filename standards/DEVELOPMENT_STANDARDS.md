@@ -621,7 +621,7 @@ operator's mark names who runs an instance, the project's names the software
 **DEV-15.6** Files of Nogat's kit (the API page, AGI-6.12), tokens, marks and
 social images (DEV-15.3), schemas and reference modules (DEV-12.9, CMP-8.1,
 AGI-4.6) are copied byte for byte and never edited in the project (a token copy
-keeps only the leading comment of DEV-15.3); a change is made in Nogat and
+adds only the leading comment of DEV-15.3); a change is made in Nogat and
 copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1). The GUI components and the regulamin that were the kit's until
 `2.0.0` are Latarnik's own; a copy of the components made before is its

@@ -38,6 +38,7 @@ import subprocess
 import sys
 import tomllib
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
 from urllib.parse import urlsplit
@@ -463,6 +464,43 @@ def checkout(project: dict[str, Any]) -> Path:
     return workspace() / (path.rpartition("/")[2] or project["name"])
 
 
+# Projects' trees at a git ref, by name; a project without one is read on disk.
+Trees = Mapping[str, conformance.Tree]
+
+
+@dataclass(frozen=True)
+class Files:
+    """A project's files: its checkout's working tree, or `tree`, a git ref of it."""
+
+    directory: Path
+    tree: conformance.Tree | None = None
+
+    def tracked(self) -> list[str]:
+        """Return the paths git tracks in the working tree or holds at the ref."""
+        if self.tree is not None:
+            return self.tree.paths()
+        listed = _git(self.directory, "ls-files", "-z").split("\0")
+        return sorted(p for p in listed if p)
+
+    def data(self, path: str) -> bytes | None:
+        """Return the bytes of a tracked path, None when it cannot be read."""
+        if self.tree is not None:
+            return self.tree.read(path)
+        try:
+            return (self.directory / path).read_bytes()
+        except OSError:
+            return None
+
+    def manifest(self, path: str) -> tuple[Path, Callable[[Path], str]] | None:
+        """Return a manifest's path and its reader, None when it is absent."""
+        full = self.directory / path
+        if self.tree is not None:
+            if path not in self.tree.paths():
+                return None
+            return full, _reader_at(self.directory, self.tree.ref)
+        return (full, _read) if full.is_file() else None
+
+
 def _names_repo(req: Requirement, sources: list[dict[str, Any]], repo: str) -> bool:
     """Whether the requirement's URL or one of its uv sources is the repository."""
     urls = [req.url or "", *(str(s.get("git") or s.get("url") or "") for s in sources)]
@@ -538,9 +576,12 @@ def _requirement_lines(
 
 
 def declared(
-    registry: dict[str, Any],
+    registry: dict[str, Any], trees: Trees | None = None
 ) -> tuple[dict[str, dict[str, SpecifierSet]], list[str]]:
-    """Third-party requirements per package and project, plus notes on skips."""
+    """Third-party requirements per package and project, plus notes on skips.
+
+    The manifests are those of the checkouts' working trees, or of `trees`.
+    """
     ecosystem = {canonicalize_name(p["name"]) for p in registry["projects"]}
     ecosystem |= {
         canonicalize_name(n)
@@ -556,15 +597,17 @@ def declared(
         if manifests and not checkout_dir.is_dir():
             notes.append(f"{p['name']}: no checkout at {checkout_dir}")
             continue
+        files = Files(checkout_dir, (trees or {}).get(p["name"]))
         for manifest in manifests:
-            path = checkout_dir / manifest
-            if not path.is_file():
+            found = files.manifest(manifest)
+            if found is None:
                 notes.append(f"{p['name']}: {manifest} missing")
                 continue
+            path, read = found
             try:
-                lines = _requirement_lines(path)
-                sources = _uv_sources(path)
-            except RegistryError as e:
+                lines = _requirement_lines(path, read=read)
+                sources = _uv_sources(path, read)
+            except Failure as e:
                 notes.append(f"{p['name']}: {e}")
                 continue
             for line in lines:
@@ -979,14 +1022,16 @@ def _reexports_formulas(path: str, data: bytes) -> bool:
     return len(body) == 2 and names == [[("*", None)], [("__all__", "__all__")]]
 
 
-def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
+def copy_rows(
+    registry: dict[str, Any], root: Path, trees: Trees | None = None
+) -> list[tuple[str, ...]]:
     """(project, copy, source, state) of each project's copy of a Nogat file (HUB-4.1).
 
-    A copy is a file tracked in the project's checkout named like a source,
-    an `og-image.png` only like its own project's in design/social/;
-    its working-tree bytes, without a leading `Copied from Nogat` comment,
-    are `current` when they equal Nogat's working tree, `behind <commit>`
-    when they equal an older version on Nogat's HEAD, else `modified`. A
+    A copy is a file tracked in the project's checkout named like a source, an
+    `og-image.png` only like its own project's in design/social/; its bytes in the
+    working tree, or in the project's tree of `trees`, without a leading `Copied
+    from Nogat` comment, are `current` when they equal Nogat's working tree, `behind
+    <commit>` when they equal an older version on Nogat's HEAD, else `modified`. A
     re-export of Szkarpawa's `nogat_formulas` is no copy and has no row.
     """
     sources = nogat_sources(root)
@@ -1003,12 +1048,14 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
         if not (directory / ".git").exists():
             rows.append((project["name"], "—", "—", "no checkout"))
             continue
-        tracked = _git(directory, "ls-files", "-z").split("\0")
-        for path in sorted(p for p in tracked if PurePosixPath(p).name in by_name):
-            try:
-                data = without_copy_header((directory / path).read_bytes())
-            except OSError:
+        files = Files(directory, (trees or {}).get(project["name"]))
+        for path in files.tracked():
+            if PurePosixPath(path).name not in by_name:
+                continue
+            held = files.data(path)
+            if held is None:
                 continue  # tracked but deleted or unreadable in the working tree
+            data = without_copy_header(held)
             if _reexports_formulas(path, data):
                 continue
             digest = hashlib.sha256(data).hexdigest()
@@ -1026,8 +1073,13 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
     return rows
 
 
-def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
-    """(consumer, producer, pin, latest tag, state) of each active runtime pin."""
+def pin_rows(
+    registry: dict[str, Any], trees: Trees | None = None
+) -> list[tuple[str, str, str, str, str]]:
+    """(consumer, producer, pin, latest tag, state) of each active runtime pin.
+
+    The manifests are those of the checkouts' working trees, or of `trees`.
+    """
     by_name = {p["name"]: p for p in registry["projects"]}
     rows: list[tuple[str, str, str, str, str]] = []
     for consumer in registry["projects"]:
@@ -1049,14 +1101,16 @@ def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
                 rows.append((*who, "—", latest or "—", "no manifest"))
                 continue
             found = False
+            files = Files(consumer_dir, (trees or {}).get(consumer["name"]))
             for manifest in manifests:
-                path = consumer_dir / manifest
-                if not path.is_file():
+                present = files.manifest(manifest)
+                if present is None:
                     continue
+                path, read = present
                 try:
-                    lines = _requirement_lines(path)
-                    sources = _uv_sources(path)
-                except RegistryError as e:
+                    lines = _requirement_lines(path, read=read)
+                    sources = _uv_sources(path, read)
+                except Failure as e:
                     rows.append((*who, "—", latest or "—", f"unreadable: {e}"))
                     found = True
                     continue
@@ -2037,14 +2091,17 @@ def conformance_targets(
     return targets
 
 
-def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
+def pins_findings(
+    registry: dict[str, Any], targets: Sequence[conformance.Target]
+) -> list[conformance.Finding]:
     """NC-PINS: what `validate`, `deps` and `drift` report, as findings.
 
-    Read from the registry and the checkouts' working trees, as those commands
-    read them: registry problems (Nogat's), ranges no version satisfies (each
-    declaring project), copies of Nogat behind or modified, and pins that are
-    local paths, unreadable, undeclared or behind the producer's latest tag;
-    an outside consumer's behind pin is marked `outside` (REL-5.3).
+    Registry problems (Nogat's), ranges no version satisfies (each declaring
+    project), copies of Nogat behind or modified, and pins that are local
+    paths, unreadable, undeclared or behind the producer's latest tag; an
+    outside consumer's behind pin is marked `outside` (REL-5.3). Copies and
+    manifests are read at each target's ref, another project's manifests at its
+    integration branch, never in a checkout's working tree.
     """
 
     def finding(
@@ -2071,7 +2128,15 @@ def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
         )
         for problem in validate(registry)
     ]
-    specs, _ = declared(registry)
+    trees = {t.name: t.tree for t in targets}
+    for entry in registry["projects"]:
+        if (
+            entry["name"] not in trees
+            and entry.get("python_manifests")
+            and (checkout(entry) / ".git").exists()
+        ):
+            trees[entry["name"]] = _tree_at(entry, integration_ref(entry))
+    specs, _ = declared(registry, trees)
     for name, per_project in sorted(specs.items()):
         if len(per_project) > 1 and (why := range_conflicts(per_project)):
             found += [
@@ -2085,11 +2150,12 @@ def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
                 )
                 for project in per_project
             ]
-    for project, copy, source, state in copy_rows(registry, ROOT):
+    checked = {"projects": [dict(t.project) for t in targets]}
+    for name, copy, source, state in copy_rows(checked, ROOT, trees):
         if state == "modified" or state.startswith("behind"):
             found.append(
                 finding(
-                    project,
+                    name,
                     f"copy:{copy}",
                     "stale_copy",
                     copy,
@@ -2098,7 +2164,7 @@ def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
                 )
             )
     outside = set(registry.get("outside_consumers") or [])
-    for consumer, producer, pin, _latest, state in pin_rows(registry):
+    for consumer, producer, pin, _latest, state in pin_rows(registry, trees):
         code = {
             "path": "path_pin",
             "not declared": "undeclared_pin",
@@ -2205,7 +2271,7 @@ def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
         resolver = pin_resolver(registry)
         rules = {
             **conformance.RULES,
-            "NC-PINS": conformance.Pins(lambda: pins_findings(registry)),
+            "NC-PINS": conformance.Pins(lambda: pins_findings(registry, targets)),
             "NC-LIB": conformance.Library(resolver),
             "NC-CALLS": conformance.Calls(resolver),
         }
