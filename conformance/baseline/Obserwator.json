@@ -4,9 +4,99 @@
   "entries": [
     {
       "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo hydrothermal",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo precipitation",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo snow",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo spells",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo spi",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo temperature",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
       "id": "Hydrolog:pin",
       "code": "unpinned_producer",
       "remove_with": "the registry and the project's manifest name the same dependency (HUB-2.6)"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats daily",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats duration-curve",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats flood-frequency",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats harmonics",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats homogeneity",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats mann-kendall",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats monthly",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats seasonality",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats threshold-events",
+      "code": "unknown_command",
+      "remove_with": "6.57"
     },
     {
       "rule": "NC-COPIES",
