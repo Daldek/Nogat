@@ -8,6 +8,9 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- `interface/`, the snapshot of the hub's own command line `scripts/ecosystem.py` and
+  its error codes, written by `scripts/interface.py`; the gate fails while it is
+  stale (AGI-4.5).
 - `sync <project>` refreshes every copy of Nogat's files the project holds, not
   only the required ones, from a tag or `--ref`, leaves a file that is no
   version of its source, and lists each copy with its SHA-256 beside the

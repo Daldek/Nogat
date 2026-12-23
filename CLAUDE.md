@@ -44,6 +44,7 @@ uv run scripts/ecosystem.py set verify --workdir DIR [--member P]   # suites of 
 uv run scripts/ecosystem.py social [--project P]   # design/social/: og-image.png, github-social-preview.png
 uv run scripts/ecosystem.py conformance [--project P --ref R] [--report] [--candidate N [--tables]]   # NC-* rules (ECO-123)
 uv run scripts/ecosystem.py sync P [--std X.Y | --ref REF] [--no-computes] [--check]   # P's copies of Nogat
+uv run scripts/interface.py [--check]     # regenerate interface/, the hub's own snapshot (AGI-4.5)
 uv run scripts/doctor.py [--json]       # this host's directories against DEV-18.7 (`nogat doctor` later)
 ```
 
