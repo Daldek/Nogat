@@ -76,7 +76,7 @@ INCLUDE = re.compile(r"^(-r|--requirement)(\s+|=)(?P<path>\S+)")
 OPTION = re.compile(r"\s+--?[A-Za-z]")
 # What projects copy of Nogat (DEV-15.6): files, and directories filtered by
 # `nogat_sources`. Of design/social/, each GUI copies only its own project's
-# og-image.png (DEV-15.18).
+# og-image.png (ECO-102).
 COPIED_PATHS = (
     "schemas/agent",
     "schemas/exchange",
@@ -236,6 +236,16 @@ def validate(registry: dict[str, Any]) -> list[str]:
                     f"already provided by {owner}"
                 )
 
+    collections: dict[str, str] = {}
+    for p in registry["projects"]:
+        for collection in p["interfaces"].get("ogcapi", []):
+            owner = collections.setdefault(collection, p["name"])
+            if owner != p["name"]:
+                problems.append(
+                    f"{p['name']}: OGC API collection {collection!r} "
+                    f"already served by {owner} (AGI-6.9)"
+                )
+
     for p in registry["projects"]:
         name = p["name"]
         for source in p["data_sources"]:
@@ -254,6 +264,11 @@ def validate(registry: dict[str, Any]) -> list[str]:
             if producer not in projects:
                 problems.append(f"{name}: depends on unknown project {producer!r}")
                 continue
+            if guide.is_private(projects[producer]) and not guide.is_private(p):
+                problems.append(
+                    f"{name}: a public project depends on the private {producer} "
+                    "(DEV §1)"
+                )
             own = {i["id"] for i in projects[producer]["provides"]}
             for fmt in dep["exchange"]:
                 if fmt not in own:
@@ -832,7 +847,7 @@ def nogat_sources(root: Path) -> list[str]:
     Agent, exchange, formula-card and log schemas, the error registry, the
     reference modules for logs, formulas and interface snapshots (DEV-15.6),
     the tokens, the marks, every file of the kit and each project's social
-    `og-image.png` (DEV-15.18); paths relative to `root`, sorted.
+    `og-image.png` (ECO-102); paths relative to `root`, sorted.
     """
     listed = _git(
         root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *COPIED_PATHS
@@ -1066,10 +1081,13 @@ def members(registry: dict[str, Any], directory: Path) -> dict[str, str]:
     data = _toml(path)
     data.pop("runs", None)
     order = [p["name"] for p in registry["projects"]]
+    private = {p["name"] for p in registry["projects"] if guide.is_private(p)}
     problems = []
     for name, table in data.items():
         if name not in order:
             problems.append(f"{name}: not a project of ecosystem.yaml")
+        elif name in private:
+            problems.append(f"{name}: a private project is no member (REL-6.1)")
         elif (
             not isinstance(table, dict)
             or set(table) != {"commit"}
@@ -1563,6 +1581,12 @@ def bump(registry: dict[str, Any], directory: Path, name: str, rev: str | None) 
     drops the verification runs, which name the old commits.
     """
     project = _project(registry, name)
+    if guide.is_private(project):
+        raise Failure(
+            "validation_error",
+            f"{name} is private, so it is no member of a release set (REL-6.1)",
+            details={"reason": "private_project"},
+        )
     repo = checkout(project)
     if not repo.is_dir():
         raise Failure(
@@ -1931,7 +1955,7 @@ def conformance_targets(
     public = [
         p
         for p in registry["projects"]
-        if "hub" not in p["profiles"] and p.get("visibility", "public") == "public"
+        if "hub" not in p["profiles"] and not guide.is_private(p)
     ]
     chosen = [_project(registry, project)] if project is not None else public
     commits = _candidate_commits(candidate) if candidate is not None else {}

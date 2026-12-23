@@ -1,6 +1,6 @@
 # Documentation standards
 
-Part of standard 1.11 · IDs `DOC-…`
+Part of standard 1.12 · IDs `DOC-…`
 
 Documentation has three audiences, and each file serves one of them:
 
@@ -130,7 +130,7 @@ short and links the rest; USAGE holds what a user or an agent needs next
 | 2 | `## What it is` | What the project does now and for whom (DOC-2.3) |
 | 3 | `## Installation` | Prerequisites in one line, then the commands: install, check and, for an `app`, start; the hub's install is HUB-7.1 |
 | 4 | `## First use` | 3–5 steps or commands |
-| 5 | `## More` | Links to `docs/USAGE.md`, the GUI's guide where there is one (DEV-15.14), the CHANGELOG and `LICENSE` |
+| 5 | `## More` | Links to `docs/USAGE.md`, the GUI's guide where there is one, the CHANGELOG and `LICENSE` |
 | 6 | Last line | `MIT licence · Author: …`, another licence only where an ADR states it (DEV-16.1) |
 
 README describes the current state only: no upgrade notes or release

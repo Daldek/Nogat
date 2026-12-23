@@ -332,3 +332,20 @@ def test_generated_tables_are_fresh_and_regenerate_from_vocabulary(
     )
     assert "changed meaning" in copy.read_text(encoding="utf-8")
     assert standard.generated_problems(copy, {block: changed}, "doc") == []
+
+
+def test_a_retired_id_is_cited_only_in_history(tmp_path: Path) -> None:
+    dev = "standards/DEVELOPMENT_STANDARDS.md"
+    block = "\n<!-- retired -->\nRetired: DEV-1.7.\n<!-- end retired -->\n"
+    root = _tree(
+        tmp_path,
+        BASE
+        | {
+            dev: BASE[dev] + block,
+            "CHANGELOG.md": "Added DEV-1.7.\n",
+            "docs/plan.md": "Per DEV-1.7.\n",
+        },
+    )
+    assert standard.id_problems(root) == ["docs/plan.md:1: DEV-1.7 is retired"]
+    _tree(tmp_path, {dev: BASE[dev] + block + "\n**DEV-1.7** Again.\n"})
+    assert "DEV-1.7 is retired and defined again" in standard.id_problems(root)

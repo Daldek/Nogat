@@ -1,6 +1,6 @@
 # Ecosystem hub (Nogat)
 
-Part of standard 1.11 · IDs `HUB-…`
+Part of standard 1.12 · IDs `HUB-…`
 
 Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
 
@@ -13,10 +13,10 @@ Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
    documents (`schemas/agent/`, AGI-4.1) and of the documents exchanged
    between GUIs or between a server and its clients (`schemas/exchange/`:
    the hand-off `nogat-handoff/1`, the description of a server
-   `nogat-server/1`, a server's job `nogat-job/1`), and the visual identity
-   and GUI kit that GUIs copy (`design/`, DEV-15.3 to DEV-15.6); Nogat
-   itself runs no GUI (ECO-058), and Latarnik, optional, is a deployment's
-   access point to the GUIs and servers (ECO-095);
+   `nogat-server/1`, a server's job `nogat-job/1`), the visual identity
+   (`design/`, DEV-15.3) and the API page of the REST servers (`design/kit/`,
+   AGI-6.12); Nogat itself runs no GUI (ECO-058), and Latarnik, in a private
+   repository, is the required front of a public deployment (ECO-120);
 2. the project registry (`ecosystem.yaml`);
 3. tooling that reads the registry (drift report, workspace sync, MCP
    configuration, routing table for agents, checks of this standard);
@@ -36,10 +36,13 @@ fields are those of `schemas/ecosystem.schema.json`, shown below;
 HUB-4.9), `python_manifests`, `branch` (the branch holding a project's code
 when it is not `develop`, HUB-4.9), `routes`, `interfaces.gui` (the command
 that serves the project's browser GUI on the user's computer, given only by a
-project that has one), `computes` (true for a project whose formulas fall
+project that has one), `interfaces.ogcapi` (the ids of the collections its
+server serves under `/ogcapi/`, each unique in the registry, AGI-6.9; a
+collection served only by some instances is listed too), `computes` (true for a project whose formulas fall
 under CMP §1; absent means false), `distribution.qgis` (a plugin's folder,
 DEV §1, DEV-5.1, given by a plugin only) and, in a dependency, `uses` and
-`note` are optional.
+`note` are optional. `visibility` is `private` for a project whose repository
+is closed (DEV §1); no public project depends on it.
 
 ```yaml
 schema: nogat-ecosystem/1
@@ -108,8 +111,9 @@ in `python_manifests` (repository-relative, for example `pyproject.toml`,
 `backend/requirements.txt`); the drift and dependency reports read them
 (HUB-4.1, HUB-4.6).
 
-**HUB-2.9** Each project except the hub, a plugin and a library, which have
-no CLI or REST interface (DEV §1), lists its `routes`, the rows of the
+**HUB-2.9** Each project except the hub, a private project, which has none, and
+a plugin and a library, which have no CLI or REST interface (DEV §1), lists its
+`routes`, the rows of the
 routing table (HUB-4.3): a `task` of at most 100 characters and the
 `command` that starts it, beginning with the project's CLI or, for a REST
 interface, with an HTTP method. A task is routed once in the whole registry,
@@ -154,7 +158,8 @@ configuration with every ecosystem MCP server, from registry data.
 (`uv run scripts/ecosystem.py agents`): a routing table (task → tool → entry
 command) built from the `routes` of HUB-2.9, with a link to each tool's
 AGENTS.md, or to the USAGE of an `app`, which has none (DOC-1.1, DOC-9.4), as
-raw Markdown on `main` (DOC-1.4, DOC-5.2). The tools' blocks (AGI-8.2) are not
+raw Markdown on `main` (DOC-1.4, DOC-5.2); a private project has no row and no
+link (DEV §1). The tools' blocks (AGI-8.2) are not
 inlined, and the budget of DOC-1.7 applies. `agents --check` fails with
 `conflict` when the file is stale; the gate runs it.
 *Why:* an agent working from Nogat needs to know which tool covers a task

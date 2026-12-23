@@ -8,6 +8,16 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Standard 1.12 in preparation, ECO-120: Latarnik is the required front of a
+  public deployment, in a private repository, and the tools serve computation
+  only; AGI-6.13 (a client's key), DEV-15.22 (a GUI's own routes) and the
+  changes listed in [standards/README.md](standards/README.md#changelog);
+  DEV-15.4, DEV-15.5 and DEV-15.7 to DEV-15.19 are retired.
+- The registry's `interfaces.ogcapi` lists the OGC API collections a project
+  serves; `validate` refuses an id two projects list and a public project's
+  dependency on a private one, and `set` refuses a private member.
+- `nogat_logging.py`: `ServerLog.access` and `AccessLog` take `site`, the GUI a
+  front served the request for.
 - `set check --ref <branch>` reads each consumer at its branch of that name,
   local or on origin, where it has one (a milestone's plan branches), else at
   its integration ref, and names the ref read in the manifest column

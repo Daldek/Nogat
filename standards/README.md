@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.11 · in preparation on `develop`; the published version is 1.10, tagged `std-1.10` (HUB-6.1)
+Standard 1.12 · in preparation on `develop`; the published version is 1.11, tagged `std-1.11` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -61,7 +61,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 | Document | Covers |
 |---|---|
 | [DECISIONS.md](DECISIONS.md) | Decisions behind the standard, with reasons and rejected options (ECO-…) |
-| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, frontend (visual identity, GUI kit, regulamin, admin panel, info texts, base maps, charts), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
+| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, GUIs (visual identity, copies of Nogat's files, the HTTP surface of a GUI's server), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
 | [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md) | File set, links, the vault of `docs/`, neutral text and size budgets, the short README, CLAUDE.md, AGENTS.md, llms.txt, the progress note, CHANGELOG, ADR, PRD, ARCHITECTURE, USAGE, templates, ecosystem user documentation (DOC-…) |
 | [AGENT_INTERFACE.md](AGENT_INTERFACE.md) | Command catalog, CLI, result and error documents, MCP, REST, Python library, generated guides, languages, discoverability (AGI-…) |
 | [COMPUTATIONS.md](COMPUTATIONS.md) | Formulas: tiers, ranges, preconditions, specs, errors and notices at the limits, input types and units, reference cases, oracles, generated range, type and property tests, the coverage of intervals, mutation testing, gross defects (CMP-…) |
@@ -88,6 +88,39 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.12 (on `develop`, unpublished):
+  - Latarnik is the required front of a public deployment, in a private
+    repository, and a tool serves no GUI: DEV §1 gives `private` a meaning and
+    the profiles their new texts, a private project has no routes, no row or
+    link in AGENTS.md and no place in a release set, and no public project
+    depends on it (HUB-1.1, HUB-2.1, HUB-2.9, HUB-4.3 and REL-6.1 amended,
+    ECO-120). ECO-058, ECO-084, ECO-094, ECO-095 and ECO-113 are amended.
+  - DEV §15 keeps the identity and the HTTP surface of a GUI's server:
+    DEV-15.4, DEV-15.5 and DEV-15.7 to DEV-15.19 are retired and become
+    Latarnik's own rules, the kit's GUI components and the regulamin with them;
+    DEV-15.22 is new: a GUI's own routes under `/api/`, its admin API under
+    `/api/admin/`, `/api/v1/` the tool's API alone (DEV-12.9, DEV-15.6,
+    DEV-15.20, DEV-15.21 and DEV-18.1 amended, ECO-120).
+  - A server that serves a front, a calling tool or a network edge gives each a
+    key of its own, in a key file that names its clients, sent as
+    `Authorization: Bearer`; its reasons are `front_key_missing` and
+    `front_key_invalid`, and a run that needs the tool's key answers
+    `public_read_only` there (AGI-6.13, AGI-6.8 amended, ECO-120).
+  - An OGC API's links are built from `Host` and the trusted proxy's
+    `X-Forwarded-Prefix`; each collection's id is unique in the ecosystem and
+    registered in `interfaces.ogcapi`, which `validate` checks; map tiles are
+    OGC API – Tiles under `/ogcapi/` (AGI-6.1 and AGI-6.9 amended, ECO-120).
+  - `request_limit` and `request_window` limit each client or client key,
+    `job_limit` its active jobs (AGI-6.9 and AGI-6.10 amended, ECO-120).
+  - A front answers `nogat-server/1` on every host it serves and `/health` for
+    each GUI's host, `503` with `unreachable` or `unsupported` while a
+    computation its page needs is down (AGI-6.7 and AGI-6.11 amended, ECO-120).
+  - An OpenAPI document's relative `servers` URL resolves to `/api/v1` and its
+    paths never repeat it; each protected operation names its security scheme;
+    a job's path parameter is `job_id` (AGI-6.2 and AGI-6.10 amended, ECO-120).
+  - `nogat-log/1` admits `site` in an access record, the GUI a front served the
+    request for; the reference module takes it as an argument (DEV-12.4 and
+    DEV-12.9 amended, ECO-120).
 - 1.11 (on `develop`, unpublished):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own

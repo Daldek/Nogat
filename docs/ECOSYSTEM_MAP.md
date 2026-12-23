@@ -4,7 +4,7 @@
 
 Projects, dependencies and data exchanged between them. Source of truth:
 [`ecosystem.yaml`](../ecosystem.yaml) (standard
-1.11, [ECOSYSTEM_HUB](../standards/ECOSYSTEM_HUB.md)).
+1.12, [ECOSYSTEM_HUB](../standards/ECOSYSTEM_HUB.md)).
 
 ## Data flow
 
@@ -109,9 +109,9 @@ flowchart LR
   Obserwator -. planned: rest .-> Goniec
   Obserwator -. planned: rest .-> Latarnik
   Hydrolog -. planned: rest .-> Latarnik
+  Statystyk -. planned: rest .-> Latarnik
   Hydrograf -. planned: rest .-> Latarnik
   Kartograf -. planned: rest .-> Latarnik
-  Archiwista -. planned: rest .-> Latarnik
   Szkarpawa -- library --> Statystyk
   Szkarpawa -- library --> Meteorolog
   Statystyk -- library --> Meteorolog
@@ -136,7 +136,7 @@ flowchart LR
 | [Retman](https://github.com/Daldek/Retman) | tool | active | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
 | [Archiwista](https://github.com/Daldek/Archiwista) | app | active | Web browser and manager of Kartograf and Obserwator stores and their download schedule. |
 | [Goniec](https://github.com/Daldek/Goniec) | plugin | research | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
-| [Latarnik](https://github.com/Daldek/Latarnik) | app | research | Optional access point and GUI hub of a deployment; routes, limits and caches the tools' servers. |
+| [Latarnik](https://github.com/Daldek/Latarnik) | app | research | Required front of a public deployment: its GUIs and their users' data, over the tools' servers. |
 | [Statystyk](https://github.com/Daldek/Statystyk) | tool | research | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |
 | [Meteorolog](https://github.com/Daldek/Meteorolog) | tool | research | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | [Oceanolog](https://github.com/Daldek/Oceanolog) | tool | research | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
@@ -175,11 +175,11 @@ flowchart LR
 | Archiwista | Obserwator | optional | active | library, store | `obserwator-store/1`, `obserwator-meta/1`, `obserwator-series/1`, `obserwator-observation/1`, `chmu-json/1`, `obserwator-data/1`, `obserwator-commands/1` |
 | Archiwista | Hydrolog | data | active | file | `hydrolog-series/1` |
 | Goniec | Obserwator | runtime | planned | rest | `obserwator-ogcapi`, `obserwator-result/1`, `obserwator-series-csv`, `obserwator-hec` |
-| Latarnik | Obserwator | runtime | planned | rest | `obserwator-command-list/1`, `obserwator-result/1` |
+| Latarnik | Obserwator | runtime | planned | rest | `obserwator-command-list/1`, `obserwator-result/1`, `obserwator-ogcapi` |
 | Latarnik | Hydrolog | runtime | planned | rest | `hydrolog-command-list/1`, `hydrolog-result/1`, `watershed-parameters` |
+| Latarnik | Statystyk | runtime | planned | rest | `statystyk-result/1` |
 | Latarnik | Hydrograf | runtime | planned | rest | `hydrograf-command-list/1`, `hydrograf-result/1` |
 | Latarnik | Kartograf | runtime | planned | rest | `kartograf-command-list/1`, `kartograf-result/1` |
-| Latarnik | Archiwista | runtime | planned | rest | `archiwista-rest` |
 | Statystyk | Szkarpawa | runtime | active | library | `szkarpawa` |
 | Meteorolog | Szkarpawa | runtime | active | library | `szkarpawa` |
 | Meteorolog | Statystyk | runtime | active | library | `statystyk-python-api` |
@@ -216,12 +216,12 @@ flowchart LR
 - **Archiwista → Kartograf**: uses `list_segments`, `list_partitions`, `iter_store`, `read_sidecar`, `describe_segment`, `file_footprint`, `link_target`, `pinned_transform`, `command_for_file`; Contract KA-1..KA-8 (Archiwista SPEC §12); KB..KG planned. In a deployment Archiwista, on the host of the data, is the only writer of Kartograf's store (ECO-113); every download into it is an Archiwista job calling a command of Kartograf's catalog, started by a person or, since 0.8.0 (A-ADR-065), by Archiwista's schedule, whose entries are checked against kartograf-commands/1. Since 0.8.0 (A-ADR-066, ECO-114), without [[stores]] in its config.toml, its default store nogat takes the store root Kartograf resolves from nogat.toml.
 - **Archiwista → Obserwator**: Extra archiwista[obserwator] (IMGW-1..14); ČHMÚ (IMGW-15..19). Downloads into a raw root through Obserwator's library (store sync); the adapter reads series, station catalogs and analyses from Obserwator's data root (obserwator-data.json). In a deployment Archiwista, on the host of the data, is the only writer of Obserwator's raw root (ECO-113); since 0.8.0 (A-ADR-065) its schedule (the [[schedule]] tables of its config.toml, shown and edited in „Harmonogram”) runs every scheduled provider download as a download job of the actor scheduler, each one call of an Obserwator command checked against obserwator-commands/1, with Obserwator v3.10.0 (the watermarks in the raw root, --pace-minutes, --dns-wait-minutes, --last-years). Its default store nogat takes Obserwator's raw root and data root as Obserwator resolves them from nogat.toml (A-ADR-066). obserwator_data reads the data root's copy at <data_dir>/obserwator.
 - **Archiwista → Hydrolog**: No package dependency; the station card's „Kopiuj do Hydrologa” and „Plik przekazania” (and `archiwista stations handoff`) write nogat-handoff/1 around hydrolog-series/1 (Archiwista A-ADR-052), which Hydrolog's „Wczytaj z Archiwisty” opens.
-- **Goniec → Obserwator**: Planned for Goniec 0.1 with Obserwator v3.6.0 (ECO-094); no package dependency. Reads nogat-server/1 at GET /api/v1/server of the address a person chooses, adds the collections of /ogcapi/ as QGIS's own OAPIF layers, reads stations, current data and series through /api/v1 and copies or saves the server's CSV, HEC tables and DSS files as served; computes nothing.
-- **Latarnik → Obserwator**: Planned for Latarnik 0.1 (ECO-095); no package dependency. Reads nogat-server/1 at GET /api/v1/server and the rest of each command at /api/v1/commands/list every minute, passes /obserwator/v1/… to obserwator server's /api/v1/… and its GUI's host whole; the flow point-design-hydrograph takes the gauges of a catchment from the store-only stations command with area.
-- **Latarnik → Hydrolog**: Planned for Latarnik 0.1 (ECO-095) over hydrolog server, released in Hydrolog 0.11.0 (Hydrolog ADR-0075); no package dependency. Passes /hydrolog/v1/… to its /api/v1/… and its GUI's host whole, reads nogat-server/1 and the command list as for Obserwator; point-design-hydrograph passes the watershed of Hydrograf's hand-off to hydrograph generate.
-- **Latarnik → Hydrograf**: Planned with Hydrograf's /api/v1 of 0.7.0 (ECO-095, Hydrograf ADR-091); no package dependency. Passes /hydrograf/v1/… and its GUI's host whole, its nginx forwarding X-Forwarded-For; point-design-hydrograph takes watershed delineate and precipitation depth from it.
-- **Latarnik → Kartograf**: Planned for Latarnik 0.1 (ECO-095) over kartograf server, released in Kartograf v0.10.0 (ECO-093, its ADR-063); no package dependency. Passes /kartograf/v1/… to its read-only /api/v1/…, plans and scripts only, and hosts its GUI's page; reads nogat-server/1 as for Obserwator.
-- **Latarnik → Archiwista**: Planned for Latarnik 0.1 (ECO-095); no package dependency. Passes Archiwista's own host whole, its sign-in, cookie and CSRF header included, once its trusted_proxies names Latarnik; never on Latarnik's shared host.
+- **Goniec → Obserwator**: Planned for Goniec 0.1 (ECO-094, ECO-120); no package dependency. Connects by default to a front's own address, where it reads nogat-server/1 (AGI-6.7) and the one OGC API point over the tools' collections (AGI-6.9), any server's address still possible; adds the collections as QGIS's own OAPIF layers, reads stations, current data and series through /api/v1 of the host nogat-server/1 names and copies or saves the server's CSV, HEC tables and DSS files as served; computes nothing.
+- **Latarnik → Obserwator**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its collections at the one OGC API point of the front's own address (AGI-6.9).
+- **Latarnik → Hydrolog**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13).
+- **Latarnik → Statystyk**: Planned (ECO-120); no package dependency. The second computation of Hydrolog's GUI, served at /statystyk/api/v1/ of its host (AGI-6.7) over the front's key (AGI-6.13).
+- **Latarnik → Hydrograf**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its map tiles at the one OGC API point once Hydrograf serves them under /ogcapi/ (AGI-6.9).
+- **Latarnik → Kartograf**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13), plans and scripts only.
 - **Statystyk → Szkarpawa**: Since Statystyk 0.1.0 (ECO-106); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog.
 - **Meteorolog → Szkarpawa**: Since Meteorolog 0.1.0 (ECO-106); a git dependency pinned by tag (REL-5.1).
 - **Meteorolog → Statystyk**: Since Meteorolog 0.1.0 (ECO-105); dependencies go one way, so Meteorolog never depends on Hydrolog.
@@ -274,7 +274,7 @@ flowchart LR
 | `obserwator-data/1` | store | Archiwista | Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root &lt;data_dir&gt;/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI. |
 | `obserwator-analyses/1` | dataset | — | Results of the station analyses computed by Hydrolog (ADR-016), one version per provider under analyses/versions/ of the data root, each result Hydrolog's answer with the series and Hydrolog versions it came from (analyses build, list, read, export). |
 | `obserwator-gui` | service | — | Browser GUI (extra gui), served by obserwator gui serve, 127.0.0.1:8060 by default. With obserwator server (/api/v1) it serves one instance described by [obserwator.instance] of nogat.toml: the providers served (visible, hidden or off, filtered on the server), a featured provider, an area (focus or clip), the start view, the operator's title, logo and regulamin and the PMAXTP switch; an invalid section stops the start (ECO-079). |
-| `obserwator-ogcapi` | service | Goniec (planned) | Since v3.6.0 (ECO-094), OGC API – Features at /ogcapi/ of obserwator server, Part 1 Core in CRS84 — the collections stations-&lt;provider&gt; and latest-&lt;provider&gt;-&lt;kind&gt; of the providers the instance serves, each collection's description with its providers' lines and its terms linked, each items answer with attribution and terms_notice; flat properties and stable ids, ready for WFS. |
+| `obserwator-ogcapi` | service | Goniec (planned), Latarnik (planned) | Since v3.6.0 (ECO-094), OGC API – Features at /ogcapi/ of obserwator server, Part 1 Core in CRS84 — the collections stations-&lt;provider&gt; and latest-&lt;provider&gt;-&lt;kind&gt; of the providers the instance serves, each collection's description with its providers' lines and its terms linked, each items answer with attribution and terms_notice; flat properties and stable ids, ready for WFS. |
 | `obserwator-hec` | document | Goniec (planned) | Since v3.6.0 (ECO-094), series hec — a station's series in a form HEC-RAS or HEC-HMS takes, a tab-separated table with its envelope (start, interval, units, HEC type, tiers, stage form, time zone) or one DSS 7 file in a ZIP with ATTRIBUTION.txt (extra hec); every daily series PER-AVER 1DAY at 2400. |
 
 ### Hydrolog
@@ -317,7 +317,7 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `archiwista-rest` | service | Latarnik (planned) | REST API /api/v1 (catalog, map footprints, projects, previews, jobs with SSE). |
+| `archiwista-rest` | service | — | REST API /api/v1 (catalog, map footprints, projects, previews, jobs with SSE). |
 | `archiwista-sources` | contract | — | Source adapter protocol registered through the archiwista.sources entry point. |
 | `archiwista-project/1` | manifest | Hydrograf | archiwista-project.json in a project directory; the area, the stores and groups of pins (producer, store version, SHA-256, content_sha256) with their origin, a producer's call or a local selection (ECO-054). Since Archiwista 0.5.1 a project's folders are areas/, exports/ and the default data/ with .versions/ and snapshot.json, marked by the member layout set to "en"; a project without layout keeps the names of 0.5.0 (obszary/, eksport/, dane/, .wersje/, migawka.json), which 0.5.1 still reads and archiwista project-migrate moves. The schema stays 1 (ECO-101); Archiwista 0.5.0 or older and Hydrograf 0.8.0 or older cannot read a project in the new names. Since Archiwista 0.8.0 (A-ADR-066, ECO-114) an entry of stores without root is this computer's store of the producer, resolved from nogat.toml, and Archiwista writes no root for its default store; Archiwista 0.7.3 or older and Hydrograf before 0.8.4 refuse such a project. |
 | `archiwista-raw-root` | dataset | Obserwator | Raw root (ECO-059, ECO-113) of IMGW-PIB and ČHMÚ data, and PIG-PIB's from Obserwator v3.3.0 (ECO-092), an obserwator-store/1 with its marker (archives with sidecars, station metadata, PMAXTP cells) at &lt;data_dir&gt;/obserwator-raw (DEV-18.2, DEV-18.7), written only by Archiwista's download jobs on the host of the data, each a call of an Obserwator command through its library, started by a person or, since Archiwista 0.8.0 with Obserwator v3.10.0, by Archiwista's schedule; the captures of current data stay in the computing host's spool, copied daily to &lt;data_dir&gt;/backup/obserwator-spool, pending a decision on them. Obserwator's data root has one copy at &lt;data_dir&gt;/obserwator, pushed by the computing host after its builds, both its backup and Archiwista's obserwator_data. |
@@ -326,7 +326,7 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `statystyk-result/1` | document | Obserwator (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
+| `statystyk-result/1` | document | Obserwator (planned), Latarnik (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
 | `statystyk-python-api` | library | Hydrolog, Meteorolog, Oceanolog | Since 0.1.0 (ECO-105), the general statistics cut from Hydrolog 0.12.0's statistics package with their git history — extreme-value fits and their intervals, trends, homogeneity, stationarity, harmonics, seasonality, events over a threshold, duration curves, daily and monthly aggregates. |
 
 ### Meteorolog

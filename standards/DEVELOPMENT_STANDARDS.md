@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.11 · IDs `DEV-…`
+Part of standard 1.12 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -15,8 +15,8 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, no interface yet) |
-| `app` | Deployed service (web UI, server) | Obserwator (web GUI), Hydrograf, Archiwista, Latarnik (access point and GUI hub) |
+| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120) | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, no interface yet) |
+| `app` | Deployed service: a server with a deployment of its own, an app with accounts, or the front of a public deployment | Obserwator (until its `4.0.0` removes its GUI), Hydrograf (a server with its database; its operator interface under `/api/admin/`, on its local network only, until a Latarnik there has an admin panel able to take Hydrograf's operator sections: resources, cleanup, data preparation and the sewer network, ECO-120), Archiwista (a GUI with accounts), Latarnik (the front; its repository private) |
 | `hub` | Registry, standard and user package | Nogat |
 | `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |
 
@@ -26,6 +26,13 @@ so no requirement about them applies to it, and uv runs its development
 tools only (ECO-094). A library, a tool with no CLI, MCP or REST interface
 of its own (Szkarpawa, ECO-106), has no command catalog or routes either, so
 no requirement about them applies to it.
+
+A project whose registry entry has `visibility: private` keeps its repository
+closed. It follows this standard as any project of its profiles, but its routes
+are not in the routing table and no guide of it is linked (HUB-2.9, HUB-4.3),
+it is no member of a release set (REL-6.1), and no public project depends on
+it; what a public project needs of it is a contract of this standard
+(Latarnik's: AGI-6.7, AGI-6.9, AGI-6.11, AGI-6.13, DEV-15.22).
 
 **DEV-1.1** Each project MUST declare its profiles in `ecosystem.yaml` and in
 the first section of `CLAUDE.md`.
@@ -444,6 +451,7 @@ which admits no key but these:
 | `request_id` | every record | 16 random hexadecimal digits of the request it belongs to, never sent to the client; `null` outside a request |
 | `method`, `path`, `status`, `bytes`, `duration_ms` | `access` | the method, the path with its query (DEV-12.5), the status, the bytes of the body sent, the time to the last byte |
 | `agent` | `access` | the class of the User-Agent (DEV-12.5) |
+| `site` | `access`, written by a front | the GUI the front served the request for, its tool in lower case (ECO-120) |
 | `event`, `message`, `error` | `app` | a stable code or the logger's name, the message, the exception's `type`, `message` and `stack` or `null` |
 | `event`, `message`, `settings` | `lifecycle` | `start`, `stop`, `prune` or another stage of the server, a fixed text, in `start` the summary of the settings |
 
@@ -491,10 +499,11 @@ included (ECO-066).
 [standards/reference/nogat_logging.py](reference/nogat_logging.py), copied byte
 for byte (DEV-15.6; a tool on Szkarpawa takes it through Szkarpawa):
 `ServerLog` for the files, the deletion, standard error
-and the application log, `AccessLog` for the ASGI middleware. Its USAGE gives,
+and the application log, `AccessLog` for the ASGI middleware, to which a front gives the `site` of each
+request. Its USAGE gives,
 with its path, the command that reads its logs:
 `jq -cs 'sort_by(.time)[] | select(.kind != "access" or .status >= 500)' <state_dir>/<project>/logs/*.jsonl`;
-use is counted by the statistics of DEV-15.11, never from the logs.
+use is counted by a GUI's daily totals, never from the logs.
 *Why:* one implementation to review, and `drift` names every copy that is
 behind or edited (ECO-066).
 
@@ -561,7 +570,24 @@ Markdown, JavaScript, CSS.
 
 ---
 
-## 15. Frontend (profile `app`)
+## 15. GUIs (profile `app`)
+
+Latarnik serves every GUI of a public deployment, with the duties of a public
+GUI (the regulamin, the limit per person, the daily totals, „Zgłoś uwagę”, the
+admin panel and its logs) by rules of its own, and Archiwista serves its own
+GUI (ECO-120). This section holds the identity their pages share and what their
+servers show to others. Until a Latarnik serving its local network has an admin
+panel able to take Hydrograf's operator sections (resources, cleanup, data
+preparation, the sewer network), Hydrograf keeps the operator interface that
+runs its instance rather than serving its users: its routes under `/api/admin/`
+(DEV-15.22), reachable on that local network only, over HTTPS behind the
+network's edge (ECO-120).
+
+<!-- retired -->
+Retired in 1.12, the IDs not reused (ECO-120): DEV-15.4, DEV-15.5, DEV-15.7,
+DEV-15.8, DEV-15.9, DEV-15.10, DEV-15.11, DEV-15.12, DEV-15.13, DEV-15.14,
+DEV-15.15, DEV-15.16, DEV-15.17, DEV-15.18, DEV-15.19.
+<!-- end retired -->
 
 **DEV-15.1** JavaScript: ES modules, `camelCase`, `PascalCase` for classes and
 components, 2-space indent, 100-column lines, JSDoc for exported functions.
@@ -582,328 +608,59 @@ as the favicon; the logo is served from the GUI's own origin.
 operator's mark names who runs an instance, the project's names the software
 (ECO-079).
 
-**DEV-15.4** A GUI shows the kit's app menu, `<nogat-app-menu>` from Nogat
-`design/kit/`, in its top bar left of the theme switch, on every page but its
-admin page (DEV-15.13). It lists the GUIs whose address the deployment sets
-in `[nogat.gui]` of `nogat.toml` (DEV-18.1), one key per registry name in
-lower case; the app passes that table to its page, and with no other GUI set
-the menu is not drawn. An entry opens its GUI in the tab named
-`nogat-<name>`.
-*Why:* one person moves between the GUIs (ECO-058).
-
-**DEV-15.5** A GUI hands data to another as `nogat-handoff/1` (Nogat
-`schemas/exchange/handoff-1.schema.json`) through the kit's `nogat-handoff.js`.
-The producer offers „Kopiuj do <GUI in genitive>” and „Plik przekazania”; the
-file is `<producer>_handoff_<subject>.json` (DEV-19.21) in 2-space JSON with
-a final newline. The consumer offers „Wczytaj z <GUI in genitive>” with
-„Plik przekazania…” and „Wklej ze schowka”, checks the envelope against its
-copy of the schema and the payload against its owner's schema, and names each
-problem in Polish.
-Copying falls back to a selected text field where the Clipboard API is
-missing or refused.
-*Why:* three implementations differed in file name, text and clipboard
-(ECO-058).
-
-**DEV-15.6** Files of Nogat's kit, tokens, marks, social image (DEV-15.18),
-schemas and reference modules (DEV-12.9, CMP-8.1, AGI-4.6) are copied byte
-for byte and never edited in the project (a token
-copy keeps only the leading comment of DEV-15.3); a change is made in Nogat
-and copied again. `drift` reports each copy as current, behind or modified
-(HUB-4.1). Szkarpawa, the framework of the computation tools, is no copy but
-a run-time dependency pinned by its tag (REL-5.1): it copies the schemas,
-`error_registry.json`, the reference modules it uses and the kit's API page
-(AGI-6.12), and a tool on it takes them through it instead of copies of its
-own (ECO-106, ECO-119).
-*Why:* copies that drift unseen split the shared look and contracts again;
-four copies of one framework would be four fixes per defect, and two copies
-of one module in a process two versions of it (ECO-106).
-
-**DEV-15.7** A public GUI, one that a deployment with `[nogat.operator]`
-(DEV-18.1) opens to anyone without signing in, serves its terms at
-`terms.html` beside its start page (its former path `regulamin.html` answers
-`308` to it): the kit's `nogat-terms.html`, filled
-as `design/README.md` says from `[nogat.operator]`, `[nogat.gui]` and the
-project's own values, with the blocks of its data sources kept, and refilled
-with each copy of the kit; on an instance that an operator other than the
-author runs, the operator's own regulamin in its place, which the kit's draft
-`nogat-terms-operator.md` starts, built and filled the same way. It links
-„Regulamin” to it in exactly these places, each link opening a new tab
-(`target="_blank"`, `rel="noopener"`): the end of the app menu, through its
-`terms` attribute;
-the foot of the GUI's left navigation rail, or of its left navigation where
-it has no rail, as a small, quiet link in the rail's muted text, which on a
-phone, where the rail becomes a bottom bar or sheet, stays as its last small
-item; and the GUI's welcome window, where it has one, which `fillSources()`
-given `terms` fills with „Regulamin serwisu”, its only regulamin link. No
-footer or status bar carries the link or a statement (DEV-15.8), and the
-admin page (DEV-15.13) has none. `<nogat-sources>` also passes it in its
-`terms` attribute to the dialog „Źródła i warunki”. A GUI run without
-`[nogat.operator]`, or used only by its operator behind a sign-in, has
-neither page nor link. A GUI loads no script, style or font from another
-server: only basemaps and map layers come from their providers' servers.
-*Why:* one text tells everyone who uses a public GUI its rules and what
-happens to their data (RODO art. 13; ECO-061, ECO-062), and regulamin 1.0
-names the author as the operator, which another operator is not (ECO-079);
-the rail is in every view and the menu is not drawn without another GUI, so
-the rail carries the link the menu cannot, while a footer took space the
-views need (ECO-070); a
-link that replaced the GUI's tab would end its session and lose the user's
-work; § 8 ust. 5 names only the providers of map layers as receiving the
-visitor's IP address (ECO-068).
-
-**DEV-15.8** The terms of a public GUI that the author runs open § 3 with the
-statement „Serwis jest niekomercyjny i bezpłatny, nie zawiera reklam i nie służy
-działalności gospodarczej operatora. Służy celom badawczym i edukacyjnym.
-Dane IMGW-PIB są w nim wykorzystywane do celów niezarobkowych, zgodnie z
-regulaminami IMGW-PIB.”; no view repeats it in a footer or status bar.
-*Why:* the statement says what the services are (ECO-062); the
-regulamin, one click away in every view (DEV-15.7), says it once, and a
-footer took space the views need (ECO-070).
-
-**DEV-15.9** A public GUI limits the requests of each client IP address in
-its own server, the app or its reverse proxy (behind a proxy, the address the
-proxy reports, trusted only from it): by default 300 requests in 60 s, static
-files and `/health` (DEV-15.21) not counted, settable per GUI as `request_limit` and `request_window`
-(DEV-18.1); a GUI MAY give map tiles a limit of their own, named in its
-USAGE. Over the limit it answers `429` with `Retry-After` in seconds, a page
-with „Zbyt wiele żądań. Spróbuj ponownie za <n> s.” and an API route with the
-error document of `rate_limited` (AGI-6.3); the address stays in memory for
-the window only and is never written to disk or a log.
-*Why:* protection against excessive requests without storing addresses
-(ECO-062).
-
-**DEV-15.10** A public GUI and its reverse proxy log only as DEV-12.4 to
-DEV-12.9 say, which § 8 of its regulamin describes: no IP address in any log,
-access, error or application, the access and application logs deleted after
-14 days, and nothing on standard output or error that names a request.
-*Why:* logs serve the operation of the service, not the identification of
-its users, and the regulamin says so (ECO-062, ECO-063, ECO-066).
-
-**DEV-15.11** A public GUI counts its use in daily totals only, the requests
-of its admin panel (DEV-15.13) and of `/health` (DEV-15.21) not counted. For each request the rate limit
-counts, a visitor is the HMAC-SHA-256 of the client IP address and the
-User-Agent under a 32-byte random salt drawn at start and at each 00:00 UTC;
-salt and hashes stay in memory to count the day's distinct visitors and are
-never written. Each UTC day is one JSON object per line of
-`<data_dir>/<project>/stats.jsonl` (DEV-18.2), in date order, with the keys
-below; the GUI rewrites the day's line at least every 10 minutes and at
-shutdown, adds to it after a restart (with a new salt), and names in its
-USAGE what it counts as each total.
-
-| Key | Value |
-|---|---|
-| `date` | the UTC day, `YYYY-MM-DD` |
-| `visitors` | distinct visitors of the day |
-| `page_views` | HTML pages served |
-| `stations_opened` | stations opened; 0 in a GUI without stations |
-| `analyses_run` | computations run |
-| `downloads` | files downloaded |
-
-*Why:* how the services are used, without tracking anyone and without a
-cookie (ECO-062).
-
-**DEV-15.12** A public GUI offers „Zgłoś uwagę”: one text field of 1 to
-5,000 characters with „Nie wpisuj danych osobowych. Jeśli chcesz odpowiedzi,
-napisz na <e-mail>” under it, `<e-mail>` being `[nogat.operator] email`, and
-no contact field. `POST /api/feedback` stores the text with a context the GUI
-adds itself (the view, the station, the view's parameters, the app version),
-never an IP address or User-Agent, as a report with the fields below, in the
-GUI's database or, without one, as a line of
-`<data_dir>/<project>/feedback.jsonl`, and answers
-`{"id": <id>, "status": "ok"}`; only the operator lists, marks and deletes
-reports, at `/api/admin/feedback[/{id}]` behind the sign-in of DEV-15.13, and
-deletes each once handled.
-
-| Field | Value |
-|---|---|
-| `id` | integer, ascending |
-| `created_at` | UTC time of receipt, ISO 8601 with offset |
-| `message` | the text |
-| `context` | object of at most 100 KB: `view`, `station` (`null` without one), `parameters`, `app_version` |
-| `is_read` | `false` until the operator marks it read |
-
-*Why:* reports carry no personal data, and one format serves every GUI
-(ECO-062).
-
-**DEV-15.13** A GUI that stores reports (DEV-15.12) or statistics
-(DEV-15.11) serves its admin panel at `/admin/` and its admin API under
-`/api/admin/`, an app whose API has a prefix of its own keeping it
-(`/api/v1/admin/`); `/admin` answers `308` to `/admin/`, and no other admin
-path exists, so a deployment protects exactly `/admin`, `/admin/*` and
-`/api*/admin/*`, one pattern for the unprefixed admin API and every
-versioned one (`/api/v1/admin/`, `/api/v2/admin/`). Every admin route checks the header `X-Admin-Key` in
-constant time against the credential `admin_api_key`, read per request from
-its key file `<config>/nogat/keys/<project>-admin.key` or the file named by
-`<PREFIX>ADMIN_API_KEY_FILE` (DEV-13.1), `<PREFIX>` being the prefix of the
-GUI's other settings (`<TOOL>_` in a tool, DEV-18.3; empty where they have
-none), and from `<PREFIX>ADMIN_API_KEY` only for a person's one-off command;
-a failure answers `401` with the error document of `unauthorized`
-(AGI-6.3) and the reason `admin_key_not_configured`, `admin_key_missing` or
-`admin_key_invalid`. A path under the admin API that no admin route serves is
-an admin route too: it checks the key first and answers `401` as above, and
-with a valid key `404` with the error document of `not_found`, so the answer
-without the key tells nothing of which admin routes exist (ECO-117). No key is generated. A
-deployment keeps each GUI's key in that file, mode `0600`, or `0640` with a
-group a container's user belongs to, or in another file it names in
-`<PREFIX>ADMIN_API_KEY_FILE`; the key is never on a command line, in a unit
-file, in a compose `environment` or in a log. An app
-with accounts replaces the key with its own role check and keeps everything
-else. The core API is the same in every GUI; an app's own sections use
-routes of their own under `/api/admin/`.
-
-| Route | Answer |
-|---|---|
-| `GET /api/admin/feedback?limit=&offset=` | `{items, total, unread_count}`, newest first; `limit` 1 to 200, default 50 |
-| `PATCH /api/admin/feedback/{id}` with `{"is_read": bool}` | the report |
-| `DELETE /api/admin/feedback/{id}` | `{"status": "deleted"}`; an unknown id answers `404 not_found` |
-| `GET /api/admin/stats?from=&to=` | `{days, totals}`: the lines of `stats.jsonl` (DEV-15.11) between the two UTC days, default the last 30, plus the current day as counted so far; `totals` sums every key but `visitors` |
-| `GET /api/admin/status` | `{app, version, started_at, uptime_s, data_dir, disk: {free_bytes, total_bytes}, checks: [{name, status, detail}]}`, `status` one of `ok`, `warning`, `failed`; each GUI names its checks in its USAGE |
-
-The page is the kit's `<nogat-admin>` ([design/](../design/README.md)) with
-„Zgłoszenia”, „Statystyki” and „Stan”, then the app's own sections; it keeps
-the key in `sessionStorage` under `<project>/admin-key/1`, which „Wyloguj”
-forgets. It is the operator's, not a public view: no regulamin link, app
-menu or stats count (DEV-15.4, DEV-15.7 and DEV-15.11 do not apply to it);
-`<meta name="robots" content="noindex">`;
-every admin answer `Cache-Control: no-store`; CSP `'self'`, whose `img-src`
-and `connect-src` add only the origin of the one base map an admin page's
-map draws without the switcher, the first allowed raster entry of
-DEV-15.15 (none without one); its requests stay under the rate limit
-(DEV-15.9).
-*Why:* the operator handles every GUI in one place and one way, and a
-deployment protects three paths (ECO-067), the third covering every API
-version so that a new prefix needs no new rule (ECO-098); an admin map, such as a box
-drawn over the base map, asks one provider only (ECO-089).
-
-**DEV-15.14** An info text, behind „(i)”, in a help popover or in a
-section's „Objaśnienie metod”, explains to the GUI's user what a value or
-view means and how it is computed, in this order: a definition of one or two
-sentences, then, each only where it applies, the formula with its symbols and
-units, how to read the value in one or two sentences, and the sources (norms,
-literature, data provider). It is Polish, impersonal and descriptive („Suma
-opadów…”, „Liczona z…”), never in the first person, and addresses the user
-as „Ty” only in an instruction, as the regulamin does; a unit follows a space
-(„12 mm”, „[mm]” in a table head), a decimal a comma and a range an en dash
-(„5–10 min”). It holds no experience, opinion or past work of the author or
-the operator, no internal identifier (a plan step such as M12, an ADR number,
-a branch or plan name), no development status („prototyp”, „docelowo”, „w
-planie”), no detail the user cannot act on (the program, module, command,
-file, library or palette that computes or draws the value, the server's
-capabilities) unless a licence requires naming it, and no long list of
-output fields or file contents. Without its formula and sources it has at
-most about 400 characters; a longer explanation of a method belongs in the
-GUI's guide (at `guide/`), which the info text links; an example is in
-[design/](../design/README.md#info-texts).
-*Why:* every GUI explains its values one way, short enough to read beside
-them (ECO-069).
-
-**DEV-15.15** A GUI with a map draws its base map only from the entries of
-the kit's catalogue `nogat-basemaps.json` (DEV-15.6) that the setting
-`basemaps` (DEV-18.1) allows, every entry by default, each from its provider
-or from the deployment's copy of it in `basemap_mirrors`, and from the
-deployment's own base maps in its setting `basemap_extra`, through the kit's
-`nogat-basemaps.js`, and offers them in the kit's `<nogat-basemaps>`, the
-catalogue's in its order, then the deployment's, with „bez podkładu” last,
-remembering the choice in the browser and opening by default on the first
-allowed entry the catalogue marks as a default; it has no other base map,
-list or switcher, and takes no base map from a visitor. Each base map
-carries its credit in the map's own attribution, shown when the map opens:
-the catalogue's, or the one the deployment gives its own (DEV-20.9). Its CSP
-names in `img-src` and `connect-src` no remote origin but those of the
-allowed entries or their copies, of the deployment's own base maps and of
-its own map layers, and no scheme source, and its regulamin keeps the blocks
-the allowed entries name (DEV-15.7). A new base map for the GUIs to share
-enters the catalogue first.
-*Why:* one set, one switcher and one credit wherever a map is shown; the
-catalogue is the shared default set, which a deployment's own base maps
-extend without changing it, and a CSP that names each origin keeps an
-injected script from sending data to any server (ECO-089).
-
-**DEV-15.16** A GUI draws its charts over axes with the kit's chart module
-(`nogat-chart.js` and `nogat-chart.css`, DEV-15.6), never with a chart
-library or a drawing of its own; a figure the module does not draw (a
-circular chart, warming stripes) MAY be the GUI's own. A chart whose x is a
-time or a value shows a range of it, not a chart of a year's months or days,
-of named bars or of probabilities: a drag over the plot selects the range of
-x, of x and y on a chart of points; Ctrl with the wheel zooms around the
-cursor and the wheel alone scrolls the page; Shift with a drag, or a drag
-with the middle button, pans; a double click, the key 0 and „Cały zakres”
-show the whole. On a touch screen two fingers pinch and pan, one finger
-scrolls the page and reads the values. A chart not yet zoomed shows „+”
-under it; a zoomed chart shows under it „−”, „+”, „Cały zakres” and the
-range shown, and its y axis fits the values shown. A PNG of a chart is the
-chart as shown with the lines of DEV-20.5; a CSV holds the whole series.
-*Why:* one person moves between the GUIs, and four implementations had three
-sets of gestures (ECO-090).
-
-**DEV-15.17** A GUI that lets a person build a call of a tool's catalog
-command in a form, to run it, to plan it or to copy its line, builds the
-form with the kit's command builder (`nogat-command-form.js` and
-`nogat-command-form.css`, DEV-15.6): the element `<nogat-command-form>`
-generated from the command's commands-1 entry (AGI-2.3), never a form of
-the GUI's own per command. It shows a field per option by its type, in the
-option's section and in Polish where the catalog is, the optional ones
-without a default under „Opcje dodatkowe”; a choice per `one_of`; the
-fields the rules show, disable and require; no path option where the app
-owns the paths. Its line is the tool's `format_command` with „Kopiuj”, a
-line pasted under „Wklej polecenie” is read by the tool's `parse_command`,
-each through the GUI's server or the GUI's own binding, and a message of
-the tool stands under the field its `details.option` names.
-*Why:* a new option of a command reaches every GUI without GUI work, and a
-person meets one editor in every GUI that builds commands (ECO-093).
-
-**DEV-15.18** A public GUI's start page carries a `description` and the
-Open Graph tags: `og:type` `website`, `og:site_name` and `og:title` (the
-project's name), `og:description` (its tagline), `og:url`, `og:image` with
-`og:image:type` `image/png`, `og:image:width` `1200`, `og:image:height`
-`630` and `og:image:alt`, and `twitter:card` `summary_large_image`; their
-text is the image's own, in English, and the guide and the regulamin carry
-none. The image is the project's `og-image.png` from Nogat `design/social/`,
-copied as `nogat/og-image.png` into the GUI's copy of Nogat's files
-(DEV-15.6) and listed in its `nogat/nogat.json` with `from` and `sha256`.
-When it serves the page, the server fills `og:image`, the GUI's own address
-in `[nogat.gui]` (DEV-15.4) joined with the copy's path, and `og:url`, that
-address joined with the request's path and query; without that address it
-leaves out both and the image's sub-properties. A repository's social
-preview is its `github-social-preview.png` from the same folder, uploaded by
-hand. The tags' block is in [design/](../design/README.md#social-preview).
-*Why:* a link to a tool on LinkedIn or GitHub shows the tool, not a bare
-address (ECO-102).
-
-**DEV-15.19** A GUI with a map keeps its controls in the map's corners: one
-legend bottom-left, the kit's `<nogat-map-legend>` with the GUI's parts as
-its sections; zoom and the base map's credit bottom-right; and top-right the
-kit's base-map control, a button „Podkład mapy” whose dialog holds
-`<nogat-basemaps>` (DEV-15.15), which no legend or layers panel holds. On
-MapLibre GL JS the kit's `maplibreLegendControl` and
-`maplibreBasemapControl` place them (`nogat-map-legend.js`,
-`nogat-basemaps.js`, DEV-15.6); the corners are in
-[design/](../design/README.md#layout).
-*Why:* the switcher took a third of Obserwator's legend, and Hydrograf drew
-a card per layer (ECO-103).
+**DEV-15.6** Files of Nogat's kit (the API page, AGI-6.12), tokens, marks and
+social images (DEV-15.3), schemas and reference modules (DEV-12.9, CMP-8.1,
+AGI-4.6) are copied byte for byte and never edited in the project (a token copy
+keeps only the leading comment of DEV-15.3); a change is made in Nogat and
+copied again. `drift` reports each copy as current, behind or modified
+(HUB-4.1). The GUI components and the regulamin that were the kit's until
+`2.0.0` are Latarnik's own; a copy of the components made before is its
+project's own (ECO-120). Szkarpawa, the framework of the computation tools, is
+no copy but a run-time dependency pinned by its tag (REL-5.1): it copies the
+schemas, `error_registry.json`, the reference modules it uses and the kit's API
+page (AGI-6.12), and a tool on it takes them through it instead of copies of
+its own (ECO-106, ECO-119).
+*Why:* copies that drift unseen split the shared look and contracts again; four
+copies of one framework would be four fixes per defect, and two copies of one
+module in a process two versions of it (ECO-106).
 
 **DEV-15.20** A GUI's server answers a path that no route serves with `404`,
 never with a page or a redirect to one: under `/api/` (every API prefix) with
 the error document of `not_found` in the format of its other API errors
 (AGI-6.3), elsewhere with a plain `404` or the GUI's own not-found page, never
 its start page. A GUI without client-side routes keeps no fallback to its start
-page. A path under the admin API follows DEV-15.13.
+page. A path under the admin API follows DEV-15.22.
 *Why:* a caller of a moved or mistyped API address got Hydrograf's start page
 with `200` and took it for an answer, where Obserwator and Hydrolog answered
 `404` (ECO-117).
 
-**DEV-15.21** A GUI's server answers `/health` as every server of the
-ecosystem does (AGI-6.11): `GET` and `HEAD` at the root it serves,
+**DEV-15.21** A GUI's server answers `/health` as every server of the ecosystem
+does (AGI-6.11): `GET` and `HEAD` at the root it serves,
 `Cache-Control: no-store`, a JSON object with at least `status` and the app's
 `version`, `200` and `ok`, or `503` and `failed` with a `reason` only for a
-dependency it owns (its database, its store), no data of the tool read and no
-provider or other tool called. In a public GUI the request is neither limited
-(DEV-15.9) nor counted in any total of DEV-15.11, and is logged as any other
-(DEV-12.4). An uptime monitor of a deployment checks this path, never a page
-or a counted route.
+dependency it owns (its database, its store; for a front, the computations of
+the GUI it serves there), no data of the tool read and no provider or other
+tool called. The request is neither limited nor counted in the GUI's totals,
+and is logged as any other (DEV-12.4). An uptime monitor of a deployment checks
+this path, never a page or a counted route.
 *Why:* the edge host's check of Hydrolog's start page every 15 minutes made
 nearly all of a day's page views, and every monitor added a visitor a day to
 each tool at about ten real ones (ECO-118).
+
+**DEV-15.22** A GUI's server keeps its own routes under `/api/`, never under
+`/api/v1/`, which holds the tool's API alone (AGI §6) and which a front passes
+whole to the tool's server: its bootstrap, „Zgłoś uwagę” at
+`POST /api/feedback`, the events of its totals at `POST /api/stats/{event}`,
+and its admin API under `/api/admin/`, whose panel is at `/admin/`, so a
+deployment protects `/admin`, `/admin/*` and `/api*/admin/*` (ECO-098). An
+error under `/api/` is a problem document of AGI-6.3, in English without
+`Accept-Language` (AGI-6.4); a path under the admin API that no route serves
+checks the key, or the app's sign-in, first (ECO-117). On a server with a key
+file (AGI-6.13) the front key is checked first for these routes too, the admin
+key after it.
+*Why:* a front passes `/api/v1/` whole, so a page's own route inside it would
+reach the tool; one surface for the GUIs of Latarnik and of Archiwista
+(ECO-120).
 
 ---
 
@@ -976,23 +733,23 @@ result with it (ECO-073).
 **DEV-18.1** Shared settings live in one TOML file, `nogat.toml`, in the user
 configuration directory (`platformdirs.user_config_path("nogat")`, or the path
 in `NOGAT_CONFIG`). Section `[nogat]` holds shared keys (`data_dir`,
-`cache_dir`, `state_dir`, `lang`, the table `gui` of GUI addresses, DEV-15.4,
-and the
-table `operator` of who runs a deployment open to others, DEV-15.7: `name`,
+`cache_dir`, `state_dir`, `lang`) and those which the server of a GUI reads
+(Latarnik, Archiwista), never a tool's server (ECO-120): the table `gui` of GUI
+addresses; the table `operator` of who runs a deployment open to others: `name`,
 `email`, `terms_effective` (a date), `processor`, who carries the traffic and
 processes IP addresses for the operator, `processor_transfer`, the sentence
 on that processor's transfers outside the EEA, empty without them,
 `processor_cookie`, the sentence on its cookie against bots, empty without
 one, `mail_provider`, the service holding the operator's mailbox, and
 `mail_transfer`, the sentence on its processing outside the EEA, empty
-without it; and the base maps of a GUI with a map, DEV-15.15: `basemaps`,
-the ids of the kit's entries it allows, every entry by default and `[]`
+without it; and the base maps of a GUI with a map: `basemaps`,
+the ids of the GUI's catalogue entries it allows, every entry by default and `[]`
 none, joined by `,` in an environment variable, `basemap_mirrors`, a table
 of an allowed entry's id and the address of the deployment's copy of it,
 and `basemap_extra`, the deployment's own base maps, a list of tables with
 `id`, `name`, `kind` (`xyz`, `wms` or `vector`), `url`, `attribution` and
 `grayscale`; an unknown id or a bad table stops the server at start with an
-error document naming the key and the value);
+error document naming the key and the value;
 section `[<tool>]` holds the tool's own keys. A value
 comes from the first of: command-line option, environment variable
 (`<TOOL>_<KEY>` before `NOGAT_<KEY>`), `nogat.toml` (`[<tool>]` before
@@ -1529,7 +1286,7 @@ in full), or the line of a provider the table does not hold that the
 deployment declares (an operator's own network), in full or in the short
 form the deployment gives it. It ends with „Źródła i warunki”, which
 opens a dialog with every line of the view's data and the terms lines of
-DEV-20.7, and with „Regulamin” where the GUI serves one (DEV-15.7). A GUI
+DEV-20.7, and with „Regulamin” where the GUI serves one. A GUI
 with a welcome window shows the same full content there on the first
 visit; one without it reaches the dialog from the strip. Files, exports,
 PNG and SVG images, print views, hand-offs and the fields `attribution` and
@@ -1546,7 +1303,7 @@ asks it visible on the page giving access to the data (ECO-104); a paste
 target such as HEC-RAS's table takes values only, so the lines of a copy
 stay beside its button (ECO-094).
 
-**DEV-20.6** A JSON document, result or hand-off (DEV-15.5) with such data has
+**DEV-20.6** A JSON document, result or hand-off (`nogat-handoff/1`) with such data has
 `attribution`, an array of the lines as strings. A consumer shows the lines it
 receives with the data and carries them into its own products and further
 hand-offs, merged without duplicates; a field a project already has for them
@@ -1609,8 +1366,8 @@ readings of its MWP database before they enter it (ECO-092).
 **DEV-20.9** A product with GUGiK data (NMT, BDOT10k, PRG and the other data
 of geoportal.gov.pl) or results derived from them carries G; a basemap a GUI
 loads live from GUGiK's services is credited instead in the map's own
-attribution with the credit of its entry in the kit's catalogue
-(DEV-15.15), the orthophoto as „Ortofotomapa © GUGiK”.
+attribution with the credit of its entry in the GUI's catalogue of base
+maps, the orthophoto as „Ortofotomapa © GUGiK”.
 *Why:* pkt 1 and 2 of GUGiK's conditions of reuse: its full name, the time
 the data were created and acquired, and a note that they were processed
 (ECO-068); one credit per base map in every GUI (ECO-089).
@@ -1653,7 +1410,7 @@ line RW (DEV-20.7).
 governs, §3(a)(1); PIG-PIB's terms of reuse ask for the source with the
 times of creation and acquisition, the fact of processing and their own
 text passed on, which W, WP and RW carry, while the extent of processing
-is told where formulas are (DEV-15.14), never in a line (ECO-071,
+is told where formulas are, never in a line (ECO-071,
 ECO-092).
 
 **DEV-20.14** A product with Copernicus Marine Service data or results
@@ -1664,8 +1421,8 @@ licence's credit for a redistribution, and a GUI view shows CM and OM on its
 strip in full (DEV-20.5). A
 deployment that serves them keeps records of their use, the version records
 of its sync (each file taken, when, its digest) and a count per dataset and
-UTC day of the series, files and analyses served, kept with its statistics
-(DEV-15.11) and without any address, and its regulamin keeps the block
+UTC day of the series, files and analyses served, kept with its daily totals
+and without any address, and its regulamin keeps the block
 `cmems`, which names that duty of the licence's 2.6 in the licence's words.
 *Why:* 2.4(a) credits value added products and derivative works, and every
 product changes the data's format, which a redistribution keeps; 2.4 asks

@@ -1,10 +1,10 @@
-"""The kit's command builder, design/kit/nogat-command-form.js (DEV-15.17, ECO-093).
+"""The kit's command builder, design/kit/nogat-command-form.js (ECO-093).
 
 A GUI in another language replaces the element's words through `texts` by the
 keys design/README.md gives, so the README's table of words is the module's
-`COMMAND_FORM_TEXTS`, key for key and word for word, and the words the rule
-quotes are the module's own. The catalog entries the element is tested on in
-a browser are commands-1 documents, so the fields it reads are the schema's.
+`COMMAND_FORM_TEXTS`, key for key and word for word. The catalog
+entries the element is tested on in a browser are commands-1 documents, so the
+fields it reads are the schema's.
 """
 
 from __future__ import annotations
@@ -21,7 +21,6 @@ from referencing import Registry, Resource
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = (ROOT / "design" / "kit" / "nogat-command-form.js").read_text(encoding="utf-8")
 README = (ROOT / "design" / "README.md").read_text(encoding="utf-8")
-STANDARD = (ROOT / "standards" / "DEVELOPMENT_STANDARDS.md").read_text(encoding="utf-8")
 SCHEMAS = ROOT / "schemas" / "agent"
 CATALOGS: dict[str, Any] = json.loads(
     (ROOT / "tests" / "browser" / "command_form" / "catalogs.json").read_text(
@@ -60,15 +59,6 @@ def test_the_readme_gives_every_word_of_the_module_as_it_has_it() -> None:
     assert section is not None
     listed = {m["key"]: m["text"] for m in WORD_ROW.finditer(section.group())}
     assert listed == TEXTS
-
-
-def test_the_words_dev_15_17_quotes_are_the_modules() -> None:
-    rule = re.search(
-        r"^\*\*DEV-15\.17\*\*.*?(?=^\*\*|^---$)", STANDARD, re.MULTILINE | re.DOTALL
-    )
-    assert rule is not None
-    quoted = set(re.findall(r"„([^”]+)”", rule.group()))
-    assert quoted <= set(TEXTS.values())
 
 
 def _validator() -> jsonschema.Draft202012Validator:

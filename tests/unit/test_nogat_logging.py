@@ -420,3 +420,13 @@ def test_stop_restores_logging(log: ServerLog) -> None:
         "start",
         "stop",
     ]
+
+
+def test_a_front_names_the_gui_of_a_request(started: ServerLog) -> None:
+    sites = {"/a": "hydrolog", "/b": None}
+    front = AccessLog(_answer(), started, site=lambda scope: sites[scope["path"]])
+    _call(front, path="/a")
+    _call(front, path="/b")
+    named, own = _records(started.directory, "access")
+    assert named["site"] == "hydrolog"
+    assert "site" not in own

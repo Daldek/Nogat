@@ -3,9 +3,9 @@
 Every GUI fills the template with the fields and blocks the kit's README
 lists; these tests pin that the template, the reference filling and the
 README name the same fields and blocks, that the provider lines are those
-of DEV §20 and the statement of § 3 that of DEV-15.8 byte for byte, that a
-data-source block holds only its provider's lines and the links to its terms
-and licence (DEV-20.7), that the version the regulamin names is the newest entry of its
+of DEV §20 byte for byte, that a data-source block
+holds only its provider's lines and the links to its terms and licence
+(DEV-20.7), that the version the regulamin names is the newest entry of its
 history, which links the published text on `develop`, and which fields a
 deployment may leave empty.
 """
@@ -17,18 +17,12 @@ from pathlib import Path
 
 import pytest
 import terms
-from provider_lines import LINES, STANDARD
+from provider_lines import LINES
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = terms.SOURCE.read_text(encoding="utf-8")
 PAGE = terms.PAGE.read_text(encoding="utf-8")
 README = (ROOT / "design" / "README.md").read_text(encoding="utf-8")
-# The statement that opens § 3, quoted by DEV-15.8.
-STATEMENT = re.search(
-    r"^\*\*DEV-15\.8\*\*.*?„(?P<text>Serwis jest .+?)”",
-    STANDARD,
-    re.MULTILINE | re.DOTALL,
-)
 VERSION = re.compile(
     r"^Wersja (\d+\.\d+), obowiązuje od \{\{terms_effective\}\}$", re.MULTILINE
 )
@@ -121,12 +115,6 @@ def test_a_source_block_holds_only_its_provider_lines_and_terms(name: str) -> No
     )
     assert block is not None
     assert SOURCE_BLOCK.fullmatch(block["body"])
-
-
-def test_section_3_opens_with_the_statement_of_dev_15_8() -> None:
-    assert STATEMENT is not None
-    statement = " ".join(STATEMENT["text"].split())
-    assert f"## 3. Charakter serwisu\n\n1. {statement}\n" in SOURCE
 
 
 def test_the_version_is_the_newest_entry_of_the_history() -> None:
