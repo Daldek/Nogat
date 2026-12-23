@@ -103,6 +103,13 @@
               "minItems": 1,
               "uniqueItems": true,
               "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"}
+            },
+            "ports": {
+              "description": "The default port of each server of the project by the server's name, each port once in the registry (HUB-2.10).",
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {"pattern": "^[a-z][a-z0-9-]*$"},
+              "additionalProperties": {"type": "integer", "minimum": 1024, "maximum": 65535}
             }
           }
         },

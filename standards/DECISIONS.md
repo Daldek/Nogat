@@ -75,14 +75,14 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-063](#eco-063-regulamin-10-after-its-review-no-ip-address-in-any-log) | Regulamin 1.0 after its review: no IP address in any log | amended by ECO-066 | 2026-11-13 |
 | [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | amended by ECO-104 | 2026-11-13 |
-| [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106 | 2026-11-13 |
+| [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106, ECO-125 | 2026-11-13 |
 | [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098, ECO-117, ECO-121 | 2026-11-13 |
 | [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
 | [ECO-069](#eco-069-info-texts-of-a-gui) | Info texts of a GUI | accepted | 2026-11-14 |
 | [ECO-070](#eco-070-the-regulamin-link-in-the-menu-the-rail-and-the-welcome-window) | The regulamin link in the menu, the rail and the welcome window | accepted | 2026-11-14 |
 | [ECO-071](#eco-071-processing-lines-never-name-the-processing) | Processing lines never name the processing | accepted | 2026-11-14 |
 | [ECO-072](#eco-072-everything-is-version-1-until-the-first-release) | Everything is version 1 until the first release | accepted | 2026-11-14 |
-| [ECO-073](#eco-073-long-jobs-run-outside-the-agents-session) | Long jobs run outside the agent's session | accepted | 2026-11-15 |
+| [ECO-073](#eco-073-long-jobs-run-outside-the-agents-session) | Long jobs run outside the agent's session | amended by ECO-125 | 2026-11-15 |
 | [ECO-074](#eco-074-the-author-names-the-members-of-a-release-set) | The author names the members of a release set | accepted | 2026-11-15 |
 | [ECO-075](#eco-075-the-catalog-summary-is-its-own-document) | The catalog summary is its own document | accepted | 2026-11-15 |
 | [ECO-076](#eco-076-nogat-starts-at-010) | Nogat starts at 0.1.0 | accepted | 2026-11-16 |
@@ -130,10 +130,11 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-118](#eco-118-one-health-path-for-every-server-never-counted) | One health path for every server, never counted | accepted | 2026-12-15 |
 | [ECO-119](#eco-119-one-api-page-of-the-kit-for-every-rest-server) | One API page of the kit for every REST server | accepted | 2026-12-15 |
 | [ECO-120](#eco-120-latarnik-the-required-front-of-a-public-deployment-the-tools-serve-computation) | Latarnik, the required front of a public deployment; the tools serve computation | accepted | 2026-12-23 |
-| [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | accepted | 2026-12-16 |
+| [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | amended by ECO-125 | 2026-12-16 |
 | [ECO-122](#eco-122-plan-branches-and-light-checks-per-step-rounds-released-before-nogat-github-releases-by-hand-outside-consumers-and-tag-pins) | Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand, outside consumers and tag pins | accepted | 2026-12-16 |
 | [ECO-123](#eco-123-committed-interface-snapshots-and-a-checker-at-candidate-commits) | Committed interface snapshots and a checker at candidate commits | accepted | 2026-12-22 |
 | [ECO-124](#eco-124-candidate-api-and-cli-comparison-tables-from-committed-snapshots) | Candidate API and CLI comparison tables from committed snapshots | accepted | 2026-12-22 |
+| [ECO-125](#eco-125-deployments-an-account-per-service-encrypted-credentials-registered-ports-one-table-of-addresses) | Deployments: an account per service, encrypted credentials, registered ports, one table of addresses | accepted | 2026-12-23 |
 
 ---
 
@@ -1661,6 +1662,10 @@ when next produced, never edited by hand.
 **Amended by ECO-106 (2026-12-06):** a tool on Szkarpawa's server takes
 `nogat_logging.py` through Szkarpawa (DEV-12.9).
 
+**Amended by ECO-125 (2026-12-23):** a deployment's job, which answers no HTTP,
+logs to the journal of its unit, kept 14 days by one setting of the host; a
+server's logs stay as decided here.
+
 **Decision.** Every server of the ecosystem, Hydrograf, Hydrolog's GUI,
 Obserwator's GUI and REST server and Archiwista, logs the same way (DEV-12.4
 to DEV-12.9): access, application and lifecycle records in one JSON Lines
@@ -1948,6 +1953,9 @@ not each kit version. Nogat's own schemas are already `/1`. Past entries of
 the CHANGELOG and the ECO records keep the kit versions they named.
 
 ## ECO-073 Long jobs run outside the agent's session
+
+**Amended by ECO-125 (2026-12-23):** the rule is for an agent's own jobs; a
+deployment's jobs are system units on accounts of their own.
 
 **Decision.** A job that may last more than about 10 minutes runs as a user
 systemd unit with its output in files, not as a background job of the
@@ -4578,6 +4586,10 @@ network). Published code stays available under its licence.
 
 ## ECO-121 Credentials in key files at fixed paths, never on a command line, in a unit or in a log
 
+**Amended by ECO-125 (2026-12-23):** the variable `<NAME>` never holds a
+credential, a person's one-off command included; the fixed key file is read
+first and the file of `<NAME>_FILE` second.
+
 **Decision.** A credential a project reads (a key, a token, a provider's
 account) comes from its key file, `<config>/nogat/keys/<project>-<name>.key`,
 mode `0600` (or `0640` with a group a container's user belongs to), or from
@@ -4773,3 +4785,42 @@ interfaces and change between runs.
 
 **Consequence.** Standard 1.11 records the comparison outputs; the checker's
 step adds their generator and its reproducibility tests.
+
+## ECO-125 Deployments: an account per service, encrypted credentials, registered ports, one table of addresses
+
+**Decision.** On a production host each service runs as a system unit on an
+account of its own, the host's services sharing one data group, one
+`nogat.toml` named by `NOGAT_CONFIG` and one rule for the modes of directories
+(DEV-18.8, DEV-18.9). A credential comes only from a file: the fixed key file
+first, then the one `<NAME>_FILE` names, which on a production host is the
+service manager's encrypted credential; a variable that holds the value is
+refused, for a one-off command too (DEV-13.1, DEV-18.4), and `config show`
+names the file each credential comes from (DEV-18.6). A caller finds a
+computation in one table of `nogat.toml` keyed by service (DEV-18.1). The
+registry gives every server a default port of its own (HUB-2.10). A
+deployment's jobs log to the journal, kept 14 days (DEV-12.10).
+
+**Why.** A value in the environment passes to every child process, and an
+exception for a person's command kept that path open in every reader. Services
+on one account read each other's secrets, and an encrypted credential leaves
+none in a copy of the disk or a backup. The fixed file is read first so that a
+tool on a person's computer needs no setting; a file forgotten there on a host
+would hide the unit's credential, which `config show` therefore shows. One
+table moves a computation by one line, and its keys are services because two
+versions of one tool may serve side by side. Six servers had the default port
+8070, and none was registered. Some jobs wrote to files that nothing deleted.
+
+**Rejected.** Containers for every service: an image pays only where native
+builds or a database need one. One production account: it protects from the
+agents but not one service from another. An environment variable that overrides
+an address: a second place to look for it. A front as the address registry of
+the tools: they would need the front to work. Job logs in files each job
+deletes: the deletion would be written in every job.
+
+**Consequence.** Standard 1.12: DEV-12.7, DEV-13.1, DEV-17.6, DEV-18.1,
+DEV-18.4, DEV-18.6, AGI-3.5 and HUB-2.1 change, and DEV-12.10, DEV-18.8,
+DEV-18.9 and HUB-2.10 are new; ECO-066, ECO-073 and ECO-121 are amended. Each
+server moves to its registered port and each reader to the order of files in
+its own repository; a tool past `1.0` keeps a deprecated name or port until its
+next major (REL-1.1). Each host moves to accounts and encrypted credentials
+after a trial of its own.

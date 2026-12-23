@@ -148,6 +148,7 @@ projects:
       rest: kartograf server (/api/v1)
       python: kartograf
       gui: kartograf gui serve
+      ports: {server: 8065}
     routes:
       - task: Download elevation models (NMT, NMPT), LAZ point clouds or contours of an area
         command: kartograf elevation download
@@ -242,6 +243,7 @@ projects:
         - latest-imgw-meteo
         - latest-chmu-hydro
         - latest-pig-groundwater
+      ports: {server: 8001, gui: 8060}
     routes:
       - task: Find IMGW-PIB or ČHMÚ stations by name, river or code
         command: obserwator stations find
@@ -375,6 +377,7 @@ projects:
       rest: hydrolog server (/api/v1)
       python: hydrolog
       gui: hydrolog gui serve
+      ports: {server: 8070}
     routes:
       - task: Compute the time of concentration of a watershed
         command: hydrolog tc watershed
@@ -469,7 +472,7 @@ projects:
     python_manifests: [backend/pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: null}
-    interfaces: {cli: null, mcp: null, rest: "/api/v1", python: null}
+    interfaces: {cli: null, mcp: null, rest: "/api/v1", python: null, ports: {server: 8080}}
     routes:
       - task: Delineate the watershed of a point in Poland and read its parameters
         command: GET /api/v1/watershed/delineate
@@ -646,7 +649,7 @@ projects:
     python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: archiwista}
-    interfaces: {cli: archiwista, mcp: null, rest: /api/v1, python: null}
+    interfaces: {cli: archiwista, mcp: null, rest: /api/v1, python: null, ports: {server: 8090}}
     routes:
       - task: Browse a Kartograf store on a map in the browser
         command: archiwista serve
@@ -716,7 +719,7 @@ projects:
     repo: https://github.com/Daldek/Latarnik
     visibility: private
     distribution: {pypi: null, import_name: null}
-    interfaces: {cli: null, mcp: null, rest: /api/v1, python: null}
+    interfaces: {cli: null, mcp: null, rest: /api/v1, python: null, ports: {front: 8100, home: 8101}}
     data_sources: []
     provides: []
     depends_on:
@@ -765,6 +768,7 @@ projects:
       mcp: statystyk mcp
       rest: statystyk server (/api/v1)
       python: statystyk
+      ports: {server: 8071}
     routes:
       - task: Compute flood quantiles from annual maxima, for example of an Obserwator export
         command: statystyk series frequency
@@ -800,6 +804,7 @@ projects:
       mcp: meteorolog mcp
       rest: meteorolog server (/api/v1)
       python: meteorolog
+      ports: {server: 8072}
     routes:
       - task: "Find a climate index of a station: precipitation, temperature, SPI, spells, snow"
         command: meteorolog commands list
@@ -839,6 +844,7 @@ projects:
       mcp: oceanolog mcp
       rest: oceanolog server (/api/v1)
       python: oceanolog
+      ports: {server: 8073}
     routes:
       - task: "Find a sea analysis: TEOS-10, stratification, currents, Baltic inflows, sea level, tides"
         command: oceanolog commands list
@@ -886,7 +892,7 @@ projects:
     python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: null}
-    interfaces: {cli: null, mcp: null, rest: null, python: null}
+    interfaces: {cli: null, mcp: null, rest: null, python: null, ports: {server: 8074}}
     data_sources: [c3s, cmems-models, ehype]
     provides:
       - id: koga-meta/1

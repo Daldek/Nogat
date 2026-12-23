@@ -38,7 +38,8 @@ when it is not `develop`, HUB-4.9), `routes`, `interfaces.gui` (the command
 that serves the project's browser GUI on the user's computer, given only by a
 project that has one), `interfaces.ogcapi` (the ids of the collections its
 server serves under `/ogcapi/`, each unique in the registry, AGI-6.9; a
-collection served only by some instances is listed too), `computes` (true for a project whose formulas fall
+collection served only by some instances is listed too), `interfaces.ports`
+(HUB-2.10), `computes` (true for a project whose formulas fall
 under CMP §1; absent means false), `distribution.qgis` (a plugin's folder,
 DEV §1, DEV-5.1, given by a plugin only) and, in a dependency, `uses` and
 `note` are optional. `visibility` is `private` for a project whose repository
@@ -123,6 +124,14 @@ checks these rules.
 to the wrong one, and a command of another tool cannot start the task (ECO-052);
 a plugin is reached through QGIS, not by a command (ECO-094), and a library
 through the tools built on it (ECO-106).
+
+**HUB-2.10** Each project with a server registers the default port of each in
+`interfaces.ports`, the server's name and its port (`server`, `gui`), and
+serves on it unless a setting names another. A port belongs to one server of
+the registry; a project that runs as two instances on one host registers one
+for each. `validate` checks both.
+*Why:* six servers shared one default port, so two tools could not run side by
+side as installed (ECO-125).
 
 ## 3. Local workspace
 

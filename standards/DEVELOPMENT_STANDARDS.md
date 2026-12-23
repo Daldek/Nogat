@@ -480,9 +480,9 @@ files land where a server outside a container writes them.
 **DEV-12.7** Standard output and error, and with them the journal or the
 container's log, get only the lifecycle records and the app records of level
 `error` and `critical`, these with `request_id` and `message` `null` and
-`error` holding only its `type`, whatever the level of DEV-12.2. A
-container's logging driver is `local` with `max-size: "1m"` and
-`max-file: "3"`.
+`error` holding only its `type`, whatever the level of DEV-12.2; a job's
+records go to the journal whole (DEV-12.10). A container's logging driver is
+`local` with `max-size: "1m"` and `max-file: "3"`.
 *Why:* what outlives the 14 days names no request (ECO-066).
 
 **DEV-12.8** uvicorn runs with `access_log=False` and `log_config=None`
@@ -498,31 +498,41 @@ included (ECO-066).
 **DEV-12.9** A Python server does all of this with Nogat
 [standards/reference/nogat_logging.py](reference/nogat_logging.py), copied byte
 for byte (DEV-15.6; a tool on Szkarpawa takes it through Szkarpawa):
-`ServerLog` for the files, the deletion, standard error
-and the application log, `AccessLog` for the ASGI middleware, to which a front gives the `site` of each
-request. Its USAGE gives,
-with its path, the command that reads its logs:
+`ServerLog` for the files, the deletion, standard error and the application
+log, `AccessLog` for the ASGI middleware, to which a front gives the `site` of
+each request. Its USAGE gives, with its path, the command that reads its logs:
 `jq -cs 'sort_by(.time)[] | select(.kind != "access" or .status >= 500)' <state_dir>/<project>/logs/*.jsonl`;
 use is counted by a GUI's daily totals, never from the logs.
 *Why:* one implementation to review, and `drift` names every copy that is
 behind or edited (ECO-066).
 
+**DEV-12.10** A job of a deployment, a run that a timer or a person starts and
+that answers no HTTP, writes its log to the journal of its system unit
+(DEV-18.8), its records whole, and to no file of its own. A production host
+keeps its journal 14 days: `MaxRetentionSec=14day` with `MaxFileSec=1day`,
+since the journal deletes whole files only.
+*Why:* one place and one time for every job, where some wrote to files nobody
+deleted; it needs root once per host, which DEV-12.6 spares the servers
+(ECO-125).
+
 ---
 
 ## 13. Security
 
-**DEV-13.1** A credential (a key, a token, an account's password) comes from
-a key file at a fixed path, mode `0600` (or `0640` with a group a container's
-user belongs to): `<config>/nogat/keys/<project>-<name>.key` for what a
-project reads, `<config>/nogat/secrets/` for a deployment's own scripts,
-`<config>/nogat/` being `platformdirs.user_config_path("nogat")`
-(`~/.config/nogat/`); or from the file named by `<NAME>_FILE`, `<NAME>` being
-the credential's variable, which holds the value itself only for a person's
-one-off command. Nothing secret is written on a command line, in a unit file,
-in a compose `environment` or in a log; `.env` is git-ignored and
-`.env.example` lists every variable without values (user credentials:
-DEV-18.4).
-*Why:* ECO-121.
+**DEV-13.1** A credential (a key, a token, an account's password) comes from a
+file: first the key file at its fixed path, mode `0600` (or `0640` with a group
+a container's user belongs to), `<config>/nogat/keys/<project>-<name>.key` for
+what a project reads and `<config>/nogat/secrets/` for a deployment's own
+scripts, `<config>/nogat/` being `platformdirs.user_config_path("nogat")`
+(`~/.config/nogat/`); without it, the file that `<NAME>_FILE` names. The
+variable `<NAME>` itself is never read, a one-off command included: a reader
+that finds it set stops with `validation_error`, reason
+`credential_in_environment`, naming both files and never the value. A key file
+that names its clients is AGI-6.13's. Nothing secret is written on a command
+line, in a unit file, in a compose `environment` or in a log; `.env` is
+git-ignored and `.env.example` lists every variable without values (user
+credentials: DEV-18.4; a production host: DEV-18.8).
+*Why:* ECO-121, ECO-125.
 
 **DEV-13.2** Every HTTP request MUST have a timeout; retries use bounded
 exponential backoff.
@@ -714,7 +724,8 @@ the session that resolves it closes the issue.
 *Why:* keeps each project's scope intact; the issue tracker is the list
 (ECO-043).
 
-**DEV-17.6** An agent runs a job that may last more than about 10 minutes
+**DEV-17.6** An agent runs a job of its own work, not a deployment's
+(DEV-18.8), that may last more than about 10 minutes
 (a full download or sync, `series build`, `analyses build`, a bootstrap, a
 full scan, a long gate) outside its session: as a user systemd unit,
 `systemd-run --user --unit=<project>-<job> --collect` with its output and
@@ -749,13 +760,27 @@ of an allowed entry's id and the address of the deployment's copy of it,
 and `basemap_extra`, the deployment's own base maps, a list of tables with
 `id`, `name`, `kind` (`xyz`, `wms` or `vector`), `url`, `attribution` and
 `grayscale`; an unknown id or a bad table stops the server at start with an
-error document naming the key and the value;
-section `[<tool>]` holds the tool's own keys. A value
-comes from the first of: command-line option, environment variable
+error document naming the key and the value.
+The table `services` holds the addresses of the deployment's computations, read
+the same way by every tool and front that calls one:
+
+```toml
+[nogat.services.hydrolog]
+tool = "hydrolog"
+url = "https://hydrolog.example.org"
+```
+
+Its keys are services, not tools, so that two servers of one tool are two
+entries; `tool` names the tool, whose key file the caller reads (AGI-6.13), and
+`url` the server's base address, without credentials or a query, to which the
+caller adds `/api/v1/`; no environment variable replaces an entry. A caller
+names the service it calls, and a service the table lacks answers
+`source_unavailable` naming it. Section `[<tool>]` holds the tool's own keys. A
+value comes from the first of: command-line option, environment variable
 (`<TOOL>_<KEY>` before `NOGAT_<KEY>`), `nogat.toml` (`[<tool>]` before
 `[nogat]`), built-in default. Every tool reads the file with `tomllib` and
 works without it and without the `nogat` package.
-*Why:* ECO-028.
+*Why:* ECO-028; one address in one place when a computation moves (ECO-125).
 
 **DEV-18.2** Data stores live under `data_dir` (default
 `platformdirs.user_data_path("nogat")`), each under its fixed name, unless
@@ -783,11 +808,12 @@ write caches or state into the current working directory.
 every variable is listed in the tool's USAGE and `.env.example`.
 
 **DEV-18.4** User credentials (a provider's account such as CLMS or CDS, store
-write tokens, API keys) are read from `<config>/nogat/keys/<tool>-<name>.key`
-or the file named by `<TOOL>_<NAME>_FILE`, and from `<TOOL>_<NAME>` only for a
-person's one-off command (DEV-13.1), named in the tool's USAGE and reported by
-`config show` (DEV-18.6); never in `nogat.toml`, on a command line, in a unit
-file, in a compose `environment` or in a log, never printed.
+write tokens, API keys, a front's clients' keys, AGI-6.13) are read as DEV-13.1
+says: from `<config>/nogat/keys/<tool>-<name>.key` first, then from the file
+`<TOOL>_<NAME>_FILE` names, never from a variable that holds the value. Each is
+named in the tool's USAGE and reported by `config show` (DEV-18.6); none stands
+in `nogat.toml`, on a command line, in a unit file, in a compose `environment`
+or in a log, and none is printed.
 
 **DEV-18.5** Tools with versioned stores (DEV §19) document in USAGE which
 data cannot be downloaded again (versions removed from the source) and how to
@@ -798,10 +824,13 @@ export.
 the size of a store.
 
 **DEV-18.6** Every `tool` has `<tool> config show --json`: each key with its
-value and source, each credential name with present or missing, the store root
+value and source, each credential name with present or missing and the file
+it comes from, a file that `<TOOL>_<NAME>_FILE` names but the fixed one hides
+reported as hidden, the store root
 with its source (DEV-19.2) and its size. `nogat doctor` uses only this command.
 *Why:* `nogat` learns a tool's settings from the tool, not from a copy of its
-rules.
+rules; a forgotten file at the fixed path would silently replace the credential
+a unit was given (ECO-125).
 
 **DEV-18.7** One place for the data, one file for its paths. A deployment,
 the servers and timers an operator runs, keeps four parts:
@@ -847,6 +876,31 @@ depends on another for its paths: Archiwista reads its producers' roots
 only because it imports those producers anyway.
 *Why:* one place to back up and to look for data, one line to change when
 the storage moves, and a project that survives the move (ECO-114).
+
+**DEV-18.8** On a production host each service, a server or a job, runs as a
+system unit on an account of its own, apart from the agents' and people's
+accounts; a tool's server and its jobs that share its data MAY share one
+account, and the accounts of a host share one data group. Every unit passes the
+same `NOGAT_CONFIG`, one file per host that every service reads and that holds
+no secret (DEV-18.7). A unit gets each credential from the service manager,
+encrypted on disk: `LoadCredentialEncrypted=<tool>-<name>:<file>` with
+`Environment=<TOOL>_<NAME>_FILE=%d/<tool>-<name>`, a path and never a value,
+and no key file stands at the account's fixed path (DEV-13.1). The host takes
+this, and each sandbox option of its units, after a trial unit on its own
+system; until then its key files are those of DEV-13.1.
+*Why:* with one account for all, each service reads the others' secrets, and a
+copy of the disk or a backup holds only encrypted ones (ECO-125).
+
+**DEV-18.9** A unit runs with `UMask=0077`, and a directory of a deployment is
+private unless services share it: `state_dir`, `cache_dir`, the keys and a
+store only its owner reads have mode `0700`, their files `0600`. A directory
+that services share belongs to the host's data group with setgid (`2750`), and
+a default ACL on it gives that group read, which takes the umask's place for
+new files; where the storage has no ACL, the writer sets the mode of what it
+writes. Group write (`2770`, and write in the ACL) is given only on a directory
+where one service writes for another, and never on `data_dir` itself.
+*Why:* one rule for every host, so that a new file is neither closed to the
+service that must read it nor open to one that must not (ECO-125).
 
 ---
 

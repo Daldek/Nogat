@@ -182,9 +182,8 @@ registry. Outcomes (ERR §1) print no error document.
 **AGI-3.5** Non-interactive by default when stdin is not a TTY: no prompts,
 `--yes` to confirm; every input is settable by flag, environment variable or
 file, except credentials, which have no flag. A credential comes from
-`<config>/nogat/keys/<tool>-<name>.key` or the file named by
-`<TOOL>_<NAME>_FILE`, and from `<TOOL>_<NAME>` only for a person's one-off
-command; nothing secret goes on a command line, in a unit file, in a compose
+`<config>/nogat/keys/<tool>-<name>.key`, then from the file named by
+`<TOOL>_<NAME>_FILE`, never from a variable that holds it; nothing secret goes on a command line, in a unit file, in a compose
 `environment` or in a log (DEV-13.1, DEV-18.4).
 
 **AGI-3.6** No ANSI colour when stdout is not a TTY, when `NO_COLOR` is set

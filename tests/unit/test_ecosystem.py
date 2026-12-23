@@ -304,6 +304,28 @@ def test_validate_refuses_a_collection_id_two_projects_list() -> None:
     ]
 
 
+def test_validate_refuses_two_servers_on_one_port() -> None:
+    registry, statystyk = _registry_with("Statystyk")
+    statystyk["interfaces"]["ports"] = {"server": 8070}
+    assert ecosystem.validate(registry) == [
+        "Statystyk (server): port 8070 is already registered by "
+        "Hydrolog (server) (HUB-2.10)"
+    ]
+    statystyk["interfaces"]["ports"] = {"server": 8071, "gui": 8071}
+    assert ecosystem.validate(registry) == [
+        "Statystyk (gui): port 8071 is already registered by "
+        "Statystyk (server) (HUB-2.10)"
+    ]
+
+
+def test_validate_asks_a_server_for_its_port() -> None:
+    registry, statystyk = _registry_with("Statystyk")
+    del statystyk["interfaces"]["ports"]
+    assert ecosystem.validate(registry) == [
+        "Statystyk: its server has no registered port (HUB-2.10)"
+    ]
+
+
 def test_validate_refuses_a_public_project_on_a_private_one() -> None:
     registry, goniec = _registry_with("Goniec")
     latarnik = next(p for p in registry["projects"] if p["name"] == "Latarnik")
