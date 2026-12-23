@@ -1,9 +1,8 @@
-"""The kit's charts, design/kit/nogat-chart.js (DEV-15.16, ECO-090).
+"""The kit's charts, design/kit/nogat-chart.js (ECO-090).
 
 A GUI in another language replaces the module's words through `spec.texts`
 by the keys design/README.md gives, so the README's table of words is the
-module's `CHART_TEXTS`, key for key and word for word, and the words the
-rule quotes are the module's own.
+module's `CHART_TEXTS`, key for key and word for word.
 """
 
 from __future__ import annotations
@@ -14,9 +13,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = (ROOT / "design" / "kit" / "nogat-chart.js").read_text(encoding="utf-8")
 README = (ROOT / "design" / "README.md").read_text(encoding="utf-8")
-STANDARD = (ROOT / "standards" / "DEVELOPMENT_STANDARDS.md").read_text(encoding="utf-8")
-# The texts of the bar's buttons „−” and „+”, beside the words of CHART_TEXTS.
-GLYPHS = {"\u2212", "+"}
 
 
 def _texts() -> dict[str, str]:
@@ -45,12 +41,3 @@ def test_the_readme_gives_every_word_of_chart_texts_as_the_module_has_it() -> No
     assert section is not None
     listed = {m["key"]: m["text"] for m in WORD_ROW.finditer(section.group())}
     assert listed == TEXTS
-
-
-def test_the_words_dev_15_16_quotes_are_the_modules() -> None:
-    rule = re.search(
-        r"^\*\*DEV-15\.16\*\*.*?(?=^\*\*|^---$)", STANDARD, re.MULTILINE | re.DOTALL
-    )
-    assert rule is not None
-    quoted = set(re.findall(r"„([^”]+)”", rule.group()))
-    assert quoted == GLYPHS | {TEXTS["reset"]}

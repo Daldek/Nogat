@@ -1,6 +1,6 @@
 # Release and distribution
 
-Part of standard 1.11 · IDs `REL-…`
+Part of standard 1.12 · IDs `REL-…`
 
 ---
 
@@ -145,7 +145,7 @@ the commit it pins.
 
 **REL-6.1** A release set is what one `nogat` release installs: every member
 at one release and every third-party package at one exact version, verified
-together (REL-6.5). Members are the active projects, other than Nogat, that
+together (REL-6.5). Members are the active public projects, other than Nogat, that
 the author names for the set (ECO-074). A member whose registry entry sets
 no `distribution.import_name`, an app, is not installed by `nogat`: it is
 released by its own tag (REL-2.1) at the set's commits of its producers. The

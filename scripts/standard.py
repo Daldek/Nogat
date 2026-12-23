@@ -48,10 +48,21 @@ GENERATED = re.compile(
     r"(?P<close><!-- end generated -->)",
     re.DOTALL,
 )
+RETIRED = re.compile(r"<!-- retired -->\n(.*?)<!-- end retired -->\n", re.DOTALL)
 MARKERS = re.compile(r"The markers are (?P<names>[^;]+);")
 
 # Directories with legacy files kept verbatim until replaced (DOC-11.1).
 LEGACY = ("standards/legacy/", "standards/templates/", "standards/configs/")
+# History cites a requirement as it was when written; a retired ID may stand
+# here and nowhere else. design/ and scripts/terms.py hold the GUI kit that
+# the retired rules of DEV §15 defined, until the kit's 2.0.0 (ECO-120).
+CITES_RETIRED = (
+    "CHANGELOG.md",
+    "standards/DECISIONS.md",
+    "release-sets/",
+    "design/",
+    "scripts/terms.py",
+)
 CITING_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".json", ".toml"}
 
 
@@ -96,15 +107,21 @@ def id_problems(root: Path) -> list[str]:
     Definitions are `**PREFIX-n.m**` at the start of a line in the topic
     document whose header names the prefix; sections are `## n.` headings of
     that document; decisions are `## ECO-nnn` headings of DECISIONS.md. The
-    changelog of standards/README.md is history and is not checked.
+    changelog of standards/README.md is history and is not checked. An ID
+    listed between `<!-- retired -->` and `<!-- end retired -->` of a topic
+    document may be cited only in the files of CITES_RETIRED, and defined
+    nowhere again.
     """
     problems: list[str] = []
     standards = root / "standards"
     defined: Counter[str] = Counter()
+    retired: set[str] = set()
     sections: set[tuple[str, str]] = set()
     for path in sorted(standards.glob("*.md")):
         text = path.read_text(encoding="utf-8")
         header = DOC_PREFIX.search("\n".join(text.splitlines()[:5]))
+        for block in RETIRED.finditer(text):
+            retired |= {m["id"] for m in CITED_ID.finditer(block[1])}
         for m in DEFINITION.finditer(text):
             defined[m["id"]] += 1
             if header is None or not m["id"].startswith(header["prefix"] + "-"):
@@ -112,6 +129,9 @@ def id_problems(root: Path) -> list[str]:
         if header is not None:
             sections |= {(header["prefix"], m["n"]) for m in SECTION.finditer(text)}
     problems += [f"{i} defined {n} times" for i, n in sorted(defined.items()) if n > 1]
+    problems += [
+        f"{i} is retired and defined again" for i in sorted(retired & set(defined))
+    ]
     decisions = (standards / "DECISIONS.md").read_text(encoding="utf-8")
     ecos = Counter(m["id"] for m in ECO_HEADING.finditer(decisions))
     problems += [f"{i} defined {n} times" for i, n in sorted(ecos.items()) if n > 1]
@@ -121,9 +141,14 @@ def id_problems(root: Path) -> list[str]:
         if rel.startswith("tests/"):
             continue
         text = _without_changelog(path, path.read_text(encoding="utf-8"))
+        text = RETIRED.sub(lambda m: "\n" * m[0].count("\n"), text)
+        history = rel.startswith(CITES_RETIRED)
         for number, line in enumerate(text.splitlines(), 1):
             for m in CITED_ID.finditer(line):
-                if m["id"] not in defined:
+                if m["id"] in retired:
+                    if not history:
+                        problems.append(f"{rel}:{number}: {m['id']} is retired")
+                elif m["id"] not in defined:
                     problems.append(f"{rel}:{number}: {m['id']} is not defined")
             for m in CITED_SECTION.finditer(line):
                 if (m["prefix"], m["n"]) not in sections:

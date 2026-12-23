@@ -4,7 +4,7 @@
 
 ## Purpose and scope
 
-Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog, Szkarpawa and Koga. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
+Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Statystyk, Meteorolog, Oceanolog, Szkarpawa and Koga. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
 
 Use it to find the tool for a task and the command to start with, then read that tool's guide, linked in the table; and to plan a change that spans projects: a plan comes first (DEV-17.4, HUB-5.2), producers before consumers.
 
@@ -59,7 +59,6 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Search the file catalog of a Kartograf store from a script | [Archiwista][archiwista] | `archiwista search` |
 | Export the input data of a project's set (one year, one purpose) as flat category folders or a ZIP | [Archiwista][archiwista] | `archiwista project-export` |
 | List the download schedule of Archiwista's host with each entry's next and last run | [Archiwista][archiwista] | `archiwista schedule list` |
-| List the services of a deployment with each one's API base, version, GUI and regulamin | [Latarnik][latarnik] (research) | `GET /api/v1/server` |
 | Compute flood quantiles from annual maxima, for example of an Obserwator export | [Statystyk][statystyk] (research) | `statystyk series frequency` |
 | Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations | [Statystyk][statystyk] (research) | `statystyk commands list` |
 | Find a climate index of a station: precipitation, temperature, SPI, spells, snow | [Meteorolog][meteorolog] (research) | `meteorolog commands list` |
@@ -72,7 +71,6 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 [hydraulik]: https://raw.githubusercontent.com/Daldek/Hydraulik/main/AGENTS.md
 [retman]: https://raw.githubusercontent.com/Daldek/Retman/main/AGENTS.md
 [archiwista]: https://raw.githubusercontent.com/Daldek/Archiwista/main/docs/USAGE.md
-[latarnik]: https://raw.githubusercontent.com/Daldek/Latarnik/main/docs/USAGE.md
 [statystyk]: https://raw.githubusercontent.com/Daldek/Statystyk/main/AGENTS.md
 [meteorolog]: https://raw.githubusercontent.com/Daldek/Meteorolog/main/AGENTS.md
 [oceanolog]: https://raw.githubusercontent.com/Daldek/Oceanolog/main/AGENTS.md
@@ -89,7 +87,6 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Retman | active | CLI `retman`, Python `retman` | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
 | Archiwista | active | CLI `archiwista`, REST `/api/v1` | Web browser and manager of Kartograf and Obserwator stores and their download schedule. |
 | Goniec | research | QGIS plugin `goniec` | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
-| Latarnik | research | REST `/api/v1` | Optional access point and GUI hub of a deployment; routes, limits and caches the tools' servers. |
 | Statystyk | research | CLI `statystyk`, MCP `statystyk mcp`, REST `statystyk server (/api/v1)`, Python `statystyk` | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |
 | Meteorolog | research | CLI `meteorolog`, MCP `meteorolog mcp`, REST `meteorolog server (/api/v1)`, Python `meteorolog` | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | Oceanolog | research | CLI `oceanolog`, MCP `oceanolog mcp`, REST `oceanolog server (/api/v1)`, Python `oceanolog` | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |

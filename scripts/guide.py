@@ -54,12 +54,20 @@ def guide_url(project: dict[str, Any]) -> str:
     return _raw(project, "AGENTS.md" if has_agents_md else "docs/USAGE.md")
 
 
+def is_private(project: dict[str, Any]) -> bool:
+    """Whether the project's repository is closed (`visibility: private`, DEV §1)."""
+    return bool(project.get("visibility", "public") == "private")
+
+
 def needs_routes(project: dict[str, Any]) -> bool:
     """Whether HUB-2.9 asks a project for routes.
 
     The hub, a plugin and a library, a tool with no CLI, MCP or REST interface
-    of its own (DEV §1), have nothing a route could start.
+    of its own (DEV §1), have nothing a route could start; a private project
+    is not in the routing table.
     """
+    if is_private(project):
+        return False
     if {"hub", "plugin"} & set(project["profiles"]):
         return False
     return any(project["interfaces"][key] for key in ("cli", "mcp", "rest"))
@@ -82,6 +90,8 @@ def route_problems(registry: dict[str, Any]) -> list[str]:
     for project in projects:
         name = project["name"]
         routes = project.get("routes", [])
+        if is_private(project) and routes:
+            problems.append(f"{name}: a private project has no routes (HUB-2.9)")
         if needs_routes(project) and not routes:
             problems.append(f"{name}: no routes, so the routing table skips it")
         if _github_path(project["repo"]) is None:
@@ -142,7 +152,7 @@ def render(registry: dict[str, Any]) -> str:
     """Return Nogat's AGENTS.md generated from the registry (HUB-4.3)."""
     projects = registry["projects"]
     hub = next(p for p in projects if "hub" in p["profiles"])
-    members = [p for p in projects if "hub" not in p["profiles"]]
+    members = [p for p in projects if "hub" not in p["profiles"] and not is_private(p)]
     routed = [p for p in members if p.get("routes")]
     stores = [
         p["name"]
