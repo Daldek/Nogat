@@ -2,8 +2,9 @@
 
 <!-- Generated from members.toml by `uv run scripts/ecosystem.py set readme`; do not edit. -->
 
-A candidate, not yet released (REL-6.4): every consumer pins each member
-at the commit below. `uv run scripts/ecosystem.py set check` compares the
+A candidate, not yet released (REL-6.4): every consumer but the registry's
+outside consumers pins each member at the commit below, by the commit or by
+a tag that names it. `uv run scripts/ecosystem.py set check` compares the
 consumers' pins with it, `set apply --project <P>` writes them into a
 consumer and `set bump <P>` moves a member.
 
