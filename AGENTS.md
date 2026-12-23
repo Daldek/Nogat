@@ -4,7 +4,7 @@
 
 ## Purpose and scope
 
-Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Statystyk, Meteorolog, Oceanolog, Szkarpawa and Koga. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
+Nogat is the hub of an ecosystem of tools for hydrology, meteorology and geodata in Poland and Czechia: Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman, Archiwista, Goniec, Statystyk, Meteorolog, Oceanolog, Szkarpawa, Tuga and Koga. It holds the shared standard, the project registry and the map of what feeds what. It downloads and computes nothing itself.
 
 Use it to find the tool for a task and the command to start with, then read that tool's guide, linked in the table; and to plan a change that spans projects: a plan comes first (DEV-17.4, HUB-5.2), producers before consumers.
 
@@ -91,6 +91,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Meteorolog | research | CLI `meteorolog`, MCP `meteorolog mcp`, REST `meteorolog server (/api/v1)`, Python `meteorolog` | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | Oceanolog | research | CLI `oceanolog`, MCP `oceanolog mcp`, REST `oceanolog server (/api/v1)`, Python `oceanolog` | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
 | Szkarpawa | research | Python `szkarpawa` | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
+| Tuga | research | Python `tuga` | Server layer of the tools: clients' keys, limits, trusted proxy, /health, provider cache, client. |
 | Koga | research | none | Model of a sea on Hydraulik's engines, the Baltic first; boundaries for coastal models. |
 
 ## Calling a tool
@@ -101,7 +102,7 @@ Every tool (profile `tool`) is called the same way:
 2. **Check, then run:** a command that writes has `--check`, which plans without effects; run the plan first.
 3. **Read the result:** `status` of the envelope is `ok`, `partial` or `failed` (exit 0, 10, 11); `partial` and `failed` are results, not errors: read `items` and retry only the failed units.
 4. **Decide by code:** an error is a document on the last line of stderr; its `code` and exit code come from the shared error registry (below).
-5. **Know where data goes:** `--output-dir` (`-o`) writes plain files and `--output` one file; `--root` writes the versioned store of Kartograf and Obserwator (default `<data_dir>/<tool>`); `--force` replaces existing files and nothing else is overwritten; an `--output-dir` inside a store is refused with `conflict`.
+5. **Know where data goes:** `--output-dir` (`-o`) writes plain files and `--output` one file; `--root` writes the versioned store of Kartograf, Obserwator and Koga (default `<data_dir>/<tool>`); `--force` replaces existing files and nothing else is overwritten; an `--output-dir` inside a store is refused with `conflict`.
 
 ## More
 

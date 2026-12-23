@@ -12,7 +12,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 |---|---|---|---|
 | [ECO-001](#eco-001-nogat-is-the-ecosystem-hub) | Nogat is the ecosystem hub | amended by ECO-036 | 2026-10-19 |
 | [ECO-002](#eco-002-machine-readable-registry-ecosystemyaml) | Machine-readable registry `ecosystem.yaml` | amended by ECO-034 | 2026-10-19 |
-| [ECO-003](#eco-003-scope-eight-projects-basichydraulic-excluded) | Scope: eight projects, BasicHydraulic excluded | amended by ECO-094, ECO-095, ECO-105, ECO-106, ECO-110 | 2026-10-19 |
+| [ECO-003](#eco-003-scope-eight-projects-basichydraulic-excluded) | Scope: eight projects, BasicHydraulic excluded | amended by ECO-094, ECO-095, ECO-105, ECO-106, ECO-110, ECO-120 | 2026-10-19 |
 | [ECO-004](#eco-004-standard-v20-is-rewritten-from-practice) | Standard v2.0 is rewritten from practice | amended by ECO-056 | 2026-10-19 |
 | [ECO-005](#eco-005-english-everywhere-polish-only-in-the-end-user-interface) | English everywhere, Polish only in the end-user interface | accepted | 2026-10-19 |
 | [ECO-006](#eco-006-single-author-identity-no-ai-attribution) | Single author identity, no AI attribution | amended by ECO-038 | 2026-10-19 |
@@ -136,6 +136,10 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-124](#eco-124-candidate-api-and-cli-comparison-tables-from-committed-snapshots) | Candidate API and CLI comparison tables from committed snapshots | accepted | 2026-12-22 |
 | [ECO-125](#eco-125-deployments-an-account-per-service-encrypted-credentials-registered-ports-one-table-of-addresses) | Deployments: an account per service, encrypted credentials, registered ports, one table of addresses | accepted | 2026-12-23 |
 | [ECO-126](#eco-126-public-modules-a-project-names-beside-its-top-level) | Public modules a project names beside its top level | accepted | 2026-12-23 |
+| [ECO-127](#eco-127-what-a-web-page-can-make-a-browser-send-a-servers-hosts-writes-and-bodies) | What a web page can make a browser send: a server's hosts, writes and bodies | accepted | 2026-12-23 |
+| [ECO-128](#eco-128-how-long-a-server-keeps-a-providers-answer) | How long a server keeps a provider's answer | accepted | 2026-12-23 |
+| [ECO-129](#eco-129-one-day-per-project-for-what-its-next-major-removes) | One day per project for what its next major removes | accepted | 2026-12-23 |
+| [ECO-130](#eco-130-the-pmaxtp-atlas-one-source-its-edition-named-answers-kept-no-substitute) | The PMAXTP atlas: one source, its edition named, answers kept, no substitute | accepted | 2026-12-23 |
 
 ---
 
@@ -189,6 +193,9 @@ computation tools, is the fourteenth project.
 
 **Amended by ECO-110 (2026-12-09):** Koga, a regional model of the Baltic
 Sea, is the fifteenth project.
+
+**Amended by ECO-120 (2026-12-23):** Tuga, the servers' shared HTTP layer, is
+the sixteenth project.
 
 **Decision.** The standard covers Kartograf, Hydrolog, IMGWTools, Hydrograf,
 Hydraulik, Retman, Archiwista and Nogat. BasicHydraulic is out of scope at
@@ -4847,3 +4854,107 @@ documentation: the checker could not read it.
 optional `modules` in `library.json`, within the same version (AGI-4.1). Each
 producer decides which modules it names, and its consumers' findings leave the
 baselines as it does.
+
+## ECO-127 What a web page can make a browser send: a server's hosts, writes and bodies
+
+**Decision.** A server without a key file answers only for the hosts it knows
+and takes no write from a page of another site; every server takes only the
+body types it names and no path with a control character. An IPv6 client is
+counted by its /64 network, and `X-Forwarded-Prefix` is read only from a proxy
+that a setting says sets it (AGI-6.9). Tuga's layer does all of this, and its
+conformance suite has a case for the hosts, the writes, the bodies, the prefix
+and such a path.
+
+**Why.** A server on 127.0.0.1 is no private one: any page a person opens may
+post to it, and one that points a name of its own at this computer (DNS
+rebinding) reads its answers as those of its own site. An empty CORS stops
+neither the write nor the rebound read. One subscriber holds a whole /64 and
+could take a new address for each request. A proxy that does not know
+`X-Forwarded-Prefix` passes on the one its visitor sent, and the links of an
+OGC API would then lead where the visitor chose. A router whose pattern ends in
+`$` matches a path with a line feed at its end, so a check by the path missed a
+keyed run.
+
+**Rejected.** CORS alone: it hides an answer and lets the write happen. A token
+in each page: a tool's server has no page to give it. The same checks for a
+request with a client's key: no page holds the key, and a front names hosts the
+tool does not know. `415` for the body: the error registry has no code with it.
+Refusing `/health` under another name: a monitor calls it by an address or a
+container's name, and it tells the state and the version only.
+
+**Consequence.** Standard 1.12 amends AGI-6.9. A server reached by another
+name, a container's, a network address or the public name of a proxy that keeps
+`Host`, names it in its settings, or answers `403`; a server that takes files
+names their type; a deployment's proxy sets or clears the three headers.
+
+## ECO-128 How long a server keeps a provider's answer
+
+**Decision.** The tool declares for each source how long its server keeps an
+answer. The provider's terms decide where they speak; where they were read and
+are silent, current data are asked for again after 10 minutes and served for at
+most an hour, an answer read per station for 10 minutes, lists and capabilities
+for a day; a source whose terms nobody has read is not kept or served
+(AGI-6.8).
+
+**Why.** AGI-6.8 asks for a cache of bounded age and gave no bound, so each
+tool would have chosen its own, or none. What a tool receives of operational
+data is already kept as a capture (ECO-084), so a cache of minutes forbids
+nothing new, and serving stays the operator's switch. Of the terms read, none
+forbids a copy, and SMHI asks for a cache in time. Two numbers, not one: with
+the same limit for asking and for serving, a request waits at every expiry, and
+a provider's outage becomes an error at once.
+
+**Rejected.** No cache until a provider allows it in writing: one request to
+the provider per visitor, which providers object to. Obeying every
+`Cache-Control`: IMGW-PIB's API sends `no-store` on every answer, a default of
+its software and no condition of its terms. 10 minutes and nothing more: every
+outage would show at once.
+
+**Consequence.** Standard 1.12 amends AGI-6.8. Each tool with live sources
+keeps one table of its declarations, read again when a provider or its terms
+change. Tuga's `ProviderCache` keeps an answer no longer than its declaration,
+and nothing of a source without one.
+
+## ECO-129 One day per project for what its next major removes
+
+**Decision.** From `1.0.0` a release announces what the next major removes at
+least six months ahead, everywhere a client looks, with one day per project,
+which may move later and never earlier; `Deprecation` and `Sunset` stand on the
+answers of a route that goes away, not on a setting's (REL-1.5).
+
+**Why.** Only a major removes (REL-1.1), so several dates would promise what no
+release does. Six months cover a field season or a semester and lie between the
+month of a small weather service and the two years of a large platform. The
+headers speak of the resource asked for: on a server's mode they would announce
+the end of a route that stays, while the one who must act is the operator.
+
+**Rejected.** `Deprecation` without a date: a client learns that and not when.
+A day per removal: they differ, yet one major removes all. Twelve months: the
+maintainer carries every alias for longer, for clients nobody knows of.
+
+**Consequence.** Standard 1.12 gains REL-1.5. `0.y.z` stays free (REL-1.1), so
+today it binds Obserwator alone, for its `4.0.0`.
+
+## ECO-130 The PMAXTP atlas: one source, its edition named, answers kept, no substitute
+
+**Decision.** Obserwator asks IMGW-PIB's current atlas for the cells users ask
+for, keeps the answers with their edition and the day they were fetched, asks
+again after 30 days, and serves a kept one, saying so, when the source does not
+answer. No tool copies the whole atlas without IMGW-PIB's written consent, and
+none puts another model's depth in its place. A product names the edition
+(DEV-20.2).
+
+**Why.** The API changed its address with the new edition and the old one went
+on answering, so a tool served the superseded atlas without knowing it. The
+terms ask for the source and the note of processing and do not limit keeping.
+
+**Rejected.** A crawl of about 410 thousand cells: the terms are silent on a
+copy of the whole. A stored grid per area, until users need a catchment's mean.
+The formula of Bogdanowicz and Stachý as a fallback: it lies well below the
+atlas for long rains and does not hold in the mountains, and a wrong number is
+worse than an error that names the atlas.
+
+**Consequence.** Standard 1.12 amends DEV-20.2; the lines PS, PP, M and RK
+stay. Obserwator moves to the current atlas and names its edition in every
+answer, a stored cell of another edition is never read as current, and a reader
+of its document carries the edition on.

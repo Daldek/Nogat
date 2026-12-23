@@ -15,17 +15,17 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120) | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, no interface yet) |
+| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120) | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Tuga (the servers' shared HTTP layer, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, no interface yet) |
 | `app` | Deployed service: a server with a deployment of its own, an app with accounts, or the front of a public deployment | Obserwator (until its `4.0.0` removes its GUI), Hydrograf (a server with its database; its operator interface under `/api/admin/`, on its local network only, until a Latarnik there has an admin panel able to take Hydrograf's operator sections: resources, cleanup, data preparation and the sewer network, ECO-120), Archiwista (a GUI with accounts), Latarnik (the front; its repository private) |
 | `hub` | Registry, standard and user package | Nogat |
 | `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |
 
 A project may have several profiles; `ecosystem.yaml` is authoritative. A
-plugin has no package on PyPI, CLI, MCP, REST interface or command catalog,
-so no requirement about them applies to it, and uv runs its development
-tools only (ECO-094). A library, a tool with no CLI, MCP or REST interface
-of its own (Szkarpawa, ECO-106), has no command catalog or routes either, so
-no requirement about them applies to it.
+plugin has no package on PyPI, CLI, MCP, REST interface or command catalog, so
+no requirement about them applies to it, and uv runs its development tools only
+(ECO-094). A library, a tool with no CLI, MCP or REST interface of its own
+(Szkarpawa, ECO-106; Tuga, ECO-120), has no command catalog or routes either,
+so no requirement about them applies to it.
 
 A project whose registry entry has `visibility: private` keeps its repository
 closed. It follows this standard as any project of its profiles, but its routes
@@ -1011,11 +1011,12 @@ marker file name alone (DEV-19.12).
 
 **DEV-19.12** A store root holds the marker `<tool>-store.json`, a JSON
 document of schema `<tool>-store/1` with at least the fields `schema`, `tool`,
-`created_at` and `producer_version`. The markers are `kartograf-store.json`
-and `obserwator-store.json`; a tool looks for exactly these names and imports
-nothing from another tool. Obserwator's data root beside its raw root
-(Obserwator ADR-017) holds `obserwator-data.json` (`obserwator-data/1`), which
-a tool looking for stores treats the same way.
+`created_at` and `producer_version`; Obserwator's data root beside its raw root
+(Obserwator ADR-017) holds one of the same form, `obserwator-data.json`
+(`obserwator-data/1`). The markers are `kartograf-store.json`,
+`koga-store.json`, `obserwator-store.json` and `obserwator-data.json`; a tool
+that looks for stores looks for exactly these names and imports nothing from
+another tool.
 *Why:* each tool refuses another's store without depending on it (ECO-051).
 
 **DEV-19.13** A tool creates the marker on its first write into an empty or
@@ -1276,9 +1277,14 @@ hydro.imgw.pl, which RH links (ECO-065).
 **DEV-20.2** A product with PMAXTP data (powietrze.imgw.pl, klimat.imgw.pl)
 carries PS and M, and PP as well once the data were processed: a design
 rainfall, hyetograph, hydrograph, model input, or a table or file in another
-form. For PMAXTP these lines replace S and P.
+form. For PMAXTP these lines replace S and P. Beside the lines it names the
+edition of the atlas, the years of the series its values come from, and the day
+they were fetched; values of two editions never stand in one product without
+their edition.
 *Why:* ust. 1 and 2 of the PMAXTP terms, which require the monograph and the
-project's address (ECO-060).
+project's address (ECO-060); the atlas of 1996–2025 replaced that of 1986–2015
+at the same page with depths that differ by up to a fifth, and the prescribed
+lines are the same for both (ECO-130).
 
 **DEV-20.3** A product with ČHMÚ data carries C (the creator, the address of
 the material, the licence and its link) and, once the data were modified, CP

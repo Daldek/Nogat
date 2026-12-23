@@ -10,7 +10,7 @@ Background and decisions: [ECO-055](../standards/DECISIONS.md#eco-055-one-visual
 | File | Content |
 | --- | --- |
 | [tokens.css](tokens.css) | CSS custom properties, light and dark theme |
-| [marks/](marks/) | One 32x32 SVG mark per project: [nogat](marks/nogat.svg), [archiwista](marks/archiwista.svg), [hydrograf](marks/hydrograf.svg), [kartograf](marks/kartograf.svg), [obserwator](marks/obserwator.svg), [hydrolog](marks/hydrolog.svg), [hydraulik](marks/hydraulik.svg), [retman](marks/retman.svg), [goniec](marks/goniec.svg), [latarnik](marks/latarnik.svg), [statystyk](marks/statystyk.svg), [meteorolog](marks/meteorolog.svg), [oceanolog](marks/oceanolog.svg), [szkarpawa](marks/szkarpawa.svg) |
+| [marks/](marks/) | One 32x32 SVG mark per project: [nogat](marks/nogat.svg), [archiwista](marks/archiwista.svg), [hydrograf](marks/hydrograf.svg), [kartograf](marks/kartograf.svg), [obserwator](marks/obserwator.svg), [hydrolog](marks/hydrolog.svg), [hydraulik](marks/hydraulik.svg), [retman](marks/retman.svg), [goniec](marks/goniec.svg), [latarnik](marks/latarnik.svg), [statystyk](marks/statystyk.svg), [meteorolog](marks/meteorolog.svg), [oceanolog](marks/oceanolog.svg), [szkarpawa](marks/szkarpawa.svg), [koga](marks/koga.svg), [tuga](marks/tuga.svg) |
 | [specimen.html](specimen.html) | Preview of tokens, components and marks in both themes |
 | [specimen-api-docs.html](specimen-api-docs.html) | The kit's API page on a sample OpenAPI document of a tool, [specimen-api-docs.json](specimen-api-docs.json); serve `design/` over HTTP (`python -m http.server`) to see it, since modules do not load from `file://` |
 | [kit/](kit/) | The kit: the API page every REST server serves, `nogat-api-docs.html`, `.js` and `.css` (AGI-6.12), and its manifest `nogat-kit.json` ([Kit](#kit)) |
@@ -227,6 +227,7 @@ Phone (width <= 860 px):
   - Oceanolog: buoy with its topmark
   - Szkarpawa: braces of code, the framework under the tools
   - Koga: Hanseatic cog with its square sail
+  - Tuga: sluice gate, half raised
 - Use as favicon (`<link rel="icon" type="image/svg+xml" href="...">`) and in the header at 24 px.
 - Never recolour, stretch or add effects. Minimum size 16 px.
 
@@ -249,6 +250,7 @@ Phone (width <= 860 px):
 | Oceanolog | `--tool-oceanolog` | `#1b744f` | `#56d29e` | [oceanolog.svg](marks/oceanolog.svg) |
 | Szkarpawa | `--tool-szkarpawa` | `#4c5b6b` | `#a8b7c7` | [szkarpawa.svg](marks/szkarpawa.svg) |
 | Koga | `--tool-koga` | `#a82455` | `#f0799a` | [koga.svg](marks/koga.svg) |
+| Tuga | `--tool-tuga` | `#7d5a4f` | `#d3a898` | [tuga.svg](marks/tuga.svg) |
 
 The tool accent appears only in the mark, the tool name and an optional 2-3 px header rule.
 The shared `--accent` stays the interactive colour everywhere.
@@ -266,7 +268,7 @@ Each project's two images are generated, never edited (ECO-102): `uv run scripts
 `design/kit/` holds the [API page](#api-page-of-a-rest-server), copied byte for byte into each REST server and never edited there (DEV-15.6); `uv run scripts/ecosystem.py drift` names every copy that is behind or modified.
 `nogat-kit.json`, which no project copies, holds the kit's version and the SHA-256 of each file; `tests/contract/test_kit_manifest.py` fails when they disagree.
 The version, `2.0.0` since the kit holds the API page alone (ECO-120), moves only with the author's consent (REL-1.4, ECO-072): a change to a kit file updates its hash, and the version too once that number is released, so that a released number never names two sets of files (ECO-081); a copy is compared with Nogat's by the hashes.
-The GUI components the kit held up to `1.6.0` are Latarnik's; a copy a project made of them is its own code (DEV-15.6), and the registry's `own_components` names Archiwista's (HUB-2.1).
+The GUI components the kit held up to `1.6.0` are Latarnik's; a copy a project made of them is its own code (DEV-15.6), and the registry's `own_components` names Archiwista's and Latarnik's (HUB-2.1).
 
 ## API page of a REST server
 

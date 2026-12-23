@@ -8,6 +8,14 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- The registry has Tuga, the servers' shared HTTP layer, a library with the
+  exchanges `tuga` and `tuga-testing`, and Szkarpawa's planned dependency on it
+  (ECO-120), with its mark and accent in `design/`; Koga provides
+  `koga-store/1`, and `own_components` names Latarnik's.
+- Standard 1.12 in preparation: what a page of another site can send a server
+  (AGI-6.9, ECO-127), how long a server keeps a provider's answer (AGI-6.8,
+  ECO-128), one `Sunset` day per project (REL-1.5, ECO-129), the edition of the
+  PMAXTP atlas (DEV-20.2, ECO-130).
 - `interface/`, the snapshot of the hub's own command line `scripts/ecosystem.py` and
   its error codes, written by `scripts/interface.py`; the gate fails while it is
   stale (AGI-4.5).
@@ -164,6 +172,11 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- `nogat-server/1`: the base of an API major on the document's own host is
+  relative to the document, `{"1": "../v1"}`, in the schema's description and
+  examples (AGI-6.7).
+- `standard` compares the markers of DEV-19.12 with the ids of the registry's
+  stores, Obserwator's data root and Koga's store included.
 - The registry follows Hydrolog's ADR-0083: Hydrolog no longer depends on
   Obserwator and only reads its series files (kind `data`), and a design
   rainfall takes a depth you give, for a point in Poland from

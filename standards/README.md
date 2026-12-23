@@ -4,7 +4,7 @@ Standard 1.12 · in preparation on `develop`; the published version is 1.11, tag
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
-Szkarpawa, Koga and Nogat. AI agents are their primary operators, so the tools
+Szkarpawa, Tuga, Koga and Nogat. AI agents are their primary operators, so the tools
 must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat
@@ -48,7 +48,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 - Placeholders, defined here once:
   - `<project>`: the project name in lower case as in `nogat-<project>`:
     kartograf, obserwator, hydrolog, hydrograf, hydraulik, retman, archiwista,
-    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa, koga;
+    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa, tuga, koga;
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
     obserwator, hydrolog, retman, archiwista, hydraulik, latarnik,
@@ -106,6 +106,24 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     the components made before is its project's own, and the registry's
     `own_components` names the directory of a project that keeps one
     (DEV-15.6, DEV-20.5, HUB-2.1, HUB-4.1 and REL-1.4 amended, ECO-120).
+  - A server without a key file answers only for the hosts it knows and takes no
+    write from a page of another site (`invalid_host`, `cross_site`); every
+    server takes only the body types it names (`content_type`) and no path with
+    a control character; an IPv6 client is its /64 network, and
+    `X-Forwarded-Prefix` counts only from a proxy that a setting says sets it
+    (AGI-6.9 amended, ECO-127).
+  - A tool declares how long its server keeps each source's answers: the
+    provider's terms, or where they are silent 10 minutes, an hour while the
+    provider does not answer, a day for lists (AGI-6.8 amended, ECO-128).
+  - From `1.0.0` a release announces what the next major removes at least six
+    months ahead, with one `Sunset` day per project (REL-1.5, ECO-129).
+  - A product with PMAXTP data names the edition of the atlas and the day its
+    values were fetched (DEV-20.2 amended, ECO-130).
+  - `nogat-server/1` gives a base of its own host relative to the document,
+    `../v1`, right behind any prefix (AGI-6.7 amended).
+  - DEV-19.12 names the markers of all four stores, Koga's and Obserwator's data
+    root among them; the registry has Tuga, the servers' shared layer
+    (ECO-120).
   - A server that serves a front, a calling tool or a network edge gives each a
     key of its own, in a key file that names its clients, sent as
     `Authorization: Bearer`; its reasons are `front_key_missing` and

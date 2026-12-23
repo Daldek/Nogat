@@ -12,6 +12,7 @@ import copy
 import json
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
 
 import jsonschema
 import pytest
@@ -61,8 +62,8 @@ def test_a_service_without_what_a_client_needs_is_refused(key: str) -> None:
         {"schema": "nogat-server/1", "services": []},
         {"schema": "nogat-server/2", "services": SCHEMA["examples"][0]["services"]},
         _service(api={}),
-        _service(api={"v1": "/api/v1"}),
-        _service(api={"0": "/api/v0"}),
+        _service(api={"v1": "../v1"}),
+        _service(api={"0": "../v0"}),
         _service(tool="Obserwator"),
         _service(capabilities=["series", "series"]),
         _service(terms={"url": "/terms.html"}),
@@ -92,8 +93,16 @@ def test_capabilities_are_the_tools_own_words() -> None:
     assert _errors(_service(tool="kartograf", capabilities=words)) == []
 
 
+@pytest.mark.parametrize("prefix", ["", "/hydrolog"])
+def test_the_base_of_the_own_host_is_right_behind_any_prefix(prefix: str) -> None:
+    document = f"https://tools.example.org{prefix}/api/v1/server"
+    for example in SCHEMA["examples"]:
+        base = urljoin(document, example["services"][0]["api"]["1"])
+        assert base == f"https://tools.example.org{prefix}/api/v1"
+
+
 def test_a_major_beside_v1_and_an_absolute_base_are_taken() -> None:
-    api = {"1": "/api/v1", "2": "https://hydrolog.example.org/api/v2"}
+    api = {"1": "../v1", "2": "https://hydrolog.example.org/api/v2"}
     assert _errors(_service(api=api)) == []
 
 

@@ -718,6 +718,7 @@ projects:
     status: research
     repo: https://github.com/Daldek/Latarnik
     python_manifests: [pyproject.toml]
+    own_components: src/latarnik/web/nogat
     visibility: private
     distribution: {pypi: null, import_name: null}
     interfaces: {cli: latarnik, mcp: null, rest: /api/v1, python: null, ports: {front: 8100, home: 8101}}
@@ -882,6 +883,31 @@ projects:
       - id: szkarpawa
         kind: library
         summary: Since 0.1.0 (ECO-106), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1).
+    depends_on:
+      - project: Tuga
+        kind: runtime
+        status: planned
+        via: [library]
+        exchange: [tuga, tuga-testing]
+        note: Planned (ECO-120); Szkarpawa's server takes Tuga's layer with the clients' keys and its cache of providers' answers, so that every tool on it has them, and runs Tuga's conformance suite in its tests.
+
+  - name: Tuga
+    summary: "Server layer of the tools: clients' keys, limits, trusted proxy, /health, provider cache, client."
+    profiles: [tool]
+    status: research
+    repo: https://github.com/Daldek/Tuga
+    python_manifests: [pyproject.toml]
+    visibility: public
+    distribution: {pypi: null, import_name: tuga}
+    interfaces: {cli: null, mcp: null, rest: null, python: tuga}
+    data_sources: []
+    provides:
+      - id: tuga
+        kind: library
+        summary: "Planned for 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1)."
+      - id: tuga-testing
+        kind: library
+        summary: "Planned for 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process."
     depends_on: []
 
   - name: Koga
@@ -898,7 +924,10 @@ projects:
     provides:
       - id: koga-meta/1
         kind: sidecar
-        summary: Planned for 0.1.0 (ECO-111), the sidecar of every file of Koga's store and exports — the configuration, the code, Hydraulik's and the engine's versions, the domain, the forcing variant, the datum with its epoch, waves with or without setup, UTC and the providers' lines (DEV §20). The store (DEV §19), at [koga] root or <data_dir>/koga and never on a NAS, holds fields/<source>/ with each download's sidecar (ERA5, CERRA, GTSM-ERA5, Copernicus Marine's Baltic models, E-HYPE), domains/<id>/, models/<config>/, runs/<run-id>/ and exports/ in hydraulik-boundary/1; YAML holds a model's configuration, never paths; no DVC. The store, with its marker, and the interfaces, the CLI koga and the package koga on Szkarpawa, come with 0.1.0.
+        summary: Planned for 0.1.0 (ECO-111), the sidecar of every file of Koga's store and exports — the configuration, the code, Hydraulik's and the engine's versions, the domain, the forcing variant, the datum with its epoch, waves with or without setup, UTC and the providers' lines (DEV §20). YAML holds a model's configuration, never paths; no DVC. The interfaces, the CLI koga and the package koga on Szkarpawa, come with 0.1.0.
+      - id: koga-store/1
+        kind: store
+        summary: Planned for 0.1.0 (ECO-111), the store of Koga (DEV §19) with root marker koga-store.json (DEV-19.12), default root <data_dir>/koga (KOGA_ROOT, [koga] root), never on a NAS, koga store init; it holds fields/<source>/ with each download's sidecar (ERA5, CERRA, GTSM-ERA5, Copernicus Marine's Baltic models, E-HYPE), domains/<id>/, models/<config>/, runs/<run-id>/ and exports/ in hydraulik-boundary/1.
     depends_on:
       - project: Hydraulik
         kind: runtime
