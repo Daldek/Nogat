@@ -3985,9 +3985,10 @@ HypeWeb (decided on 2026-12-10).
 
 **Amended (2026-12-23, Hydraulik's ADR-0019, Erratum 1):** SFINCS runs only
 from its GPL sources: an executable the user compiled, or an image that a
-recipe built from those sources, never a ready-made binary or image. An
-image given to others comes with the offer of the corresponding sources.
-Hydraulik runs the executable only until its container execution exists.
+recipe built from those sources, never a ready-made binary or image. The
+image is built at the first rented computation, not in advance, and one given
+to others comes with the offer of the corresponding sources. Hydraulik runs
+the executable only until its container execution exists.
 
 ## ECO-112 The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE
 
@@ -4540,7 +4541,10 @@ from that business catalog; `routes.json` includes every route of every
 ASGI app, even pages and private routes; `library.json` lists `__all__` and
 signatures; `config.json` records every key with its non-secret default or
 `secret: true` without a credential value or default; `calls.json` records
-stored cross-project command lines and REST calls. An app that lacks
+the cross-project command lines and REST calls of a project's code and
+documented examples, never those an operator stored in a deployment (its
+projects, its schedules), which are checked when that deployment is updated.
+An app that lacks
 `config show` or a catalog commits the members it can generate and lists
 each absent member by name and reason in `interface/README.md`. Nogat's
 `schemas/interface/interface-1.schema.json` describes the assembled
@@ -4556,7 +4560,9 @@ Oceanolog and Koga. Nogat's gate runs only the checker's fixture tests,
 never a run across repositories. A rule's known findings enter Nogat's
 baselines once, in the Nogat step that adds the rule or writes the first
 baselines; afterwards they only shrink, and only a Nogat step whose plan
-names the change may edit a baseline.
+names the change may edit a baseline. The one exception: when a pin moves
+from a release without a snapshot (`old_pin`) to one that has it, the older
+findings that become visible enter once, in a step that names them.
 
 The registry's `outside_consumers` names Hydraulik and Retman (and may name
 Latarnik later). Every rule still applies to an outside consumer's own

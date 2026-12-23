@@ -275,7 +275,8 @@ exceeds DOC-1.7 or needs a command. `cli.json` separately covers the whole
 CLI tree, `routes.json` every route of every ASGI app including pages and
 private routes, `library.json` the signatures of `__all__`, `config.json` the
 default of each non-secret key and `secret: true` without a default for a
-credential, and `calls.json` stored cross-project CLI and REST calls;
+credential, and `calls.json` the cross-project CLI and REST calls of its code and
+documented examples, never a deployment's stored ones;
 generated members carry `<project>-<kind>/1` while OpenAPI keeps its native
 format.
 
