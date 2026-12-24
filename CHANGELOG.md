@@ -31,13 +31,16 @@ the standard are listed in [standards/README.md](standards/README.md).
   and a command list name, takes `jobs …` and refuses the reserved group `docs`;
   `NC-CLI` reports `reserved_group`: `server` or `docs` in any project, `jobs` in
   a `tool`. A project with a copy of `commands-1.schema.json` copies it again.
-- `nogat_cli.py`, a reference module: 15 checks that run a project's program
+- A refusal is not a result: a changed error raises no `computation_version`
+  (CMP-2.9, ECO-134).
+- `nogat_cli.py`, a reference module: 17 checks that run a project's program
   against AGI §3, its documents and exit codes, its flags in both places, help,
-  language and colour, a plan that writes nothing and the warnings of old names
-  (AGI-3.21). `drift` and `sync` know it, and `NC-COPIES` asks for it where the
-  registry names a CLI.
+  language and colour, a plan that changes nothing, a box without its CRS, and old
+  names, which warn and give the result of the new ones (AGI-3.21). `drift` and
+  `sync` know it, and `NC-COPIES` asks for it where the registry names a CLI.
 - `nogat_interface.py` writes an option's `short` and `negative`, marks old names
-  (`old_names` on the declaration, `old_commands` of the reader) and reads
+  (`old_names` on the declaration, `old_commands` and `removed_in` of the reader;
+  `NC-CLI` reports an old name past its release, and one without it) and reads
   `config show` with `settings` as a list. Projects copy it again.
 - Standard 1.12 in preparation: Hydrolog's `docs/podrecznik/` is the ecosystem's
   handbook of applied hydrology, the one documentation in Polish and under

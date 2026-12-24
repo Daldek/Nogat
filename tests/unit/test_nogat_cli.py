@@ -15,6 +15,7 @@ PROGRAM = Program(
     single=("--length-km", "2.5"),
     write=("data", "write", "--output", "b.txt"),
     missing_file=("tc", "faa", "--input-file", "none.csv"),
+    box=("tc", "faa", "--bbox", "1,2,3,4"),
     old_names=(OldName(("tc", "faa", "--length", "2.5"), "--length", "--length-km"),),
     files={"a.csv": "1\n"},
 )
@@ -39,6 +40,15 @@ def test_a_program_that_keeps_the_convention_passes(check: str) -> None:
         ("plan_writes", {"plan"}),
         ("settings_by_name", {"settings"}),
         ("colour", {"colour"}),
+        ("alias_other_unit", {"old_names"}),
+        ("no_short_log_flags", {"log_flags"}),
+        ("plan_deletes", {"plan"}),
+        ("plan_changes_settings", {"plan"}),
+        ("english_error", {"language"}),
+        ("english_notice", {"language"}),
+        ("colour_when_dumb", {"colour"}),
+        ("own_log_level_alone", {"log_level"}),
+        ("box_without_crs", {"box"}),
     ],
 )
 def test_a_program_that_breaks_a_rule_fails_its_check(
@@ -56,3 +66,22 @@ def test_a_program_names_a_flag_of_its_call_and_known_checks() -> None:
         replace(PROGRAM, single=("--slope", "1"))
     with pytest.raises(ValueError, match="no check"):
         replace(PROGRAM, waits={"jsn": "until 4.0.0"})
+
+
+@pytest.mark.parametrize(
+    ("member", "check"),
+    [("write", "plan"), ("missing_file", "missing_file"), ("box", "box")],
+)
+def test_a_call_left_out_is_a_problem_of_its_check(member: str, check: str) -> None:
+    program = replace(PROGRAM, **{member: None})
+    (problem,) = problems(program, check)
+    assert "waits" in problem
+
+
+def test_the_call_by_the_new_name_follows_or_is_given() -> None:
+    old = OldName(("store", "entries", "--root", "r"), "store entries", "store list")
+    assert old.by_new_name == ("store", "list", "--root", "r")
+    given = OldName(("--first-year", "1991"), "--first-year", "--years", ("--years",))
+    assert given.by_new_name == ("--years",)
+    with pytest.raises(ValueError, match="name the current one"):
+        OldName(("a",), "--b", "--c").by_new_name  # noqa: B018
