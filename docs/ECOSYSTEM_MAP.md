@@ -86,8 +86,8 @@ flowchart LR
   Kartograf -- library/store --> Obserwator
   Archiwista -. store, no package .-> Obserwator
   Hydrolog -- cli/file --> Obserwator
-  Statystyk -. planned: cli/file .-> Obserwator
-  Meteorolog -. planned: cli/file .-> Obserwator
+  Statystyk -- cli/file --> Obserwator
+  Meteorolog -- cli/file --> Obserwator
   Oceanolog -. planned: cli/file .-> Obserwator
   Obserwator -. file, no package .-> Hydrolog
   Kartograf -. file, no package .-> Hydrolog
@@ -161,8 +161,8 @@ flowchart LR
 | Obserwator | Kartograf | optional | active | library, store | `kartograf-camels-pl`, `kartograf-store/1`, `kartograf-meta/1` |
 | Obserwator | Archiwista | data | active | store | `archiwista-raw-root` |
 | Obserwator | Hydrolog | optional | active | cli, file | `hydrolog-result/1`, `hydrolog-series/1` |
-| Obserwator | Statystyk | optional | planned | cli, file | `statystyk-result/1` |
-| Obserwator | Meteorolog | optional | planned | cli, file | `meteorolog-result/1` |
+| Obserwator | Statystyk | optional | active | cli, file | `statystyk-result/1` |
+| Obserwator | Meteorolog | optional | active | cli, file | `meteorolog-result/1` |
 | Obserwator | Oceanolog | optional | planned | cli, file | `oceanolog-result/1` |
 | Hydrolog | Obserwator | data | active | file | `obserwator-series-csv` |
 | Hydrolog | Kartograf | data | active | file | `kartograf-files` |
@@ -212,8 +212,8 @@ flowchart LR
 - **Obserwator → Kartograf**: Since v3.4.0 (ECO-086, Obserwator ADR-037), an optional dependency (extra catchments); catchments build reads the catchments and gauges of CAMELS-PL from Kartograf's store and builds each gauge's catchment, its area and the gauges upstream of it in the data root.
 - **Obserwator → Archiwista**: No import (ECO-059); series build, store catalog and analyses build, on the computing host, read the raw root read-only over the share and write only the data root on that host's disk, at fixed times after each download window, then push its one copy to <data_dir>/obserwator (ECO-113, DEV-18.7). In a deployment Obserwator writes no raw root; every download into it is Archiwista's job, and the captures of current data stay in the computing host's spool pending a decision on them. Since v3.10.0 (ADR-056) every scheduled download is one store sync call that Archiwista's schedule runs (--pace-minutes, --dns-wait-minutes, --last-years), and deploy/obserwator-jobs.sh keeps only the builds (build) and current.
 - **Obserwator → Hydrolog**: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
-- **Obserwator → Statystyk**: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
-- **Obserwator → Meteorolog**: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
+- **Obserwator → Statystyk**: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions, and carries a stored result while the command's computation_version holds.
+- **Obserwator → Meteorolog**: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions of climate, and carries a stored result while the command's computation_version holds.
 - **Obserwator → Oceanolog**: Planned (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 - **Hydrolog → Obserwator**: No package dependency in any extra and no call of Obserwator (Hydrolog ADR-0083); the stats and hydrometrics commands read the series CSV that `obserwator series export --output FILE` writes, with its units and providers' lines, as a file the user gives.
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
@@ -348,14 +348,14 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `statystyk-result/1` | document | Obserwator (planned), Latarnik (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
+| `statystyk-result/1` | document | Obserwator, Latarnik (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
 | `statystyk-python-api` | library | Hydrolog, Meteorolog, Oceanolog | Since 0.1.0 (ECO-105), the general statistics cut from Hydrolog 0.12.0's statistics package with their git history — extreme-value fits and their intervals, trends, homogeneity, stationarity, harmonics, seasonality, events over a threshold, duration curves, daily and monthly aggregates. |
 
 ### Meteorolog
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `meteorolog-result/1` | document | Obserwator (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9). |
+| `meteorolog-result/1` | document | Obserwator | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9). |
 | `meteorolog-python-api` | library | Hydrolog | Since 0.1.0 (ECO-105), the climatology of a station cut from Hydrolog's statistics package (precipitation and temperature indices, SPI, spells, the hydrothermal coefficient, snow); design precipitation stays in Hydrolog. |
 
 ### Oceanolog
