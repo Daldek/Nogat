@@ -1,6 +1,6 @@
 # Shared error registry
 
-Part of standard 1.12 · IDs `ERR-…`
+Part of standard 1.13 · IDs `ERR-…`
 
 [error_registry.json](error_registry.json) is the source of truth; this page
 explains it.

@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.12 · IDs `DEV-…`
+Part of standard 1.13 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -328,9 +328,31 @@ Linux is the priority platform (ECO-097).
 **DEV-8.1** Python naming: `snake_case` functions and variables, `PascalCase`
 classes, `UPPER_SNAKE_CASE` constants, `_prefix` for internal names.
 
-**DEV-8.2** Physical quantities MUST carry the unit in the name: `area_km2`,
-`elevation_m`, `discharge_m3s`, `precipitation_mm`, `intensity_mm_h`,
-`duration_min`, `timeout_s`, `slope_percent`, `slope_m_per_m`, `size_bytes`.
+**DEV-8.2** The name of a physical quantity in code, an option, a field, a
+column or a document MUST end in the suffix of its unit from the units table
+(CMP-4.3): `area_km2`, `elevation_m`, `discharge_m3_per_s`, `precipitation_mm`,
+`intensity_mm_per_h`, `velocity_m_per_s`, `temperature_degc`, `duration_min`,
+`timeout_s`, `max_gap_days`, `slope_percent`, `slope_m_per_m`, `size_bytes`;
+`_ms` is milliseconds. A count (`n_days`, `min_hours`) has no unit. Only these
+names carry no suffix:
+
+<!-- generated: names-without-suffix from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
+| Name | Its unit | What it is |
+|---|---|---|
+| `latitude` | `deg` | geographic latitude |
+| `longitude` | `deg` | geographic longitude |
+| `x` | `m` | coordinate in a stated CRS |
+| `y` | `m` | coordinate in a stated CRS |
+| `bbox` | `deg` | bounding box; `deg` where the box is always in EPSG:4326, else the CRS option gives the unit |
+| `manning_n` | `s/m^(1/3)` | Manning's roughness coefficient |
+| `lutz_manning_n` | `s/m^(1/3)` | Manning's roughness coefficient in Lutz's method |
+| `percentiles` | `%` | percentiles to compute |
+| `values` | none declared | values of a series, in the unit the series declares |
+| `threshold` | none declared | threshold of a series, in its unit |
+| `calm` | none declared | value of a series under which it is calm, in its unit |
+| `bin_width` | none declared | width of a histogram's class, in the unit of its series |
+<!-- end generated -->
+
 *Why:* removes unit ambiguity for people and agents.
 
 **DEV-8.3** Function name prefixes carry meaning and MUST be used
@@ -363,7 +385,8 @@ docstring in English with `Parameters`, `Returns` and `Raises`; public API
 adds an `Examples` section.
 *Why:* examples are what agents extract.
 
-**DEV-9.2** Units MUST be stated in docstrings in square brackets (`[km2]`).
+**DEV-9.2** Units MUST be stated in docstrings in square brackets, as the text
+of the units table (`[km2]`, `[m3/s]`, CMP-4.3).
 
 **DEV-9.3** Comments explain why, not what; open questions belong in the
 progress note (DOC §6) or an ADR, not in code.

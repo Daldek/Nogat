@@ -7,6 +7,13 @@ the standard are listed in [standards/README.md](standards/README.md).
 ## [Unreleased]
 
 ### Added
+- Standard 1.13 in preparation: one table of units (CMP-4.3, ECO-133). `UNITS`
+  of `nogat_formulas.py` gives each unit its text (`m3/s`), its suffix in names
+  (`_m3_per_s`), its UCUM code and its CF name, and has 41 units; `convert()`
+  takes a key or a text. `vocabulary.json` lists the names without a suffix
+  under `unsuffixed`. `NC-UNITS` reports `missing_suffix`, a declared unit whose
+  suffix the name lacks, and no longer `unit_conflict`, which a suffix rules
+  out. A project with a copy of `nogat_formulas.py` copies it again.
 
 - Standard 1.12 in preparation: Hydrolog's `docs/podrecznik/` is the ecosystem's
   handbook of applied hydrology, the one documentation in Polish and under
@@ -104,6 +111,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   spelled as in `UNITS`, analyses by the tools that compute them. Four enter
   Archiwista's: the map tiles of its previews under `/api/`, a recorded deviation
   from AGI-6.1 (A-ADR-070).
+- Standard 1.12 in preparation: the units table of `nogat_formulas.py` has `m3`,
+  `deg` and `percent`, and an option's `unit` is spelled as in the table
+  (CMP-4.3), so `NC-UNITS` knows them. 13 known findings leave the baselines of
+  Hydraulik, Hydrograf, Hydrolog and Oceanolog. A project with a copy of
+  `nogat_formulas.py` copies it again.
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.

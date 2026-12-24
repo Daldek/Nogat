@@ -2049,22 +2049,27 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
     """Run the checks of scripts/standard.py; Failure when any finds a problem.
 
     Generated outputs: the error tables of ERROR_REGISTRY.md and
-    schemas/agent/error-1.schema.json, both from error_registry.json; and the
-    tables of AGI-3.4 and DEV-8.3 from vocabulary.json.
+    schemas/agent/error-1.schema.json, both from error_registry.json; the tables
+    of AGI-3.4, DEV-8.2 and DEV-8.3 from vocabulary.json; and the table of CMP-4.3
+    from `UNITS` of nogat_formulas.py.
     """
     errors = _read_json(STANDARDS / "error_registry.json")
     vocabulary = _read_json(VOCABULARY)
+    units = standard.load_units(ROOT)
     vocabulary_problems = standard.vocabulary_problems(
-        vocabulary, _read_json(VOCABULARY_SCHEMA), standard.unit_suffixes(ROOT)
+        vocabulary, _read_json(VOCABULARY_SCHEMA), units
     )
-    documents = {STANDARDS / "ERROR_REGISTRY.md": standard.error_tables(errors)}
+    documents = {
+        STANDARDS / "ERROR_REGISTRY.md": standard.error_tables(errors),
+        STANDARDS / "COMPUTATIONS.md": {"units": standard.units_table(units)},
+    }
     if not vocabulary_problems:
         tables = standard.vocabulary_tables(vocabulary)
         documents[STANDARDS / "AGENT_INTERFACE.md"] = {
             "shared-options": tables["shared-options"]
         }
         documents[STANDARDS / "DEVELOPMENT_STANDARDS.md"] = {
-            "function-prefixes": tables["function-prefixes"]
+            name: tables[name] for name in ("names-without-suffix", "function-prefixes")
         }
     schema = standard.error_schema(errors)
     if write:

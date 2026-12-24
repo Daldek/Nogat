@@ -1608,7 +1608,14 @@ def test_clean_names_and_units_pass(tmp_path: Path) -> None:
     members = _with_options(
         _option("--output-dir"),
         _option("--area-km2", "km2"),
-        _option("--depth", "mm"),
+        _option("--depth-mm", "mm"),
+        _option("--latitude", "deg"),
+        _option("--manning-n", "s/m^(1/3)"),
+        _option("--flow-m3-per-s", "m3/s"),
+        _option("--exceedance-percent", "%"),
+        _option("--max-gap-days", "d"),
+        _option("--last-years"),  # a count
+        _option("--threshold"),  # in the unit of its series
         _option("--year"),  # beside the shared `--years`: another meaning
         _option("--series/--no-series"),
     )
@@ -1650,35 +1657,25 @@ def test_nc_names_flags_a_deprecated_name(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("option", "code"),
     [
-        (_option("--depth", "furlong"), "unknown_unit"),
+        (_option("--depth-furlong", "furlong"), "unknown_unit"),
         (_option("--area-km2"), "undeclared_unit"),
-        (_option("--flow-m3-per-s", "l_per_s"), "suffix_mismatch"),
+        (_option("--latitude", "°"), "unknown_unit"),
+        (_option("--exceedance-percent", "percent"), "unknown_unit"),
+        (_option("--direction-deg"), "undeclared_unit"),
+        (_option("--storage-m3"), "undeclared_unit"),
+        (_option("--exceedance-percent"), "undeclared_unit"),
+        (_option("--flow-m3-per-s", "l/s"), "suffix_mismatch"),
+        (_option("--gust-ms", "m/s"), "suffix_mismatch"),
+        (_option("--depth", "mm"), "missing_suffix"),
+        (_option("--flow-m3s", "m3/s"), "missing_suffix"),
+        (_option("--threshold", "m/s"), "missing_suffix"),
+        (_option("--manning", "s/m^(1/3)"), "missing_suffix"),
     ],
 )
 def test_nc_units_fails_alone(
     tmp_path: Path, option: dict[str, Any], code: str
 ) -> None:
     assert _rules_hit(_gamma(tmp_path, _with_options(option))) == {"NC-UNITS": {code}}
-
-
-def test_nc_units_one_name_one_unit_across_projects(tmp_path: Path) -> None:
-    gamma = _gamma(tmp_path / "g", _with_options(_option("--depth", "mm")))
-    delta = _gamma(tmp_path / "d", _with_options(_option("--depth", "cm")))
-    delta_entry = {**CLEAN_ENTRY, "name": "Delta"}
-    rules = {**conformance.RULES, "NC-PINS": conformance.Pins(lambda: [])}
-    findings = conformance.check(
-        [
-            conformance.Target(CLEAN_ENTRY, gamma),
-            conformance.Target(delta_entry, delta),
-        ],
-        {"projects": [CLEAN_ENTRY, delta_entry]},
-        rules=rules,
-    )
-    # Delta reuses Gamma's MCP tool names, which NC-PARITY reports apart.
-    assert {(f.project, f.rule, f.code) for f in findings if f.rule != "NC-PARITY"} == {
-        ("Gamma", "NC-UNITS", "unit_conflict"),
-        ("Delta", "NC-UNITS", "unit_conflict"),
-    }
 
 
 # --- NC-LIB and NC-CALLS: consumers against producers at their pins -----------------

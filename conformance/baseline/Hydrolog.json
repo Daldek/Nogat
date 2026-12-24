@@ -10,219 +10,123 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:celerity_m_per_s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "catalog:option:depth_duration_mm",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:discharge_m3s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:discharges",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:exceedance_percent",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:flow_path_slope_m_per_m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:initial_outflow_m3s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:lutz_forest_pct",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:lutz_slope_m_per_m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:lutz_urban_pct",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:manning_n",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:outflow_m3s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:overland_slope_m_per_m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:polygon_areas_km2",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:reference_discharge_m3s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:side_slope_m_per_m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:slope_m_per_m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:storage_m3",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--celerity-m-per-s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "id": "catalog:option:values",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--depth-duration-mm",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--discharge-m3s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--discharges",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--exceedance-percent",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--flow-path-slope-m-per-m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--initial-outflow-m3s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--lutz-forest-pct",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--lutz-slope-m-per-m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--lutz-urban-pct",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--manning-n",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--outflow-m3s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--overland-slope-m-per-m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--polygon-areas-km2",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--reference-discharge-m3s",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
-      "id": "cli:option:--side-slope-m-per-m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--slope-m-per-m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--storage-m3",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "id": "cli:option:--values",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     }
   ]
 }

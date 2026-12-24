@@ -202,27 +202,27 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:latitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:longitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "id": "catalog:option:max_area",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:max_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:min_area",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:min_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     }
   ]
 }

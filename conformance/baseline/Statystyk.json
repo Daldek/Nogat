@@ -11,8 +11,8 @@
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:exceedance_percents",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
@@ -23,8 +23,8 @@
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--exceedance-percents",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     }
   ]
 }
