@@ -357,16 +357,16 @@ projects:
         note: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
       - project: Statystyk
         kind: optional
-        status: planned
+        status: active
         via: [cli, file]
         exchange: [statystyk-result/1]
-        note: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
+        note: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions, and carries a stored result while the command's computation_version holds.
       - project: Meteorolog
         kind: optional
-        status: planned
+        status: active
         via: [cli, file]
         exchange: [meteorolog-result/1]
-        note: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
+        note: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions of climate, and carries a stored result while the command's computation_version holds.
       - project: Oceanolog
         kind: optional
         status: planned

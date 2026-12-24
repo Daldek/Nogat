@@ -21,24 +21,6 @@
       "remove_with": "6.72"
     },
     {
-      "rule": "NC-DEPLOY",
-      "id": "CLMS_CREDENTIALS",
-      "code": "credential_from_environment",
-      "remove_with": "4.70"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "port:server",
-      "code": "port_not_declared",
-      "remove_with": "4.69"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "client-key",
-      "code": "no_client_key",
-      "remove_with": "4.69"
-    },
-    {
       "rule": "NC-PINS",
       "id": "backends",
       "code": "unconstrained_backend",

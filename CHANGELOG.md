@@ -96,6 +96,14 @@ the standard are listed in [standards/README.md](standards/README.md).
   their routes say so, and Hydrograf's route of a catchment's design depth is
   gone. What they still read of Obserwator is a file the user exports (kind
   `data`). Seven known findings leave their baselines.
+- The registry names Statystyk and Meteorolog as programs that Obserwator runs
+  (its ADR-064): `status: active` in place of `planned`, so `NC-CALLS` checks the
+  stored calls of both against their catalogs.
+- 48 known findings leave the baselines of Kartograf, Obserwator, Archiwista and
+  Hydrograf: keys and ports in their fixed places, canonical OpenAPI paths, units
+  spelled as in `UNITS`, analyses by the tools that compute them. Four enter
+  Archiwista's: the map tiles of its previews under `/api/`, a recorded deviation
+  from AGI-6.1 (A-ADR-070).
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.

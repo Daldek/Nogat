@@ -214,19 +214,7 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:max_area",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "catalog:option:max_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:min_area",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
@@ -234,24 +222,6 @@
       "rule": "NC-UNITS",
       "id": "catalog:option:min_volume",
       "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:threshold_m2",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--min-exit-km2",
-      "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--threshold-m2",
-      "code": "undeclared_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]

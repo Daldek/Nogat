@@ -4,129 +4,33 @@
   "entries": [
     {
       "rule": "NC-HTTP",
-      "id": "/api/v1/admin",
-      "code": "gui_route_in_api",
-      "remove_with": "4.78"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/feedback",
-      "code": "gui_route_in_api",
-      "remove_with": "4.78"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/local-layers/tiles",
+      "id": "/api/local-layers/tiles",
       "code": "tiles_outside_ogcapi",
-      "remove_with": "4.79-p2"
+      "remove_with": "never: a recorded deviation, Archiwista's A-ADR-070"
     },
     {
       "rule": "NC-HTTP",
-      "id": "/api/v1/projects/{project}/files/{file_id}/snapshots/{label}/tiles",
+      "id": "/api/projects/{project}/files/{file_id}/snapshots/{label}/tiles",
       "code": "tiles_outside_ogcapi",
-      "remove_with": "4.79-p2"
+      "remove_with": "never: a recorded deviation, Archiwista's A-ADR-070"
     },
     {
       "rule": "NC-HTTP",
-      "id": "/api/v1/projects/{project}/files/{file_id}/tiles",
+      "id": "/api/projects/{project}/files/{file_id}/tiles",
       "code": "tiles_outside_ogcapi",
-      "remove_with": "4.79-p2"
+      "remove_with": "never: a recorded deviation, Archiwista's A-ADR-070"
     },
     {
       "rule": "NC-HTTP",
-      "id": "/api/v1/stores/{store}/versions/{version:path}/tiles",
+      "id": "/api/stores/{store}/versions/{version:path}/tiles",
       "code": "tiles_outside_ogcapi",
-      "remove_with": "4.79-p2"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "csrf",
-      "code": "missing_csrf",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "job:/api/v1/jobs/{job}",
-      "code": "job_parameter",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "job:/api/v1/jobs/{job}/cancel",
-      "code": "job_parameter",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "job:/api/v1/jobs/{job}/events",
-      "code": "job_parameter",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "job:/api/v1/jobs/{job}/log",
-      "code": "job_parameter",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "job:/api/v1/jobs/{job}/plan",
-      "code": "job_parameter",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "job:/api/v1/jobs/{job}/retry",
-      "code": "job_parameter",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /api/v1/server",
-      "code": "undeclared_security",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /api/v1/session/methods",
-      "code": "undeclared_security",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /api/v1/session",
-      "code": "undeclared_security",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /api/v1/session/login",
-      "code": "undeclared_security",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /api/v1/session/proxy",
-      "code": "undeclared_security",
-      "remove_with": "4.79-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "servers",
-      "code": "servers_url",
-      "remove_with": "4.79-p1"
+      "remove_with": "never: a recorded deviation, Archiwista's A-ADR-070"
     },
     {
       "rule": "NC-PINS",
       "id": "backends",
       "code": "unconstrained_backend",
       "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "deps:affine",
-      "code": "range_conflict",
-      "remove_with": "the projects' ranges of affine meet"
     }
   ]
 }
