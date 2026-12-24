@@ -785,7 +785,10 @@ def test_the_units_table_holds_the_exact_constants_it_cites() -> None:
         "ft3_per_s": Fraction("0.028316846592"),
         "mm_per_h": Fraction(1, 3_600_000),
         "m_per_km": Fraction("0.001"),
+        "mm_per_cm": Fraction("0.1"),
         "percent": Fraction("0.01"),
+        "hPa": Fraction("0.01"),
+        "J_per_cm2": Fraction(10**4),
         "per_km2": Fraction("0.000001"),
         "ms": Fraction("0.001"),
         "min": Fraction(60),
@@ -832,6 +835,8 @@ def test_a_unit_has_one_text_and_one_suffix_that_a_name_can_end_in() -> None:
         (250.0, ("ha", "km2"), 2.5),
         (3.6, ("mm/h", "m/s"), 1e-6),
         (2.5, ("%", "m/km"), 25.0),
+        (1013.25, ("hPa", "dbar"), 10.1325),
+        (3.0, ("mm/cm", "%"), 30.0),
         (1.0, ("m3/s", "l_per_s"), 1000.0),
     ],
 )
@@ -889,6 +894,10 @@ def test_convert_refuses_units_of_different_quantities() -> None:
         convert(1.0, "km", "h")
     with pytest.raises(ValueError, match="measures"):
         convert(1.0, "a", "mo")
+    with pytest.raises(ValueError, match="measures"):
+        convert(35.0, "PSU", "g/kg")
+    with pytest.raises(ValueError, match="measures"):
+        convert(4.0, "okta", "%")
     with pytest.raises(KeyError):
         convert(1.0, "km", "league")
 

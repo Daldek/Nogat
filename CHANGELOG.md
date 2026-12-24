@@ -18,6 +18,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   units `W/m2`, `degC/d` and `1/h`, with the four fields of Meteorolog and Oceanolog that
   take their suffixes. `bottom_salinity_threshold` of Oceanolog keeps its name: a
   practical salinity has no unit.
+- The units table has `hPa`, `J/cm2` and `mm/cm`, and three texts that convert into
+  nothing: `okta`, `PSU` (practical salinity) and `0/1` (a flag). Obserwator's variables
+  declare them (CMP-4.3).
 - `schemas/exchange/provenance-1.schema.json`, `nogat-provenance/1`: the file
   `PROVENANCE.json` beside a CSV or in a plain directory, a block for each file: its
   producer, its computation, its inputs and the providers' lines (DAT-7.1).
