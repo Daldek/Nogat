@@ -146,6 +146,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   QGIS plugin Goniec, for no `interface/` snapshot (AGI-4.5).
 - `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
   its other rules do, not in the checkout's working tree.
+- The `audit` job of `standards/ci/ci.yml` leaves out the ecosystem's own
+  distributions by their source in the lock, not by a list of names: a project
+  the copied list did not know, Tuga, stopped the audit of six projects.
+  `standard` compares no list of it with the registry any more.
 
 ## [0.11.0] - 2026-12-24
 
