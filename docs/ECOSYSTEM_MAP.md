@@ -4,7 +4,7 @@
 
 Projects, dependencies and data exchanged between them. Source of truth:
 [`ecosystem.yaml`](../ecosystem.yaml) (standard
-1.10, [ECOSYSTEM_HUB](../standards/ECOSYSTEM_HUB.md)).
+1.11, [ECOSYSTEM_HUB](../standards/ECOSYSTEM_HUB.md)).
 
 ## Data flow
 
@@ -90,7 +90,6 @@ flowchart LR
   Kartograf -. file, no package .-> Hydrolog
   Szkarpawa -- library --> Hydrolog
   Statystyk -- library --> Hydrolog
-  Meteorolog -- library --> Hydrolog
   Kartograf -- library --> Hydrograf
   Hydrolog -- library/file --> Hydrograf
   Obserwator -- library --> Hydrograf
@@ -159,7 +158,6 @@ flowchart LR
 | Hydrolog | Kartograf | data | active | file | `kartograf-files` |
 | Hydrolog | Szkarpawa | runtime | active | library | `szkarpawa` |
 | Hydrolog | Statystyk | runtime | active | library | `statystyk-python-api` |
-| Hydrolog | Meteorolog | runtime | active | library | `meteorolog-python-api` |
 | Hydrograf | Kartograf | runtime | active | library | `kartograf-files`, `kartograf-meta/1` |
 | Hydrograf | Hydrolog | runtime | active | library, file | `watershed-parameters`, `hydrolog-python-api`, `hydrolog-network/1` |
 | Hydrograf | Obserwator | runtime | active | library | `obserwator-pmaxtp` |
@@ -205,7 +203,6 @@ flowchart LR
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
 - **Hydrolog → Szkarpawa**: Since Hydrolog 0.13.0 (ECO-106), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
 - **Hydrolog → Statystyk**: Since Hydrolog 0.14.0 (ECO-105); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
-- **Hydrolog → Meteorolog**: Hydrolog 0.14.x only (ECO-108); the moved meteo commands are deprecated aliases that dispatch to Meteorolog, and 0.15.0 removes them and this dependency.
 - **Hydrograf → Kartograf**: uses `DownloadManager`, `GugikProvider`, `MetadataCache`, `download_landcover`, `calculate_hsg`, `hsg_statistics`, `iter_store`, `list_segments`, `SheetParser`, `find_sheets_for_bbox`, `find_sheets_for_geometry`, `store_root`
 - **Hydrograf → Hydrolog**: uses `WatershedParameters`, `SCSCN`, `HydrographGenerator`, `NashIUH`, `SCSUnitHydrograph`, `BetaHyetograph`, `BlockHyetograph`, `EulerIIHyetograph`, `calculate_weighted_cn`, `thiessen_polygons`, `inverse_distance_weighting`; watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's GUI as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
 - **Hydrograf → Obserwator**: uses `fetch_pmaxtp`
@@ -312,7 +309,7 @@ flowchart LR
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
 | `hydraulik-job` | contract | Hydrograf (planned) | Planned hydraulik.spec contracts (JobSpec, InputBundle, RunStatus, ResultManifest) and web products. |
-| `hydraulik-python-api` | library | Koga (planned) | Since v0.1.0 (ECO-111), the package hydraulik as the library a model built on its engines calls, pinned by tag (REL-5.1) — engine detection by a setting, then PATH, then a Docker image the user already has, never bundled, installed or pulled (its ADR-0003), hydraulik engines check [--require &lt;command&gt;] naming what a command still needs and a missing engine a missing_dependency; model writers, runs and result readers of SFINCS, SWMM and D-Flow FM 2D (mesh from bathymetry samples, .mdu, .ext, .pli, .bc, wind and pressure fields) with the MIT libraries hydrolib-core, meshkernel and xugrid and no GPL import; D-Flow FM's build recipe (a Dockerfile and a script, its own MIT code, no binaries), which the user runs, with the pinned version engines check compares. |
+| `hydraulik-python-api` | library | Koga (planned) | Since v0.1.0 (ECO-111), the package hydraulik as the library a model built on its engines calls, pinned by tag (REL-5.1) — SFINCS currently uses an executable built from GPL sources with Hydraulik's recipe, found by its setting then PATH, with its library from the same build (ADR-0019); no downloaded ready-made binary or image. ADR-0019 Erratum 1 permits a container image built by a recipe from GPL sources at the first rented computation, not in advance; any image given to others must be accompanied by an offer of the corresponding GPL sources. Container execution is not yet implemented. No engine is bundled, installed or pulled (ADR-0003); D-Flow FM is found by its setting, then PATH, then a local image the user built with Hydraulik's recipe (ADR-0015). hydraulik engines check [--require &lt;command&gt;] names what a command still needs and a missing engine a missing_dependency; model writers, runs and result readers of SFINCS, SWMM and D-Flow FM 2D (mesh from bathymetry samples, .mdu, .ext, .pli, .bc, wind and pressure fields) with the MIT libraries hydrolib-core, meshkernel and xugrid and no GPL import; D-Flow FM's build recipe (a Dockerfile and a script, its own MIT code, no binaries), which the user runs, with the pinned version engines check compares. |
 | `hydraulik-boundary/1` | document | Koga (planned) | Since v0.1.0 (ECO-111; hydraulik boundary build and boundary read), the boundary of a model by role, not by its dimension — NetCDF CF boundary places (points, or lines as series of points, with their CRS) and quantities from a closed vocabulary (water_level above a named datum with its epoch, discharge, depth-averaged u and v, salinity, temperature), UTC, provenance and the providers' lines; three kinds, timeSeries (1D nodes, 2D depth-averaged points along a line), timeSeriesProfile (3D, with an explicit vertical axis, z above a datum, depth below the surface or sigma layers) and a Q(h) relation, and water level as harmonic constituents (amplitude and phase); v0.1.0 implements timeSeries and the harmonic level, the others as consumers need them. A reader refuses a kind it does not support with missing_dependency and never mixes datums without an explicit shift. Koga writes it natively; Hydraulik's adapters read Hydrolog's hydrolog-hydrograph-csv, Obserwator's obserwator-series-csv with the datum the export names or the caller gives, and Oceanolog's tide harmonics and sealevel datum into it. |
 | `hydraulik-waves/1` | document | — | Later, with XBeach or SnapWave (ECO-111), wave spectra or parameters in time at a model's boundary; specified when a consumer needs it, as are results (hydraulik-results/1) and initial conditions (hydraulik-initial/1). |
 
@@ -337,7 +334,7 @@ flowchart LR
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
 | `meteorolog-result/1` | document | Obserwator (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9). |
-| `meteorolog-python-api` | library | Hydrolog | Since 0.1.0 (ECO-105), the climatology of a station cut from Hydrolog's statistics package (precipitation and temperature indices, SPI, spells, the hydrothermal coefficient, snow); design precipitation stays in Hydrolog. |
+| `meteorolog-python-api` | library | — | Since 0.1.0 (ECO-105), the climatology of a station cut from Hydrolog's statistics package (precipitation and temperature indices, SPI, spells, the hydrothermal coefficient, snow); design precipitation stays in Hydrolog. |
 
 ### Oceanolog
 

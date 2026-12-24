@@ -1,6 +1,6 @@
 # Agent interface standard
 
-Part of standard 1.10 · IDs `AGI-…`
+Part of standard 1.11 · IDs `AGI-…`
 
 How a project exposes its functionality to programs and AI agents: Python
 library, CLI, MCP server, REST API, `llms.txt` and `AGENTS.md`. It applies to
@@ -153,6 +153,7 @@ registry. Outcomes (ERR §1) print no error document.
 
 **AGI-3.4** Where the concept applies, projects MUST use these option names:
 
+<!-- generated: shared-options from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Option | Meaning |
 |---|---|
 | `--json` | machine output |
@@ -174,13 +175,17 @@ registry. Outcomes (ERR §1) print no error document.
 | `--limit` / `--cursor` | pagination |
 | `--allow-dir` | sandbox root (MCP) |
 | `--verbose` / `--quiet` | log level |
+<!-- end generated -->
 
 *Why:* shared names let agents transfer knowledge between tools.
 
 **AGI-3.5** Non-interactive by default when stdin is not a TTY: no prompts,
 `--yes` to confirm; every input is settable by flag, environment variable or
-file, except credentials, which come from environment variables only
-(DEV-18.4).
+file, except credentials, which have no flag. A credential comes from
+`<config>/nogat/keys/<tool>-<name>.key` or the file named by
+`<TOOL>_<NAME>_FILE`, and from `<TOOL>_<NAME>` only for a person's one-off
+command; nothing secret goes on a command line, in a unit file, in a compose
+`environment` or in a log (DEV-13.1, DEV-18.4).
 
 **AGI-3.6** No ANSI colour when stdout is not a TTY, when `NO_COLOR` is set
 or with `TERM=dumb`.
@@ -252,6 +257,34 @@ units.
 
 **AGI-4.4** Library functions return typed document objects with `to_dict()`
 and `to_json()`; the dictionary is identical to the CLI/MCP/REST result.
+
+**AGI-4.5** Every project with an interface commits its `interface/` snapshot
+in format `nogat-interface/1`: `catalog.json`, `cli.json`, `mcp.json`,
+`openapi.json`, `routes.json`, `library.json`, `config.json`, `errors.json`
+and `calls.json`, wherever that member exists. An unavailable member has its
+name and reason in `interface/README.md`; only Nogat validates the assembled
+snapshot against `schemas/interface/interface-1.schema.json`, which projects
+do not copy.
+*Why:* the snapshot exposes interface changes in a commit without coupling
+projects to an unpublished schema (ECO-123).
+
+**AGI-4.6** `catalog.json` preserves every unmodified command entry of the
+complete `<tool>-commands/1` catalog: enumerate `commands list` and assemble
+`commands schema --command "<group> <verb>" --json` when the full answer
+exceeds DOC-1.7 or needs a command. `cli.json` separately covers the whole
+CLI tree, `routes.json` every route of every ASGI app including pages and
+private routes, `library.json` the signatures of `__all__`, `config.json` the
+default of each non-secret key and `secret: true` without a default for a
+credential, and `calls.json` the cross-project CLI and REST calls of its code and
+documented examples, never a deployment's stored ones;
+generated members carry `<project>-<kind>/1` while OpenAPI keeps its native
+format.
+
+**AGI-4.7** Nogat's `uv run scripts/ecosystem.py conformance` reads committed
+snapshots at candidate member commits and applies the `NC-*` rules; its own
+gate tests the checker on fixtures rather than running it across projects.
+Known findings may be baselined only by named Nogat work steps, and the
+baselines shrink as the findings are cleared (ECO-123).
 
 ---
 
@@ -353,7 +386,8 @@ command whose inputs a URL cannot carry (an object such as a geometry or a
 network, a long array such as a series), which stays read-only and needs no
 key; a route released as `GET` keeps its method (REL-1.1), and such an input
 comes with a new command. `?check=true` for plans; the response body is the
-result envelope. `server` and `jobs` are reserved and never a catalog group.
+result envelope. `server`, `jobs` and `docs` are reserved and never a catalog
+group.
 An option with `path_role` is local: a server refuses it with `forbidden` and
 takes the option's inline form.
 *Why:* a geometry or a series does not fit a query string; a proxy reads each
@@ -392,7 +426,8 @@ where it has them, its OGC API, GUI, instance, regulamin and lines. A server
 with a command catalog serves its `commands list` at `/api/v1/commands/list`,
 each entry with its `rest` as served. Latarnik answers the same document with
 one entry per service it routes, its `api` mapped to `/<tool>/v<major>`, and
-one for itself.
+one for itself. The document describes a server; whether it is alive is
+`/health` (AGI-6.11), which a monitor checks instead.
 *Why:* one request at one address finds every service, whether the address
 is a tool's own server or Latarnik (ECO-094, ECO-095).
 
@@ -458,6 +493,66 @@ job, its synchronous form answering `409 conflict`, reason `run_as_job`.
 *Why:* a run longer than a proxy waits ends in a `504` (Hydrograf's 150 s
 hydrograph behind nginx's 120 s); one contract on Archiwista's model lets
 every client and Latarnik follow a job alike (ECO-095).
+
+**AGI-6.11** Every HTTP server of the ecosystem, a tool's REST server and a
+GUI's server alike (DEV-15.21), answers `GET` and `HEAD` `/health` at the root
+it serves (under a mount prefix, `<prefix>/health`) without authentication,
+with `Cache-Control: no-store` and a JSON object naming at least `status` and
+the server's `version`; `status` is `ok` or `failed`:
+
+- `200` with `status: "ok"`, as `{"status": "ok", "app": "<tool>",
+  "version": "<version>"}`;
+- `503` with `status: "failed"` and a `reason`, a snake_case code naming what
+  failed (ERR-1), as `{"status": "failed", "app": "<tool>", "version":
+  "<version>", "reason": "<reason>"}`; never an exception's text, which goes
+  to the application log (DEV-12.4).
+
+`failed` is only for a dependency the server owns and cannot answer without,
+its database or its store, which it MAY check; it reads none of the tool's
+data and calls no provider and no other tool. Another tool or a provider
+being down is no failure of the server: `/health` stays `ok`, and a request
+that needs it answers `source_unavailable` (AGI-6.3). A front such as
+Latarnik, which routes the tools' servers, uses the same words: `ok`,
+`failed` with a `reason` for a dependency it owns, and `source_unavailable`
+on a request for a tool behind it that does not answer. `/health` is not rate
+limited (DEV-15.9) and is logged as any other request (DEV-12.4). An uptime
+monitor checks this path, never `/api/v1/server` (AGI-6.7), a page or a
+command's route; a server's richer state, if it has one, lives at another
+path.
+*Why:* each server was checked at a different address (a page, `/api/session`,
+`/api/terms`, `/health`), and the address of discovery is cached and heavier
+than a liveness check; one path lets a monitor treat every service alike. A
+server that answered `failed` because a tool it calls was down would take
+down with it every page in front of it that works without that tool
+(ECO-118).
+
+**AGI-6.12** Every REST server shows its OpenAPI document (AGI-6.2) to a
+person in one page, the kit's
+([design/](../design/README.md#api-page-of-a-rest-server)): Nogat's
+`design/kit/nogat-api-docs.html` with `nogat-api-docs.js` and
+`nogat-api-docs.css`, copied byte for byte (DEV-15.6; a tool on Szkarpawa
+serves Szkarpawa's copy) and answered as they are:
+
+| Request | Answer |
+|---|---|
+| `GET /api/v1/docs/` | `200`, `nogat-api-docs.html`, `text/html; charset=utf-8` |
+| `GET /api/v1/docs/nogat-api-docs.js` | `200`, the file, `text/javascript; charset=utf-8` |
+| `GET /api/v1/docs/nogat-api-docs.css` | `200`, the file, `text/css; charset=utf-8` |
+| `GET /api/v1/docs` | `308`, `Location: docs/` |
+| a documentation page a release served (`/docs`, `/redoc`, `/api/docs`) | `308`, a relative `Location` that resolves to `/api/v1/docs/` |
+
+The page finds its two files and `../openapi.json` by relative addresses,
+so it reads right under any prefix (AGI-6.9). The three files are answered
+with `Cache-Control: no-cache` and a `Content-Security-Policy` that names
+no other origin (`default-src 'self'` suffices), need no authentication and
+are no operation of the document; the page reads the document with its
+origin's cookies, so the document keeps its own access. The page loads
+nothing from another server and calls no operation, and the server serves
+no other documentation page (Swagger UI, ReDoc).
+*Why:* a person met another page on each server, or only JSON, and
+Obserwator's Swagger UI and ReDoc came from a CDN, so its server sent no
+CSP; one small page of the kit draws every document alike, under the CSP
+`'self'` and behind any proxy (ECO-119).
 
 ---
 

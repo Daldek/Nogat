@@ -11,12 +11,16 @@ Usage:
     uv run scripts/ecosystem.py drift          # pins against tags; copies of Nogat
     uv run scripts/ecosystem.py standard       # IDs, links, budgets, copies
     uv run scripts/ecosystem.py standard --write   # regenerate blocks, then check
-    uv run scripts/ecosystem.py set check      # consumers' pins against the release set
+    uv run scripts/ecosystem.py set check [--ref BRANCH]  # pins against the set
     uv run scripts/ecosystem.py set apply --project P [--path DIR]  # pin P to the set
     uv run scripts/ecosystem.py set bump P [--rev REF]  # move P in the set
     uv run scripts/ecosystem.py set readme [--check]    # the set's README.md
     uv run scripts/ecosystem.py set verify --workdir DIR [--member P]  # REL-6.5
     uv run scripts/ecosystem.py social [--project P] [--no-review]  # design/social/
+    uv run scripts/ecosystem.py conformance [--project P [--ref R]] [--rule NC-X]
+        [--report] [--candidate N [--tables]]   # NC-* rules on interface/ (ECO-123)
+        [--write-baseline --entry RULE:ID --remove-with TEXT]   # known findings
+    uv run scripts/ecosystem.py sync P [--std X.Y] [--no-computes] [--check]  # copies
 
 Checkouts are resolved as siblings of Nogat or under NOGAT_WORKSPACE (HUB §3).
 """
@@ -32,11 +36,12 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
 from urllib.parse import urlsplit
 
+import conformance
 import guide
 import jsonschema
 import social
@@ -62,6 +67,8 @@ RUN_URL = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/actions/runs/\d+$")
 LOCAL_PATH = re.compile(r"(^|\s)(/home/|/Users/|~/|[A-Za-z]:\\)")
 COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
 STANDARDS = ROOT / "standards"
+VOCABULARY = STANDARDS / "vocabulary.json"
+VOCABULARY_SCHEMA = ROOT / "schemas" / "vocabulary" / "vocabulary-1.schema.json"
 README_VERSION = re.compile(r"^Standard (\d+\.\d+)\b", re.MULTILINE)
 TOPIC_VERSION = re.compile(r"^Part of standard (\S+)", re.MULTILINE)
 VERSIONLESS = {"README.md", "DECISIONS.md"}
@@ -78,6 +85,7 @@ COPIED_PATHS = (
     "standards/error_registry.json",
     "standards/reference/nogat_formulas.py",
     "standards/reference/nogat_logging.py",
+    "standards/reference/nogat_interface.py",
     "design/tokens.css",
     "design/marks",
     "design/kit",
@@ -252,6 +260,14 @@ def validate(registry: dict[str, Any]) -> list[str]:
                     problems.append(
                         f"{name} -> {producer}: {fmt!r} is not in {producer}.provides"
                     )
+
+    for name in registry.get("outside_consumers") or []:
+        if name not in projects:
+            problems.append(f"outside_consumers: unknown project {name!r}")
+        elif not projects[name].get("python_manifests"):
+            problems.append(
+                f"outside_consumers: {name} has no python_manifests (HUB-4.9)"
+            )
 
     problems.extend(guide.route_problems(registry))
 
@@ -814,9 +830,9 @@ def nogat_sources(root: Path) -> list[str]:
     """Nogat's files that projects copy, tracked at HEAD of `root` (DEV-15.6).
 
     Agent, exchange, formula-card and log schemas, the error registry, the
-    reference modules of logs and formulas (DEV-12.9, CMP-8.1), the tokens, the
-    marks, every file of the kit and each project's social `og-image.png`
-    (DEV-15.18); paths relative to `root`, sorted.
+    reference modules for logs, formulas and interface snapshots (DEV-15.6),
+    the tokens, the marks, every file of the kit and each project's social
+    `og-image.png` (DEV-15.18); paths relative to `root`, sorted.
     """
     listed = _git(
         root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *COPIED_PATHS
@@ -947,11 +963,8 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
     return rows
 
 
-def report_drift(registry: dict[str, Any]) -> int:
-    """Print each active runtime or optional dependency's pin against latest tag.
-
-    A second table states each project's copies of Nogat's files (HUB-4.1).
-    """
+def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
+    """(consumer, producer, pin, latest tag, state) of each active runtime pin."""
     by_name = {p["name"]: p for p in registry["projects"]}
     rows: list[tuple[str, str, str, str, str]] = []
     for consumer in registry["projects"]:
@@ -994,9 +1007,26 @@ def report_drift(registry: dict[str, Any]) -> int:
                     rows.append((*who, pin, latest or "—", state))
             if not found:
                 rows.append((*who, "—", latest or "—", "not declared"))
+    return rows
+
+
+def report_drift(registry: dict[str, Any]) -> int:
+    """Print active runtime pins and each project's copies of Nogat's files.
+
+    The copy table also names reference modules with no consumer copy yet:
+    a newly published module remains visible before the projects adopt it.
+    """
+    rows = pin_rows(registry)
     _table(("consumer", "producer", "pin", "latest tag", "state"), rows)
     print()
-    _table(("project", "copy", "source", "state"), copy_rows(registry, ROOT))
+    copies = copy_rows(registry, ROOT)
+    copied_sources = {source for _, _, source, _ in copies}
+    copies.extend(
+        ("—", "—", source, "not copied")
+        for source in nogat_sources(ROOT)
+        if source.startswith("standards/reference/") and source not in copied_sources
+    )
+    _table(("project", "copy", "source", "state"), copies)
     return 0
 
 
@@ -1100,8 +1130,9 @@ def render_set_readme(
         "<!-- Generated from members.toml by "
         "`uv run scripts/ecosystem.py set readme`; do not edit. -->",
         "",
-        "A candidate, not yet released (REL-6.4): every consumer pins each member",
-        "at the commit below. `uv run scripts/ecosystem.py set check` compares the",
+        "A candidate, not yet released (REL-6.4): every consumer but the registry's",
+        "outside consumers pins each member at the commit below, by the commit or by",
+        "a tag that names it. `uv run scripts/ecosystem.py set check` compares the",
         "consumers' pins with it, `set apply --project <P>` writes them into a",
         "consumer and `set bump <P>` moves a member.",
         "",
@@ -1205,31 +1236,97 @@ def _reader_at(directory: Path, ref: str) -> Callable[[Path], str]:
     return read
 
 
-def _set_state(kind: str, value: str, commit: str | None) -> str:
-    """Compare a consumer's pin with the set's commit of its producer."""
+def _fetch_once(repo: Path, fetched: dict[Path, Failure | None]) -> None:
+    """Fetch a checkout from origin unless this run did; raise what that raised.
+
+    `fetched` holds each checkout of the run with the Failure of its fetch.
+    """
+    if repo not in fetched:
+        fetched[repo] = None
+        try:
+            if not repo.is_dir():
+                raise Failure("not_found", f"no checkout at {_shown(repo)}")
+            _git(repo, "fetch", "--quiet", "origin", code="source_unavailable")
+        except Failure as e:
+            fetched[repo] = e
+    failure = fetched[repo]
+    if failure is not None:
+        raise failure
+
+
+def _tag_commit(repo: Path, tag: str, fetched: dict[Path, Failure | None]) -> str:
+    """Return the commit `tag` names in a fetched checkout, an annotated tag peeled.
+
+    Failure `not_found` when the checkout cannot be fetched or lacks the tag
+    (REL-5.3).
+    """
+    _fetch_once(repo, fetched)
+    try:
+        peeled = _git(
+            repo, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}"
+        )
+    except Failure as e:
+        raise Failure("not_found", f"no tag {tag} in {_shown(repo)}") from e
+    return peeled.strip()
+
+
+def _set_state(kind: str, value: str, commit: str | None, outside: bool) -> str:
+    """Compare a consumer's pin with the set's commit of its producer.
+
+    A pin of an outside consumer (HUB-4.9) that is not `ok` is `outside`.
+    """
     if commit is None:
-        return "not in set"
-    if kind != "commit":
-        return "not a commit pin"
-    return "ok" if commit.startswith(value.lower()) else "differs"
+        state = "not in set"
+    elif kind != "commit":
+        state = "not a commit pin"
+    else:
+        state = "ok" if commit.startswith(value.lower()) else "differs"
+    return "outside" if outside and state != "ok" else state
 
 
-def check_set(registry: dict[str, Any], directory: Path) -> int:
+def _consumer_ref(repo: Path, consumer: dict[str, Any], ref: str | None) -> str:
+    """Return the ref `set check` reads a consumer at.
+
+    With `ref`, the consumer's local branch `ref` when it has one, else
+    `origin/<ref>`, else its integration ref; without, its integration ref.
+    """
+    if ref is not None:
+        for candidate_ref in (f"refs/heads/{ref}", f"refs/remotes/origin/{ref}"):
+            try:
+                _git(repo, "rev-parse", "--verify", "--quiet", candidate_ref)
+            except Failure:
+                continue
+            return candidate_ref.removeprefix("refs/heads/").removeprefix(
+                "refs/remotes/"
+            )
+    return integration_ref(consumer)
+
+
+def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None) -> int:
     """Print every consumer's pin of a producer against the set (HUB-4.9).
 
-    Manifests are read at each consumer's integration ref after `git fetch`.
-    A consumer is compared with every member and with the producers of its
+    The set is the candidate's members.toml; manifests are read at each
+    consumer's integration ref after `git fetch` (with `ref`, at the
+    consumer's branch `ref`, local or on origin, when it has one: the
+    manifest column names the ref read), and nothing is written. A
+    consumer is compared with every member and with the producers of its
     active runtime and optional dependencies; such a dependency that the
-    manifests do not declare is listed as `not declared`. Failure `conflict`
-    when a pin differs from the set, is no commit or names a producer outside
-    it; `not_found` when a consumer cannot be read.
+    manifests do not declare is listed as `not declared`. A tag pin of a
+    member is compared as the commit the tag names in the producer's fetched
+    checkout, an annotated tag peeled; a tag the checkout lacks makes the
+    consumer unreadable (REL-5.3). The pins of a consumer in the registry's
+    `outside_consumers` that are not `ok` are `outside` and never fail.
+    Failure `conflict` when another pin differs from the set, is no commit or
+    names a producer outside it; `not_found` when a consumer cannot be read.
     """
     commits = members(registry, directory)
+    outside = set(registry.get("outside_consumers") or [])
     print(
         f"{_shown(directory)}: "
         + ", ".join(f"{name} {commit[:7]}" for name, commit in commits.items())
     )
     rows: list[tuple[str, str, str, str, str, str]] = []
+    fetched: dict[Path, Failure | None] = {}
     for consumer in registry["projects"]:
         manifests = consumer.get("python_manifests") or []
         if not manifests:
@@ -1241,12 +1338,11 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
             if dep["status"] == "active" and dep["kind"] in ("runtime", "optional")
         }
         repo = checkout(consumer)
-        ref = integration_ref(consumer)
+        read_at = integration_ref(consumer)
         try:
-            if not repo.is_dir():
-                raise Failure("not_found", f"no checkout at {_shown(repo)}")
-            _git(repo, "fetch", "--quiet", "origin", code="source_unavailable")
-            read = _reader_at(repo, ref)
+            _fetch_once(repo, fetched)
+            read_at = _consumer_ref(repo, consumer, ref)
+            read = _reader_at(repo, read_at)
             parsed = [
                 (
                     m,
@@ -1256,7 +1352,7 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
                 for m in manifests
             ]
         except Failure as e:
-            rows.append((name, "—", ref, "—", "—", f"unreadable: {e.message}"))
+            rows.append((name, "—", read_at, "—", "—", f"unreadable: {e.message}"))
             continue
         for producer in registry["projects"]:
             if producer["name"] == name or not (
@@ -1269,17 +1365,22 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
             for manifest, lines, sources in parsed:
                 for kind, value, form in _declared_pins(lines, sources, producer):
                     found = True
-                    where = f"{ref}:{manifest}" + (f", {form}" if form else "")
+                    where = f"{read_at}:{manifest}" + (f", {form}" if form else "")
                     pinned = value[:7] if kind == "commit" else f"{kind} {value}"
-                    state = _set_state(kind, value, commit)
+                    try:
+                        if kind == "tag" and commit is not None:
+                            value = _tag_commit(checkout(producer), value, fetched)
+                            kind, pinned = "commit", f"{pinned} ({value[:7]})"
+                        state = _set_state(kind, value, commit, name in outside)
+                    except Failure as e:
+                        state = f"unreadable: {e.message}"
                     rows.append((*who, where, (commit or "—")[:7], pinned, state))
             if not found and producer["name"] in edges:
-                rows.append((*who, ref, (commit or "—")[:7], "—", "not declared"))
+                rows.append((*who, read_at, (commit or "—")[:7], "—", "not declared"))
     _table(("consumer", "producer", "manifest", "set", "pinned", "state"), rows)
     unreadable = sorted({r[0] for r in rows if r[5].startswith("unreadable")})
-    wrong = sorted(
-        {r[0] for r in rows if r[5] not in ("ok", "not declared")} - set(unreadable)
-    )
+    passing = ("ok", "not declared", "outside")
+    wrong = sorted({r[0] for r in rows if r[5] not in passing} - set(unreadable))
     if wrong:
         raise Failure(
             "conflict",
@@ -1291,8 +1392,9 @@ def check_set(registry: dict[str, Any], directory: Path) -> int:
     if unreadable:
         raise Failure(
             "not_found",
-            "cannot read the manifests of " + ", ".join(unreadable),
-            hint="clone the missing checkouts (HUB §3) or fetch their branches",
+            "cannot read the pins of " + ", ".join(unreadable),
+            hint="clone the missing checkouts (HUB §3), fetch their branches "
+            "or correct a pinned tag",
             details={"reason": "unreadable_consumer", "consumers": unreadable},
         )
     return 0
@@ -1306,14 +1408,52 @@ def _with_ref(line: str, url: str, commit: str) -> str:
     return line.replace(url, f"{base}@{commit}{mark}{fragment}", 1)
 
 
+def _retagged(text: str, git: str, tag: str, commit: str) -> str:
+    """Replace the `tag` of the source whose `git` is `git` by `rev = <commit>`.
+
+    The source is an inline table on the line naming `git`, or the table
+    (`[tool.uv.sources.<name>]`) holding that line; nothing else changes.
+    """
+    tag_re = re.compile(rf"\btag(\s*=\s*)([\"']){re.escape(tag)}\2")
+    url_re = re.compile(rf"\bgit\s*=\s*([\"']){re.escape(git)}\1")
+
+    def rev(match: re.Match[str]) -> str:
+        return f"rev{match[1]}{match[2]}{commit}{match[2]}"
+
+    lines = text.splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        if url_re.search(line) and tag_re.search(line):
+            lines[i] = tag_re.sub(rev, line, count=1)
+            return "".join(lines)
+    for i, line in enumerate(lines):
+        if not url_re.search(line):
+            continue
+        start = i
+        while start > 0 and not lines[start].lstrip().startswith("["):
+            start -= 1
+        end = i + 1
+        while end < len(lines) and not lines[end].lstrip().startswith("["):
+            end += 1
+        for j in range(start, end):
+            if tag_re.search(lines[j]):
+                lines[j] = tag_re.sub(rev, lines[j], count=1)
+                return "".join(lines)
+    return text
+
+
 def _pinned_text(
-    path: Path, text: str, producers: list[dict[str, Any]], commits: dict[str, str]
+    path: Path,
+    text: str,
+    producers: list[dict[str, Any]],
+    commits: dict[str, str],
+    tag_commit: Callable[[dict[str, Any], str], str],
 ) -> str:
     """Return a manifest's text with each pin of a set member at its commit (HUB-4.9).
 
-    A `[tool.uv.sources]` entry has its `rev` replaced; a requirement without
-    one has the ref of its `git+` URL replaced or added. Tag and branch
-    sources, ranges and paths are left for the author.
+    A `[tool.uv.sources]` entry has its `rev` replaced, and its `tag` replaced
+    by a `rev` when the tag (`tag_commit`) names another commit than the set's;
+    a requirement without one has the ref of its `git+` URL replaced or added.
+    Branch sources, ranges and paths are left for the author.
     """
     sources = _uv_sources(path)
     for line in _requirement_lines(path):
@@ -1328,13 +1468,19 @@ def _pinned_text(
         commit = commits[producer["name"]]
         if entries:
             for entry in entries:
-                rev = entry.get("rev")
-                if "git" in entry and isinstance(rev, str):
+                rev, tag, git = entry.get("rev"), entry.get("tag"), entry.get("git")
+                if isinstance(git, str) and isinstance(rev, str):
                     text = re.sub(
                         rf"(\brev\s*=\s*)([\"']){re.escape(rev)}\2",
                         rf"\g<1>\g<2>{commit}\g<2>",
                         text,
                     )
+                elif (
+                    isinstance(git, str)
+                    and isinstance(tag, str)
+                    and tag_commit(producer, tag) != commit
+                ):
+                    text = _retagged(text, git, tag, commit)
         elif req.url and req.url.startswith("git+"):
             text = text.replace(line, _with_ref(line, req.url, commit))
     return text
@@ -1362,7 +1508,11 @@ def _overridden_text(
 def apply_set(
     registry: dict[str, Any], commits: dict[str, str], name: str, directory: Path
 ) -> list[Path]:
-    """Rewrite a consumer's pins of the set's members in place; changed files."""
+    """Rewrite a consumer's pins of the set's members in place; changed files.
+
+    A `tag` source is read in the producer's fetched checkout (REL-5.3): one
+    whose tag names the set's commit stays, another becomes a `rev`.
+    """
     project = _project(registry, name)
     manifests = project.get("python_manifests") or []
     if not manifests:
@@ -1374,11 +1524,16 @@ def apply_set(
     producers = [
         p for p in registry["projects"] if p["name"] in commits and p["name"] != name
     ]
+    fetched: dict[Path, Failure | None] = {}
+
+    def tag_commit(producer: dict[str, Any], tag: str) -> str:
+        return _tag_commit(checkout(producer), tag, fetched)
+
     changed = []
     for manifest in manifests:
         path = directory / manifest
         text = _read(path)
-        pinned = _pinned_text(path, text, producers, commits)
+        pinned = _pinned_text(path, text, producers, commits, tag_commit)
         if pinned != text:
             path.write_text(pinned, encoding="utf-8")
             changed.append(path)
@@ -1437,7 +1592,14 @@ def bump(registry: dict[str, Any], directory: Path, name: str, rev: str | None) 
     pyproject = directory / "pyproject.toml"
     if pyproject.is_file() and project["distribution"]["import_name"]:
         text = _read(pyproject)
-        pinned = _pinned_text(pyproject, text, [project], commits)
+        fetched: dict[Path, Failure | None] = {}
+        pinned = _pinned_text(
+            pyproject,
+            text,
+            [project],
+            commits,
+            lambda p, tag: _tag_commit(checkout(p), tag, fetched),
+        )
         pinned = _overridden_text(pyproject, pinned, project, commit)
         if pinned != text:
             pyproject.write_text(pinned, encoding="utf-8")
@@ -1619,26 +1781,43 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
     """Run the checks of scripts/standard.py; Failure when any finds a problem.
 
     Generated outputs: the error tables of ERROR_REGISTRY.md and
-    schemas/agent/error-1.schema.json, both from error_registry.json, and
-    the kit's terms page design/kit/nogat-terms.html from nogat-terms.md.
+    schemas/agent/error-1.schema.json, both from error_registry.json; the
+    tables of AGI-3.4 and DEV-8.3 from vocabulary.json; and the kit's terms
+    page design/kit/nogat-terms.html from nogat-terms.md.
     """
-    path = STANDARDS / "ERROR_REGISTRY.md"
     errors = _read_json(STANDARDS / "error_registry.json")
-    blocks = standard.error_tables(errors)
+    vocabulary = _read_json(VOCABULARY)
+    vocabulary_problems = standard.vocabulary_problems(
+        vocabulary, _read_json(VOCABULARY_SCHEMA), standard.unit_suffixes(ROOT)
+    )
+    documents = {STANDARDS / "ERROR_REGISTRY.md": standard.error_tables(errors)}
+    if not vocabulary_problems:
+        tables = standard.vocabulary_tables(vocabulary)
+        documents[STANDARDS / "AGENT_INTERFACE.md"] = {
+            "shared-options": tables["shared-options"]
+        }
+        documents[STANDARDS / "DEVELOPMENT_STANDARDS.md"] = {
+            "function-prefixes": tables["function-prefixes"]
+        }
     schema = standard.error_schema(errors)
     page = terms.build(_read(terms.SOURCE))
     if write:
-        text = _read(path)
-        fresh = standard.regenerate(text, blocks)
-        if fresh != text:
-            path.write_text(fresh, encoding="utf-8")
-            print(f"wrote {_shown(path)}")
+        for path, blocks in documents.items():
+            text = _read(path)
+            fresh = standard.regenerate(text, blocks)
+            if fresh != text:
+                path.write_text(fresh, encoding="utf-8")
+                print(f"wrote {_shown(path)}")
         for target, content in ((ERROR_SCHEMA, schema), (terms.PAGE, page)):
             if not target.is_file() or _read(target) != content:
                 target.write_text(content, encoding="utf-8")
                 print(f"wrote {_shown(target)}")
     stale = [
-        *standard.generated_problems(path, blocks, _shown(path)),
+        *(
+            problem
+            for path, blocks in documents.items()
+            for problem in standard.generated_problems(path, blocks, _shown(path))
+        ),
         *standard.file_problems(ERROR_SCHEMA, schema, _shown(ERROR_SCHEMA)),
         *standard.file_problems(terms.PAGE, page, _shown(terms.PAGE)),
     ]
@@ -1648,6 +1827,7 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
         *standard.budget_problems(ROOT),
         *standard.project_list_problems(ROOT, registry),
         *standard.marker_problems(ROOT, registry),
+        *vocabulary_problems,
     ]
     for problem in [*problems, *stale]:
         print(problem, file=sys.stderr)
@@ -1698,6 +1878,359 @@ def check_agents(registry: dict[str, Any], check: bool) -> int:
     return _generated(AGENTS, guide.render(registry), check, "agents")
 
 
+def _nogat_version() -> str:
+    """Nogat's version from its pyproject.toml (the `version` of a result)."""
+    return str(_toml(ROOT / "pyproject.toml")["project"]["version"])
+
+
+def _tree_at(project: dict[str, Any], ref: str) -> conformance.Tree:
+    """Return the project's tree at `ref`, fetching once if git lacks the ref."""
+    directory = checkout(project)
+    if not (directory / ".git").exists():
+        raise Failure(
+            "not_found",
+            f"{project['name']}: no checkout at {_shown(directory)}",
+            details={"reason": "no_checkout"},
+        )
+    tree = conformance.Tree(directory, ref)
+    try:
+        _ = tree.commit
+    except conformance.ConformanceError:
+        _git(directory, "fetch", "--quiet", "origin", code="source_unavailable")
+        _ = tree.commit
+    return tree
+
+
+def _candidate_commits(number: int) -> dict[str, str]:
+    """Return the member commits of candidate-<N>, from the tree or its branch."""
+    relative = f"release-sets/candidate-{number}/members.toml"
+    path = ROOT / relative
+    if path.is_file():
+        return conformance.candidate_members(_read(path))
+    _git(ROOT, "fetch", "--quiet", "origin", code="source_unavailable")
+    text = _git(ROOT, "show", f"origin/chore/candidate-{number}:{relative}")
+    return conformance.candidate_members(text)
+
+
+def conformance_targets(
+    registry: dict[str, Any],
+    *,
+    project: str | None,
+    ref: str | None,
+    candidate: int | None,
+) -> list[conformance.Target]:
+    """Return the projects to check and their refs (ECO-123).
+
+    With `candidate`, each member at its commit in that candidate and every
+    other public project at its branch `ref`, local or on origin, where it has
+    one (a milestone's plan branches), else at its integration branch; without
+    it `project` at `ref` (its integration branch by default), or every public
+    project. A project without any interface in the registry and without a
+    checkout has nothing to read: a run on every project leaves it out.
+    """
+    public = [
+        p
+        for p in registry["projects"]
+        if "hub" not in p["profiles"] and p.get("visibility", "public") == "public"
+    ]
+    chosen = [_project(registry, project)] if project is not None else public
+    commits = _candidate_commits(candidate) if candidate is not None else {}
+    if ref is not None and project is None and candidate is None:
+        raise Failure(
+            "validation_error",
+            "--ref needs --project or --candidate",
+            details={"reason": "missing_option", "option": "--project"},
+        )
+    targets = []
+    for entry in chosen:
+        repo = checkout(entry)
+        if (
+            project is None
+            and not any((entry.get("interfaces") or {}).values())
+            and entry["name"] not in commits
+            and not (repo / ".git").exists()
+        ):
+            continue
+        if candidate is None:
+            at = ref or integration_ref(entry)
+        else:
+            at = commits.get(entry["name"]) or _consumer_ref(repo, entry, ref)
+        targets.append(conformance.Target(entry, _tree_at(entry, at)))
+    return targets
+
+
+def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
+    """NC-PINS: what `validate`, `deps` and `drift` report, as findings.
+
+    Read from the registry and the checkouts' working trees, as those commands
+    read them: registry problems (Nogat's), ranges no version satisfies (each
+    declaring project), copies of Nogat behind or modified, and pins that are
+    local paths, unreadable, undeclared or behind the producer's latest tag;
+    an outside consumer's behind pin is marked `outside` (REL-5.3).
+    """
+
+    def finding(
+        project: str,
+        stable: str,
+        code: str,
+        place: str,
+        standard: str,
+        message: str,
+        outside: bool = False,
+    ) -> conformance.Finding:
+        return conformance.Finding(
+            project, "NC-PINS", stable, code, place, standard, message, outside
+        )
+
+    found = [
+        finding(
+            "Nogat",
+            f"validate:{problem}",
+            "invalid_registry",
+            "ecosystem.yaml",
+            "HUB-2.1",
+            problem,
+        )
+        for problem in validate(registry)
+    ]
+    specs, _ = declared(registry)
+    for name, per_project in sorted(specs.items()):
+        if len(per_project) > 1 and (why := range_conflicts(per_project)):
+            found += [
+                finding(
+                    project,
+                    f"deps:{name}",
+                    "range_conflict",
+                    "python manifests",
+                    "REL-6.4",
+                    f"{name}: {why}",
+                )
+                for project in per_project
+            ]
+    for project, copy, source, state in copy_rows(registry, ROOT):
+        if state == "modified" or state.startswith("behind"):
+            found.append(
+                finding(
+                    project,
+                    f"copy:{copy}",
+                    "stale_copy",
+                    copy,
+                    "DEV-15.6",
+                    f"{copy} is {state} against Nogat's {source}",
+                )
+            )
+    outside = set(registry.get("outside_consumers") or [])
+    for consumer, producer, pin, _latest, state in pin_rows(registry):
+        code = {
+            "path": "path_pin",
+            "not declared": "undeclared_pin",
+            "behind": "behind_pin",
+        }.get(state, "unreadable_pin" if state.startswith("unreadable") else None)
+        if code is not None:
+            found.append(
+                finding(
+                    consumer,
+                    f"pin:{producer}",
+                    code,
+                    pin,
+                    "REL-5.1",
+                    f"its pin of {producer} is {state}",
+                    outside=code == "behind_pin" and consumer in outside,
+                )
+            )
+    return found
+
+
+def pin_resolver(registry: dict[str, Any]) -> conformance.Resolver:
+    """Return NC-LIB's and NC-CALLS' resolver: a consumer's pin of a producer.
+
+    The consumer's manifests are read at its ref; a commit or tag pin is the
+    producer's tree at that ref, a branch at `origin/<branch>`, a range or an
+    unpinned requirement at the producer's integration branch. None when the
+    consumer's manifests do not name the producer.
+    """
+    cache: dict[tuple[str, str], conformance.Pin | None] = {}
+
+    def resolve(
+        target: conformance.Target, entry: Mapping[str, Any]
+    ) -> conformance.Pin | None:
+        producer = dict(entry)
+        key = (target.name, str(producer["name"]))
+        if key in cache:
+            return cache[key]
+        directory, ref = target.tree.directory, target.tree.ref
+        read = _reader_at(directory, ref)
+        pins: list[tuple[str, str, str]] = []
+        for manifest in target.project.get("python_manifests") or []:
+            if manifest not in target.tree.paths():
+                continue
+            path = directory / manifest
+            pins += _declared_pins(
+                _requirement_lines(path, read=read), _uv_sources(path, read), producer
+            )
+        if not pins:
+            cache[key] = None
+            return None
+        kind, value, _ = pins[0]
+        if kind in ("commit", "tag"):
+            at = value
+        elif kind == "branch":
+            at = f"origin/{value}"
+        else:
+            at = integration_ref(producer)
+        cache[key] = conformance.Pin(kind, value, _tree_at(producer, at))
+        return cache[key]
+
+    return resolve
+
+
+def _baseline_path(project: str) -> Path:
+    return ROOT / conformance.BASELINES / f"{project}.json"
+
+
+def _baselines(projects: Sequence[str]) -> dict[str, list[conformance.BaselineEntry]]:
+    """Return the baselines of Nogat's checked-out tree for the projects checked."""
+    found = {}
+    for project in projects:
+        path = _baseline_path(project)
+        text = _read(path) if path.is_file() else None
+        found[project] = conformance.read_baseline(project, text)
+    return found
+
+
+def _entry_names(entries: Sequence[str]) -> list[tuple[str, str]]:
+    names = []
+    for entry in entries:
+        rule, _, stable = entry.partition(":")
+        if not rule or not stable:
+            raise Failure(
+                "validation_error",
+                f"--entry {entry!r}: give RULE:ID, for example NC-COPIES:tokens.css",
+                details={"reason": "invalid_value", "option": "--entry"},
+            )
+        names.append((rule, stable))
+    return names
+
+
+def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
+    """Check projects' committed snapshots and trees; print nogat-result/1.
+
+    Findings the project's baseline knows never fail; a stale entry is
+    `to_remove`, and fails only the run on every project (`--candidate`
+    without `--project`). `--write-baseline` adds exactly the `--entry`
+    findings to one project's baseline, each naming what removes it.
+    """
+    try:
+        targets = conformance_targets(
+            registry, project=args.project, ref=args.ref, candidate=args.candidate
+        )
+        resolver = pin_resolver(registry)
+        rules = {
+            **conformance.RULES,
+            "NC-PINS": conformance.Pins(lambda: pins_findings(registry)),
+            "NC-LIB": conformance.Library(resolver),
+            "NC-CALLS": conformance.Calls(resolver),
+        }
+        findings = conformance.check(targets, registry, rules=rules, only=args.rule)
+        checked = [t.name for t in targets]
+        baselines = _baselines(checked)
+        if args.write_baseline:
+            if args.project is None or not args.entry:
+                raise Failure(
+                    "validation_error",
+                    "--write-baseline needs --project and at least one --entry",
+                    details={"reason": "missing_option", "option": "--entry"},
+                )
+            entries = conformance.write_baseline_entries(
+                args.project,
+                baselines[args.project],
+                findings,
+                _entry_names(args.entry),
+                args.remove_with or "",
+            )
+            path = _baseline_path(args.project)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                conformance.baseline_text(args.project, entries), encoding="utf-8"
+            )
+            print(f"wrote {_shown(path)}", file=sys.stderr)
+            baselines[args.project] = entries
+        if args.rule is not None:  # entries of rules not run are not stale
+            baselines = {
+                p: [e for e in entries if e.rule == args.rule]
+                for p, entries in baselines.items()
+            }
+        outcome = conformance.compare(findings, baselines, checked)
+        document = conformance.conformance_document(targets, findings, outcome)
+        if args.tables:
+            if args.candidate is None:
+                raise Failure(
+                    "validation_error",
+                    "--tables needs --candidate",
+                    details={"reason": "missing_option", "option": "--candidate"},
+                )
+            tables = conformance.comparison_tables(
+                targets, f"--candidate {args.candidate}", _read_json(VOCABULARY)
+            )
+            for relative, text in tables.items():
+                path = ROOT / relative
+                if not path.is_file() or _read(path) != text:
+                    path.write_text(text, encoding="utf-8")
+                    print(f"wrote {relative}", file=sys.stderr)
+    except conformance.ConformanceError as e:
+        raise Failure(e.code, e.message, details={"reason": e.reason}) from e
+    envelope, code = conformance.result_envelope(
+        document,
+        findings,
+        report=args.report,
+        version=_nogat_version(),
+        outcome=outcome,
+        every=args.candidate is not None and args.project is None,
+    )
+    print(json.dumps(envelope, ensure_ascii=False, indent=2))
+    return code
+
+
+def _latest_standard_tag() -> str:
+    tags = _git(ROOT, "tag", "--list", "std-*", "--sort=-v:refname").split()
+    if not tags:
+        raise Failure(
+            "not_found",
+            "no std-X.Y tag in Nogat's checkout",
+            hint="git fetch --tags origin",
+            details={"reason": "no_standard_tag"},
+        )
+    return tags[0]
+
+
+def run_sync(registry: dict[str, Any], args: argparse.Namespace) -> int:
+    """Copy what NC-COPIES requires from a std-X.Y tag into a project's checkout."""
+    project = _project(registry, args.project)
+    directory = checkout(project)
+    if not (directory / ".git").exists():
+        raise Failure(
+            "not_found",
+            f"{project['name']}: no checkout at {_shown(directory)}",
+            details={"reason": "no_checkout"},
+        )
+    tag = f"std-{args.std}" if args.std else _latest_standard_tag()
+    commit = _git(ROOT, "rev-parse", f"{tag}^{{commit}}").strip()
+    listed = _git(
+        directory, "ls-files", "-z", "--cached", "--others", "--exclude-standard"
+    )
+    writes = conformance.plan_sync(
+        project,
+        sorted(p for p in listed.split("\0") if p),
+        lambda source: _git_bytes(ROOT, "show", f"{tag}:{source}"),
+        tag=tag,
+        commit=commit,
+        computes=not args.no_computes,
+    )
+    for line in conformance.apply_sync(directory, writes, check=args.check):
+        print(line)
+    return 0
+
+
 class _Parser(argparse.ArgumentParser):
     """Argument parser that reports usage errors as `validation_error`."""
 
@@ -1742,8 +2275,13 @@ def _parser() -> argparse.ArgumentParser:
         "set", help="the release set candidate: pins of every consumer (REL-6.4)"
     )
     set_sub = set_cmd.add_subparsers(dest="set_command", required=True)
-    set_sub.add_parser(
+    check_cmd = set_sub.add_parser(
         "check", help="compare consumers' pins at their integration refs with the set"
+    )
+    check_cmd.add_argument(
+        "--ref",
+        help="read each consumer at this branch, local or on origin, when it has "
+        "one (default: its integration ref)",
     )
     apply_cmd = set_sub.add_parser(
         "apply", help="rewrite a consumer's pins to the set's commits"
@@ -1799,6 +2337,61 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="skip the contact sheet and the mocks of design/social/review/",
     )
+    conformance_cmd = sub.add_parser(
+        "conformance",
+        help="check projects' committed interface/ snapshots and trees (NC-* rules)",
+    )
+    conformance_cmd.add_argument("--project", help="check this project only")
+    conformance_cmd.add_argument(
+        "--ref",
+        help="git ref of --project (default: its integration branch); with "
+        "--candidate, the branch to read each project that is no member at, "
+        "where it has one",
+    )
+    conformance_cmd.add_argument("--rule", help="run this NC-* rule only")
+    conformance_cmd.add_argument(
+        "--report", action="store_true", help="list the findings and never fail"
+    )
+    conformance_cmd.add_argument(
+        "--candidate",
+        type=int,
+        metavar="N",
+        help="check each member at its commit in candidate-N, the others at --ref or "
+        "develop",
+    )
+    conformance_cmd.add_argument(
+        "--write-baseline",
+        action="store_true",
+        help="add the --entry findings to --project's baseline",
+    )
+    conformance_cmd.add_argument(
+        "--entry",
+        action="append",
+        default=[],
+        metavar="RULE:ID",
+        help="a current finding to keep in the baseline, repeatable",
+    )
+    conformance_cmd.add_argument(
+        "--remove-with", help="what removes the --entry findings (kept in each entry)"
+    )
+    conformance_cmd.add_argument(
+        "--tables",
+        action="store_true",
+        help="also write docs/API_COMPARISON.md and docs/CLI_COMPARISON.md",
+    )
+    sync_cmd = sub.add_parser(
+        "sync", help="copy the files NC-COPIES requires from a std-X.Y tag"
+    )
+    sync_cmd.add_argument("project", help="project whose checkout gets the copies")
+    sync_cmd.add_argument("--std", help="standard version X.Y (default: the latest)")
+    sync_cmd.add_argument(
+        "--no-computes",
+        action="store_true",
+        help="leave out nogat_formulas.py and card-1.schema.json",
+    )
+    sync_cmd.add_argument(
+        "--check", action="store_true", help="list what would be written, write nothing"
+    )
     return parser
 
 
@@ -1814,7 +2407,7 @@ def run_set(registry: dict[str, Any], args: argparse.Namespace) -> int:
             print(changed)
         return 0
     if args.set_command == "check":
-        return check_set(registry, directory)
+        return check_set(registry, directory, args.ref)
     if args.set_command == "verify":
         return verify(registry, directory, args.workdir.resolve(), args.member)
     commits = members(registry, directory)
@@ -1874,6 +2467,10 @@ def run(args: argparse.Namespace) -> int:
         return check_standard(registry, args.write)
     if args.command == "social":
         return run_social(registry, args)
+    if args.command == "conformance":
+        return run_conformance(registry, args)
+    if args.command == "sync":
+        return run_sync(registry, args)
     if args.command == "agents":
         return check_agents(registry, args.check)
     return check_map(registry, args.check)

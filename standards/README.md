@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.10 · published with Nogat `v0.10.0`, tagged `std-1.10` (HUB-6.1)
+Standard 1.11 · published with Nogat `v0.11.0`, tagged `std-1.11` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -88,6 +88,85 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.11 (published with Nogat `v0.11.0` on 2026-12-24, tag `std-1.11`):
+  - An unknown path answers `404`, never a page: under `/api/` with the error
+    document of `not_found`, elsewhere a plain `404` or the GUI's own
+    not-found page; a path under the admin API that no admin route serves
+    checks the key first (`401`) and answers `404 not_found` with a valid key
+    (DEV-15.13, DEV-15.20, ECO-117).
+  - Every server, REST and GUI, answers `GET` and `HEAD` `/health` without
+    authentication, with `no-store` and a JSON object with `status` and
+    `version`: `200` and `ok`, or `503` and `failed` with a `reason` code,
+    never an exception's text, `failed` only for a dependency the server
+    owns (its database, its store); another tool being down is
+    `source_unavailable` on the request that needs it, and a front such as
+    Latarnik uses the same words; it reads no data and calls no provider; a
+    public GUI neither limits nor counts it in the daily totals; uptime
+    monitors check only this path, `/api/v1/server` stays for discovery
+    (AGI-6.7, DEV-15.9 and DEV-15.11 amended, AGI-6.11, DEV-15.21, ECO-118).
+  - Every REST server shows its OpenAPI document in the kit's API page,
+    `nogat-api-docs.html` with its `.js` and `.css` (kit `1.6.0`), copied
+    byte for byte and served at `/api/v1/docs/`, with `/api/v1/docs` and a
+    documentation page a release served (`/docs`, `/redoc`, `/api/docs`)
+    answering `308` to it, `no-cache` and a CSP of `'self'` alone; the page
+    reads `../openapi.json`, so it works behind any prefix, loads nothing
+    from another server and calls no operation; `docs` joins `server` and
+    `jobs` as a reserved group, and Szkarpawa copies the page for every tool
+    on it (AGI-6.1 and DEV-15.6 amended, AGI-6.12, ECO-119). ECO-106 is
+    amended.
+  - A credential comes from a key file at a fixed path, mode `0600` (or
+    `0640` with a group a container's user belongs to):
+    `<config>/nogat/keys/<project>-<name>.key` for what a project reads,
+    `<config>/nogat/secrets/` for a deployment's own scripts; or from the
+    file named by `<NAME>_FILE`. The variable `<NAME>` holds it only for a
+    person's one-off command, and nothing secret is written on a command
+    line, in a unit file, in a compose `environment` or in a log (DEV-13.1,
+    DEV-18.4, AGI-3.5 and DEV-15.13 amended, ECO-121). ECO-028 and ECO-067
+    are amended.
+  - A cross-project plan works per stage on an integration branch
+    `plan/stage-<n>` of each repository, created from `develop`, and per
+    step on a branch `step/<id>-<slug>` from it, merged into it with
+    `--no-ff`; a consumer's light check may install a producer's local plan
+    branch, never committed. On a step branch a light check
+    (`ruff format --check` and `ruff check` on the changed files, mypy on the
+    changed packages, pytest of the tests the change touches, the commit
+    rules) replaces the gate before a commit; the gate runs on the plan
+    branch at the stage's milestone, before its one pull request into
+    `develop`, where pins to unreleased commits move. A verified round may
+    release members without `nogat`; the next `nogat` release publishes the
+    set, at the latest at the end of the stage, or with the round's standard
+    version while that version stays in preparation (DEV-3.1, DEV-3.4,
+    DEV-7.6 and REL-6.6 amended, ECO-122). Until a project has a release
+    workflow, the author creates its GitHub Release from the CHANGELOG
+    section after the tag (ECO-122).
+  - `set check` holds every consumer to the set's commits except those the
+    registry lists in `outside_consumers`, which are not members and pin
+    members at their own pace: their pins that differ from the set are listed
+    as `outside` and do not fail. A pin by tag is a commit pin when the tag,
+    peeled in the producer's fetched checkout, names the member's commit in
+    the set; a tag missing from that checkout makes the consumer
+    `unreadable`. `set check` writes nothing, and its table stays out of
+    `release-sets/` (REL-5.3, REL-6.4, HUB-2.1 and HUB-4.9 amended, ECO-122).
+  - Every project with an interface commits a freshness-checked
+    `interface/` snapshot (`nogat-interface/1`); the nine members cover
+    catalog, CLI, MCP, OpenAPI, every ASGI route, public library,
+    configuration defaults and secret markers, errors and stored calls.
+    Absent members are named with reasons in `interface/README.md`;
+    the schema lives only in Nogat. The `NC-*` checker reads the candidate
+    commits outside Nogat's gate, which tests the checker on fixtures.
+    Baselines shrink through named Nogat work steps; only findings from a
+    newer producer than an outside consumer's pin under `NC-LIB`,
+    `NC-CALLS` or `NC-PINS` are listed with a `request` issue instead of
+    failing (AGI-4.5 to AGI-4.7, DEV-11.4, ECO-123).
+  - Nogat's checker generates deterministic cross-project API and CLI
+    comparison tables from the candidate's committed snapshots
+    into `docs/`, each with inconsistencies (ECO-124).
+  - The shared option names of AGI-3.4 and the function prefixes of DEV-8.3
+    live in `standards/vocabulary.json` (`nogat-vocabulary/1`, its schema in
+    `schemas/vocabulary/`), each with its meaning, type, unit and the rule
+    that defines it; both tables are generated from it. Provider ids stay in
+    the registry's `data_sources`, and the unit suffix map is derived from
+    `UNITS` of the formulas reference module, never kept apart (CMP-4.3).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
@@ -177,8 +256,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     until its first phase of work (DEV §1, ECO-110).
   - Hydraulik holds the hydrodynamic engines (SFINCS, SWMM, D-Flow FM next,
     XBeach later), never bundled, installed or pulled, found by a setting,
-    `PATH` or a Docker image the user has, D-Flow FM by a build recipe the
-    user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
+    `PATH` or a Docker image the user has, SFINCS only built from its GPL
+    sources, D-Flow FM by a build recipe the user runs; Koga is the model of a sea on them, MIT, on Szkarpawa, its
     dependency one way. Hydraulik owns `hydraulik-boundary/1`, boundaries by
     role in NetCDF CF (time series, profiles, Q(h), harmonic level), and
     later `hydraulik-waves/1`; the registry gains the sources `c3s`,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -239,3 +240,95 @@ def test_marker_problems_report_a_store_without_cli_and_a_missing_list(
         "standards/DEVELOPMENT_STANDARDS.md: marker list not found "
         "(The markers are (?P<names>[^;]+);)",
     ]
+
+
+# --- vocabulary.json: AGI-3.4's and DEV-8.3's names ------------------------------
+
+ROOT = Path(__file__).resolve().parents[2]
+VOCABULARY_SCHEMA = json.loads(
+    (ROOT / "schemas/vocabulary/vocabulary-1.schema.json").read_text(encoding="utf-8")
+)
+SUFFIXES = standard.unit_suffixes(ROOT)
+
+
+def _vocabulary() -> dict[str, Any]:
+    path = ROOT / "standards/vocabulary.json"
+    vocabulary: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return vocabulary
+
+
+def test_unit_suffixes_come_from_units_table() -> None:
+    assert SUFFIXES["_km2"] == "area"
+    assert SUFFIXES["_m3_per_s"] == SUFFIXES["_l_per_s"]
+    assert "_furlong" not in SUFFIXES
+
+
+def test_committed_vocabulary_is_clean() -> None:
+    assert (
+        standard.vocabulary_problems(_vocabulary(), VOCABULARY_SCHEMA, SUFFIXES) == []
+    )
+
+
+def test_vocabulary_refuses_a_duplicate_name() -> None:
+    vocabulary = _vocabulary()
+    vocabulary["options"].append({**vocabulary["options"][0], "label": "again"})
+    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, SUFFIXES)
+    assert problems == [
+        "standards/vocabulary.json: options: '--json' is defined 2 times"
+    ]
+
+
+def test_vocabulary_refuses_an_entry_without_a_rule() -> None:
+    vocabulary = _vocabulary()
+    del vocabulary["verbs"][0]["rule"]
+    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, SUFFIXES)
+    assert len(problems) == 1 and "'rule' is a required property" in problems[0]
+
+
+def test_vocabulary_refuses_a_unit_outside_units() -> None:
+    vocabulary = _vocabulary()
+    vocabulary["options"].append(
+        {
+            "label": "`--area`",
+            "names": ["--area"],
+            "meaning": "area",
+            "type": {"--area": "number"},
+            "unit": {"--area": "furlong2"},
+            "rule": "AGI-3.4",
+        }
+    )
+    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, SUFFIXES)
+    assert problems == [
+        "standards/vocabulary.json: '--area' has unit 'furlong2', not in UNITS of "
+        "nogat_formulas.py"
+    ]
+    vocabulary["options"][-1]["unit"] = {"--area": "km2"}
+    assert standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, SUFFIXES) == []
+
+
+@pytest.mark.parametrize(
+    ("document", "block"),
+    [
+        ("standards/AGENT_INTERFACE.md", "shared-options"),
+        ("standards/DEVELOPMENT_STANDARDS.md", "function-prefixes"),
+    ],
+)
+def test_generated_tables_are_fresh_and_regenerate_from_vocabulary(
+    tmp_path: Path, document: str, block: str
+) -> None:
+    tables = standard.vocabulary_tables(_vocabulary())
+    path = ROOT / document
+    assert standard.generated_problems(path, {block: tables[block]}, document) == []
+    copy = tmp_path / "doc.md"
+    vocabulary = _vocabulary()
+    kind = "options" if block == "shared-options" else "verbs"
+    vocabulary[kind][0]["meaning"] = "changed meaning"
+    changed = standard.vocabulary_tables(vocabulary)[block]
+    copy.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    assert standard.generated_problems(copy, {block: changed}, "doc")
+    copy.write_text(
+        standard.regenerate(copy.read_text(encoding="utf-8"), {block: changed}),
+        encoding="utf-8",
+    )
+    assert "changed meaning" in copy.read_text(encoding="utf-8")
+    assert standard.generated_problems(copy, {block: changed}, "doc") == []

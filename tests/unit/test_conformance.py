@@ -1,0 +1,1263 @@
+"""Contract examples for the snapshot format used by the conformance checker."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
+
+import conformance
+import ecosystem
+import jsonschema
+import pytest
+from referencing import Registry, Resource
+
+SCHEMAS = Path(__file__).resolve().parents[2] / "schemas"
+SCHEMA = json.loads(
+    (SCHEMAS / "interface/interface-1.schema.json").read_text(encoding="utf-8")
+)
+AGENT_SCHEMAS = ("commands-1.schema.json", "error-1.schema.json")
+REGISTRY = Registry().with_resources(
+    (
+        contents["$id"],
+        Resource.from_contents(contents),
+    )
+    for contents in (
+        json.loads((SCHEMAS / "agent" / name).read_text(encoding="utf-8"))
+        for name in AGENT_SCHEMAS
+    )
+)
+VALIDATOR = jsonschema.Draft202012Validator(SCHEMA, registry=REGISTRY)
+
+
+# A hand-written app with no command catalog or MCP server. The absent markers
+# model reasons the checker reads from interface/README.md, not JSON placeholders.
+SNAPSHOT: dict[str, Any] = {
+    "schema": "nogat-interface/1",
+    "members": {
+        "catalog.json": {"absent": "This app has no command catalog."},
+        "cli.json": {
+            "schema": "app-cli/1",
+            "programs": [{"name": "app-admin", "commands": []}],
+        },
+        "mcp.json": {"absent": "This app has no MCP server."},
+        "openapi.json": {
+            "openapi": "3.1.0",
+            "info": {"title": "App", "version": "1.0.0"},
+            "paths": {},
+        },
+        "routes.json": {
+            "schema": "app-routes/1",
+            "apps": [
+                {
+                    "name": "app",
+                    "routes": [
+                        {"kind": "http", "path": "/", "methods": ["GET"]},
+                        {"kind": "http", "path": "/api/v1/server", "methods": ["GET"]},
+                    ],
+                }
+            ],
+        },
+        "library.json": {"absent": "This app has no public Python library."},
+        "config.json": {
+            "schema": "app-config/1",
+            "keys": {
+                "server.port": {"secret": False, "default": 8090},
+                "server.api_key": {"secret": True},
+            },
+        },
+        "errors.json": {
+            "schema": "app-errors/1",
+            "errors": [{"code": "not_found", "http_status": 404}],
+        },
+        "calls.json": {"schema": "app-calls/1", "commands": [], "rest": []},
+    },
+}
+
+
+def test_interface_schema_accepts_hand_written_snapshot() -> None:
+    jsonschema.Draft202012Validator.check_schema(SCHEMA)
+    VALIDATOR.validate(SNAPSHOT)
+
+
+def test_interface_schema_rejects_missing_member() -> None:
+    incomplete = deepcopy(SNAPSHOT)
+    del incomplete["members"]["routes.json"]
+    with pytest.raises(jsonschema.ValidationError):
+        VALIDATOR.validate(incomplete)
+
+
+def test_interface_schema_rejects_default_on_secret_key() -> None:
+    unsafe = deepcopy(SNAPSHOT)
+    unsafe["members"]["config.json"]["keys"]["server.api_key"]["default"] = None
+    with pytest.raises(jsonschema.ValidationError):
+        VALIDATOR.validate(unsafe)
+
+
+def test_interface_schema_rejects_undocumented_absence() -> None:
+    undocumented = deepcopy(SNAPSHOT)
+    undocumented["members"]["mcp.json"]["absent"] = ""
+    with pytest.raises(jsonschema.ValidationError):
+        VALIDATOR.validate(undocumented)
+
+
+def test_interface_schema_rejects_secret_value() -> None:
+    unsafe = deepcopy(SNAPSHOT)
+    unsafe["members"]["config.json"]["keys"]["server.api_key"]["value"] = "example"
+    with pytest.raises(jsonschema.ValidationError):
+        VALIDATOR.validate(unsafe)
+
+
+def test_interface_schema_rejects_unversioned_member() -> None:
+    unversioned = deepcopy(SNAPSHOT)
+    del unversioned["members"]["routes.json"]["schema"]
+    with pytest.raises(jsonschema.ValidationError):
+        VALIDATOR.validate(unversioned)
+
+
+def test_interface_schema_rejects_missing_nonsecret_default() -> None:
+    incomplete = deepcopy(SNAPSHOT)
+    del incomplete["members"]["config.json"]["keys"]["server.port"]["default"]
+    with pytest.raises(jsonschema.ValidationError):
+        VALIDATOR.validate(incomplete)
+
+
+def test_interface_schema_accepts_complete_catalog() -> None:
+    with_catalog = deepcopy(SNAPSHOT)
+    with_catalog["members"]["catalog.json"] = {
+        "schema": "app-commands/1",
+        "tool": "app",
+        "version": "1.0.0",
+        "commands": [
+            {
+                "name": "data read",
+                "operation_id": "app_data_read",
+                "function": "app.read_data",
+                "summary": "Read data.",
+                "description": "Read the app's data.",
+                "options": [],
+                "result": {"schema": "app-data/1", "cardinality": "single"},
+                "effects": {
+                    "read_only": True,
+                    "writes": "none",
+                    "idempotent": True,
+                    "network": False,
+                    "destructive": False,
+                },
+                "check": None,
+                "rules": [],
+                "examples": [{"call": "app data read --json", "result": {}}],
+                "errors": [],
+                "i18n": {"pl": {}},
+            }
+        ],
+    }
+    VALIDATOR.validate(with_catalog)
+    with_catalog["members"]["catalog.json"]["commands"][0].pop("operation_id")
+    with pytest.raises(jsonschema.ValidationError):
+        VALIDATOR.validate(with_catalog)
+
+
+# --- the checker's core: reading at a ref, findings, options ----------------------
+
+ENTRY: dict[str, Any] = {
+    "name": "Kartograf",
+    "profiles": ["tool"],
+    "computes": False,
+    "provides": [{"id": "kartograf-command-list/1"}],
+    "depends_on": [],
+    "interfaces": {"cli": "kartograf"},
+}
+COMPLETE = {
+    "schemas/nogat/commands-1.schema.json": "{}",
+    "schemas/nogat/command-list-1.schema.json": "{}",
+    "schemas/nogat/result-1.schema.json": "{}",
+    "schemas/nogat/error-1.schema.json": "{}",
+    "schemas/nogat/error_registry.json": "{}",
+}
+
+
+def _git(directory: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(directory), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _commit(directory: Path, files: dict[str, str], message: str) -> str:
+    for relative, text in files.items():
+        path = directory / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    _git(directory, "add", "-A")
+    _git(
+        directory,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.org",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        message,
+    )
+    return _git(directory, "rev-parse", "HEAD")
+
+
+ABSENT_README = "# Interface snapshot\n\nUnavailable members:\n\n" + "".join(
+    f"- `{name}`: Not exposed by this fixture.\n"
+    for name in conformance.MEMBERS
+    if name != "cli.json"
+)
+
+
+@pytest.fixture
+def project_repo(tmp_path: Path) -> Path:
+    """Kartograf's checkout: first without a snapshot, then with one."""
+    directory = tmp_path / "workspace" / "Kartograf"
+    directory.mkdir(parents=True)
+    _git(directory, "init", "-q", "-b", "develop")
+    _commit(directory, {"README.md": "x\n", **COMPLETE}, "first")
+    _commit(
+        directory,
+        {
+            "interface/cli.json": json.dumps(
+                {"schema": "kartograf-cli/1", "programs": []}
+            ),
+            "interface/README.md": ABSENT_README,
+        },
+        "snapshot",
+    )
+    return directory
+
+
+def test_tree_reads_files_at_a_ref_without_checking_out(project_repo: Path) -> None:
+    (project_repo / "interface" / "cli.json").write_text("edited, uncommitted")
+    old = conformance.Tree(project_repo, "HEAD~1")
+    new = conformance.Tree(project_repo, "HEAD")
+    assert not old.has_snapshot() and old.member("cli.json") is None
+    assert new.has_snapshot()
+    assert new.member("cli.json") == {"schema": "kartograf-cli/1", "programs": []}
+    assert new.commit == _git(project_repo, "rev-parse", "HEAD")
+    with pytest.raises(conformance.ConformanceError) as error:
+        _ = conformance.Tree(project_repo, "no-such-ref").commit
+    assert error.value.code == "not_found"
+
+
+def test_no_snapshot_is_a_finding_with_its_document(project_repo: Path) -> None:
+    target = conformance.Target(ENTRY, conformance.Tree(project_repo, "HEAD~1"))
+    findings = conformance.check([target], {"projects": [ENTRY]})
+    assert [f.document() for f in findings] == [
+        {
+            "rule": "NC-SCHEMA",
+            "project": "Kartograf",
+            "id": "interface",
+            "code": "no_snapshot",
+            "place": "HEAD~1:interface/",
+            "standard": "AGI-4.5",
+            "message": "no committed interface/ snapshot at this ref",
+        }
+    ]
+    assert (
+        conformance.check(
+            [conformance.Target(ENTRY, conformance.Tree(project_repo, "HEAD"))],
+            {"projects": [ENTRY]},
+        )
+        == []
+    )
+
+
+class _OutsideRule:
+    """A rule that marks an outside consumer's finding, as NC-LIB will."""
+
+    id = "NC-TEST"
+
+    def check(
+        self, target: conformance.Target, context: conformance.Context
+    ) -> list[conformance.Finding]:
+        return [
+            conformance.Finding(
+                project=target.name,
+                rule=self.id,
+                id="x",
+                code="old_pin",
+                place="pyproject.toml",
+                standard="AGI-7.1",
+                message="m",
+                outside=context.outside_consumer(target.name),
+            )
+        ]
+
+
+def test_outside_consumer_findings_are_marked_and_do_not_fail(
+    project_repo: Path,
+) -> None:
+    target = conformance.Target(ENTRY, conformance.Tree(project_repo, "HEAD"))
+    registry = {"outside_consumers": ["Kartograf"], "projects": [ENTRY]}
+    findings = conformance.check([target], registry, rules={"NC-TEST": _OutsideRule()})
+    assert findings[0].document()["outside"] is True
+    document = conformance.conformance_document([target], findings)
+    envelope, code = conformance.result_envelope(
+        document, findings, report=False, version="0"
+    )
+    assert (envelope["status"], code) == ("ok", 0)
+    inside = conformance.check(
+        [target], {"projects": [ENTRY]}, rules={"NC-TEST": _OutsideRule()}
+    )
+    assert "outside" not in inside[0].document()
+    _, code = conformance.result_envelope(
+        conformance.conformance_document([target], inside),
+        inside,
+        report=False,
+        version="0",
+    )
+    assert code == 11
+
+
+def test_unknown_rule_is_a_validation_error(project_repo: Path) -> None:
+    target = conformance.Target(ENTRY, conformance.Tree(project_repo, "HEAD"))
+    with pytest.raises(conformance.ConformanceError) as error:
+        conformance.check([target], {"projects": [ENTRY]}, only="NC-NOPE")
+    assert error.value.code == "validation_error"
+
+
+def _main(
+    argv: list[str], capsys: pytest.CaptureFixture[str]
+) -> tuple[int, dict[str, Any]]:
+    code = ecosystem.main(argv)
+    out = capsys.readouterr().out
+    return code, json.loads(out) if out else {}
+
+
+def test_main_report_exits_zero_and_lists_findings(
+    project_repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(project_repo.parent))
+    argv = ["conformance", "--project", "Kartograf", "--ref", "HEAD~1"]
+    code, envelope = _main([*argv, "--report"], capsys)
+    assert code == 0
+    assert envelope["schema"] == "nogat-result/1"
+    assert envelope["result"]["schema"] == "nogat-conformance/1"
+    assert {f["code"] for f in envelope["result"]["findings"]} >= {"no_snapshot"}
+    assert envelope["items"][0]["status"] == "failed"
+    code, _ = _main(argv, capsys)
+    assert code == 11
+
+
+def _nogat_root(tmp_path: Path, members: str) -> tuple[Path, Path]:
+    """A Nogat checkout with an origin whose chore/candidate-91 holds members."""
+    origin = tmp_path / "origin.git"
+    root = tmp_path / "Nogat"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "develop")
+    _commit(root, {"release-sets/candidate-90/members.toml": members}, "c90")
+    subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True)
+    _git(root, "remote", "add", "origin", str(origin))
+    _git(root, "checkout", "-q", "-b", "chore/candidate-91")
+    _commit(root, {"release-sets/candidate-91/members.toml": members}, "c91")
+    _git(root, "push", "-q", "origin", "chore/candidate-91")
+    _git(root, "checkout", "-q", "develop")
+    return root, origin
+
+
+@pytest.mark.parametrize("number", [90, 91])
+def test_candidate_takes_member_commits_from_tree_or_branch(
+    number: int,
+    project_repo: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    first = _git(project_repo, "rev-parse", "HEAD~1")
+    root, _ = _nogat_root(tmp_path, f'[Kartograf]\ncommit = "{first}"\n')
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(project_repo.parent))
+    monkeypatch.setattr(ecosystem, "ROOT", root)
+    monkeypatch.setattr(ecosystem, "_nogat_version", lambda: "0")
+    assert (root / f"release-sets/candidate-{number}").exists() is (number == 90)
+    argv = ["conformance", "--candidate", str(number), "--project", "Kartograf"]
+    code, envelope = _main([*argv, "--report"], capsys)
+    assert code == 0
+    assert envelope["result"]["projects"] == [
+        {"name": "Kartograf", "ref": first, "commit": first}
+    ]
+
+
+def test_candidate_run_reads_the_others_at_the_named_branch(
+    project_repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Koga is no member and has the plan branch; Goniec has nothing to read."""
+    first = _git(project_repo, "rev-parse", "HEAD~1")
+    root, _ = _nogat_root(tmp_path, f'[Kartograf]\ncommit = "{first}"\n')
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(project_repo.parent))
+    monkeypatch.setattr(ecosystem, "ROOT", root)
+    koga, retman = (
+        _snapshot_repo(project_repo.parent, name, {}) for name in ("Koga", "Retman")
+    )
+    for repo in (koga, retman):
+        _git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    _git(koga, "branch", "plan/stage-9")
+    base = "https://github.com/Daldek/"
+    others = [
+        {"name": n, "profiles": ["tool"], "repo": base + n, "interfaces": {"cli": n}}
+        for n in ("Koga", "Retman")
+    ]
+    goniec = {**others[0], "name": "Goniec", "repo": base + "Goniec"}
+    registry = {
+        "projects": [
+            {**ENTRY, "repo": base + "Kartograf"},
+            *others,
+            {**goniec, "interfaces": {"cli": None}},
+        ]
+    }
+
+    def refs(registry: dict[str, Any], ref: str | None) -> dict[str, str]:
+        found = ecosystem.conformance_targets(
+            registry, project=None, ref=ref, candidate=90
+        )
+        return {t.name: t.tree.ref for t in found}
+
+    assert refs(registry, "plan/stage-9") == {
+        "Kartograf": first,
+        "Koga": "plan/stage-9",
+        "Retman": "origin/develop",
+    }
+    assert refs(registry, None)["Koga"] == "origin/develop"
+    registry["projects"][-1] = goniec  # a missing checkout of an interface fails
+    with pytest.raises(ecosystem.Failure, match="no checkout"):
+        refs(registry, None)
+
+
+# --- the comparison tables (ECO-124) -----------------------------------------------
+
+
+def _snapshot_repo(tmp_path: Path, name: str, members: dict[str, Any]) -> Path:
+    directory = tmp_path / name
+    directory.mkdir()
+    _git(directory, "init", "-q", "-b", "develop")
+    _commit(
+        directory,
+        {f"interface/{k}": json.dumps(v, sort_keys=True) for k, v in members.items()},
+        "snapshot",
+    )
+    return directory
+
+
+def test_comparison_tables_are_byte_identical_and_name_inconsistencies(
+    tmp_path: Path,
+) -> None:
+    alpha = _snapshot_repo(
+        tmp_path,
+        "alpha",
+        {
+            "routes.json": {
+                "schema": "alpha-routes/1",
+                "apps": [
+                    {
+                        "name": "api",
+                        "routes": [
+                            {"path": "/", "kind": "http", "methods": ["GET"]},
+                            {"path": "/api/v1/x", "kind": "http", "methods": ["GET"]},
+                            {
+                                "path": "/api/v1/hidden",
+                                "kind": "http",
+                                "methods": ["GET"],
+                            },
+                        ],
+                    }
+                ],
+            },
+            "openapi.json": {
+                "openapi": "3.1.0",
+                "info": {},
+                "paths": {"/api/v1/x": {}},
+            },
+            "cli.json": {
+                "schema": "alpha-cli/1",
+                "programs": [
+                    {
+                        "name": "alpha",
+                        "commands": [
+                            {
+                                "name": "data read",
+                                "options": [
+                                    {
+                                        "name": "--limit",
+                                        "type": "string",
+                                        "required": False,
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            },
+            "catalog.json": {
+                "commands": [{"name": "data read"}, {"name": "store list"}]
+            },
+        },
+    )
+    beta = _snapshot_repo(
+        tmp_path,
+        "beta",
+        {
+            "routes.json": {
+                "schema": "beta-routes/1",
+                "apps": [
+                    {
+                        "name": "api",
+                        "routes": [
+                            {"path": "/health", "kind": "http", "methods": ["GET"]}
+                        ],
+                    }
+                ],
+            },
+            "cli.json": {
+                "schema": "beta-cli/1",
+                "programs": [
+                    {
+                        "name": "beta",
+                        "commands": [
+                            {
+                                "name": "beta",
+                                "options": [
+                                    {
+                                        "name": "--limit",
+                                        "type": "integer",
+                                        "required": False,
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            },
+        },
+    )
+    targets = [
+        conformance.Target({"name": "Beta"}, conformance.Tree(beta, "HEAD")),
+        conformance.Target({"name": "Alpha"}, conformance.Tree(alpha, "HEAD")),
+    ]
+    vocabulary = {"options": [{"names": ["--limit"], "type": {"--limit": "integer"}}]}
+    first = conformance.comparison_tables(targets, "--candidate 9", vocabulary)
+    second = conformance.comparison_tables(targets[::-1], "--candidate 9", vocabulary)
+    assert first == second
+    api, cli = first["docs/API_COMPARISON.md"], first["docs/CLI_COMPARISON.md"]
+    commit = _git(alpha, "rev-parse", "HEAD")[:12]
+    assert f"| Alpha | `HEAD` | `{commit}` |" in api
+    assert "| Alpha | api | http | GET | `/` | no |" in api  # a page route
+    assert (
+        "- Alpha: `/api/v1/hidden` serves the API but is absent from its OpenAPI" in api
+    )
+    assert "- Alpha: no `/health` route (AGI-6.11)" in api
+    assert "| Alpha | cli | `alpha data read` | --limit |" in cli
+    assert (
+        "- Alpha: catalog operation `store list` has no CLI command of that name" in cli
+    )
+    assert (
+        "- `--limit` has different types across tools: Alpha string, Beta integer"
+        in cli
+    )
+    assert "- `--limit` is a shared option of type integer (AGI-3.4)" in cli
+
+
+# --- baselines (ECO-123): known findings only shrink ------------------------------
+
+
+def _finding(
+    project: str, stable: str, *, outside: bool = False
+) -> conformance.Finding:
+    return conformance.Finding(
+        project=project,
+        rule="NC-COPIES",
+        id=stable,
+        code="missing_copy",
+        place=f"HEAD:{stable}",
+        standard="DEV-15.6",
+        message="m",
+        outside=outside,
+    )
+
+
+def _entry(project: str, stable: str) -> conformance.BaselineEntry:
+    return conformance.BaselineEntry(
+        project, "NC-COPIES", stable, "missing_copy", "the step that adds the copy"
+    )
+
+
+def _envelope(
+    findings: list[conformance.Finding],
+    baselines: dict[str, list[conformance.BaselineEntry]],
+    projects: list[str],
+    *,
+    every: bool,
+) -> tuple[dict[str, Any], int]:
+    outcome = conformance.compare(findings, baselines, projects)
+    document = {
+        "schema": "nogat-conformance/1",
+        "projects": [{"name": p} for p in projects],
+        "findings": [],
+    }
+    return conformance.result_envelope(
+        document, findings, report=False, version="0", outcome=outcome, every=every
+    )
+
+
+def test_a_new_finding_fails_a_known_one_does_not() -> None:
+    baselines = {"Alpha": [_entry("Alpha", "tokens.css")]}
+    known = [_finding("Alpha", "tokens.css")]
+    assert _envelope(known, baselines, ["Alpha"], every=False)[1] == 0
+    assert _envelope(known, baselines, ["Alpha"], every=True)[1] == 0
+    new = [*known, _finding("Alpha", "error-1.schema.json")]
+    envelope, code = _envelope(new, baselines, ["Alpha"], every=False)
+    assert code == 11 and envelope["items"][0]["status"] == "failed"
+
+
+def test_a_stale_entry_is_to_remove_and_fails_only_the_run_on_every_project() -> None:
+    baselines = {"Alpha": [_entry("Alpha", "tokens.css")]}
+    outcome = conformance.compare([], baselines, ["Alpha"])
+    assert outcome.stale == baselines["Alpha"]
+    assert _envelope([], baselines, ["Alpha"], every=False)[1] == 0
+    envelope, code = _envelope([], baselines, ["Alpha", "Beta"], every=True)
+    assert code == 10 and envelope["status"] == "partial"
+    # A project not checked never makes its entries stale.
+    assert conformance.compare([], baselines, ["Beta"]).stale == []
+
+
+def test_outside_findings_are_listed_never_fail_nor_match_a_baseline() -> None:
+    baselines = {"Retman": [_entry("Retman", "x")]}
+    outside = [_finding("Retman", "x", outside=True)]
+    outcome = conformance.compare(outside, baselines, ["Retman"])
+    assert outcome.outside == outside and outcome.known == []
+    assert outcome.stale == baselines["Retman"]
+    inside = [_finding("Retman", "y")]
+    assert _envelope(inside, {}, ["Retman"], every=True)[1] == 11
+    assert _envelope(outside, {}, ["Retman"], every=True)[1] == 0
+
+
+def test_baseline_file_round_trip_and_refusals() -> None:
+    entries = [_entry("Alpha", "b"), _entry("Alpha", "a")]
+    text = conformance.baseline_text("Alpha", entries)
+    assert text == conformance.baseline_text("Alpha", entries[::-1])
+    assert conformance.read_baseline("Alpha", text) == sorted(entries)
+    assert conformance.read_baseline("Alpha", None) == []
+    with pytest.raises(conformance.ConformanceError, match="not a baseline of Beta"):
+        conformance.read_baseline("Beta", text)
+    nameless = text.replace("the step that adds the copy", " ")
+    with pytest.raises(conformance.ConformanceError, match="names nothing"):
+        conformance.read_baseline("Alpha", nameless)
+
+
+def test_write_baseline_adds_only_the_named_current_findings() -> None:
+    findings = [_finding("Alpha", "a"), _finding("Alpha", "b"), _finding("Beta", "a")]
+    entries = conformance.write_baseline_entries(
+        "Alpha", [], findings, [("NC-COPIES", "a")], "the copy's step"
+    )
+    assert [(e.project, e.id, e.remove_with) for e in entries] == [
+        ("Alpha", "a", "the copy's step")
+    ]
+    with pytest.raises(conformance.ConformanceError) as error:
+        conformance.write_baseline_entries(
+            "Alpha", [], findings, [("NC-COPIES", "zzz")], "x"
+        )
+    assert error.value.code == "not_found"
+    with pytest.raises(conformance.ConformanceError):
+        conformance.write_baseline_entries("Alpha", [], findings, [], " ")
+
+
+def test_main_one_project_run_writes_baseline_then_reports_stale(
+    project_repo: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    root = tmp_path / "Nogat"
+    root.mkdir()
+    (root / "pyproject.toml").write_text('[project]\nversion = "0"\n')
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(project_repo.parent))
+    monkeypatch.setattr(ecosystem, "ROOT", root)
+    # Kartograf's registry entry has other findings (copies); one rule keeps
+    # the test on the baseline.
+    base = ["conformance", "--project", "Kartograf", "--ref", "HEAD~1"]
+    base += ["--rule", "NC-SCHEMA"]
+    code, _ = _main(
+        [
+            *base,
+            "--write-baseline",
+            "--entry",
+            "NC-SCHEMA:interface",
+            "--remove-with",
+            "the Kartograf snapshot step",
+        ],
+        capsys,
+    )
+    assert code == 0
+    stored = json.loads((root / "conformance/baseline/Kartograf.json").read_text())
+    assert stored["entries"] == [
+        {
+            "rule": "NC-SCHEMA",
+            "id": "interface",
+            "code": "no_snapshot",
+            "remove_with": "the Kartograf snapshot step",
+        }
+    ]
+    # At the snapshot commit the finding is gone: its entry is stale, the run passes.
+    code, envelope = _main(
+        [
+            "conformance",
+            "--project",
+            "Kartograf",
+            "--ref",
+            "HEAD",
+            "--rule",
+            "NC-SCHEMA",
+        ],
+        capsys,
+    )
+    assert code == 0
+    assert envelope["result"]["to_remove"][0]["id"] == "interface"
+    # A run of another rule does not call the NC-SCHEMA entry stale.
+    code, envelope = _main(
+        [
+            "conformance",
+            "--project",
+            "Kartograf",
+            "--ref",
+            "HEAD",
+            "--rule",
+            "NC-COPIES",
+        ],
+        capsys,
+    )
+    assert envelope["result"]["to_remove"] == []
+
+
+def test_run_on_every_project_skips_a_private_project(
+    project_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(project_repo.parent))
+    _git(project_repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    registry = {
+        "projects": [
+            {"name": "Nogat", "profiles": ["hub"], "repo": "https://x/Nogat"},
+            {**ENTRY, "repo": "https://github.com/Daldek/Kartograf"},
+            {
+                "name": "Latarnik",
+                "profiles": ["app"],
+                "visibility": "private",
+                "repo": "https://github.com/Daldek/Latarnik",
+            },
+        ]
+    }
+    targets = ecosystem.conformance_targets(
+        registry, project=None, ref=None, candidate=None
+    )
+    assert [t.name for t in targets] == ["Kartograf"]
+
+
+# --- NC-SCHEMA, NC-ERR, NC-PARITY and NC-PINS: one violation, one rule -------------
+
+CLEAN_ENTRY: dict[str, Any] = {
+    "name": "Gamma",
+    "profiles": [],
+    "interfaces": {"cli": "gamma", "mcp": "gamma mcp"},
+}
+CLEAN_MEMBERS: dict[str, Any] = {
+    "cli.json": {
+        "schema": "gamma-cli/1",
+        "programs": [
+            {
+                "name": "gamma",
+                "commands": [{"name": "data read", "options": []}],
+            }
+        ],
+    },
+    "mcp.json": {
+        "schema": "gamma-mcp/1",
+        "tools": [{"name": "gamma_data_read", "inputSchema": {"type": "object"}}],
+    },
+    "errors.json": {
+        "schema": "gamma-errors/1",
+        "errors": [
+            {"code": "not_found", "exit_code": 3, "http_status": 404},
+            {"code": "validation_error"},
+        ],
+    },
+}
+
+
+def _gamma(
+    tmp_path: Path,
+    members: dict[str, Any] | None = None,
+    *,
+    unexplained: str | None = None,
+) -> conformance.Tree:
+    members = CLEAN_MEMBERS if members is None else members
+    readme = "# Interface snapshot\n\nUnavailable members:\n\n" + "".join(
+        f"- `{name}`: Not exposed by this fixture.\n"
+        for name in conformance.MEMBERS
+        if name not in members and name != unexplained
+    )
+    directory = tmp_path / "Gamma"
+    directory.mkdir(parents=True)
+    _git(directory, "init", "-q", "-b", "develop")
+    files = {f"interface/{k}": json.dumps(v) for k, v in members.items()}
+    _commit(directory, {**files, "interface/README.md": readme}, "snapshot")
+    return conformance.Tree(directory, "HEAD")
+
+
+def _rules_hit(
+    tree: conformance.Tree,
+    entry: dict[str, Any] = CLEAN_ENTRY,
+    pins: list[conformance.Finding] | None = None,
+) -> dict[str, set[str]]:
+    rules = {**conformance.RULES, "NC-PINS": conformance.Pins(lambda: pins or [])}
+    findings = conformance.check(
+        [conformance.Target(entry, tree)], {"projects": [entry]}, rules=rules
+    )
+    hit: dict[str, set[str]] = {}
+    for f in findings:
+        hit.setdefault(f.rule, set()).add(f.code)
+    return hit
+
+
+def test_clean_fixture_passes_every_rule(tmp_path: Path) -> None:
+    assert _rules_hit(_gamma(tmp_path)) == {}
+
+
+def test_nc_schema_fails_alone(tmp_path: Path) -> None:
+    assert _rules_hit(_gamma(tmp_path / "a", unexplained="routes.json")) == {
+        "NC-SCHEMA": {"unexplained_absence"}
+    }
+    invalid = {**CLEAN_MEMBERS, "config.json": {"schema": "gamma-config/1"}}
+    assert _rules_hit(_gamma(tmp_path / "b", invalid)) == {
+        "NC-SCHEMA": {"invalid_snapshot"}
+    }
+
+
+def test_nc_err_fails_alone(tmp_path: Path) -> None:
+    errors = {
+        "schema": "gamma-errors/1",
+        "errors": [
+            {"code": "made_up"},
+            {"code": "not_found", "exit_code": 4, "http_status": 404},
+        ],
+    }
+    hit = _rules_hit(_gamma(tmp_path, {**CLEAN_MEMBERS, "errors.json": errors}))
+    assert hit == {"NC-ERR": {"unregistered_code", "wrong_exit_code"}}
+
+
+def test_nc_parity_fails_alone(tmp_path: Path) -> None:
+    entry = {**CLEAN_ENTRY, "interfaces": {**CLEAN_ENTRY["interfaces"], "rest": "x"}}
+    assert _rules_hit(_gamma(tmp_path / "a"), entry) == {
+        "NC-PARITY": {"interface_missing"}
+    }
+    none = {**CLEAN_ENTRY, "interfaces": {**CLEAN_ENTRY["interfaces"], "rest": None}}
+    assert _rules_hit(_gamma(tmp_path / "none"), none) == {}
+    mcp = {
+        "schema": "gamma-mcp/1",
+        "tools": [
+            {"name": "gamma_data_read", "inputSchema": {"type": "object"}},
+            {"name": "gamma_store_wipe", "inputSchema": {"type": "object"}},
+        ],
+    }
+    assert _rules_hit(_gamma(tmp_path / "b", {**CLEAN_MEMBERS, "mcp.json": mcp})) == {
+        "NC-PARITY": {"mcp_without_cli"}
+    }
+
+
+def test_nc_parity_leaves_a_catalogued_project_to_its_own_tests(tmp_path: Path) -> None:
+    mcp = {
+        "schema": "gamma-mcp/1",
+        "tools": [{"name": "gamma_store_wipe", "inputSchema": {"type": "object"}}],
+    }
+    catalog = {
+        "schema": "gamma-commands/1",
+        "tool": "gamma",
+        "version": "1.0.0",
+        "commands": [],
+    }
+    members = {**CLEAN_MEMBERS, "mcp.json": mcp, "catalog.json": catalog}
+    assert "NC-PARITY" not in _rules_hit(_gamma(tmp_path, members))
+
+
+def test_nc_pins_fails_alone(tmp_path: Path) -> None:
+    pin = conformance.Finding(
+        "Gamma",
+        "NC-PINS",
+        "pin:Kartograf",
+        "path_pin",
+        "pyproject.toml",
+        "REL-5.1",
+        "m",
+    )
+    other = conformance.Finding(
+        "Delta",
+        "NC-PINS",
+        "pin:Kartograf",
+        "path_pin",
+        "pyproject.toml",
+        "REL-5.1",
+        "m",
+    )
+    assert _rules_hit(_gamma(tmp_path), pins=[pin, other]) == {"NC-PINS": {"path_pin"}}
+
+
+def test_pins_findings_map_validate_deps_and_drift(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from packaging.specifiers import SpecifierSet
+
+    monkeypatch.setattr(ecosystem, "validate", lambda registry: ["bad entry"])
+    monkeypatch.setattr(
+        ecosystem,
+        "declared",
+        lambda registry: (
+            {
+                "affine": {"Alpha": SpecifierSet("<3"), "Beta": SpecifierSet(">=3")},
+                "numpy": {"Alpha": SpecifierSet(">=1"), "Beta": SpecifierSet(">=1")},
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        ecosystem,
+        "copy_rows",
+        lambda registry, root: [
+            ("Alpha", "schemas/nogat/a.json", "schemas/agent/a.json", "behind abc1234"),
+            ("Alpha", "schemas/nogat/b.json", "schemas/agent/b.json", "current"),
+        ],
+    )
+    monkeypatch.setattr(
+        ecosystem,
+        "pin_rows",
+        lambda registry: [
+            ("Alpha", "Kartograf", "tag v1 (pyproject.toml)", "v2", "behind"),
+            ("Retman", "Kartograf", "tag v1 (pyproject.toml)", "v2", "behind"),
+            ("Beta", "Kartograf", "path (pyproject.toml)", "v2", "path"),
+            ("Beta", "Obserwator", "commit abc (pyproject.toml)", "v2", "commit pin"),
+        ],
+    )
+    found = ecosystem.pins_findings({"outside_consumers": ["Retman"], "projects": []})
+    assert sorted((f.project, f.id, f.code, f.outside) for f in found) == [
+        ("Alpha", "copy:schemas/nogat/a.json", "stale_copy", False),
+        ("Alpha", "deps:affine", "range_conflict", False),
+        ("Alpha", "pin:Kartograf", "behind_pin", False),
+        ("Beta", "deps:affine", "range_conflict", False),
+        ("Beta", "pin:Kartograf", "path_pin", False),
+        ("Nogat", "validate:bad entry", "invalid_registry", False),
+        ("Retman", "pin:Kartograf", "behind_pin", True),
+    ]
+
+
+# --- NC-NAMES and NC-UNITS ---------------------------------------------------------
+
+
+def _with_options(*options: dict[str, Any]) -> dict[str, Any]:
+    cli = {
+        "schema": "gamma-cli/1",
+        "programs": [
+            {
+                "name": "gamma",
+                "commands": [{"name": "data read", "options": list(options)}],
+            }
+        ],
+    }
+    return {**CLEAN_MEMBERS, "cli.json": cli}
+
+
+def _option(name: str, unit: str | None = None) -> dict[str, Any]:
+    option: dict[str, Any] = {"name": name, "type": "string", "required": False}
+    if unit is not None:
+        option["unit"] = unit
+    return option
+
+
+def test_clean_names_and_units_pass(tmp_path: Path) -> None:
+    members = _with_options(
+        _option("--output-dir"),
+        _option("--area-km2", "km2"),
+        _option("--depth", "mm"),
+        _option("--year"),  # beside the shared `--years`: another meaning
+        _option("--series/--no-series"),
+    )
+    assert _rules_hit(_gamma(tmp_path, members)) == {}
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [
+        ("--głębokość", "not_english"),
+        ("--Output_Dir", "wrong_casing"),
+        ("--outputdir", "near_duplicate"),
+        ("--dir-output", "near_duplicate"),
+    ],
+)
+def test_nc_names_fails_alone(tmp_path: Path, name: str, code: str) -> None:
+    hit = _rules_hit(_gamma(tmp_path, _with_options(_option(name))))
+    assert hit == {"NC-NAMES": {code}}
+
+
+def test_nc_names_flags_a_deprecated_name(tmp_path: Path) -> None:
+    vocabulary = {
+        "options": [],
+        "deprecated": [
+            {
+                "name": "--hietogram-type",
+                "replaced_by": "--hyetograph-type",
+                "rule": "AGI-1.6",
+            }
+        ],
+    }
+    tree = _gamma(tmp_path, _with_options(_option("--hietogram-type")))
+    findings = conformance.Names(vocabulary).check(
+        conformance.Target(CLEAN_ENTRY, tree), conformance.Context({})
+    )
+    assert [(f.code, f.standard) for f in findings] == [("deprecated_name", "AGI-1.6")]
+
+
+@pytest.mark.parametrize(
+    ("option", "code"),
+    [
+        (_option("--depth", "furlong"), "unknown_unit"),
+        (_option("--area-km2"), "undeclared_unit"),
+        (_option("--flow-m3-per-s", "l_per_s"), "suffix_mismatch"),
+    ],
+)
+def test_nc_units_fails_alone(
+    tmp_path: Path, option: dict[str, Any], code: str
+) -> None:
+    assert _rules_hit(_gamma(tmp_path, _with_options(option))) == {"NC-UNITS": {code}}
+
+
+def test_nc_units_one_name_one_unit_across_projects(tmp_path: Path) -> None:
+    gamma = _gamma(tmp_path / "g", _with_options(_option("--depth", "mm")))
+    delta = _gamma(tmp_path / "d", _with_options(_option("--depth", "cm")))
+    delta_entry = {**CLEAN_ENTRY, "name": "Delta"}
+    rules = {**conformance.RULES, "NC-PINS": conformance.Pins(lambda: [])}
+    findings = conformance.check(
+        [
+            conformance.Target(CLEAN_ENTRY, gamma),
+            conformance.Target(delta_entry, delta),
+        ],
+        {"projects": [CLEAN_ENTRY, delta_entry]},
+        rules=rules,
+    )
+    # Delta reuses Gamma's MCP tool names, which NC-PARITY reports apart.
+    assert {(f.project, f.rule, f.code) for f in findings if f.rule != "NC-PARITY"} == {
+        ("Gamma", "NC-UNITS", "unit_conflict"),
+        ("Delta", "NC-UNITS", "unit_conflict"),
+    }
+
+
+# --- NC-LIB and NC-CALLS: consumers against producers at their pins -----------------
+
+KAPPA = {"name": "Kappa", "profiles": [], "interfaces": {"python": "kappa"}}
+LAMBDA = {"name": "Lambda", "profiles": [], "interfaces": {}}
+PRODUCER_SNAPSHOT = {
+    "library.json": {
+        "schema": "kappa-library/1",
+        "exports": [
+            {"name": "read", "signature": "(point: int) -> str"},
+            {"name": "Store", "signature": "class Store()"},
+        ],
+    },
+    "catalog.json": {
+        "schema": "kappa-commands/1",
+        "tool": "kappa",
+        "version": "1.0.0",
+        "commands": [
+            {
+                "name": "stats trend",
+                "options": [
+                    {
+                        "name": "alpha",
+                        "type": "number",
+                        "required": False,
+                        "description": "level",
+                    }
+                ],
+            }
+        ],
+    },
+    "openapi.json": {
+        "openapi": "3.1.0",
+        "info": {"title": "kappa", "version": "1.0.0"},
+        "paths": {"/api/v1/series/{station}": {"get": {}}},
+    },
+}
+
+
+@pytest.fixture
+def kappa(tmp_path: Path) -> Path:
+    """Kappa: v0 before its snapshot, v1 with it."""
+    directory = tmp_path / "Kappa"
+    directory.mkdir()
+    _git(directory, "init", "-q", "-b", "develop")
+    _commit(directory, {"README.md": "x\n"}, "before")
+    _git(directory, "tag", "v0")
+    files = {f"interface/{k}": json.dumps(v) for k, v in PRODUCER_SNAPSHOT.items()}
+    _commit(directory, files, "snapshot")
+    _git(directory, "tag", "v1")
+    return directory
+
+
+def _consumer(tmp_path: Path, module: str, calls: dict[str, Any] | None = None) -> Path:
+    calls = calls or {"schema": "lambda-calls/1", "commands": [], "rest": []}
+    readme = "# Interface snapshot\n\nUnavailable members:\n\n" + "".join(
+        f"- `{name}`: Not exposed by this fixture.\n"
+        for name in conformance.MEMBERS
+        if name != "calls.json"
+    )
+    directory = tmp_path / "Lambda"
+    directory.mkdir(parents=True)
+    _git(directory, "init", "-q", "-b", "develop")
+    _commit(
+        directory,
+        {
+            "src/lambda_/mod.py": module,
+            "tests/test_mod.py": "from kappa.testing import fake\n",
+            "interface/calls.json": json.dumps(calls),
+            "interface/README.md": readme,
+        },
+        "consumer",
+    )
+    return directory
+
+
+def _lib_hit(
+    kappa: Path,
+    consumer: Path,
+    *,
+    ref: str | None = "v1",
+    outside: bool = False,
+) -> tuple[dict[str, set[str]], list[conformance.Finding]]:
+    def resolve(target: conformance.Target, producer: Any) -> conformance.Pin | None:
+        if ref is None:
+            return None
+        return conformance.Pin("tag", ref, conformance.Tree(kappa, ref))
+
+    registry = {
+        "projects": [KAPPA, LAMBDA],
+        "outside_consumers": ["Lambda"] if outside else [],
+    }
+    rules = {
+        **conformance.RULES,
+        "NC-PINS": conformance.Pins(lambda: []),
+        "NC-LIB": conformance.Library(resolve),
+        "NC-CALLS": conformance.Calls(resolve),
+    }
+    findings = conformance.check(
+        [conformance.Target(LAMBDA, conformance.Tree(consumer, "HEAD"))],
+        registry,
+        rules=rules,
+    )
+    hit: dict[str, set[str]] = {}
+    for f in findings:
+        hit.setdefault(f.rule, set()).add(f.code)
+    return hit, findings
+
+
+CLEAN_MODULE = (
+    "import kappa\nfrom kappa import read\n\n\ndef go():\n"
+    "    return read(1), kappa.Store()\n"
+)
+
+
+def test_clean_consumer_passes_every_rule(kappa: Path, tmp_path: Path) -> None:
+    assert _lib_hit(kappa, _consumer(tmp_path, CLEAN_MODULE))[0] == {}
+
+
+@pytest.mark.parametrize(
+    ("module", "code"),
+    [
+        ("from kappa import secret\n", "missing_name"),
+        ("import kappa\nkappa.hidden()\n", "missing_name"),
+        ("import kappa.internal\n", "private_module"),
+        ("from kappa.store import Store\n", "private_module"),
+    ],
+)
+def test_nc_lib_fails_alone(
+    kappa: Path, tmp_path: Path, module: str, code: str
+) -> None:
+    assert _lib_hit(kappa, _consumer(tmp_path, module))[0] == {"NC-LIB": {code}}
+
+
+def test_nc_lib_undeclared_import_and_old_pin(kappa: Path, tmp_path: Path) -> None:
+    consumer = _consumer(tmp_path, CLEAN_MODULE)
+    assert _lib_hit(kappa, consumer, ref=None)[0] == {"NC-LIB": {"undeclared_import"}}
+    assert _lib_hit(kappa, consumer, ref="v0")[0] == {"NC-LIB": {"old_pin"}}
+
+
+def test_nc_lib_a_bare_import_needs_a_declared_dependency(
+    kappa: Path, tmp_path: Path
+) -> None:
+    consumer = _consumer(tmp_path, "import kappa\n")
+    assert _lib_hit(kappa, consumer)[0] == {}
+    assert _lib_hit(kappa, consumer, ref=None)[0] == {"NC-LIB": {"undeclared_import"}}
+
+
+def test_outside_consumer_old_pin_is_listed_and_does_not_fail(
+    kappa: Path, tmp_path: Path
+) -> None:
+    consumer = _consumer(tmp_path / "a", CLEAN_MODULE)
+    hit, findings = _lib_hit(kappa, consumer, ref="v0", outside=True)
+    assert hit == {"NC-LIB": {"old_pin"}} and findings[0].outside
+    _, code = conformance.result_envelope(
+        {"projects": [{"name": "Lambda"}]}, findings, report=False, version="0"
+    )
+    assert code == 0
+    missing = _consumer(tmp_path / "b", "from kappa import secret\n")
+    hit, findings = _lib_hit(kappa, missing, outside=True)
+    assert hit == {"NC-LIB": {"missing_name"}} and not findings[0].outside
+    _, code = conformance.result_envelope(
+        {"projects": [{"name": "Lambda"}]}, findings, report=False, version="0"
+    )
+    assert code == 11
+
+
+def _calls(*commands: str, rest: tuple[str, str] | None = None) -> dict[str, Any]:
+    return {
+        "schema": "lambda-calls/1",
+        "commands": [{"producer": "kappa", "line": line} for line in commands],
+        "rest": [{"producer": "kappa", "method": m, "path": p} for m, p in [rest]]
+        if rest
+        else [],
+    }
+
+
+def test_clean_calls_pass(kappa: Path, tmp_path: Path) -> None:
+    calls = _calls(
+        "kappa stats trend --alpha 0.05 --json --lang pl",
+        rest=("GET", "/api/v1/series/12345"),
+    )
+    assert _lib_hit(kappa, _consumer(tmp_path, CLEAN_MODULE, calls))[0] == {}
+
+
+@pytest.mark.parametrize(
+    ("calls", "code"),
+    [
+        (_calls("kappa stats seasonality --json"), "unknown_command"),
+        (_calls("kappa stats trend --beta 1"), "unknown_option"),
+        (_calls(rest=("POST", "/api/v1/series/1")), "unknown_route"),
+        (_calls(rest=("GET", "/api/v1/stations")), "unknown_route"),
+    ],
+)
+def test_nc_calls_fails_alone(
+    kappa: Path, tmp_path: Path, calls: dict[str, Any], code: str
+) -> None:
+    hit, _ = _lib_hit(kappa, _consumer(tmp_path, CLEAN_MODULE, calls))
+    assert hit == {"NC-CALLS": {code}}
+
+
+def test_nc_calls_old_pin_and_unpinned(kappa: Path, tmp_path: Path) -> None:
+    calls = _calls("kappa stats trend")
+    consumer = _consumer(tmp_path, "x = 1\n", calls)
+    assert _lib_hit(kappa, consumer, ref="v0")[0] == {"NC-CALLS": {"old_pin"}}
+    assert _lib_hit(kappa, consumer, ref=None)[0] == {"NC-CALLS": {"unpinned_producer"}}

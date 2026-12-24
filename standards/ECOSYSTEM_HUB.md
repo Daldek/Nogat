@@ -1,6 +1,6 @@
 # Ecosystem hub (Nogat)
 
-Part of standard 1.10 · IDs `HUB-…`
+Part of standard 1.11 · IDs `HUB-…`
 
 Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
 
@@ -32,17 +32,19 @@ history rewrites; the registry references repositories instead.
 
 **HUB-2.1** The registry records structure only: what only Nogat knows. Its
 fields are those of `schemas/ecosystem.schema.json`, shown below;
-`python_manifests`, `branch` (the branch holding a project's code when it is
-not `develop`, HUB-4.9), `routes`, `interfaces.gui` (the command that serves
-the project's browser GUI on the user's computer, given only by a project
-that has one), `computes` (true for a project whose formulas fall under
-CMP §1; absent means false), `distribution.qgis` (a plugin's folder, DEV §1,
-DEV-5.1, given by a plugin only) and, in a dependency, `uses` and `note` are
-optional.
+`outside_consumers` (the consumers `set check` does not hold to the set,
+HUB-4.9), `python_manifests`, `branch` (the branch holding a project's code
+when it is not `develop`, HUB-4.9), `routes`, `interfaces.gui` (the command
+that serves the project's browser GUI on the user's computer, given only by a
+project that has one), `computes` (true for a project whose formulas fall
+under CMP §1; absent means false), `distribution.qgis` (a plugin's folder,
+DEV §1, DEV-5.1, given by a plugin only) and, in a dependency, `uses` and
+`note` are optional.
 
 ```yaml
 schema: nogat-ecosystem/1
 standard_version: "1.0"       # HUB-6.1
+outside_consumers: [Retman]   # HUB-4.9
 data_sources:                 # HUB-2.7
   - {id: gugik, name: GUGiK, country: PL, url: https://www.geoportal.gov.pl, licence: "…"}
 projects:
@@ -190,12 +192,27 @@ the `nogat-error/1` document (AGI-4.3).
 *Why:* agents handle the hub's tools like any other tool (ECO-044).
 
 **HUB-4.9** `uv run scripts/ecosystem.py set` keeps the pins of the current
-candidate (REL-6.4). `set check` fetches each consumer, reads its
-`python_manifests` at `origin/<branch>` (`develop` unless the registry gives
-`branch`) and lists every pin of a member or of an active dependency against
-the set's commit; it runs before every merge that changes a pin, not in the
-gate. `set apply --project <P> [--path <dir>]` rewrites P's pins, the `rev`
-of `[tool.uv.sources]` and the ref of a `git+` URL, to the full commits and
+candidate (REL-6.4). `set check [--ref <branch>]` reads the candidate's
+`members.toml`, fetches each consumer, reads its `python_manifests` at
+`origin/<branch>` (`develop` unless the registry gives `branch`; with
+`--ref`, the consumer's branch of that name, local or on origin, where it
+has one, as a milestone checks its plan branches) and lists every pin of a
+member or of an active dependency against the set's commit; it writes
+nothing and runs before every merge that changes a pin, not in the gate. A
+pin by tag is a commit pin when the tag, peeled in the producer's fetched
+checkout, names the member's commit in the set (`ok`); a tag missing from
+that checkout makes the consumer `unreadable`, never `ok`. The registry's
+`outside_consumers` lists the consumers that are not members and pin members
+at their own pace, each a project with `python_manifests` (`validate`
+checks it): `set check` lists such a consumer's pins that differ from the
+set as `outside` and does not fail on them, and every other consumer must
+hold the set's commits. Its table, outside rows included, stays with the
+working documents outside the repository (ECO-116), never in
+`release-sets/`, so a private consumer's pins stay out of the public record.
+`set apply --project <P> [--path <dir>]` rewrites P's pins, the `rev`
+of `[tool.uv.sources]` and the ref of a `git+` URL, to the full commits, and
+a `tag` source whose tag, peeled in the producer's fetched checkout, names
+another commit to a `rev` at the set's commit (one that names it stays), and
 changes nothing else. `set bump <P> [--rev <ref>]` records the commit `ref`
 resolves to in P's fetched checkout (default `origin/<branch>`) in
 `members.toml`, moves P's `rev` of `[tool.uv.sources]` and the ref of P's
@@ -206,7 +223,8 @@ resolves to in P's fetched checkout (default `origin/<branch>`) in
 installs other commits than `members.toml` or an app. `set verify --workdir
 <dir> [--member <P>]` runs the suites of REL-6.5 on the machine it runs on.
 *Why:* consumers that pin one producer at different commits cannot be
-installed together (REL-6.1).
+installed together (REL-6.1); an outside consumer moves its pins in its own
+sessions, and the record of a set is public (ECO-122).
 
 ## 5. Agents operating from Nogat
 

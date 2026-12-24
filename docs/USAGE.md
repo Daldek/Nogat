@@ -2,7 +2,7 @@
 
 Nogat holds:
 
-- the shared standard for all projects, 1.10 (tag `std-1.10`):
+- the shared standard for all projects, 1.11 (tag `std-1.11`):
   [`standards/`](../standards/README.md);
 - the project registry: [`ecosystem.yaml`](../ecosystem.yaml), validated by
   [`schemas/ecosystem.schema.json`](../schemas/ecosystem.schema.json);
@@ -19,16 +19,19 @@ Nogat holds:
   [`standards/reference/nogat_formulas.py`](../standards/reference/nogat_formulas.py),
   [`schemas/formula/`](../schemas/formula/card-1.schema.json).
 
-The ecosystem's current release, `v0.10.0`, is the release set
-[`release-sets/v0.10.0/`](../release-sets/v0.10.0/README.md): Kartograf 0.12.0,
-Obserwator 3.10.0, Hydrolog 0.14.2 and Archiwista 0.8.0 at their release tags,
-with Statystyk 0.2.1, Meteorolog 0.1.1 and Szkarpawa 0.4.0, which Hydrolog
-pins, and every third-party package at one verified version; Hydrograf 0.8.4,
-an app, is released by its own tag at the same producers. It publishes
-standard 1.10. [Install the set as an environment](../README.md#installation)
+The ecosystem's current release, `v0.11.0`, is the release set
+[`release-sets/v0.11.0/`](../release-sets/v0.11.0/README.md): Kartograf 0.14.0,
+Obserwator 3.12.0, Hydrolog 0.16.0, Archiwista 0.10.0, Statystyk 0.3.0,
+Meteorolog 0.2.0 and Szkarpawa 0.6.0 at their release tags and every
+third-party package at one verified version; Hydrograf 0.10.0, an app, is
+released by its own tag at the same producers. It publishes standard 1.11.
+[Install the set as an environment](../README.md#installation)
 (it needs Python 3.12 or newer, which `uv sync --python 3.12` fetches when the
 host lacks it); the installed members' commands are in
-`release-sets/v0.10.0/.venv/bin/`.
+`release-sets/v0.11.0/.venv/bin/`. Obserwator 3.12.0's analyses need Hydrolog
+0.12.0 in an environment of its own, not the set's 0.16.0; [the set's
+README](../release-sets/v0.11.0/README.md#a-pair-that-does-not-work-together)
+gives the commands.
 
 Nogat will also be the `nogat` package that installs every tool with one
 command ([HUB §7](../standards/ECOSYSTEM_HUB.md)); it does not exist yet.
@@ -49,7 +52,7 @@ uv run scripts/ecosystem.py agents --check  # fail when AGENTS.md is stale
 uv run scripts/ecosystem.py deps            # compare third-party dependencies across checkouts
 uv run scripts/ecosystem.py drift           # compare consumers' pins with producers' latest tags, and copies of Nogat's files
 uv run scripts/ecosystem.py standard        # check the standard's IDs, links, budgets, generated tables
-uv run scripts/ecosystem.py set check       # compare consumers' pins with the release set candidate
+uv run scripts/ecosystem.py set check       # compare consumers' pins with the release set candidate (--ref BRANCH: at that branch where a consumer has it)
 ```
 
 `deps` and `drift` read the projects' checkouts next to Nogat, or under

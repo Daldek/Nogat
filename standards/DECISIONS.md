@@ -37,7 +37,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-025](#eco-025-coordinated-releases-form-a-verified-release-set) | Coordinated releases form a verified release set | amended by ECO-035, ECO-037 | 2026-10-20 |
 | [ECO-026](#eco-026-nogat-is-the-users-installable-environment) | Nogat is the users' installable environment | amended by ECO-037 | 2026-10-20 |
 | [ECO-027](#eco-027-nogat-drops-its-legacy-script-collection) | Nogat drops its legacy script collection | accepted | 2026-10-20 |
-| [ECO-028](#eco-028-one-user-environment-for-all-tools) | One user environment for all tools | amended by ECO-033 | 2026-10-20 |
+| [ECO-028](#eco-028-one-user-environment-for-all-tools) | One user environment for all tools | amended by ECO-033, ECO-121 | 2026-10-20 |
 | [ECO-029](#eco-029-automated-dependency-updates-and-audit) | Automated dependency updates and audit | amended by ECO-040 | 2026-10-20 |
 | [ECO-030](#eco-030-protected-branches-require-green-ci-only) | Protected branches require green CI only | amended by ECO-037 | 2026-10-20 |
 | [ECO-031](#eco-031-external-contributors-keep-their-identity) | External contributors keep their identity | amended by ECO-038 | 2026-10-20 |
@@ -76,7 +76,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | amended by ECO-104 | 2026-11-13 |
 | [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106 | 2026-11-13 |
-| [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098 | 2026-11-13 |
+| [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098, ECO-117, ECO-121 | 2026-11-13 |
 | [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
 | [ECO-069](#eco-069-info-texts-of-a-gui) | Info texts of a GUI | accepted | 2026-11-14 |
 | [ECO-070](#eco-070-the-regulamin-link-in-the-menu-the-rail-and-the-welcome-window) | The regulamin link in the menu, the rail and the welcome window | accepted | 2026-11-14 |
@@ -115,7 +115,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-103](#eco-103-the-base-map-switcher-in-a-map-control-one-legend-frame-in-the-kit-kit-150) | The base-map switcher in a map control, one legend frame in the kit; kit 1.5.0 | accepted | 2026-12-05 |
 | [ECO-104](#eco-104-copernicus-marines-baltic-in-situ-data-as-a-source-line-cm-the-credit-of-24a-records-of-use) | Copernicus Marine's Baltic in situ data as a source: line CM, the credit of 2.4(a), records of use | amended by ECO-112 | 2026-12-06 |
 | [ECO-105](#eco-105-the-computation-tools-statystyk-meteorolog-and-oceanolog-beside-hydrolog-hydrogeolog-reserved) | The computation tools: Statystyk, Meteorolog and Oceanolog beside Hydrolog; Hydrogeolog reserved | accepted | 2026-12-06 |
-| [ECO-106](#eco-106-szkarpawa-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository | accepted | 2026-12-06 |
+| [ECO-106](#eco-106-szkarpawa-the-framework-of-the-computation-tools-a-run-time-dependency-in-its-own-repository) | Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository | amended by ECO-119 | 2026-12-06 |
 | [ECO-107](#eco-107-a-computation-version-per-command-consumers-carry-results-by-it) | A computation version per command; consumers carry results by it | accepted | 2026-12-06 |
 | [ECO-108](#eco-108-hydrologs-moved-commands-as-deprecated-aliases-through-014x-a-bounded-exception-to-principle-12) | Hydrolog's moved commands as deprecated aliases through 0.14.x, a bounded exception to principle 12 | accepted | 2026-12-06 |
 | [ECO-109](#eco-109-the-national-services-of-sweden-and-finland-and-five-registers-of-state-borders-as-sources) | The national services of Sweden and Finland and five registers of state borders as sources | accepted | 2026-12-08 |
@@ -126,6 +126,13 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-114](#eco-114-one-place-for-the-data-one-file-for-its-paths) | One place for the data, one file for its paths | accepted | 2026-12-12 |
 | [ECO-115](#eco-115-a-short-readme-for-its-reader-with-absolute-links-docs-is-an-obsidian-vault) | A short README for its reader with absolute links; `docs/` is an Obsidian vault | accepted | 2026-12-13 |
 | [ECO-116](#eco-116-neutral-repositories-working-documents-outside-git) | Neutral repositories: working documents outside git | accepted | 2026-12-14 |
+| [ECO-117](#eco-117-an-unknown-path-answers-404-an-unknown-admin-path-checks-the-key-first) | An unknown path answers 404; an unknown admin path checks the key first | accepted | 2026-12-14 |
+| [ECO-118](#eco-118-one-health-path-for-every-server-never-counted) | One health path for every server, never counted | accepted | 2026-12-15 |
+| [ECO-119](#eco-119-one-api-page-of-the-kit-for-every-rest-server) | One API page of the kit for every REST server | accepted | 2026-12-15 |
+| [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | accepted | 2026-12-16 |
+| [ECO-122](#eco-122-plan-branches-and-light-checks-per-step-rounds-released-before-nogat-github-releases-by-hand-outside-consumers-and-tag-pins) | Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand, outside consumers and tag pins | accepted | 2026-12-16 |
+| [ECO-123](#eco-123-committed-interface-snapshots-and-a-checker-at-candidate-commits) | Committed interface snapshots and a checker at candidate commits | accepted | 2026-12-22 |
+| [ECO-124](#eco-124-candidate-api-and-cli-comparison-tables-from-committed-snapshots) | Candidate API and CLI comparison tables from committed snapshots | accepted | 2026-12-22 |
 
 ---
 
@@ -604,6 +611,10 @@ keeping them as an unpackaged collection.
 
 **Amended by ECO-033 (2026-10-20):** credentials come from environment variables only; there
 is no keyring.
+
+**Amended by ECO-121 (2026-12-16):** a credential comes from its key file in
+`<config>/nogat/keys/` or the file named by `<NAME>_FILE`, and from an
+environment variable only for a person's one-off command.
 
 **Decision.** All tools read shared settings from `nogat.toml` and `NOGAT_*`
 variables, keep stores under one data directory and caches under one cache
@@ -1699,6 +1710,14 @@ the journal entries written before the migration are removed.
 
 **Amended by ECO-098 (2026-11-28):** a deployment protects `/api*/admin/*`
 instead of `/api/admin/*`, one pattern for the admin API of every version.
+
+**Amended by ECO-117 (2026-12-14):** a path under the admin API that no admin
+route serves checks the key first and answers `404 not_found` with a valid key.
+
+**Amended by ECO-121 (2026-12-16):** the key is read from
+`<config>/nogat/keys/<project>-admin.key` or the file
+`<PREFIX>ADMIN_API_KEY_FILE` names, and from `<PREFIX>ADMIN_API_KEY` only for
+a person's one-off command.
 
 **Decision.** A GUI that stores reports or statistics serves its admin panel
 at `/admin/` and its admin API under `/api/admin/`, an app's own API prefix
@@ -3627,6 +3646,9 @@ Latarnik route them.
 
 ## ECO-106 Szkarpawa, the framework of the computation tools: a run-time dependency in its own repository
 
+**Amended by ECO-119 (2026-12-15):** Szkarpawa also copies the kit's API page
+(AGI-6.12), which its server serves for every tool on it.
+
 **Decision.** Hydrolog's tool framework (catalog, dispatch, envelope, error
 registry, lines, notices, formula specs and versions, the computation
 versions of ECO-107, CLI, REST with `nogat-server/1` and `nogat-job/1`,
@@ -3782,6 +3804,10 @@ removes them and its dependency on Meteorolog, as the registry's planned
 edge says; Obserwator moves its definitions to the new programs before
 `0.15.0`, and Retman's, Latarnik's and AGENTS.md's routes move too,
 Hydrolog's `stats flood-frequency` among them.
+
+**Carried out (2026-12-23):** Hydrolog `0.15.0` (tagged 2026-12-19) removed
+the aliases and its dependency on Meteorolog, and the registry no longer
+lists that edge; Statystyk stays a library of Hydrolog.
 
 ## ECO-109 The national services of Sweden and Finland and five registers of state borders as sources
 
@@ -3956,6 +3982,13 @@ and Obserwator; it gains the sources `c3s`, `cmems-models`, `ehype` and
 are ECO-112, but EMODnet's, which comes when Kartograf adds the source. Koga
 takes E-HYPE only from SMHI's CC BY 4.0 records on Zenodo, never from
 HypeWeb (decided on 2026-12-10).
+
+**Amended (2026-12-23, Hydraulik's ADR-0019, Erratum 1):** SFINCS runs only
+from its GPL sources: an executable the user compiled, or an image that a
+recipe built from those sources, never a ready-made binary or image. The
+image is built at the first rented computation, not in advance, and one given
+to others comes with the offer of the corresponding sources. Hydraulik runs
+the executable only until its container execution exists.
 
 ## ECO-112 The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE
 
@@ -4239,3 +4272,343 @@ DEV-17.3, DEV-17.4, HUB-5.2 and the other rules that named PROGRESS or
 `docs/plans/`. ECO-013 and ECO-039 are amended. Each project deletes its
 working documents from git and neutralises its committed text; their
 earlier versions stay in its history.
+
+## ECO-117 An unknown path answers 404; an unknown admin path checks the key first
+
+**Decision.** A GUI's server answers a path that no route serves with `404`,
+never with a page: under `/api/` with the error document of `not_found`,
+elsewhere with a plain `404` or its own not-found page (DEV-15.20). A path
+under the admin API that no admin route serves is an admin route: it checks
+the key (or the app's sign-in) first and answers `401`, and with a valid key
+`404 not_found` (DEV-15.13).
+
+**Why.** A check of the admin paths behind the edge's sign-in found three
+answers to the same unknown paths. Obserwator answered every path under
+`/api/admin` with `401` until the key was given, then `404`; Hydrolog answered
+`404` at once; Hydrograf's nginx fell back to the start page, so `/api/admin`,
+every former `/api/` route of before its `/api/v1/` and any mistyped page
+answered `200` with HTML. No admin data were served, but a client took a page
+for an answer, and the answers differed by app.
+
+**Rejected.** `404` under the admin API before the key check: a caller without
+the key would learn which admin routes exist. A rule of the edge on the bare
+`/api/admin`: no app serves it, the answer belongs in the apps, and the edge
+keeps the three patterns of ECO-098.
+
+**Consequence.** Standard 1.11: DEV-15.20 is new, DEV-15.13 changes. Hydrograf
+drops its nginx fallback to `index.html`, answers `/api/` paths outside its
+locations with `404 not_found` and gives its admin API a catch-all behind the
+key; Hydrolog adds a catch-all under `/api/admin`. Obserwator and Archiwista
+already answer so.
+
+
+## ECO-118 One health path for every server, never counted
+
+**Decision.** Every HTTP server of the ecosystem, a REST server and a GUI's
+server alike, answers `GET` and `HEAD` `/health` at its root without
+authentication, with `Cache-Control: no-store` and a JSON object with at least
+`status` and `version`: `200` and `status: "ok"`, or `503` and
+`status: "failed"` with a `reason` code, never an exception's text
+(AGI-6.11). `failed` is only for a dependency the server owns and cannot
+answer without, its database or its store; it reads no data of the tool and
+calls no provider and no other tool, and another tool being down is
+`source_unavailable` on the request that needs it, while `/health` stays
+`ok`. A front such as Latarnik uses the same words. A public GUI neither
+limits nor counts it (DEV-15.21); every server logs it as any other request.
+Uptime monitors check this path only; `/api/v1/server` (AGI-6.7) stays the
+address of discovery. DEV-15.9 and DEV-15.11 name the exception.
+
+**Why.** A deployment's monitors asked the GUIs what visitors ask. A check of
+Hydrolog's start page every 15 minutes made nearly every page view of a day,
+and each monitor of a tool was a visitor of each day, at about ten real
+visitors a day, so the totals of DEV-15.11 described the monitors. The servers
+were checked at four different addresses: Hydrograf and Obserwator's REST
+server had `/health`, Obserwator's and Hydrolog's GUIs had none, the servers on
+Szkarpawa and Kartograf's had none, and Archiwista had only `/api/v1/health`,
+its full, polled state.
+
+Revised on 2026-12-16, before the standard's publication: a `200` whatever
+the state hid a server that cannot answer from a monitor that reads the
+code, and words of their own (`healthy`, `unhealthy`, `unavailable`) would
+need a rule per server. A front such as Latarnik shows a site as down when
+the `/health` of its server fails, so a server that answered `failed`
+because a tool it calls was down would hide the pages that work without
+that tool.
+
+**Rejected.** `/api/v1/server` as the monitors' path for REST servers: it
+describes a server, is cached and is heavier, and GUIs would still need another
+path, so a monitor would have to know which kind of server it checks. Leaving
+monitors out of the totals by their User-Agent: a header anyone sets, and a
+rule per monitor. An admin path for monitors: it would need the key on every
+monitor, and a wrong key is an alert of its own. Leaving the access log out for
+`/health`: one line a minute is within the 14 days of DEV-12.6, and a monitor's
+requests stay visible in an incident. `200` with another word when the server
+cannot answer (`unhealthy`): a monitor that reads the code takes it for up.
+`failed` for a tool or a provider the server calls: one tool down would take
+down the pages of every server that calls it, so the request that needs the
+tool answers `source_unavailable` instead. An exception's text as the
+reason: it can hold a path, an address or a connection string and changes
+with each library, where a code does not.
+
+**Consequence.** Standard 1.11: AGI-6.11 and DEV-15.21 are new; AGI-6.7,
+DEV-15.9 and DEV-15.11 change. Obserwator and Hydrolog add `/health` to their
+GUIs; Szkarpawa adds it to the server of every tool built on it and Kartograf to
+its server; Obserwator's REST server answers it with `no-store`; Archiwista
+adds it at its root and keeps its full state at `/api/v1/health`; Hydrograf
+adds `HEAD` and `no-store` and answers `503` `failed` when its database does
+not answer (AGI-6.11 lets it check its database); Latarnik answers its own
+`/health` with the same words.
+
+## ECO-119 One API page of the kit for every REST server
+
+**Decision.** Every REST server shows its OpenAPI document (AGI-6.2) in the
+kit's API page (AGI-6.12): `nogat-api-docs.html`, `.js` and `.css` of Nogat's
+`design/kit/`, copied byte for byte (DEV-15.6) and served at
+`/api/v1/docs/`, where the page reads `../openapi.json`. It draws the
+document in the ecosystem's look and in both themes: the `info` and the
+servers, then the operations by tag, each with its method, path, summary,
+description, access, parameters, request body, responses with their error
+codes, examples and `operationId`, the document's own `$ref`s followed,
+`#<operationId>` a link to each and a filter over them. Every string of the
+document is text; Markdown stays as written but for paragraphs, line breaks
+and http or https links. Every address is relative, so one page works at any
+prefix with no edit. It loads nothing from another server, runs under CSP
+`default-src 'self'` with no inline script or style and calls no operation.
+`/api/v1/docs` answers `308` to `docs/`, a documentation page a release
+served answers `308` to the page, and `docs` joins `server` and `jobs` as a
+reserved group (AGI-6.1). The three files are answered with
+`Cache-Control: no-cache`: their names carry no version, so a browser keeps
+them but asks before each use, and a server's new release is never drawn by
+the script of its previous one. The kit becomes `1.6.0`, a minor: it gains
+files and changes none.
+
+**Why.** Decided on 2026-12-15. A person reading a server's API met a
+different page on each, or none. Obserwator's REST server serves FastAPI's
+Swagger UI at `/docs` and ReDoc at `/redoc`, both loaded from
+cdn.jsdelivr.net and ReDoc's fonts from Google Fonts, so a visitor's browser
+asks third parties and the server sends no `Content-Security-Policy`.
+Archiwista vendors Swagger UI 5.33.3, 1.8 MB, at `/api/docs` in its local
+mode only. Hydrograf behind its proxy, Kartograf and the servers of the
+tools on Szkarpawa show only the JSON, 83 KB of it for Statystyk and 204 KB
+for Kartograf.
+
+**Rejected.** Swagger UI or ReDoc vendored in each repository: about 1.5 MB
+of script per copy, released on its own cadence, so each copy is one more
+dependency to follow and audit; its look is not the ecosystem's, and its
+„try it out” calls the API from the page, which a public server's limits and
+keys do not want. Either from a CDN: a third party's script and fonts in
+every visitor's browser, which DEV-15.7 rules out for a GUI. The JSON alone:
+no reading for a person. A page of each server's own: the divergence this
+decision ends.
+
+**Consequence.** Standard 1.11: AGI-6.12 is new, AGI-6.1 reserves `docs`,
+DEV-15.6 names the API page among the files Szkarpawa copies, and ECO-106 is
+amended. The kit `1.6.0` adds `nogat-api-docs.html`, `.js` and `.css`;
+`design/README.md` gives the serving contract, the specimen
+`design/specimen-api-docs.html` shows the page on a sample document and
+`tests/browser/test_api_docs.py` runs it. Each project adopts it in its own
+repository: Szkarpawa serves it for every tool on it (Hydrolog, Statystyk,
+Meteorolog, Oceanolog); Kartograf from its server; Obserwator's REST server
+drops Swagger UI and ReDoc, answers `/docs` and `/redoc` with `308` and
+serves `/api/v1/openapi.json`, which AGI-6.2 already requires; Archiwista
+replaces its Swagger UI at `/api/docs`, and since the page sends no header of
+its own, its session's cookie alone reads the document; Hydrograf serves it
+from its backend, its proxy passing the whole of `/api/v1/docs/` on.
+
+## ECO-121 Credentials in key files at fixed paths, never on a command line, in a unit or in a log
+
+**Decision.** A credential a project reads (a key, a token, a provider's
+account) comes from its key file, `<config>/nogat/keys/<project>-<name>.key`,
+mode `0600` (or `0640` with a group a container's user belongs to), or from
+another file named by `<NAME>_FILE`; a deployment's own scripts keep theirs in
+`<config>/nogat/secrets/`. The variable `<NAME>` holds a credential only for
+a person's one-off command. Nothing secret is written on a command line, in a
+unit file, in a compose `environment` or in a log (DEV-13.1, DEV-18.4,
+AGI-3.5, DEV-15.13).
+
+**Why.** Decided on 2026-12-16. An environment variable or a command line is
+visible in the process list, passes to every child process and ends up in
+logs, and a unit file can be read by every account of its host; a file of
+mode `0600` at a known path is read by its owner alone and is found the same
+way on every host. The admin key of a GUI already had its file (DEV-15.13),
+so one rule now covers every credential.
+
+**Rejected.** Environment variables only, the rule until now: a service's
+secrets would stay in its environment, which every child process inherits,
+and in the unit or compose file that sets it.
+
+**Consequence.** Standard 1.11: DEV-13.1, DEV-18.4, AGI-3.5 and DEV-15.13
+change; ECO-028 and ECO-067 are amended. Each tool and app adopts the rule in
+its own repository, and each deployment moves its secrets out of unit files,
+compose `environment` and command lines. Encrypted credentials that the
+service manager hands to a service follow host by host; a service reads them
+through `<NAME>_FILE` as well.
+
+## ECO-122 Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand, outside consumers and tag pins
+
+**Decision.** A cross-project plan (HUB-5.2) works in stages. Per stage, each
+repository it changes has an integration branch `plan/stage-<n>`, created
+from `develop`, and per step a branch `step/<id>-<slug>` from it, merged into
+it with `--no-ff` (DEV-3.1, DEV-3.4). A consumer's light check may install a
+producer's local plan branch, never committed; the plan branch reaches
+`develop` by one pull request at the stage's milestone, where pins to
+unreleased commits move, and a pin to a producer's released tag may be
+committed in a step. On a step branch the light check (`ruff format --check`
+and `ruff check` on the changed files, mypy on the changed packages, pytest
+of the tests the change touches, the commit rules of DEV-4.1 to DEV-4.3)
+replaces the gate before a commit; the gate runs on the plan branch at the
+milestone, before its pull request merges (DEV-7.6). A verified round may
+release members without `nogat`; the next `nogat` release publishes the set,
+at the latest at the end of the stage, or, for a round whose standard version
+stays in preparation, with that version (REL-6.6). An interim practice, like
+ECO-037's install of `nogat` from git until its members are on PyPI: until a
+project has a release workflow (ADOPTION_PLAN 6.1), the author creates its
+GitHub Release from the CHANGELOG section after the tag (REL-2.1 step 5);
+PyPI and the MCP Registry follow in phase 6 (6.2, 6.3).
+
+The registry's `outside_consumers` lists the consumers that are not members
+of a set and pin members at their own pace, Hydraulik and Retman: `set check`
+lists their pins that differ from the set as `outside` and does not fail on
+them, and every other consumer holds the set's commits. A pin by tag is a
+commit pin when the tag, peeled in the producer's fetched checkout, names the
+member's commit in the set; a tag missing from that checkout makes the
+consumer `unreadable`, never `ok`. `set check` reads `members.toml` and the
+consumers' manifests and writes nothing; its table, outside rows included,
+stays with the working documents outside the repository, never in
+`release-sets/` (REL-5.3, REL-6.4, HUB-4.9).
+
+**Why.** Decided on 2026-12-16, for plans of many small steps across the
+ecosystem's repositories. The full gate of the largest members takes up to
+about an hour, so a gate before every commit of a step costs more than the
+step; the tests of the modules a step touches find its own faults in
+minutes, and what it breaks elsewhere is found once per stage, by the
+milestone's gates, the candidate and its verification on pushed heads. One
+pull request per repository and stage keeps half a stage and pins to
+unreleased commits out of `develop`, and `--no-ff` keeps each step one merge
+in the plan branch's history. A verified member need not wait for `nogat`,
+whose release publishes a standard version (HUB-6.1) that a later stage may
+still be writing. No project has a workflow that runs on a tag, so nothing
+creates the GitHub Release that step 5 of REL-2.1 leaves to CI.
+
+Hydraulik and Retman are not members (ECO-074) and move their pins in their
+own sessions: a check that fails on their pins stays red for pins no round
+moves, and one that skips them hides how far they lag. The list names how a
+consumer pins, not a set's members, which each set's `members.toml` still
+names (ECO-074). Oceanolog and Koga pin the members' new tags with each
+round, so the check holds them like any other consumer. A consumer at a
+member's released tag (REL-5.1) installs the set's commit, yet the check
+counted it as no commit pin; comparing the commit the tag names counts an
+annotated tag as its commit, and a tag the checkout lacks is never taken for
+a match. The record of a set is public, and a consumer need not be.
+
+**Rejected.** The gate before every commit of a step: a stage would spend
+its time in gates, for faults the milestone's gates find as well. Each step
+merged into `develop` by its own pull request: a CI run and an approval
+(DEV-3.3) per step, and `develop` carrying half a stage. A `nogat` release
+with every round: the members' releases would wait for a standard version a
+later stage is still writing, or that version would be published unfinished.
+Tags without GitHub Releases until the release workflows exist: a round's
+releases would have no notes where consumers look for them (REL §3).
+Oceanolog and Koga outside as well: no check would hold their pins, and a
+member's change that breaks them would pass. `set check` writing the outside
+consumers' pins into `members.toml`: the check would write, and a private
+consumer's pins would enter a set's public record. A pin by tag left as no
+commit pin: a consumer at a member's released tag would fail the check
+although it installs the set's commit.
+
+**Consequence.** Standard 1.11: DEV-3.1, DEV-3.4, DEV-7.6, REL-5.3, REL-6.4,
+REL-6.6, HUB-2.1 and HUB-4.9 change. The registry lists Hydraulik and Retman
+in `outside_consumers` and gives Statystyk, Meteorolog, Oceanolog and Koga
+their `python_manifests`, so `set apply` rewrites their pins and `set check`
+reads them. The first plan to work this way publishes the round of its first
+stage by `nogat` v0.11.0 with standard 1.11, and the rounds of its fourth
+stage by v0.12.0 with standard 1.12. The interim practice ends for each
+project with its release workflow (ADOPTION_PLAN 6.1), and the members'
+first PyPI releases and MCP Registry entries follow it (6.2, 6.3).
+
+## ECO-123 Committed interface snapshots and a checker at candidate commits
+
+**Decision.** Every project with an interface commits `interface/` in format
+`nogat-interface/1`, with `catalog.json`, `cli.json`, `mcp.json`,
+`openapi.json`, `routes.json`, `library.json`, `config.json`, `errors.json`
+and `calls.json` wherever it can produce them. Generated members carry
+`<project>-<kind>/1`; catalogs keep `<tool>-commands/1` and OpenAPI its
+native format. `catalog.json` contains the complete unmodified catalog:
+when the full `commands schema --json` exceeds DOC-1.7 or needs a selection,
+enumerate `commands list --json` and assemble the unmodified entries from
+`commands schema --command "<group> <verb>" --json`. The CLI tree is distinct
+from that business catalog; `routes.json` includes every route of every
+ASGI app, even pages and private routes; `library.json` lists `__all__` and
+signatures; `config.json` records every key with its non-secret default or
+`secret: true` without a credential value or default; `calls.json` records
+the cross-project command lines and REST calls of a project's code and
+documented examples, never those an operator stored in a deployment (its
+projects, its schedules), which are checked when that deployment is updated.
+An app that lacks
+`config show` or a catalog commits the members it can generate and lists
+each absent member by name and reason in `interface/README.md`. Nogat's
+`schemas/interface/interface-1.schema.json` describes the assembled
+snapshot; projects never copy it, only the Nogat checker reads it. Each
+project's gate fails on a stale snapshot.
+
+Nogat's `uv run scripts/ecosystem.py conformance` reads the snapshots from
+git at the candidate's member commits, never starting those projects. Its
+rules are `NC-SCHEMA`, `NC-ERR`, `NC-PARITY`, `NC-COPIES`, `NC-NAMES`,
+`NC-UNITS`, `NC-LIB`, `NC-CALLS`, `NC-PINS`, `NC-HTTP`, `NC-DEPLOY`, `NC-CLI`
+and `NC-DATA`; each rule applies to every project's own interface, including
+Oceanolog and Koga. Nogat's gate runs only the checker's fixture tests,
+never a run across repositories. A rule's known findings enter Nogat's
+baselines once, in the Nogat step that adds the rule or writes the first
+baselines; afterwards they only shrink, and only a Nogat step whose plan
+names the change may edit a baseline. The one exception: when a pin moves
+from a release without a snapshot (`old_pin`) to one that has it, the older
+findings that become visible enter once, in a step that names them.
+
+The registry's `outside_consumers` names Hydraulik and Retman (and may name
+Latarnik later). Every rule still applies to an outside consumer's own
+interface. Only its `NC-LIB`, `NC-CALLS` or `NC-PINS` finding caused by a
+producer version newer than its own pin is marked `outside`: list it with
+the `request` issue in that consumer's repository, never fail on it and
+never baseline it; a finding against its pinned version fails normally.
+Until Retman has a snapshot, only its imports are read. A private project's
+checker run and baseline remain in that project's repository.
+
+**Why.** A checked-in snapshot shows interface changes at review time, and
+the project's gate catches a stale one. Nogat's CI has only Nogat checked
+out, so its gate cannot safely check floating refs in other repositories;
+candidate commits give the cross-project run a reproducible input. Keeping
+the schema in Nogat avoids asking projects to copy it before the standard
+is tagged; limited outside findings keep a lagging pin visible without
+exempting a consumer's own broken interface.
+
+**Rejected.** Run the checker across projects in Nogat's gate: an unrelated
+merge into a producer could make that gate red. Copy the new schema into
+each project: no released standard yet carries it. Exempt every outside
+consumer finding: a broken local interface would pass unnoticed. Store a
+private project's findings in Nogat's public baseline: it would disclose
+private project details.
+
+**Consequence.** Standard 1.11 adds AGI-4.5 to AGI-4.7 and DEV-11.4. The
+checker and its candidate run, rules and baseline workflow enter in their
+own stages; the source snapshots are committed by the projects.
+
+## ECO-124 Candidate API and CLI comparison tables from committed snapshots
+
+**Decision.** `ecosystem.py` generates two deterministic human-readable
+comparison tables from the candidate members' committed `interface/`
+snapshots: API from `openapi.json` and `routes.json`, CLI from
+`catalog.json` and `cli.json`. Their Markdown is committed in Nogat's
+`docs/`, includes an inconsistencies section in each table, and is
+generated by the checker in the step that adds it, after the snapshot
+readers; it never starts a candidate member.
+
+**Why.** Comparing the same committed inputs used by the checker makes
+differences between projects visible to reviewers without a second
+manual register of their interfaces.
+
+**Rejected.** Tables typed by hand or produced from live member
+installations: either could disagree with the candidate's recorded
+interfaces and change between runs.
+
+**Consequence.** Standard 1.11 records the comparison outputs; the checker's
+step adds their generator and its reproducibility tests.

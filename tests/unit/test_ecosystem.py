@@ -296,6 +296,21 @@ def test_validate_refuses_a_plugin_without_its_qgis_folder() -> None:
 
 
 @pytest.mark.parametrize(
+    ("name", "problem"),
+    [
+        ("Hydrolab", "outside_consumers: unknown project 'Hydrolab'"),
+        ("Goniec", "outside_consumers: Goniec has no python_manifests (HUB-4.9)"),
+    ],
+)
+def test_validate_refuses_an_outside_consumer_set_check_cannot_read(
+    name: str, problem: str
+) -> None:
+    registry = copy.deepcopy(ecosystem.load())
+    registry["outside_consumers"].append(name)
+    assert ecosystem.validate(registry) == [problem]
+
+
+@pytest.mark.parametrize(
     ("data", "kept"),
     [
         (b"/* Copied from Nogat x.\n   y. */\n:root {}\n", b":root {}\n"),

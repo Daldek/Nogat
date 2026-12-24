@@ -1,6 +1,6 @@
 [project]
 name = "nogat"
-version = "0.10.0"
+version = "0.11.0"
 description = "Hub of the Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman and Archiwista ecosystem: shared standard, project registry and registry tooling."
 requires-python = ">=3.12"
 license = "MIT"
@@ -43,6 +43,11 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "D"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
+
+[tool.ruff.lint.isort]
+# `conformance/` at the root holds the baselines (data), not the module
+# scripts/conformance.py: keep that module grouped with the other scripts.
+known-third-party = ["conformance"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]

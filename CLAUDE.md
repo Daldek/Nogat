@@ -16,7 +16,8 @@ project registry (`ecosystem.yaml`) and the tooling that reads it. Profile:
   `nogat-error/1` document, exit code from `error_registry.json` (HUB-4.8).
 - Never edit generated files or blocks: `docs/ECOSYSTEM_MAP.md` and `AGENTS.md`
   come from `ecosystem.yaml` (`uv run scripts/ecosystem.py map` and `agents`),
-  the tables in `standards/ERROR_REGISTRY.md` from `error_registry.json` and
+  the tables in `standards/ERROR_REGISTRY.md` from `error_registry.json`, the
+  tables of AGI-3.4 and DEV-8.3 from `standards/vocabulary.json` and
   `design/kit/nogat-terms.html` from `nogat-terms.md` (`standard --write`).
 - `standards/legacy/`, `standards/templates/` and `standards/configs/` hold
   files of the shared standards of 2026-01-29 that preceded Nogat, kept
@@ -35,12 +36,14 @@ uv run scripts/ecosystem.py map          # regenerate docs/ECOSYSTEM_MAP.md
 uv run scripts/ecosystem.py agents       # regenerate AGENTS.md, the routing table
 uv run scripts/ecosystem.py deps|drift   # read sibling checkouts (HUB §3)
 uv run scripts/ecosystem.py standard     # IDs, links, budgets; --write regenerates
-uv run scripts/ecosystem.py set check    # consumers' pins against the release set
+uv run scripts/ecosystem.py set check [--ref BRANCH]   # consumers' pins against the release set (at BRANCH where they have it)
 uv run scripts/ecosystem.py set apply --project P [--path DIR]   # pin P to the set
 uv run scripts/ecosystem.py set bump P [--rev REF]   # move P's commit, rev and override; the README
 uv run scripts/ecosystem.py set readme [--check]     # release-sets/candidate-<N>/README.md
 uv run scripts/ecosystem.py set verify --workdir DIR [--member P]   # suites of REL-6.5
 uv run scripts/ecosystem.py social [--project P]   # design/social/: og-image.png, github-social-preview.png
+uv run scripts/ecosystem.py conformance [--project P --ref R] [--report] [--candidate N [--tables]]   # NC-* rules (ECO-123)
+uv run scripts/ecosystem.py sync P [--std X.Y] [--no-computes] [--check]   # P's copies of Nogat from a std tag
 uv run scripts/doctor.py [--json]       # this host's directories against DEV-18.7 (`nogat doctor` later)
 ```
 
@@ -65,6 +68,8 @@ Dependabot fails `check-commits.sh` (DEV-4.2): apply its change as our own.
 
 ```
 scripts/ecosystem.py   registry: validate, map, agents, deps, drift, standard, set, social
+scripts/conformance.py the checker (ECO-123): rules over committed interface/ and trees, comparison tables, the copies of `sync`
+conformance/baseline/  known findings per project, each naming what removes it; they only shrink (ECO-123)
 scripts/doctor.py      the directories of this host and their deviations from DEV-18.7; never writes
 scripts/guide.py       AGENTS.md: the routing table, from the registry's routes
 scripts/standard.py    checks of the standard: IDs, links, budgets, copies
@@ -76,10 +81,12 @@ schemas/agent/         result, error (generated) and catalog schemas (AGI-4.1)
 schemas/exchange/      nogat-handoff/1, the envelope of data handed between GUIs; nogat-server/1, what a server serves; nogat-job/1, a server's job
 schemas/formula/       nogat-formula-card/1, the card of a formula (CMP-2.6)
 schemas/log/           nogat-log/1, one record of a server's logs (DEV-12.4)
+schemas/interface/     nogat-interface/1, the validation view of a project's committed interface/ snapshot; read only by the checker, never copied (AGI-4.5)
+schemas/vocabulary/    nogat-vocabulary/1, the schema of standards/vocabulary.json (shared option names, function prefixes)
 standards/             the standard; ci/ holds the templates projects copy
-standards/reference/   modules projects copy: nogat_logging.py, server logs (DEV-12.9); nogat_formulas.py, formula specs, checks and generated tests (CMP-8.1)
+standards/reference/   modules projects copy: nogat_logging.py (server logs); nogat_formulas.py (formula specs and checks); nogat_interface.py (interface snapshot readers: CLI, library, catalog, OpenAPI, routes, MCP, config, calls)
 design/                visual identity of every GUI: tokens.css, marks/, guidelines, mockups (DEV-15.3)
-design/kit/            the GUI kit GUIs copy: app menu, sources strip, hand-off, base maps, charts, command builder, regulamin, admin panel
+design/kit/            the GUI kit GUIs copy: app menu, sources strip, hand-off, base maps, charts, command builder, regulamin, admin panel; the API page every REST server serves
 tests/formula_toys.py  toy formulas, a right one and wrong ones, for the tests of nogat_formulas (CMP-8.2)
 tests/unit/            offline, single functions
 tests/integration/     throwaway workspaces and git repositories
