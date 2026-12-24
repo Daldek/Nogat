@@ -44,8 +44,8 @@ docs/
 └── PRD.md  ARCHITECTURE.md  USAGE.md
 ```
 
-Nogat also has `docs/user/` (DOC §12) and, in the repository root,
-`release-sets/` (REL §6). Hydrolog also has `docs/podrecznik/`, the ecosystem's
+Nogat also has, in the repository root, `release-sets/` (REL §6), and
+`docs/user/` (DOC §12) once it is written. Hydrolog also has `docs/podrecznik/`, the ecosystem's
 handbook of applied hydrology: in Polish and under CC BY 4.0, the one exception
 to DEV-2.1 and DEV-16.1 for documentation. It teaches the formulas of Hydrolog,
 Statystyk and Meteorolog, each in a frame generated from the specs of the tool

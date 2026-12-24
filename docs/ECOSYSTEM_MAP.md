@@ -80,6 +80,8 @@ flowchart LR
   src_c3s --> Koga
   src_cmems_models --> Koga
   src_ehype --> Koga
+  Tuga -- library --> Kartograf
+  Tuga -- library --> Obserwator
   Kartograf -. store, no package .-> Obserwator
   Kartograf -- library/store --> Obserwator
   Archiwista -. store, no package .-> Obserwator
@@ -108,6 +110,7 @@ flowchart LR
   Kartograf -- library/store --> Archiwista
   Obserwator -- library/store --> Archiwista
   Hydrolog -. file, no package .-> Archiwista
+  Tuga -- library --> Archiwista
   Obserwator -. planned: rest .-> Goniec
   Tuga -- library --> Latarnik
   Obserwator -. planned: rest .-> Latarnik
@@ -122,7 +125,7 @@ flowchart LR
   Statystyk -- library --> Oceanolog
   Tuga -- library --> Szkarpawa
   Hydraulik -. planned: library/file .-> Koga
-  Szkarpawa -. planned: library .-> Koga
+  Szkarpawa -- library --> Koga
   Obserwator -. planned: library .-> Koga
   Kartograf -. planned: cli .-> Koga
 ```
@@ -152,6 +155,8 @@ flowchart LR
 
 | Consumer | Producer | Kind | Status | Via | Exchanged data |
 |---|---|---|---|---|---|
+| Kartograf | Tuga | runtime | active | library | `tuga`, `tuga-testing` |
+| Obserwator | Tuga | optional | active | library | `tuga`, `tuga-testing` |
 | Obserwator | Kartograf | data | active | store | `kartograf-store/1` |
 | Obserwator | Kartograf | optional | active | library, store | `kartograf-camels-pl`, `kartograf-store/1`, `kartograf-meta/1` |
 | Obserwator | Archiwista | data | active | store | `archiwista-raw-root` |
@@ -180,6 +185,7 @@ flowchart LR
 | Archiwista | Kartograf | runtime | active | library, store | `kartograf-store/1`, `kartograf-meta/1`, `kartograf-plan/1`, `kartograf-commands/1` |
 | Archiwista | Obserwator | optional | active | library, store | `obserwator-store/1`, `obserwator-meta/1`, `obserwator-series/1`, `obserwator-observation/1`, `chmu-json/1`, `obserwator-data/1`, `obserwator-commands/1` |
 | Archiwista | Hydrolog | data | active | file | `hydrolog-series/1` |
+| Archiwista | Tuga | dev | active | library | `tuga-testing` |
 | Goniec | Obserwator | runtime | planned | rest | `obserwator-ogcapi`, `obserwator-result/1`, `obserwator-series-csv`, `obserwator-hec` |
 | Latarnik | Tuga | runtime | active | library | `tuga` |
 | Latarnik | Obserwator | runtime | planned | rest | `obserwator-command-list/1`, `obserwator-result/1`, `obserwator-ogcapi` |
@@ -194,12 +200,14 @@ flowchart LR
 | Oceanolog | Statystyk | runtime | active | library | `statystyk-python-api` |
 | Szkarpawa | Tuga | runtime | active | library | `tuga`, `tuga-testing` |
 | Koga | Hydraulik | runtime | planned | library, file | `hydraulik-python-api`, `hydraulik-boundary/1` |
-| Koga | Szkarpawa | runtime | planned | library | `szkarpawa` |
+| Koga | Szkarpawa | runtime | active | library | `szkarpawa` |
 | Koga | Obserwator | runtime | planned | library | `obserwator-store/1`, `obserwator-series/1` |
 | Koga | Kartograf | runtime | planned | cli | `kartograf-files`, `kartograf-meta/1`, `kartograf-result/1` |
 
 ### Details
 
+- **Kartograf → Tuga**: From the release after 0.14.0 (ECO-120); kartograf server stands behind Tuga's layer, which also reads its key files, and its tests run Tuga's conformance suite.
+- **Obserwator → Tuga**: From the release after 3.12.0 (ECO-120, Obserwator ADR-062), in the extra api; Tuga's layer holds the clients' keys of obserwator server, and its tests run Tuga's conformance suite.
 - **Obserwator → Kartograf**: No import; refuses a store nested in another, and a plain output directory inside one, by marker file name (DEV-19.11, DEV-19.12, DEV-19.14), as Kartograf does with obserwator-store.json. Hard-link publication model follows Kartograf ADR-036.
 - **Obserwator → Kartograf**: Since v3.4.0 (ECO-086, Obserwator ADR-037), an optional dependency (extra catchments); catchments build reads the catchments and gauges of CAMELS-PL from Kartograf's store and builds each gauge's catchment, its area and the gauges upstream of it in the data root.
 - **Obserwator → Archiwista**: No import (ECO-059); series build, store catalog and analyses build, on the computing host, read the raw root read-only over the share and write only the data root on that host's disk, at fixed times after each download window, then push its one copy to <data_dir>/obserwator (ECO-113, DEV-18.7). In a deployment Obserwator writes no raw root; every download into it is Archiwista's job, and the captures of current data stay in the computing host's spool pending a decision on them. Since v3.10.0 (ADR-056) every scheduled download is one store sync call that Archiwista's schedule runs (--pace-minutes, --dns-wait-minutes, --last-years), and deploy/obserwator-jobs.sh keeps only the builds (build) and current.
@@ -225,6 +233,7 @@ flowchart LR
 - **Archiwista → Kartograf**: uses `list_segments`, `list_partitions`, `iter_store`, `read_sidecar`, `describe_segment`, `file_footprint`, `link_target`, `pinned_transform`, `command_for_file`; Contract KA-1..KA-8 (Archiwista SPEC §12); KB..KG planned. In a deployment Archiwista, on the host of the data, is the only writer of Kartograf's store (ECO-113); every download into it is an Archiwista job calling a command of Kartograf's catalog, started by a person or, since 0.8.0 (A-ADR-065), by Archiwista's schedule, whose entries are checked against kartograf-commands/1. Since 0.8.0 (A-ADR-066, ECO-114), without [[stores]] in its config.toml, its default store nogat takes the store root Kartograf resolves from nogat.toml.
 - **Archiwista → Obserwator**: Extra archiwista[obserwator] (IMGW-1..14); ČHMÚ (IMGW-15..19). Downloads into a raw root through Obserwator's library (store sync); the adapter reads series, station catalogs and analyses from Obserwator's data root (obserwator-data.json). In a deployment Archiwista, on the host of the data, is the only writer of Obserwator's raw root (ECO-113); since 0.8.0 (A-ADR-065) its schedule (the [[schedule]] tables of its config.toml, shown and edited in „Harmonogram”) runs every scheduled provider download as a download job of the actor scheduler, each one call of an Obserwator command checked against obserwator-commands/1, with Obserwator v3.10.0 (the watermarks in the raw root, --pace-minutes, --dns-wait-minutes, --last-years). Its default store nogat takes Obserwator's raw root and data root as Obserwator resolves them from nogat.toml (A-ADR-066). obserwator_data reads the data root's copy at <data_dir>/obserwator.
 - **Archiwista → Hydrolog**: No package dependency; the station card's „Kopiuj do Hydrologa” and „Plik przekazania” (and `archiwista stations handoff`) write nogat-handoff/1 around hydrolog-series/1 (Archiwista A-ADR-052), which Hydrolog's „Wczytaj z Archiwisty” opens.
+- **Archiwista → Tuga**: From the release after 0.10.0 (ECO-120), in the development group alone; its server's tests run Tuga's conformance suite.
 - **Goniec → Obserwator**: Planned for Goniec 0.1 (ECO-094, ECO-120); no package dependency. Connects by default to a front's own address, where it reads nogat-server/1 (AGI-6.7) and the one OGC API point over the tools' collections (AGI-6.9), any server's address still possible; adds the collections as QGIS's own OAPIF layers, reads stations, current data and series through /api/v1 of the host nogat-server/1 names and copies or saves the server's CSV, HEC tables and DSS files as served; computes nothing.
 - **Latarnik → Tuga**: ECO-120; Latarnik's own server stands behind Tuga's layer, and it reaches the tools' servers through tuga.client (extra client).
 - **Latarnik → Obserwator**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its collections at the one OGC API point of the front's own address (AGI-6.9).
@@ -239,7 +248,7 @@ flowchart LR
 - **Oceanolog → Statystyk**: Since Oceanolog 0.1.0 (ECO-105), after Statystyk's tag.
 - **Szkarpawa → Tuga**: ECO-120; Szkarpawa's server takes Tuga's layer with the clients' keys and its cache of providers' answers, so that every tool on it has them, and runs Tuga's conformance suite in its tests.
 - **Koga → Hydraulik**: Planned for Koga 0.1.0 (ECO-111), pinned by tag (REL-5.1); Koga describes its domain, forcing and outputs independently of the engine and runs them on Hydraulik's engines (SFINCS first in the pilot, then D-Flow FM 2D), and writes its exports natively in hydraulik-boundary/1, which Hydraulik's child models read; dependencies go one way, so Hydraulik never depends on Koga.
-- **Koga → Szkarpawa**: Planned for Koga 0.1.0 (ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs started as user units (DEV-17.6).
+- **Koga → Szkarpawa**: Since Koga's development version 0.1.0.dev0, not released yet (ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs started as user units (DEV-17.6).
 - **Koga → Obserwator**: Planned for Koga 0.1.0, pinned by tag (REL-5.1); tide-gauge sea level with its datum (in part since Obserwator v3.9.4), IMGW-PIB's coastal and lagoon telemetry, wind and river discharge from a store synced for each run, never the GUI's /api/; validation uses Obserwator's series, never GESLA directly.
 - **Koga → Kartograf**: Planned for Koga 0.1.0 (ECO-111); EMODnet's bathymetry (its DTM with its vertical reference, no national depth data) and coastline, which Kartograf gained in v0.12.0 (the group sea, its ADR-067); the drainage-basin outline was dropped.
 
@@ -359,14 +368,14 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `szkarpawa` | library | Hydrolog, Statystyk, Meteorolog, Oceanolog, Koga (planned) | Since 0.1.0 (ECO-106), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1). |
+| `szkarpawa` | library | Hydrolog, Statystyk, Meteorolog, Oceanolog, Koga | Since 0.1.0 (ECO-106), the package szkarpawa, MIT — Hydrolog's framework (catalog, dispatch, envelope, error registry, lines, notices, formula specs and versions, CLI, REST with nogat-server/1 and nogat-job/1, MCP), computation_version and the helpers of the reference corpus (CMP-2.9), and the copies of Nogat's schemas, error registry and reference modules it uses; a tool declares its catalog and functions and keeps its own prefix in every name it publishes; a git dependency pinned by tag (REL-5.1). |
 
 ### Tuga
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `tuga` | library | Latarnik, Szkarpawa | From 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1). |
-| `tuga-testing` | library | Szkarpawa | From 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process. |
+| `tuga` | library | Kartograf, Obserwator, Latarnik, Szkarpawa | From 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1). |
+| `tuga-testing` | library | Kartograf, Obserwator, Archiwista, Szkarpawa | From 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process. |
 
 ### Koga
 

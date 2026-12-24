@@ -164,7 +164,7 @@ registry. Outcomes (ERR §1) print no error document.
 | `--output-dir`, `-o` | directory for plain output files, no metadata; `-o` is its short form and no other option's (DEV-19.1) |
 | `--root` | store root; default the store's fixed name under `data_dir` (DEV-18.2, DEV-19.2) |
 | `--project` | project manifest path or name |
-| `--bbox` + `--crs` | bounding box `min_x,min_y,max_x,max_y` and its CRS |
+| `--bbox` + `--bbox-crs` or `--crs` | bounding box `min_x,min_y,max_x,max_y` and its CRS |
 | `--geometry` + `--layer` | area from a vector file |
 | `--teryt` | Polish administrative unit code |
 | `--station` / `--stations` | station identifier(s) |
@@ -289,9 +289,10 @@ baselines shrink as the findings are cleared (ECO-123).
 ## 5. MCP server
 
 **AGI-5.1** `<tool> mcp` starts the MCP server over stdio (extra `[mcp]`), with
-HTTP transport only for `app` projects that already run a server; the console
-script `<tool>-mcp` starts the same server, so a one-off start is
-`uvx --from "nogat-<project>[mcp]" <tool>-mcp`. The MCP specification revision
+HTTP transport only for `app` projects that already run a server; where a tool
+has the console script `<tool>-mcp`, it starts the same server, and a one-off
+start is `uvx --from "nogat-<project>[mcp]" <tool>-mcp` once the package is on
+PyPI. The registry's `interfaces.mcp` names the command of each tool. The MCP specification revision
 and the SDK version are pinned in `pyproject.toml` and recorded in USAGE.
 *Why:* one entry per tool; the protocol changes between revisions
 (https://modelcontextprotocol.io/specification/2026-07-28/changelog).

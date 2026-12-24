@@ -113,6 +113,12 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Fixed
 
+- AGENTS.md says that a command whose catalog entry has `check: null` has no
+  plan, and its routes name Meteorolog's wind and Oceanolog's waves.
+- The registry has the dependencies of Kartograf, Obserwator and Archiwista on
+  Tuga and Koga's on Szkarpawa; USAGE names `sync` and `conformance`.
+- Standard 1.12 in preparation: corrections of fact, listed in
+  [standards/README.md](standards/README.md).
 - `conformance`: a program run as a Python module and a positional argument
   keep their Python names, and a re-export of `szkarpawa.nogat_formulas` is no
   stale copy; 24 false entries leave the baselines.

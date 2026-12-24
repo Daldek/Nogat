@@ -227,7 +227,8 @@ def render(registry: dict[str, Any]) -> str:
         ' `<tool> commands schema --command "<group> <verb>"` gives the options'
         " of one, with values and examples.",
         "2. **Check, then run:** a command that writes has `--check`, which plans"
-        " without effects; run the plan first.",
+        " without effects, unless its catalog entry has `check: null`; run the"
+        " plan first.",
         "3. **Read the result:** `status` of the envelope is `ok`, `partial` or"
         " `failed` (exit 0, 10, 11); `partial` and `failed` are results, not"
         " errors: read `items` and retry only the failed units.",

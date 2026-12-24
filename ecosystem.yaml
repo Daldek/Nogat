@@ -212,7 +212,13 @@ projects:
       - id: kartograf-gui
         kind: service
         summary: Since v0.10.0 (ECO-093, ADR-063), the browser GUI of plans and scripts (extra gui), served with kartograf server's /api/v1 by kartograf gui serve, 127.0.0.1:8065 by default; a data command's form, an area on a map over shared base maps, its checked plan, then the line or a script to copy.
-    depends_on: []
+    depends_on:
+      - project: Tuga
+        kind: runtime
+        status: active
+        via: [library]
+        exchange: [tuga, tuga-testing]
+        note: From the release after 0.14.0 (ECO-120); kartograf server stands behind Tuga's layer, which also reads its key files, and its tests run Tuga's conformance suite.
 
   - name: Obserwator
     summary: IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series.
@@ -243,7 +249,7 @@ projects:
         - latest-imgw-meteo
         - latest-chmu-hydro
         - latest-pig-groundwater
-      ports: {server: 8001, gui: 8060}
+      ports: {server: 8001, gui: 8060}  # obserwator server: 8000 by default until 4.0.0
     routes:
       - task: Find IMGW-PIB or ČHMÚ stations by name, river or code
         command: obserwator stations find
@@ -319,6 +325,12 @@ projects:
         kind: document
         summary: Since v3.6.0 (ECO-094), series hec — a station's series in a form HEC-RAS or HEC-HMS takes, a tab-separated table with its envelope (start, interval, units, HEC type, tiers, stage form, time zone) or one DSS 7 file in a ZIP with ATTRIBUTION.txt (extra hec); every daily series PER-AVER 1DAY at 2400.
     depends_on:
+      - project: Tuga
+        kind: optional
+        status: active
+        via: [library]
+        exchange: [tuga, tuga-testing]
+        note: From the release after 3.12.0 (ECO-120, Obserwator ADR-062), in the extra api; Tuga's layer holds the clients' keys of obserwator server, and its tests run Tuga's conformance suite.
       - project: Kartograf
         kind: data
         status: active
@@ -702,6 +714,12 @@ projects:
         via: [file]
         exchange: [hydrolog-series/1]
         note: No package dependency; the station card's „Kopiuj do Hydrologa” and „Plik przekazania” (and `archiwista stations handoff`) write nogat-handoff/1 around hydrolog-series/1 (Archiwista A-ADR-052), which Hydrolog's „Wczytaj z Archiwisty” opens.
+      - project: Tuga
+        kind: dev
+        status: active
+        via: [library]
+        exchange: [tuga-testing]
+        note: From the release after 0.10.0 (ECO-120), in the development group alone; its server's tests run Tuga's conformance suite.
 
   - name: Goniec
     summary: QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series.
@@ -823,7 +841,7 @@ projects:
       python: meteorolog
       ports: {server: 8072}
     routes:
-      - task: "Find a climate index of a station: precipitation, temperature, SPI, spells, snow"
+      - task: "Find a climate index of a station: precipitation, temperature, SPI, spells, snow, wind"
         command: meteorolog commands list
     data_sources: []
     provides:
@@ -863,7 +881,7 @@ projects:
       python: oceanolog
       ports: {server: 8073}
     routes:
-      - task: "Find a sea analysis: TEOS-10, stratification, currents, Baltic inflows, sea level, tides"
+      - task: "Find a sea analysis: TEOS-10, stratification, currents, waves, Baltic inflows, sea level, tides"
         command: oceanolog commands list
     data_sources: []
     provides:
@@ -952,10 +970,10 @@ projects:
         note: Planned for Koga 0.1.0 (ECO-111), pinned by tag (REL-5.1); Koga describes its domain, forcing and outputs independently of the engine and runs them on Hydraulik's engines (SFINCS first in the pilot, then D-Flow FM 2D), and writes its exports natively in hydraulik-boundary/1, which Hydraulik's child models read; dependencies go one way, so Hydraulik never depends on Koga.
       - project: Szkarpawa
         kind: runtime
-        status: planned
+        status: active
         via: [library]
         exchange: [szkarpawa]
-        note: Planned for Koga 0.1.0 (ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs started as user units (DEV-17.6).
+        note: Since Koga's development version 0.1.0.dev0, not released yet (ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs started as user units (DEV-17.6).
       - project: Obserwator
         kind: runtime
         status: planned

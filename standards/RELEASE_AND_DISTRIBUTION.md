@@ -120,7 +120,8 @@ PyPI upload (`mcp-publisher` with GitHub OIDC).
 ## 5. Dependencies between ecosystem projects
 
 **REL-5.1** Before a project is on PyPI, consumers pin its release tag:
-`nogat-<project> @ git+https://github.com/Daldek/<Project>@vX.Y.Z`. A package
+`<project> @ git+https://github.com/Daldek/<Project>@vX.Y.Z`, the name being the
+one the tag's `pyproject.toml` gives. A package
 MUST NOT name such a project without its address in `[project]` `dependencies`
 or an extra, even where `[tool.uv.sources]` gives the address; a bare name or a
 range is allowed in a dependency group and in a manifest that builds no package
@@ -207,7 +208,7 @@ runs, from each member checked out at its recorded commit, the offline test
 suite and the contract tests with the member's own marker expression and
 coverage floor; the contract tests use the producers' public
 `<package>.testing` modules (`kartograf.testing`, `obserwator.testing`; the
-registry lists each in the producer's `exchange` as `<tool>-testing`;
+registry lists each in the producer's `provides` as `<tool>-testing`;
 DEV-10.6). The members are installed as wheels (REL-2.5). An app among the
 members runs its suite on its own lock, which pins its producers at the
 set's commits (`set check`), and a member whose profiles hold no `tool` runs
