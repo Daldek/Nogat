@@ -61,7 +61,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-049](#eco-049-hotfix-commits-are-checked-on-entry-to-main) | Hotfix commits are checked on entry to main | accepted | 2026-10-21 |
 | [ECO-050](#eco-050-agent-documents-have-canonical-schemas-in-nogat) | Agent documents have canonical schemas in Nogat | amended by ECO-058, ECO-075, ECO-106 | 2026-10-21 |
 | [ECO-051](#eco-051-one-data-output-convention) | One data-output convention | accepted | 2026-10-24 |
-| [ECO-052](#eco-052-the-routing-table-is-registry-data) | The routing table is registry data | amended by ECO-094, ECO-106, ECO-115 | 2026-10-25 |
+| [ECO-052](#eco-052-the-routing-table-is-registry-data) | The routing table is registry data | amended by ECO-094, ECO-106, ECO-115, ECO-131 | 2026-10-25 |
 | [ECO-053](#eco-053-development-versions-of-a-pinned-producer-and-tests-in-a-wheel) | Development versions of a pinned producer, and tests in a wheel | accepted | 2026-10-25 |
 | [ECO-054](#eco-054-projects-belong-to-archiwista) | Projects belong to Archiwista | amended by ECO-059, ECO-074 | 2026-10-31 |
 | [ECO-055](#eco-055-one-visual-identity-for-every-gui) | One visual identity for every GUI | amended by ECO-079 | 2026-11-01 |
@@ -140,6 +140,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-128](#eco-128-how-long-a-server-keeps-a-providers-answer) | How long a server keeps a provider's answer | accepted | 2026-12-23 |
 | [ECO-129](#eco-129-one-day-per-project-for-what-its-next-major-removes) | One day per project for what its next major removes | accepted | 2026-12-23 |
 | [ECO-130](#eco-130-the-pmaxtp-atlas-one-source-its-edition-named-answers-kept-no-substitute) | The PMAXTP atlas: one source, its edition named, answers kept, no substitute | accepted | 2026-12-23 |
+| [ECO-131](#eco-131-a-paused-project-says-so-has-no-routes-and-names-its-last-day-retman) | A paused project says so, has no routes and names its last day: Retman | accepted | 2026-12-24 |
 
 ---
 
@@ -1035,6 +1036,8 @@ REST interface of its own, has no routes either (HUB-2.9).
 
 **Amended by ECO-115 (2026-12-13):** an `app` links its USAGE, where README's
 material for agents moved (HUB-4.3).
+
+**Amended by ECO-131 (2026-12-24):** a paused project has no routes (HUB-2.1).
 
 **Decision.** The rows of Nogat's AGENTS.md routing table (ECO-048) are the
 `routes` of `ecosystem.yaml`: for each project a `task` and the `command` that
@@ -4969,3 +4972,31 @@ worse than an error that names the atlas.
 stay. Obserwator moves to the current atlas and names its edition in every
 answer, a stored cell of another edition is never read as current, and a reader
 of its document carries the edition on.
+
+## ECO-131 A paused project says so, has no routes and names its last day: Retman
+
+**Decision.** A project with `status: paused` has no `routes`, says so in the
+first lines of its README with the versions it works with, gets no `request`
+issue from a release round, and the decision that pauses it names its last day
+(HUB-2.1). Retman is paused from 2026-12-24. By 2027-12-31 it returns or its
+repository is archived.
+
+**Why.** Retman works with its tools' commits of November 2026, which lack
+later corrections of data and formulas, and the routing table still sent agents
+to it. The names of the tools' commands, and then of the fields in their
+results, are being settled: a move to the present tools now would be repeated
+after each of the two, and one after both does the work once. A pause without
+an end is an archive that does not say so, hence the day.
+
+**Rejected.** Retman at the pace of the members: one more repository in every
+round, for calls that change again. A `request` issue at every round while it
+is paused: a list nobody takes up. An archived repository now: it reads as
+abandoned and takes no correction, not even of its notice. No longer an outside
+consumer: `set check` would fail on its pins, which stay.
+
+**Consequence.** Standard 1.12 amends HUB-2.1, HUB-2.9 and DOC-12.1;
+`validate` refuses the routes of a paused project. Retman gives no PMAXTP, since
+its Obserwator reads the superseded atlas (ECO-130), and refuses Obserwator 3.1
+and later. It stays in `outside_consumers`. It returns when the names of the
+tools' commands and result fields have settled, or earlier when someone needs
+it.

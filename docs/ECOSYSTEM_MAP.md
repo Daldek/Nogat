@@ -20,7 +20,7 @@ flowchart LR
   Hydrolog["Hydrolog<br/>active"]
   Hydrograf["Hydrograf<br/>active"]
   Hydraulik["Hydraulik<br/>research"]
-  Retman["Retman<br/>active"]
+  Retman["Retman<br/>paused"]
   Archiwista["Archiwista<br/>active"]
   Goniec["Goniec<br/>research"]
   Latarnik["Latarnik<br/>research"]
@@ -136,7 +136,7 @@ flowchart LR
 | [Hydrolog](https://github.com/Daldek/Hydrolog) | tool | active | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
 | [Hydrograf](https://github.com/Daldek/Hydrograf) | app | active | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
 | [Hydraulik](https://github.com/Daldek/Hydraulik) | tool | research | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and D-Flow FM. |
-| [Retman](https://github.com/Daldek/Retman) | tool | active | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
+| [Retman](https://github.com/Daldek/Retman) | tool | paused | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
 | [Archiwista](https://github.com/Daldek/Archiwista) | app | active | Web browser and manager of Kartograf and Obserwator stores and their download schedule. |
 | [Goniec](https://github.com/Daldek/Goniec) | plugin | research | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
 | [Latarnik](https://github.com/Daldek/Latarnik) | app | research | Required front of a public deployment: its GUIs and their users' data, over the tools' servers. |

@@ -54,7 +54,6 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Run a SFINCS flood model and read its maxima and water balance | [Hydraulik][hydraulik] (research) | `hydraulik model run` |
 | Couple a SFINCS model with an EPA SWMM sewer network | [Hydraulik][hydraulik] (research) | `hydraulik model couple` |
 | Run a SWMM sewer network alone with an inflow hydrograph | [Hydraulik][hydraulik] (research) | `hydraulik swmm run` |
-| Plan a download, export or calculation written in Polish, then run it once confirmed | [Retman][retman] | `retman plan run` |
 | Browse a Kartograf store on a map in the browser | [Archiwista][archiwista] | `archiwista serve` |
 | Search the file catalog of a Kartograf store from a script | [Archiwista][archiwista] | `archiwista search` |
 | Export the input data of a project's set (one year, one purpose) as flat category folders or a ZIP | [Archiwista][archiwista] | `archiwista project-export` |
@@ -69,7 +68,6 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 [hydrolog]: https://raw.githubusercontent.com/Daldek/Hydrolog/main/AGENTS.md
 [hydrograf]: https://raw.githubusercontent.com/Daldek/Hydrograf/main/docs/USAGE.md
 [hydraulik]: https://raw.githubusercontent.com/Daldek/Hydraulik/main/AGENTS.md
-[retman]: https://raw.githubusercontent.com/Daldek/Retman/main/AGENTS.md
 [archiwista]: https://raw.githubusercontent.com/Daldek/Archiwista/main/docs/USAGE.md
 [statystyk]: https://raw.githubusercontent.com/Daldek/Statystyk/main/AGENTS.md
 [meteorolog]: https://raw.githubusercontent.com/Daldek/Meteorolog/main/AGENTS.md
@@ -84,7 +82,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Hydrolog | active | CLI `hydrolog`, MCP `hydrolog mcp`, REST `hydrolog server (/api/v1)`, Python `hydrolog`, GUI `hydrolog gui serve` | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
 | Hydrograf | active | REST `/api/v1` | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
 | Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and D-Flow FM. |
-| Retman | active | CLI `retman`, Python `retman` | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
+| Retman | paused | CLI `retman`, Python `retman` | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
 | Archiwista | active | CLI `archiwista`, REST `/api/v1` | Web browser and manager of Kartograf and Obserwator stores and their download schedule. |
 | Goniec | research | QGIS plugin `goniec` | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
 | Statystyk | research | CLI `statystyk`, MCP `statystyk mcp`, REST `statystyk server (/api/v1)`, Python `statystyk` | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |

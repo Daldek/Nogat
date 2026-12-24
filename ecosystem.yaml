@@ -606,15 +606,12 @@ projects:
   - name: Retman
     summary: Polish natural-language command layer over Kartograf, Obserwator and Hydrolog.
     profiles: [tool]
-    status: active
+    status: paused
     repo: https://github.com/Daldek/Retman
     python_manifests: [pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: retman}
     interfaces: {cli: retman, mcp: null, rest: null, python: retman}
-    routes:
-      - task: Plan a download, export or calculation written in Polish, then run it once confirmed
-        command: retman plan run
     data_sources: []
     provides: []
     depends_on:

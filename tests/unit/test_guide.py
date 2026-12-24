@@ -234,6 +234,20 @@ def test_route_problems_reports(
     assert any(problem in found for found in guide.route_problems(registry))
 
 
+def test_a_paused_project_has_no_routes_and_stays_in_the_list_of_tools() -> None:
+    registry = _registry()
+    alpha = registry["projects"][1]
+    alpha["status"] = "paused"
+    assert guide.route_problems(registry) == [
+        "Alpha: a paused project has no routes (HUB-2.1)"
+    ]
+    del alpha["routes"]
+    assert guide.route_problems(registry) == []
+    text = guide.render(registry)
+    assert "[Alpha][alpha]" not in text
+    assert "| Alpha | paused |" in text
+
+
 def _plugin() -> dict[str, Any]:
     plugin = _project(
         "Gamma",
