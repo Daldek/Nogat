@@ -44,42 +44,45 @@ too), `interfaces.ports` (HUB-2.10), `computes` (true for a project whose
 formulas fall under CMP §1; absent means false), `distribution.qgis` (a
 plugin's folder, DEV §1, DEV-5.1, given by a plugin only) and, in a dependency,
 `uses` and `note` are optional. `visibility` is `private` for a project whose
-repository is closed (DEV §1); no public project depends on it.
+repository is closed (DEV §1); no public project depends on it. A project with
+`status: paused` has no `routes`, says so in the first lines of its README with
+the versions it works with, gets no `request` issue from a release round, and
+the decision that pauses it names the day by which it returns or is archived.
 
 ```yaml
 schema: nogat-ecosystem/1
 standard_version: "1.0"       # HUB-6.1
-outside_consumers: [Retman]   # HUB-4.9
+outside_consumers: [Hydraulik]   # HUB-4.9
 data_sources:                 # HUB-2.7
   - {id: gugik, name: GUGiK, country: PL, url: https://www.geoportal.gov.pl, licence: "…"}
 projects:
-  - name: Retman
-    summary: Polish natural-language command layer over the ecosystem tools.   # budget DOC-1.7
+  - name: Hydraulik
+    summary: Hydrodynamic toolkit over SFINCS, SWMM and D-Flow FM.   # budget DOC-1.7
     profiles: [tool]          # tool | app | hub | plugin
-    status: active            # active | research | paused | archived
-    repo: https://github.com/Daldek/Retman
+    status: research          # active | research | paused | archived
+    repo: https://github.com/Daldek/Hydraulik
     python_manifests: [pyproject.toml]   # HUB-2.8
     visibility: public        # public | private
     distribution:
       pypi: null              # null until published
-      import_name: retman
+      import_name: hydraulik
     interfaces:
-      cli: retman
+      cli: hydraulik
       mcp: null
       rest: null
-      python: retman
+      python: hydraulik
     routes:                   # HUB-2.9: a task and the command that starts it
-      - task: Plan a data task written in Polish, then run it once confirmed   # max 100 characters
-        command: retman plan run   # the CLI name first, or an HTTP method for a REST route
+      - task: Run a SFINCS flood model and read its maxima and water balance   # max 100 characters
+        command: hydraulik model run   # the CLI name first, or an HTTP method for a REST route
     data_sources: []          # ids from top-level data_sources accessed directly
     provides: []              # HUB-2.5: {id, kind, summary} offered to other projects
     depends_on:
       - project: Kartograf
         kind: optional        # runtime | optional | dev | data   (data = reads another project's files or store)
         status: active        # active | planned
-        via: [library]        # library | cli | mcp | rest | service | store | file
+        via: [cli]            # library | cli | mcp | rest | service | store | file
         exchange: [kartograf-commands/1, kartograf-download/1]   # ids from Kartograf provides
-        uses: [symbol]        # optional: public symbols used
+        uses: [soil hsg]      # optional: public symbols or commands used
         note: free text       # optional
 ```
 
@@ -117,9 +120,9 @@ in `python_manifests` (repository-relative, for example `pyproject.toml`,
 `backend/requirements.txt`); the drift and dependency reports read them
 (HUB-4.1, HUB-4.6).
 
-**HUB-2.9** Each project except the hub, a private project, which has none, and
-a plugin and a library, which have no CLI or REST interface (DEV §1), lists its
-`routes`, the rows of the
+**HUB-2.9** Each project except the hub, a private or paused project, which has
+none, and a plugin and a library, which have no CLI or REST interface (DEV §1),
+lists its `routes`, the rows of the
 routing table (HUB-4.3): a `task` of at most 100 characters and the
 `command` that starts it, beginning with the project's CLI or, for a REST
 interface, with an HTTP method. A task is routed once in the whole registry,

@@ -64,9 +64,9 @@ def needs_routes(project: dict[str, Any]) -> bool:
 
     The hub, a plugin and a library, a tool with no CLI, MCP or REST interface
     of its own (DEV §1), have nothing a route could start; a private project
-    is not in the routing table.
+    and a paused one (HUB-2.1) are not in the routing table.
     """
-    if is_private(project):
+    if is_private(project) or project["status"] == "paused":
         return False
     if {"hub", "plugin"} & set(project["profiles"]):
         return False
@@ -92,6 +92,8 @@ def route_problems(registry: dict[str, Any]) -> list[str]:
         routes = project.get("routes", [])
         if is_private(project) and routes:
             problems.append(f"{name}: a private project has no routes (HUB-2.9)")
+        if project["status"] == "paused" and routes:
+            problems.append(f"{name}: a paused project has no routes (HUB-2.1)")
         if needs_routes(project) and not routes:
             problems.append(f"{name}: no routes, so the routing table skips it")
         if _github_path(project["repo"]) is None:

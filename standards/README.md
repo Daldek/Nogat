@@ -119,6 +119,10 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     months ahead, with one `Sunset` day per project (REL-1.5, ECO-129).
   - A product with PMAXTP data names the edition of the atlas and the day its
     values were fetched (DEV-20.2 amended, ECO-130).
+  - A paused project has no routes, says so first in its README with the versions
+    it works with, gets no `request` issue from a round, and has a day by which
+    it returns or is archived: Retman, 2027-12-31 (HUB-2.1, HUB-2.9 and DOC-12.1
+    amended, ECO-131).
   - CAMELS-PL's licence covers what its depositors may license: a paid service
     or work uses what it took from IMGW-PIB only with IMGW-PIB's written answer
     (DEV-20.12 amended, ECO-088).

@@ -340,7 +340,7 @@ in `docs/user/`, in English (ECO-005):
 - `recipes/`: cross-tool tasks, one file each (for example area → DEM →
   design rainfall → hydrograph), naming the tools, commands and the files
   passed between them;
-- `agents.md`: working with the tools through MCP and Retman.
+- `agents.md`: working with the tools through MCP.
 
 Tool-specific detail stays in each tool's USAGE; Nogat links to it.
 *Why:* each tool documents only itself; a user of the `nogat` package needs
