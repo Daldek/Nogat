@@ -853,15 +853,18 @@ class Units:
                 f"{' or '.join(allowed) or 'no unit'}",
             )
         found = self._suffix(name)
+        # A name may be the suffix alone (`percent`); else its longest one counts:
+        # `discharge_m3_per_s` ends in `_s` too.
+        whole = name if name in self.suffixes.values() else found
         if unit is None:
             if found is None or found in _COUNTED:
                 return None
             return "undeclared_unit", f"ends in {found} but declares no unit"
         suffix = self.suffixes[unit]
-        if suffix is not None and (name == suffix or name.endswith(f"_{suffix}")):
+        if suffix is not None and whole == suffix:
             return None
-        if found is not None:
-            return "suffix_mismatch", f"ends in {found} but declares {unit}"
+        if whole is not None:
+            return "suffix_mismatch", f"ends in {whole} but declares {unit}"
         ending = f"does not end in {suffix}" if suffix else "is no listed name"
         return "missing_suffix", f"declares {unit} but {ending}"
 
@@ -907,8 +910,9 @@ class CommandLine:
 
     It reads `cli.json`, and `catalog.json` where the project has one. One finding
     per check and name says in how many commands the name stands. A name marked
-    `deprecated` is in its time (AGI-3.20) and never fails. How a program behaves
-    is the matter of the reference test module, not of this rule.
+    `deprecated` is in its time (AGI-3.20) until the project's version reaches its
+    `removed_in`, and fails no other check. How a program behaves is the matter of the
+    reference test module, not of this rule.
     """
 
     id = "NC-CLI"
@@ -934,14 +938,17 @@ class CommandLine:
         ref = target.tree.ref
 
         def add(code: str, name: str, command: str, rule: str, why: str) -> None:
-            member = "catalog.json" if code in _CATALOG_CODES else "cli.json"
+            in_cli = name.startswith("--") or code not in _CATALOG_CODES
+            member = "cli.json" if in_cli else "catalog.json"
             place = f"{ref}:{INTERFACE}/{member}"
             found.setdefault((code, name), (place, rule, why, []))[3].append(command)
 
         cli = target.tree.member("cli.json") or {}
         catalog = target.tree.member("catalog.json")
+        operations = {c["name"] for c in (catalog or {}).get("commands", [])}
         for program in cli.get("programs", []):
-            self._program(program, add, typed=catalog is None)
+            self._program(program, add, operations, typed=catalog is None)
+        self._windows(cli, _project_version(target.tree, catalog), add)
         if catalog is not None:
             self._catalog(catalog, cli, add)
         self._reserved(target, cli, catalog, add)
@@ -977,6 +984,29 @@ class CommandLine:
             if verb and group in reserved:
                 add("reserved_group", group, name, "AGI-6.1", "is a reserved group")
 
+    @staticmethod
+    def _windows(
+        cli: Mapping[str, Any], version: str | None, add: Callable[..., None]
+    ) -> None:
+        """Check that each old name says when it goes, and is gone by then."""
+        for program in cli.get("programs", []):
+            for command in program["commands"]:
+                old = [e for e in (command, *command["options"]) if e.get("deprecated")]
+                if any("removed_in" not in entry for entry in old):
+                    why = "has an old name without the release that removes it"
+                    add("no_removed_in", "cli.json", command["name"], "AGI-3.20", why)
+                for entry in old:
+                    end = entry.get("removed_in")
+                    if end and version and _release(version) >= _release(end):
+                        why = f"is an old name that {end} removes; this is {version}"
+                        add(
+                            "window_ended",
+                            entry["name"],
+                            command["name"],
+                            "AGI-3.20",
+                            why,
+                        )
+
     def _wrong_type(self, name: str, kind: str, *, exact: bool) -> str | None:
         """Return why an option's type is not its shared name's (AGI-3.4).
 
@@ -991,9 +1021,17 @@ class CommandLine:
         return f"is {kind}, the shared name is {shared}"
 
     def _program(
-        self, program: Mapping[str, Any], add: Callable[..., None], *, typed: bool
+        self,
+        program: Mapping[str, Any],
+        add: Callable[..., None],
+        operations: set[str],
+        *,
+        typed: bool,
     ) -> None:
-        """Check one program; `typed`: no catalog tells the types of its options."""
+        """Check one program; `typed`: no catalog tells the types of its options.
+
+        `operations` are the commands of the catalog, whose area is checked there.
+        """
         commands = _current(program["commands"])
         names = {command["name"] for command in commands}
         module = "." in program["name"]
@@ -1016,6 +1054,8 @@ class CommandLine:
                 )
             options = _current(command["options"])
             flags = {option["name"] for option in options}
+            if name not in operations:
+                self._place({o["name"]: o for o in options}, name, add, "--")
             for option in options:
                 self._option(
                     option, flags, name if not module else program["name"], add, typed
@@ -1076,18 +1116,29 @@ class CommandLine:
                 and "--check" not in flags.get(name, set())
             ):
                 add("no_check", name, name, "AGI-3.17", "writes and has no --check")
-            if (
-                "bbox" in options
-                and not options.keys() & {"crs", "bbox_crs"}
-                and options["bbox"].get("unit") != "deg"
-            ):
-                why = "has no crs, nor the unit deg of EPSG:4326"
-                add("no_crs", "bbox", name, "AGI-3.14", why)
+            self._place(options, name, add)
             if {"root", "output_dir"} <= options.keys() and not _together(
                 command, "root", "output_dir"
             ):
                 why = "may be given with root: they are no one_of group"
                 add("outputs_together", "output_dir", name, "DEV-19.1", why)
+
+    @staticmethod
+    def _place(
+        options: Mapping[str, Mapping[str, Any]],
+        command: str,
+        add: Callable[..., None],
+        dashes: str = "",
+    ) -> None:
+        """Check that a box and a point have their CRS (AGI-3.14)."""
+        box, x, y = (f"{dashes}{name}" for name in ("bbox", "x", "y"))
+        if options.keys() & {f"{dashes}crs", "bbox_crs", "--bbox-crs"}:
+            return
+        if box in options and options[box].get("unit") != "deg":
+            why = f"has no {dashes}crs, nor the unit deg of EPSG:4326"
+            add("no_crs", box, command, "AGI-3.14", why)
+        if {x, y} <= options.keys():
+            add("no_crs", x, command, "AGI-3.14", f"with {y} has no {dashes}crs")
 
     def _catalog_option(
         self, option: Mapping[str, Any], command: str, add: Callable[..., None]
@@ -1132,6 +1183,22 @@ _CATALOG_CODES = frozenset(
         "wrong_option_type",
     }
 )
+
+
+def _project_version(tree: Tree, catalog: Mapping[str, Any] | None) -> str | None:
+    """Return the project's version: the catalog's, else that of `pyproject.toml`."""
+    if catalog is not None and catalog.get("version"):
+        return str(catalog["version"])
+    text = tree.read("pyproject.toml")
+    project = tomllib.loads(text.decode("utf-8")).get("project", {}) if text else {}
+    return project.get("version")
+
+
+def _release(version: str) -> tuple[int, ...]:
+    """Return the release of a version, `0.20.0` of `0.20.0.dev0`."""
+    numbers = re.match(r"\d+(?:\.\d+)*", version)
+    parts = [int(part) for part in numbers[0].split(".")] if numbers else []
+    return (*parts, *[0] * (3 - len(parts)))
 
 
 def _places(commands: Sequence[str]) -> str:

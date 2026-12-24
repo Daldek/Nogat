@@ -363,8 +363,8 @@ a successful run shows is not seen (ECO-134).
 
 **AGI-3.21** A project with a command line copies `nogat_cli.py` (DEV-15.6) and
 runs its checks on its own program in its contract tests; a tool on Szkarpawa
-takes the module through it. A check the program does not pass yet is named
-there with the reason.
+takes the module through it. A check the program does not pass yet, or has no
+call for, is named there with the reason.
 *Why:* a snapshot shows the names of a command line, not what it does.
 
 ---
@@ -446,7 +446,8 @@ projects to an unpublished schema (ECO-123).
 complete `<tool>-commands/1` catalog: enumerate `commands list` and assemble
 `commands schema --command "<group> <command>" --json` when the full answer
 exceeds DOC-1.7 or needs a command. `cli.json` separately covers the whole CLI
-tree, an old name in its time (AGI-3.20) marked `deprecated` with `replaced_by`, `routes.json` every route of every ASGI app including pages and private
+tree, an old name in its time (AGI-3.20) marked `deprecated` with `replaced_by`
+and the release `removed_in`, `routes.json` every route of every ASGI app including pages and private
 routes, `library.json` the signatures of `__all__`, `config.json` the default
 of each non-secret key and `secret: true` without a default for a credential,
 and `calls.json` the cross-project CLI and REST calls of its code and

@@ -1697,6 +1697,8 @@ def test_nc_names_flags_a_deprecated_name(tmp_path: Path) -> None:
         (_option("--exceedance-percent"), "undeclared_unit"),
         (_option("--flow-m3-per-s", "l/s"), "suffix_mismatch"),
         (_option("--gust-ms", "m/s"), "suffix_mismatch"),
+        (_option("--flow-m3-per-s", "s"), "suffix_mismatch"),
+        (_option("--slope-m-per-m", "m"), "suffix_mismatch"),
         (_option("--depth", "mm"), "missing_suffix"),
         (_option("--flow-m3s", "m3/s"), "missing_suffix"),
         (_option("--threshold", "m/s"), "missing_suffix"),
@@ -1727,7 +1729,7 @@ def _switch(name: str, negative: str | None) -> dict[str, Any]:
     return {"name": name, "type": "boolean", "required": False, "negative": negative}
 
 
-OLD = {"deprecated": True}
+OLD = {"deprecated": True, "removed_in": "9.0.0"}
 READ = _command("data read")
 
 
@@ -1765,6 +1767,8 @@ def test_nc_cli_passes_the_convention_and_names_in_their_time(tmp_path: Path) ->
         ([_command("data read", _switch("--no-plots", None))], "no_pair"),
         ([READ, _command("data check")], "check_command"),
         ([READ, _command("reindex")], "no_group"),
+        ([_command("data read", _option("--bbox"))], "no_crs"),
+        ([_command("data read", _option("--x"), _option("--y"))], "no_crs"),
     ],
 )
 def test_nc_cli_fails_alone(
@@ -1772,6 +1776,36 @@ def test_nc_cli_fails_alone(
 ) -> None:
     members = {**CLEAN_MEMBERS, "cli.json": _cli(*commands)}
     assert _rules_hit(_gamma(tmp_path, members)) == {"NC-CLI": {code}}
+
+
+@pytest.mark.parametrize(
+    ("version", "removed_in", "codes"),
+    [
+        ("0.19.4", "0.20.0", set()),
+        ("0.20.0", "0.20.0", {"window_ended"}),
+        ("0.20.0.dev0", "0.20.0", {"window_ended"}),
+        ("1.0", "0.20.0", {"window_ended"}),
+        ("0.19.4", None, {"no_removed_in"}),
+    ],
+)
+def test_nc_cli_reports_an_old_name_past_its_release_or_without_one(
+    tmp_path: Path, version: str, removed_in: str | None, codes: set[str]
+) -> None:
+    old = {"deprecated": True, "replaced_by": "--years"}
+    if removed_in is not None:
+        old["removed_in"] = removed_in
+    cli = _cli(_command("data read", {**_option("--first-year"), **old}))
+    catalog = {
+        "schema": "gamma-commands/1",
+        "tool": "gamma",
+        "version": version,
+        "commands": [_operation()],
+    }
+    tree = _gamma(tmp_path, {"cli.json": cli, "catalog.json": catalog})
+    findings = conformance.CommandLine().check(
+        conformance.Target(CLEAN_ENTRY, tree), conformance.Context({})
+    )
+    assert {finding.code for finding in findings} == codes
 
 
 @pytest.mark.parametrize(
@@ -1866,6 +1900,12 @@ def test_nc_cli_passes_a_catalog_that_keeps_the_convention(tmp_path: Path) -> No
         (_operation({"name": "layer", "type": "boolean"}), "wrong_option_type"),
         (_operation({"name": "start"}), "no_format"),
         (_operation({"name": "bbox"}), "no_crs"),
+        (
+            _operation(
+                {"name": "x", "type": "number"}, {"name": "y", "type": "number"}
+            ),
+            "no_crs",
+        ),
         (_operation({"name": "dem", "path_role": "input"}), "path_name"),
         (_operation(writes="add"), "no_check"),
         (_operation({"name": "root"}, {"name": "output_dir"}), "outputs_together"),

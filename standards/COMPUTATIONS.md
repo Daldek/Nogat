@@ -149,10 +149,12 @@ on.
 *Why:* after a defect, the affected stored results must be found by query.
 
 **CMP-2.9** Each command of the catalog (AGI §2) has `computation_version`,
-an integer from 1, raised whenever the command's result or error for the
-same input and options can change (a formula, a default, input handling, a
-dependency's numerics, a new output field; not a new option whose default
-keeps the result), kept when the command moves to another tool and
+an integer from 1, raised whenever the command's result for the same input
+and options can change (a formula, a default, input handling, a dependency's
+numerics, a new output field; not a new option whose default keeps the
+result). A refusal is not a result: its code, words and `details` change
+without a raise, but a call that is refused where it gave a result, or the
+other way round, is a changed result. The version is kept when the command moves to another tool and
 published in `commands list`, `commands schema` and every result envelope
 beside `formula_versions` (`command-list-1`, `commands-1`, `result-1`). Its
 reference corpus, `tests/reference/`, holds recorded inputs and options
@@ -160,7 +162,8 @@ that reach each of the command's branches (CMP §6), each with the canonical
 `result`, or the error's code and `details`, stored beside its SHA-256,
 notices' text and the lines of DEV §20 left out: the gate fails, naming the
 command, when a result differs under an unchanged version; a raised version
-re-records the command in the same commit; and only a dependency update
+re-records the command in the same commit; a changed refusal is recorded
+again without a raise; and only a dependency update
 whose differences are all floating values within a relative 1e-12
 re-records it without a raise, in a commit that names the dependency and
 the largest difference, which the gate prints.
