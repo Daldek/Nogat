@@ -205,6 +205,12 @@ class Context:
         return project in (self.registry.get("outside_consumers") or [])
 
 
+def has_interface(project: Mapping[str, Any]) -> bool:
+    """Whether the registry names an interface of a project; a port is none."""
+    interfaces = project.get("interfaces") or {}
+    return any(value for key, value in interfaces.items() if key != "ports")
+
+
 SCHEMAS = Path(__file__).resolve().parent.parent / "schemas"
 _ABSENT_LINE = re.compile(r"^- `(?P<name>[a-z]+\.json)`: (?P<reason>.+\S)\s*$")
 
@@ -239,7 +245,8 @@ def _snapshot_validator(schemas: Path) -> Any:
 class Schema:
     """NC-SCHEMA: a committed snapshot exists and is valid (AGI-4.1, AGI-4.5).
 
-    A ref without `interface/` is `no_snapshot`; a member that is not JSON or
+    A ref without `interface/` is `no_snapshot` where the registry names an
+    interface of the project, which AGI-4.5 asks; a member that is not JSON or
     not valid against `schemas/interface/` is `invalid_snapshot`; a member
     absent without its reason in `interface/README.md` is `unexplained_absence`.
     """
@@ -254,6 +261,8 @@ class Schema:
         """Return the snapshot's own findings."""
         tree, ref = target.tree, target.tree.ref
         if not tree.has_snapshot():
+            if not has_interface(target.project):
+                return []
             return [
                 _finding(
                     target,
@@ -1789,8 +1798,8 @@ def check(
 ) -> list[Finding]:
     """Run the rules (or the one `only` names) on every target; sorted findings.
 
-    A target without `interface/` gets `no_snapshot` and only the rules that
-    read its tree, not its snapshot (NC-COPIES).
+    A target without `interface/` gets only the rules that read its tree, not
+    its snapshot (NC-COPIES), and `no_snapshot` where it has an interface.
     """
     rules = dict(rules or RULES)
     if only is not None:
