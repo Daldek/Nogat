@@ -7,6 +7,13 @@ the standard are listed in [standards/README.md](standards/README.md).
 ## [Unreleased]
 
 ### Added
+- Standard 1.14 in preparation: the data model (`standards/DATA_MODEL.md`, rules
+  `DAT-…`, ECO-135), one table of rules with an example each: stations as
+  provider and code, dataset keys by the area of the data, moments in UTC, the
+  interval of a daily value, the hydrological year, units, places and heights,
+  forms of CSV and JSON, provenance, copies of stores, the current version,
+  deletion by the operator alone, downloads. A project that reads a provider's
+  files declares its conventions with control cases (CMP-1.8).
 - Standard 1.13 in preparation: one table of units (CMP-4.3, ECO-133). `UNITS`
   of `nogat_formulas.py` gives each unit its text (`m3/s`), its suffix in names
   (`_m3_per_s`), its UCUM code and its CF name, and has 41 units; `convert()`

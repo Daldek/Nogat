@@ -20,7 +20,7 @@ from typing import Any
 
 import jsonschema
 
-PREFIXES = ("DEV", "DOC", "AGI", "ERR", "REL", "HUB", "CMP")
+PREFIXES = ("DEV", "DOC", "AGI", "ERR", "REL", "HUB", "CMP", "DAT")
 _P = "|".join(PREFIXES)
 DEFINITION = re.compile(rf"^\*\*(?P<id>(?:{_P})-\d+(?:\.\d+)?)\*\*", re.MULTILINE)
 CITED_ID = re.compile(rf"(?<![\w-])(?P<id>(?:{_P})-\d+(?:\.\d+)?)(?!\w)")

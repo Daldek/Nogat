@@ -2398,6 +2398,9 @@ superseded versions and Archiwista's pins wait for `store prune`
 
 ## ECO-085 Additions within version 1 of a released document
 
+**Amended by ECO-135 (2026-12-24):** a renamed field reaches readers first, then
+consumers, then writers (DAT-1.1); the order below is that of additions.
+
 **Amended by ECO-101 (2026-12-02):** Archiwista's folder names change within
 `archiwista-project/1`, an exception ECO-101 bounds; the rule stands for
 every other change.
@@ -3763,6 +3766,10 @@ moves onto it in `0.13.0`.
 
 ## ECO-107 A computation version per command; consumers carry results by it
 
+**Amended by ECO-135 (2026-12-24):** a stored result is known by its command and
+`computation_version`, not by the program: it stays valid when the command moves
+to another tool (DAT-7.3).
+
 **Decision.** Each command of a project that computes has
 `computation_version`, an integer from 1, raised whenever its result or
 error for the same input and options can change (a formula, a default,
@@ -5104,3 +5111,70 @@ AGI-3.9 to AGI-3.21 are new. No code of the error registry and no schema of
 `schemas/agent/` changes. Each tool renames in one minor release, with aliases;
 Obserwator adds the new names in a `3.x` release and removes the old ones in its
 `4.0.0`.
+
+## ECO-135 One data model for the whole ecosystem, decided as a whole
+
+**Decision.** [DATA_MODEL.md](DATA_MODEL.md) is one chapter with one table of its
+rules, `DAT-…`. Fifteen choices stand behind it:
+
+1. One decision for the whole model, carried out in one wave, not one for each
+   finding.
+2. Readers take the new names first, then consumers, then writers. The number of a
+   format does not rise for a name in this wave (AGI-4.1), and a stored file is
+   never rewritten.
+3. A station is the pair of provider and code, `<provider>:<code>` in one text,
+   and that text is never a file's name (DAT-2.1).
+4. The first part of a dataset key is the area of the data, a provider has one id,
+   and the registry keeps providers apart from their data sources (DAT-2.2,
+   DAT-2.3).
+5. A time without a zone is read as UTC in a person's own file and refused between
+   tools; a daily value declares its interval (DAT-3.2, DAT-3.3).
+6. The hydrological year runs from 1 November to 31 October and is named after the
+   year it ends in, for every provider; Statystyk computes it, others test theirs
+   with the same cases (DAT-3.4).
+7. Units stand in names with `_per_`, discharge too (ECO-133); a water level stays
+   in centimetres as its provider gives it (DAT-4.2).
+8. Systems of heights are EPSG codes, with names of our own only where EPSG has
+   none; a raster of heights holds both systems; `EPSG:4326` stays and means
+   longitude first; areas are planar (DAT §5).
+9. Schemas are open, a CSV has CRLF and no byte-order mark, lines are arrays, a
+   file that is not JSON names its schema (DAT §6, DAT-7.2).
+10. One block tells the origin of a result, inside the present format; the lines
+    are derived and a stored array is a copy; a result carried over is known by its
+    command, not by the tool that had it; a project with a database keeps its
+    provenance in a table (DAT §7).
+11. Computed data live on the host that computes them, and every other copy is a
+    marked replica; a computation away from home gets its inputs pushed (DAT-8.1).
+12. The tool names the current version, and links are a checked cache (DAT-8.2).
+13. A source store loses a version only by the operator's own command. A replica is
+    outside this: it can be made again (DAT-8.3).
+14. One tool per dataset asks the provider, stores are read before providers, a
+    program introduces itself, and a failed scheduled download is tried once more
+    (DAT §9).
+15. The four projects that keep data, Kartograf, Obserwator, Koga and Hydrograf,
+    stay under CMP with their conventions, units and control cases (CMP-1.8).
+
+**Why.** The tools agreed on what leaves them, lines, file names and envelopes, and
+disagreed on what the numbers mean. One vertical system had six spellings, compared
+as text. Days began at 06, 18, 20 or 22 UTC, said only in prose. A station lost its
+provider on the way from a series to a result, and a provider had up to five names.
+Each defect was found by a reader who had guessed.
+
+**Rejected.** A second version of every format: nothing is released to users
+outside but Obserwator, whose old names stay beside the new ones until its next
+major. A prefix in every station code: every stored file, index and link would be
+rewritten. The provider's country as the scope of a key: a set of the Baltic Sea
+has none. Noon UTC for every daily value: up to six hours wrong where the day is
+known. A link as the truth about the current version: a share or a copy without
+links loses it. Deletion by age: the store holds what a provider may no longer
+give. A shared library for the data tools: they need rules and small copied
+modules, not one more dependency.
+
+**Consequence.** Standard 1.14: DAT-1.1 to DAT-9.3 and CMP-1.8 are new; DEV-13.2,
+DEV-18.7, DEV-19.15, DEV-19.16 and DEV-20.6 are amended. No code of the error
+registry changes: `replica`, `assumed_utc` and `unknown_field` are a reason and two
+notices. Producers and consumers follow HUB-5.2 for what is added, and DAT-1.1 for
+what is renamed. Data built before keep their values: areas measured on the
+ellipsoid, times of extremes without a zone and results computed with the old
+position of a daily value change only when their data are built again for another
+reason.
