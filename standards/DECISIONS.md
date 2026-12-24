@@ -5065,7 +5065,7 @@ and Hydraulik copy the module again.
 
 ## ECO-134 One convention of the command line, for every project that has one
 
-**Decision.** AGI §3 is one chapter with one table of its rules. Six choices stand
+**Decision.** AGI §3 is one chapter with one table of its rules. Seven choices stand
 behind it:
 
 1. The second word of a command is a verb for an action on data or a store, and
@@ -5087,6 +5087,10 @@ behind it:
    catalog; every other command of a tool is in both (AGI-3.19). A tool serves no
    page, so `gui serve` is no name of the convention (ECO-120); Obserwator's works
    as an old name until its `4.0.0`.
+7. `jobs` stays the word of a tool's server (AGI-6.10), but an `app` whose own
+   jobs are its product, as Archiwista's are, may have the group `jobs`
+   (AGI-6.1). The schemas cannot tell a project's profile, so they allow the
+   word and `NC-CLI` refuses it to a `tool`.
 
 **Why.** Eleven command lines came from seven parsers, and each differed wherever
 the standard was silent: three rules for the place of a flag, five forms of a
@@ -5104,7 +5108,8 @@ and a test of each program's behaviour finds a wrong one.
 
 **Consequence.** Standard 1.13: AGI-3.1 to AGI-3.8, AGI-2.2, AGI-2.4, AGI-9.2,
 DEV-12.2, DEV-18.6, DEV-19.1, DEV-19.10, DEV-19.17 and ERR-1 are amended;
-AGI-3.9 to AGI-3.21 are new. No code of the error registry and no schema of
-`schemas/agent/` changes. Each tool renames in one minor release, with aliases;
+AGI-3.9 to AGI-3.21 are new. No code of the error registry changes; of
+`schemas/agent/`, `commands-1` allows the group `jobs` and refuses `docs`
+(AGI-6.1 amended). Each tool renames in one minor release, with aliases;
 Obserwator adds the new names in a `3.x` release and removes the old ones in its
 `4.0.0`.
