@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import random
+import re
 import tomllib
 import warnings
 from collections.abc import Callable, Mapping
@@ -771,33 +772,46 @@ def test_check_outputs_refuses_a_defect_of_the_formula_module() -> None:
 def test_the_units_table_holds_the_exact_constants_it_cites() -> None:
     foot = Fraction("0.3048")
     expected = {
-        "m2": (Fraction(1), 0),
-        "km2": (Fraction(10**6), 0),
-        "ha": (Fraction(10**4), 0),
-        "acre": (Fraction("4046.8564224"), 0),
-        "m": (Fraction(1), 0),
-        "mm": (Fraction("0.001"), 0),
-        "cm": (Fraction("0.01"), 0),
-        "km": (Fraction(1000), 0),
-        "in": (Fraction("0.0254"), 0),
-        "ft": (foot, 0),
-        "mi": (Fraction("1609.344"), 0),
-        "m3": (Fraction(1), 0),
-        "m3_per_s": (Fraction(1), 0),
-        "l_per_s": (Fraction("0.001"), 0),
-        "ft3_per_s": (Fraction("0.028316846592"), 0),
-        "s": (Fraction(1), 0),
-        "min": (Fraction(60), 0),
-        "h": (Fraction(3600), 0),
-        "d": (Fraction(86400), 0),
-        "K": (Fraction(1), 0),
-        "degC": (Fraction(1), Fraction("273.15")),
-        "degF": (Fraction(5, 9), Fraction("459.67") * Fraction(5, 9)),
-        "deg": (Fraction(1), 0),
-        "percent": (Fraction("0.01"), 0),
+        "km2": Fraction(10**6),
+        "ha": Fraction(10**4),
+        "acre": Fraction("4046.8564224"),
+        "mm": Fraction("0.001"),
+        "cm": Fraction("0.01"),
+        "km": Fraction(1000),
+        "in": Fraction("0.0254"),
+        "ft": foot,
+        "mi": Fraction("1609.344"),
+        "l_per_s": Fraction("0.001"),
+        "ft3_per_s": Fraction("0.028316846592"),
+        "mm_per_h": Fraction(1, 3_600_000),
+        "m_per_km": Fraction("0.001"),
+        "percent": Fraction("0.01"),
+        "per_km2": Fraction("0.000001"),
+        "ms": Fraction("0.001"),
+        "min": Fraction(60),
+        "h": Fraction(3600),
+        "d": Fraction(86400),
+        "degF": Fraction(5, 9),
     }
-    assert {name: (u.factor, u.offset) for name, u in UNITS.items()} == expected
+    offsets = {
+        "degC": Fraction("273.15"),
+        "degF": Fraction("459.67") * Fraction(5, 9),
+    }
+    assert {n: u.factor for n, u in UNITS.items() if u.factor != 1} == expected
+    assert {n: u.offset for n, u in UNITS.items() if u.offset} == offsets
     assert all(u.source.citation and u.source.locator for u in UNITS.values())
+
+
+def test_a_unit_has_one_text_and_one_suffix_that_a_name_can_end_in() -> None:
+    texts = [u.text for u in UNITS.values()]
+    suffixes = [u.suffix for u in UNITS.values() if u.suffix is not None]
+    assert len(set(texts)) == len(texts)
+    assert len(set(suffixes)) == len(suffixes)
+    assert all(re.fullmatch(r"[a-z][a-z0-9]*(_[a-z0-9]+)*", s) for s in suffixes)
+    assert UNITS["m3_per_s_per_mm"].text == "m3/s/mm"
+    assert UNITS["per_km2"].text == "1/km2"
+    assert UNITS["degC_per_m"].suffix == "degc_per_m"
+    assert UNITS["d"].suffix == "days"
 
 
 @pytest.mark.parametrize(
@@ -814,6 +828,9 @@ def test_the_units_table_holds_the_exact_constants_it_cites() -> None:
         (2.0, ("d", "h"), 48.0),
         (90.0, ("min", "h"), 1.5),
         (250.0, ("ha", "km2"), 2.5),
+        (3.6, ("mm/h", "m/s"), 1e-6),
+        (2.5, ("%", "m/km"), 25.0),
+        (1.0, ("m3/s", "l_per_s"), 1000.0),
     ],
 )
 def test_convert_gives_the_published_values(
@@ -868,6 +885,8 @@ def test_convert_of_an_array_is_the_conversion_of_each_value() -> None:
 def test_convert_refuses_units_of_different_quantities() -> None:
     with pytest.raises(ValueError, match="measures"):
         convert(1.0, "km", "h")
+    with pytest.raises(ValueError, match="measures"):
+        convert(1.0, "a", "mo")
     with pytest.raises(KeyError):
         convert(1.0, "km", "league")
 

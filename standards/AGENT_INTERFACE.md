@@ -1,6 +1,6 @@
 # Agent interface standard
 
-Part of standard 1.12 · IDs `AGI-…`
+Part of standard 1.13 · IDs `AGI-…`
 
 How a project exposes its functionality to programs and AI agents: Python
 library, CLI, MCP server, REST API, `llms.txt` and `AGENTS.md`. It applies to
@@ -98,7 +98,9 @@ https://arxiv.org/abs/2602.14878); `effects` feeds the MCP annotations
 (AGI-5.4).
 
 **AGI-2.3** Each option declares: `name` (snake_case), `type`, `unit` (when
-physical), `required`, `default`, `enum` with a one-line meaning per value,
+physical: a text of the units table, CMP-4.3; for a mapping the unit of its
+values; none where another option gives it, as `--crs` that of a box, which the
+description says), `required`, `default`, `enum` with a one-line meaning per value,
 `min`/`max`, `pattern`, `examples`, `description`, mutual exclusion groups
 (`one_of`, at most one of a group given), and whether it is a path
 (`path_role`: `input`, `output`, `root`; the write targets of DEV-19.1 have

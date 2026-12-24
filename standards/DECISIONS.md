@@ -142,6 +142,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-130](#eco-130-the-pmaxtp-atlas-one-source-its-edition-named-answers-kept-no-substitute) | The PMAXTP atlas: one source, its edition named, answers kept, no substitute | accepted | 2026-12-23 |
 | [ECO-131](#eco-131-a-paused-project-says-so-has-no-routes-and-names-its-last-day-retman) | A paused project says so, has no routes and names its last day: Retman | accepted | 2026-12-24 |
 | [ECO-132](#eco-132-one-polish-handbook-of-applied-hydrology-kept-in-hydrolog) | One Polish handbook of applied hydrology, kept in Hydrolog | accepted | 2026-12-24 |
+| [ECO-133](#eco-133-one-table-of-units-a-text-a-suffix-a-ucum-code-and-a-cf-name) | One table of units: a text, a suffix, a UCUM code and a CF name | accepted | 2026-12-24 |
 
 ---
 
@@ -5026,3 +5027,33 @@ joins or a printed edition is wanted.
 Hydrolog's gate when Hydrolog moves its pin of Statystyk or Meteorolog, until
 the translation is reviewed; Hydrolog comes after both in a release round. The
 READMEs of the three tools link the handbook.
+
+## ECO-133 One table of units: a text, a suffix, a UCUM code and a CF name
+
+**Decision.** `UNITS` of the formulas reference module gives each unit one row:
+its text in documents, forms and docstrings (`m3/s`), its suffix in names
+(`_m3_per_s`), its UCUM code and its CF name (CMP-4.3). The suffix follows from
+the text by one rule, `/` read as `_per_` in every compound unit, discharge
+included; `percent`, `days`, `months`, `years` and `bytes` are words. An
+option's `unit` is the text. The names without a suffix are one closed list in
+`vocabulary.json` (DEV-8.2).
+
+**Why.** Each tool spelled units in its own way: `°C`, `degC` and a bare `c`;
+`_m3s`, `_m3_per_s` and `_ms` for metres per second, which reads as
+milliseconds; `threshold` and `max_gap` with no unit at all. The text is what a
+person reads in every form and what stored series already hold. UCUM and UDUNITS
+contradict each other (`a` is a year in one and an area in the other, `degC` is
+unknown to UCUM and `deg` to UDUNITS), so neither can be the one spelling, and a
+row holds both.
+
+**Rejected.** The table's key as the value of `unit`: people would read
+`m3_per_s` in every form. UCUM codes everywhere: `Cel` and `har` say nothing to a
+hydrologist, NetCDF needs UDUNITS anyway, and Manning's coefficient has no code.
+`_m3s` as the one exception: an exception to explain in every tool. `_d` and `_a`
+for days and years: it would rename correct names in four tools for nothing.
+
+**Consequence.** Standard 1.13 amends CMP-4.3, DEV-8.2, DEV-9.2 and AGI-2.3, and
+`NC-UNITS` reports a name that lacks its unit's suffix. Options take their new
+names first, each with an alias; the fields of documents follow with the rules of
+the data model, so a result may still hold `discharge_m3s` until then. Szkarpawa
+and Hydraulik copy the module again.

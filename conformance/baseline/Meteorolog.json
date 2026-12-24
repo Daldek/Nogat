@@ -11,14 +11,14 @@
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:calm_ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:class_bounds_ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
@@ -41,14 +41,14 @@
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:gust_factor_min_speed_ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:gust_ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
@@ -76,15 +76,9 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:percentiles",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "catalog:option:speed_ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
@@ -95,8 +89,8 @@
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:thresholds_ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
@@ -131,14 +125,14 @@
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--calm-ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--class-bounds-ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
@@ -161,14 +155,14 @@
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--gust-factor-min-speed-ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--gust-ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
@@ -196,15 +190,9 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "cli:option:--percentiles",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "cli:option:--speed-ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",
@@ -215,8 +203,8 @@
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--thresholds-ms",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "code": "suffix_mismatch",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     },
     {
       "rule": "NC-UNITS",

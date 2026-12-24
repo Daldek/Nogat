@@ -199,6 +199,30 @@
       "id": "copy:schemas/nogat/server-1.schema.json",
       "code": "stale_copy",
       "remove_with": "4.14-p11"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:max_area",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:max_volume",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:min_area",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:min_volume",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     }
   ]
 }

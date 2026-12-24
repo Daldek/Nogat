@@ -251,6 +251,96 @@
       "rule": "AGI-3.4"
     }
   ],
+  "unsuffixed": [
+    {
+      "name": "latitude",
+      "units": [
+        "deg"
+      ],
+      "meaning": "geographic latitude",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "longitude",
+      "units": [
+        "deg"
+      ],
+      "meaning": "geographic longitude",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "x",
+      "units": [
+        "m"
+      ],
+      "meaning": "coordinate in a stated CRS",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "y",
+      "units": [
+        "m"
+      ],
+      "meaning": "coordinate in a stated CRS",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "bbox",
+      "units": [
+        "deg"
+      ],
+      "meaning": "bounding box; `deg` where the box is always in EPSG:4326, else the CRS option gives the unit",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "manning_n",
+      "units": [
+        "s/m^(1/3)"
+      ],
+      "meaning": "Manning's roughness coefficient",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "lutz_manning_n",
+      "units": [
+        "s/m^(1/3)"
+      ],
+      "meaning": "Manning's roughness coefficient in Lutz's method",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "percentiles",
+      "units": [
+        "%"
+      ],
+      "meaning": "percentiles to compute",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "values",
+      "units": [],
+      "meaning": "values of a series, in the unit the series declares",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "threshold",
+      "units": [],
+      "meaning": "threshold of a series, in its unit",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "calm",
+      "units": [],
+      "meaning": "value of a series under which it is calm, in its unit",
+      "rule": "DEV-8.2"
+    },
+    {
+      "name": "bin_width",
+      "units": [],
+      "meaning": "width of a histogram's class, in the unit of its series",
+      "rule": "DEV-8.2"
+    }
+  ],
   "verbs": [
     {
       "label": "`fetch_`",

@@ -7,6 +7,13 @@ the standard are listed in [standards/README.md](standards/README.md).
 ## [Unreleased]
 
 ### Added
+- Standard 1.13 in preparation: one table of units (CMP-4.3, ECO-133). `UNITS`
+  of `nogat_formulas.py` gives each unit its text (`m3/s`), its suffix in names
+  (`_m3_per_s`), its UCUM code and its CF name, and has 41 units; `convert()`
+  takes a key or a text. `vocabulary.json` lists the names without a suffix
+  under `unsuffixed`. `NC-UNITS` reports `missing_suffix`, a declared unit whose
+  suffix the name lacks, and no longer `unit_conflict`, which a suffix rules
+  out. A project with a copy of `nogat_formulas.py` copies it again.
 
 - Standard 1.12 in preparation: Hydrolog's `docs/podrecznik/` is the ecosystem's
   handbook of applied hydrology, the one documentation in Polish and under

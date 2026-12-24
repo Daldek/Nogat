@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.12 · in preparation on `develop`; the published version is 1.11, tagged `std-1.11` (HUB-6.1)
+Standard 1.13 · in preparation on `develop`; the published version is 1.11, tagged `std-1.11` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -88,6 +88,12 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.13 (in preparation, unpublished):
+  - The units table gives each unit its text in documents, its suffix in names,
+    its UCUM code and its CF name, and has 20 more units; a name ends in the
+    suffix of its unit, the names without one are a closed list, and an option's
+    `unit` is the table's text: `%`, not `percent` (CMP-4.3, DEV-8.2, DEV-9.2
+    and AGI-2.3 amended, ECO-133).
 - 1.12 (on `develop`, unpublished):
   - Latarnik is the required front of a public deployment, in a private
     repository, and a tool serves no GUI: DEV §1 gives `private` a meaning and

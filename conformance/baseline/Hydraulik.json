@@ -17,6 +17,12 @@
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:manning",
+      "code": "missing_suffix",
+      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "catalog:option:probability_percent",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
@@ -24,73 +30,79 @@
       "rule": "NC-UNITS",
       "id": "cli:option:--building-raise-m",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--duration-min",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--dx-m",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--exchange-interval-s",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--expected-rain-mm",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--node-area-m2",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
+    },
+    {
+      "rule": "NC-UNITS",
+      "id": "cli:option:--probability-percent",
+      "code": "undeclared_unit",
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--recession-min",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--rim-tolerance-m",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--routing-step-s",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--thresholds-m",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--timestep-min",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--total-mm",
       "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
+      "remove_with": "the option declares its unit (CMP-4.3)"
     }
   ]
 }

@@ -780,106 +780,89 @@ class Names:
         return findings
 
 
-def _units(path: Path | None = None) -> dict[str, str]:
-    import standard
-
-    return standard.unit_suffixes(path or SCHEMAS.parent)
+_COUNTED = frozenset({"days", "months", "years"})
+"""Suffixes that also name a count (`min_year_days`, `last_years`), without a unit."""
 
 
 class Units:
-    """NC-UNITS: known units, suffixes that agree, one unit per name (CMP-4.3).
+    """NC-UNITS: units of the table, and names that end in them (CMP-4.3, DEV-8.2).
 
-    An option's declared `unit` must be a unit of `UNITS` (`unknown_unit`); a
-    name ending in a unit suffix (`area_km2`, `--area-km2`) declares that unit
-    (`undeclared_unit`, `suffix_mismatch`); a name has one unit across the
-    projects checked (`unit_conflict`).
+    An option's `unit` must be a text of `UNITS` (`unknown_unit`), and its name
+    ends in that unit's suffix: another unit's is `suffix_mismatch`, none is
+    `missing_suffix`. A name that ends in a suffix declares the unit
+    (`undeclared_unit`). A name `vocabulary.json` lists under `unsuffixed` needs
+    no suffix, and declares only a unit listed there. So a name has one unit in
+    every project.
     """
 
     id = "NC-UNITS"
 
-    def __init__(self, suffixes: Mapping[str, str] | None = None) -> None:
-        suffixes = suffixes if suffixes is not None else _units()
-        self.units = {suffix[1:] for suffix in suffixes}
+    def __init__(
+        self,
+        suffixes: Mapping[str, str | None] | None = None,
+        unsuffixed: Mapping[str, Sequence[str]] | None = None,
+    ) -> None:
+        if suffixes is None:
+            import standard
+
+            units = standard.load_units(SCHEMAS.parent)
+            suffixes = {unit.text: unit.suffix for unit in units.values()}
+        if unsuffixed is None:
+            unsuffixed = {
+                entry["name"]: entry["units"] for entry in _vocabulary()["unsuffixed"]
+            }
+        self.suffixes = suffixes
+        self.unsuffixed = unsuffixed
+        self.longest_first = sorted(filter(None, suffixes.values()), key=len)[::-1]
 
     def _suffix(self, name: str) -> str | None:
-        parts = re.split(r"[-_]", name.lstrip("-"))
-        if len(parts) < 2:
-            return None
-        for size in (3, 2, 1):  # m3_per_s before s
-            unit = "_".join(parts[-size:])
-            if len(parts) > size and unit in self.units and unit != "in":
-                return unit
-        return None
+        """Return the longest suffix the name ends in: `m3_per_s`, not `s`."""
+        return next((s for s in self.longest_first if name.endswith(f"_{s}")), None)
 
-    def _declared(self, context: Context) -> dict[str, set[tuple[str, str]]]:
-        seen: dict[str, set[tuple[str, str]]] = {}
-        for other in context.targets:
-            if not other.tree.has_snapshot():
-                continue
-            for item in public_names(other.tree):
-                if item.kind == "option" and item.unit:
-                    seen.setdefault(_words(item.name), set()).add(
-                        (other.name, item.unit)
-                    )
-        return seen
+    def _problem(self, name: str, unit: str | None) -> tuple[str, str] | None:
+        """Return the code of what is wrong with a name and its unit, and why."""
+        if unit is not None and unit not in self.suffixes:
+            return "unknown_unit", f"has unit {unit!r}, not a text of UNITS"
+        if name in self.unsuffixed:
+            allowed = self.unsuffixed[name]
+            if unit is None or unit in allowed:
+                return None
+            return (
+                "missing_suffix",
+                f"declares {unit}; without a suffix it may declare "
+                f"{' or '.join(allowed) or 'no unit'}",
+            )
+        found = self._suffix(name)
+        if unit is None:
+            if found is None or found in _COUNTED:
+                return None
+            return "undeclared_unit", f"ends in {found} but declares no unit"
+        suffix = self.suffixes[unit]
+        if suffix is not None and (name == suffix or name.endswith(f"_{suffix}")):
+            return None
+        if found is not None:
+            return "suffix_mismatch", f"ends in {found} but declares {unit}"
+        ending = f"does not end in {suffix}" if suffix else "is no listed name"
+        return "missing_suffix", f"declares {unit} but {ending}"
 
     def check(self, target: Target, context: Context) -> list[Finding]:
         """Return the unit findings of the snapshot's options."""
         findings = []
-        declared = self._declared(context)
         for item in public_names(target.tree):
             if item.kind != "option":
                 continue
-            stable = f"{item.interface}:option:{item.name}"
-            suffix = self._suffix(item.name)
-            if item.unit is not None and item.unit not in self.units:
+            problem = self._problem(_words(item.name).replace("-", "_"), item.unit)
+            if problem is not None:
+                code, message = problem
                 findings.append(
                     _finding(
                         target,
                         self.id,
-                        stable,
-                        "unknown_unit",
+                        f"{item.interface}:option:{item.name}",
+                        code,
                         item.place,
-                        "CMP-4.3",
-                        f"{item.name} has unit {item.unit!r}, not in UNITS",
-                    )
-                )
-            elif suffix is not None and item.unit is None:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        stable,
-                        "undeclared_unit",
-                        item.place,
-                        "CMP-4.3",
-                        f"{item.name} ends in {suffix} but declares no unit",
-                    )
-                )
-            elif suffix is not None and item.unit != suffix:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        stable,
-                        "suffix_mismatch",
-                        item.place,
-                        "CMP-4.3",
-                        f"{item.name} ends in {suffix} but declares {item.unit}",
-                    )
-                )
-            units = {unit for _, unit in declared.get(_words(item.name), set())}
-            if item.unit and len(units) > 1:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        stable,
-                        "unit_conflict",
-                        item.place,
-                        "DEV-8.2",
-                        f"{_words(item.name)} has units "
-                        f"{', '.join(sorted(units))} across the projects",
+                        "DEV-8.2" if code == "missing_suffix" else "CMP-4.3",
+                        f"{item.name} {message}",
                     )
                 )
         return findings

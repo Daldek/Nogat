@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Daldek/Nogat/main/schemas/vocabulary/vocabulary-1.schema.json",
   "title": "nogat-vocabulary/1",
-  "description": "The shared names of the standard: AGI-3.4's option names and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of AGI-3.4 and DEV-8.3 are generated from it; provider ids are the registry's data_sources, never copied here.",
+  "description": "The shared names of the standard: AGI-3.4's option names, DEV-8.2's names without a unit suffix and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of the three rules are generated from it; provider ids are the registry's data_sources, never copied here.",
   "type": "object",
-  "required": ["schema", "providers", "options", "verbs"],
+  "required": ["schema", "providers", "options", "unsuffixed", "verbs"],
   "additionalProperties": false,
   "properties": {
     "schema": {"const": "nogat-vocabulary/1"},
@@ -40,12 +40,32 @@
             "additionalProperties": {"enum": ["boolean", "integer", "number", "string"]}
           },
           "unit": {
-            "description": "The unit of each name that carries a quantity; a name of the units table of nogat_formulas.py.",
+            "description": "The unit of each name that carries a quantity; a text of the units table of nogat_formulas.py (CMP-4.3).",
             "type": "object",
             "additionalProperties": {"type": "string", "minLength": 1}
           },
           "rule": {"$ref": "#/$defs/rule"},
           "cites": {"type": "array", "items": {"$ref": "#/$defs/rule"}}
+        }
+      }
+    },
+    "unsuffixed": {
+      "description": "The names of physical quantities that carry no unit suffix (DEV-8.2), a closed list: NC-UNITS asks every other name for one.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "units", "meaning", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "units": {
+            "description": "The units the name may declare, texts of the units table; empty when its unit is stated elsewhere.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "meaning": {"type": "string", "minLength": 1},
+          "rule": {"$ref": "#/$defs/rule"}
         }
       }
     },
