@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Daldek/Nogat/main/schemas/vocabulary/vocabulary-1.schema.json",
   "title": "nogat-vocabulary/1",
-  "description": "The shared names of the standard: AGI-3.4's option names, DEV-8.2's names without a unit suffix, AGI-3.9's verbs of commands and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of the four rules are generated from it; provider ids are the registry's data_sources, never copied here.",
+  "description": "The shared names of the standard: AGI-3.4's option names, DEV-8.2's names without a unit suffix, the names of the data model (DAT-10.1) and its systems of heights (DAT-5.2), AGI-3.9's verbs of commands and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of these rules are generated from it; provider ids are the registry's data_sources, never copied here.",
   "type": "object",
-  "required": ["schema", "providers", "options", "unsuffixed", "command_verbs", "verbs"],
+  "required": ["schema", "providers", "options", "unsuffixed", "data_fields", "height_systems", "command_verbs", "verbs"],
   "additionalProperties": false,
   "properties": {
     "schema": {"const": "nogat-vocabulary/1"},
@@ -83,6 +83,54 @@
         }
       }
     },
+    "data_fields": {
+      "description": "The names of the data model (DAT-10.1), each with the names it replaces: a reader takes those too (DAT-1.1).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "meaning", "old", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"$ref": "#/$defs/field"},
+          "meaning": {"type": "string", "minLength": 1},
+          "old": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/field"}},
+          "rule": {"$ref": "#/$defs/rule"}
+        }
+      }
+    },
+    "height_systems": {
+      "description": "The keys of `vertical_crs` (DAT-5.2), each with the spellings it replaces.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "meaning", "old", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {"type": "string", "pattern": "^(EPSG:[1-9][0-9]*|[A-Z][A-Z0-9]*)$"},
+          "meaning": {"type": "string", "minLength": 1},
+          "old": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "rule": {"$ref": "#/$defs/rule"}
+        }
+      }
+    },
+    "renamed_fields": {
+      "description": "The fields of each project's documents that take the suffix of the units table (DAT-10.2), old name to new. It empties as the old names end.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["project", "fields"],
+        "additionalProperties": false,
+        "properties": {
+          "project": {"type": "string", "pattern": "^[A-Z][a-z]+$"},
+          "fields": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {"$ref": "#/$defs/field"},
+            "additionalProperties": {"$ref": "#/$defs/field"}
+          }
+        }
+      }
+    },
     "command_verbs": {
       "description": "The verbs of commands with one meaning in every tool (AGI-3.9).",
       "type": "array",
@@ -119,6 +167,7 @@
     }
   },
   "$defs": {
-    "rule": {"type": "string", "pattern": "^(DEV|DOC|AGI|ERR|REL|HUB|CMP)-[0-9]+(\\.[0-9]+)?$"}
+    "field": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "rule": {"type": "string", "pattern": "^(DEV|DOC|AGI|DAT|ERR|REL|HUB|CMP)-[0-9]+(\\.[0-9]+)?$"}
   }
 }

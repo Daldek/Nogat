@@ -84,7 +84,7 @@ schemas/log/           nogat-log/1, one record of a server's logs (DEV-12.4)
 schemas/interface/     nogat-interface/1, the validation view of a project's committed interface/ snapshot; read only by the checker, never copied (AGI-4.5)
 schemas/vocabulary/    nogat-vocabulary/1, the schema of standards/vocabulary.json (shared option names, function prefixes)
 standards/             the standard; ci/ holds the templates projects copy
-standards/reference/   modules projects copy: nogat_logging.py (server logs); nogat_formulas.py (formula specs and checks); nogat_cli.py (how a program behaves, AGI §3); nogat_interface.py (interface snapshot readers: CLI, library, catalog, OpenAPI, routes, MCP, config, calls)
+standards/reference/   modules projects copy: nogat_logging.py (server logs); nogat_formulas.py (formula specs and checks); nogat_cli.py (how a program behaves, AGI §3); hydrological_year.json (cases of the hydrological year, DAT-3.4); nogat_interface.py (interface snapshot readers: CLI, library, catalog, OpenAPI, routes, MCP, config, calls)
 design/                visual identity of every GUI: tokens.css, marks/, social/, guidelines (DEV-15.3)
 design/kit/            the kit, the API page every REST server copies (AGI-6.12), and its manifest
 tests/cli_toy.py       a toy program, whole or breaking one rule, for the tests of nogat_cli

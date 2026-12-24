@@ -91,6 +91,7 @@ COPIED_PATHS = (
     "standards/reference/nogat_logging.py",
     "standards/reference/nogat_interface.py",
     "standards/reference/nogat_cli.py",
+    "standards/reference/hydrological_year.json",
     "design/tokens.css",
     "design/marks",
     "design/kit",
@@ -2051,8 +2052,8 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
 
     Generated outputs: the error tables of ERROR_REGISTRY.md and
     schemas/agent/error-1.schema.json, both from error_registry.json; the tables
-    of AGI-3.4, AGI-3.9, DEV-8.2 and DEV-8.3 from vocabulary.json; and the table of
-    CMP-4.3 from `UNITS` of nogat_formulas.py.
+    of AGI-3.4, AGI-3.9, DEV-8.2, DEV-8.3, DAT-5.2 and DAT-10.1 from
+    vocabulary.json; and the table of CMP-4.3 from `UNITS` of nogat_formulas.py.
     """
     errors = _read_json(STANDARDS / "error_registry.json")
     vocabulary = _read_json(VOCABULARY)
@@ -2071,6 +2072,9 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
         }
         documents[STANDARDS / "DEVELOPMENT_STANDARDS.md"] = {
             name: tables[name] for name in ("names-without-suffix", "function-prefixes")
+        }
+        documents[STANDARDS / "DATA_MODEL.md"] = {
+            name: tables[name] for name in ("data-fields", "height-systems")
         }
     schema = standard.error_schema(errors)
     if write:
