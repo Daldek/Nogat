@@ -93,6 +93,7 @@ COPIED_PATHS = (
     "standards/reference/nogat_logging.py",
     "standards/reference/nogat_interface.py",
     "standards/reference/nogat_cli.py",
+    "standards/reference/nogat_http.py",
     "standards/reference/hydrological_year.json",
     "design/tokens.css",
     "design/marks",

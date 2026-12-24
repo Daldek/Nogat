@@ -272,8 +272,10 @@ the provider only for what is missing there.
 
 **DAT-9.3** Every request introduces the program: `<tool>/<version> (+<address of
 the project>)`, without a person's name or address. It has a timeout, and retries
-as DEV-13.2 says. A scheduled download that failed is tried once more, later; after
-that it waits for its next time and is reported.
+as DEV-13.2 says; a provider that asks in `Retry-After` for more than a minute is not
+asked again. A scheduled download that failed is tried once more, an hour later;
+after that it waits for its next time and is reported. A project that downloads
+copies `nogat_http.py` (DEV-15.6), which holds these numbers.
 *Why:* a provider that knows who asks can write to us instead of closing the door.
 
 ---
