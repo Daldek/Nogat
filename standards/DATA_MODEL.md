@@ -41,11 +41,12 @@ exchanges data. Requirements follow the reading rules of
 | DAT-9.1 | One tool fetches each dataset | PMAXTP: Obserwator alone |
 | DAT-9.2 | First the store, then the provider | a sheet the store holds is not downloaded again |
 | DAT-9.3 | A program introduces itself and does not insist | `kartograf/0.15.0 (+https://github.com/Daldek/Kartograf)` |
+| DAT-10.1 | One name for one thing | `latitude`, never `lat` or `latitude_deg` |
 
 **DAT-1.1** A renamed field reaches its users in this order: first every reader
 takes both names, then every consumer of the readers, then the writers write the
-new one. AGI-4.1 says when the number of a document changes. The names, old
-beside new, are in `standards/vocabulary.json`.
+new one. AGI-4.1 says when the number of a document changes, and DAT §10 lists the
+names.
 
 **DAT-1.2** A stored version is never rewritten for a new name, key or form: a
 reader takes the old one for good. A rule that changes a *value* binds data
@@ -110,7 +111,8 @@ serves the data of every provider; where a provider counts otherwise, its own ye
 stands beside in `provider_year`. A document with years has `year_type`,
 `hydrological` or `calendar`; a table that holds both names them `hydro_year` and
 `calendar_year`. Statystyk computes the hydrological year; a project that cannot
-import it tests its own function with the same cases.
+import it copies `hydrological_year.json` (DEV-15.6) and tests its own function
+with those cases.
 
 ---
 
@@ -139,10 +141,32 @@ and declares it in `horizontal_crs`. A box is `bbox`, four numbers in the order 
 AGI-3.14, with `crs`.
 
 **DAT-5.2** A height, or a water level that is a height, has `vertical_crs` beside
-it: an EPSG code, or a name of `standards/vocabulary.json` where EPSG has none; a
-frame that moves also has `vertical_epoch`. A raster of heights has both systems in
-the file, as one compound CRS (`EPSG:2180+9651`). Heights are compared or joined
-only when their keys are equal; others are converted first or refused.
+it, a key of the table below: an EPSG code, or a name where EPSG has no height. A
+system defined by years or by an epoch has `vertical_epoch` too. A raster of heights
+has both systems in the file, as one compound CRS (`EPSG:2180+9651`). Heights are compared or joined
+only when their keys, and their epochs, are equal; others are converted first or
+refused. Another EPSG code of a height is as good; a new name is added here first.
+
+<!-- generated: height-systems from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
+| Key | System of heights | Replaces |
+|---|---|---|
+| `EPSG:9651` | PL-EVRF2007-NH, Poland's system in force | `PL-EVRF2007-NH`, `EVRF2007` |
+| `EPSG:9650` | PL-KRON86-NH, Poland's former system | `PL-KRON86-NH`, `KRON86` |
+| `EPSG:8357` | Baltic 1957 (Bpv), Czechia and Slovakia | `Bpv` |
+| `EPSG:5621` | EVRF2007, the European frame | – |
+| `EPSG:7837` | DHHN2016, Germany | `DHHN2016` |
+| `EPSG:5613` | RH 2000, Sweden | `RH2000` |
+| `EPSG:3900` | N2000, Finland | `N2000` |
+| `EPSG:5717` | N60, Finland's former system | `N60` |
+| `EPSG:9663` | EH2000, Estonia | `EH2000` |
+| `EPSG:7700` | LV 2000, Latvia | – |
+| `EPSG:9666` | LAS07, Lithuania | `LAS07` |
+| `EPSG:5799` | DVR90, Denmark | `DVR90` |
+| `BSCD2000` | height above the chart datum of the Baltic Sea; EPSG has it only as a depth | `BSCD2000(DHHN2016)`, `BSCD2000(PL-EVRF2007-NH)` |
+| `LAT` | height above the lowest astronomical tide; EPSG has it only as a depth | – |
+| `MSL` | height above the mean sea level of the years in `vertical_epoch` | – |
+<!-- end generated -->
+
 *Why:* two Polish systems differ by about 0.16 m, and nothing in the numbers shows it.
 
 **DAT-5.3** An area is planar, in the national CRS: EPSG:2180 in Poland, EPSG:5514
@@ -244,3 +268,47 @@ the project>)`, without a person's name or address. It has a timeout, and retrie
 as DEV-13.2 says. A scheduled download that failed is tried once more, later; after
 that it waits for its next time and is reported.
 *Why:* a provider that knows who asks can write to us instead of closing the door.
+
+---
+
+## 10. The names
+
+**DAT-10.1** The fields of this model have these names in every document, table and
+file. A name in the third column is read where the present one is absent (DAT-1.1).
+An option of a command keeps the name AGI-3.4 gives it.
+
+<!-- generated: data-fields from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
+| Name | What it holds | Replaces | Rule |
+|---|---|---|---|
+| `provider` | the id of who publishes the data, upper case: `IMGW` | – | DAT-2.3 |
+| `station_code` | the station's code as its provider writes it, text | `station` | DAT-2.1 |
+| `dataset` | the key of the dataset, as written: `pl.imgw.hydro_daily` | – | DAT-2.2 |
+| `dataset_key` | the present key of `dataset`, where that one was renamed | – | DAT-2.2 |
+| `release` | the provider's edition of the data | – | DAT-2.4 |
+| `version` | the version in a store, a directory below its root | – | DAT-2.4 |
+| `interval` | the day of a daily value: `zone`, `start`, `length`, `label`, or `known: false` | – | DAT-3.3 |
+| `year_type` | `hydrological` or `calendar` | – | DAT-3.4 |
+| `hydro_year` | the hydrological year | – | DAT-3.4 |
+| `calendar_year` | the calendar year | – | DAT-3.4 |
+| `provider_year` | the provider's own year, where it counts otherwise | – | DAT-3.4 |
+| `variable` | the name of a series' variable, the provider's: `Q` | – | DAT-4.2 |
+| `unit` | the unit of the values, a text of the units table | – | DAT-4.2 |
+| `longitude` | degrees east | `longitude_deg`, `lon` | DAT-5.1 |
+| `latitude` | degrees north | `latitude_deg`, `lat` | DAT-5.1 |
+| `crs` | the system of the coordinates beside it: `EPSG:2180` | – | DAT-5.1 |
+| `bbox` | `[min_x, min_y, max_x, max_y]`, with `crs` | – | DAT-5.1 |
+| `horizontal_crs` | the system of the coordinates in a stored file | – | DAT-5.1 |
+| `vertical_crs` | the system of the heights: a key of the table of DAT-5.2 | `datum`, `datum_name` | DAT-5.2 |
+| `vertical_epoch` | the epoch or the years that define the system of the heights | `datum_epoch` | DAT-5.2 |
+| `gauge_zero_vertical_crs` | the system of a gauge's zero, beside `gauge_zero_m` | `gauge_zero_datum` | DAT-5.2 |
+| `area_method` | `ellipsoidal`, where an area is not planar | – | DAT-5.3 |
+| `provenance` | where a result comes from: `producer`, `computation`, `inputs` | – | DAT-7.1 |
+| `computed_with` | the tool, its version and the command's version of a stored result | `hydrolog_version` | DAT-7.3 |
+| `attribution` | the provider's lines, an array | – | DAT-7.2 |
+| `terms_notice` | the lines with the provider's terms, an array | – | DAT-7.2 |
+| `tier` | how far the provider has verified the data; `verified` when absent | – | DEV-19.16 |
+<!-- end generated -->
+
+**DAT-10.2** A field that only takes the suffix of the units table (DAT-4.1) stands,
+old name beside new and project by project, in `renamed_fields` of
+`standards/vocabulary.json`.

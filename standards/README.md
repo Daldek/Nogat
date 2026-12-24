@@ -74,6 +74,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 | [reference/](reference/nogat_logging.py) | The reference module of server logs, `nogat_logging.py`, that every Python server copies byte for byte (DEV-12.9) |
 | [reference/nogat_formulas.py](reference/nogat_formulas.py) | The reference module of formula specs, checks and generated tests, copied byte for byte by every project that computes (CMP-8.1) |
 | [reference/nogat_cli.py](reference/nogat_cli.py) | The reference module that runs a project's program against the convention of the command line, copied byte for byte by every project that has one (AGI-3.21) |
+| [reference/hydrological_year.json](reference/hydrological_year.json) | Reference cases of the hydrological year, copied by a project that computes it itself (DAT-3.4) |
 
 ## Open decisions
 
@@ -95,7 +96,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     with an example each for what a station, a dataset, a provider, a moment, a
     daily value, a year, a height, an area, a file, a result's origin, a store's
     copy and its current version are called, for deletion and for downloads
-    (DAT-1.1 to DAT-9.3 new; DEV-13.2, DEV-18.7, DEV-19.15, DEV-19.16 and
+    (DAT-1.1 to DAT-10.2 new; DEV-13.2, DEV-18.7, DEV-19.15, DEV-19.16 and
     DEV-20.6 amended, ECO-135).
   - In this one wave a field is renamed inside the present version of its
     document, readers first, in every tool before its `1.0.0` and in Obserwator;

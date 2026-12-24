@@ -14,6 +14,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   forms of CSV and JSON, provenance, copies of stores, the current version,
   deletion by the operator alone, downloads. A project that reads a provider's
   files declares its conventions with control cases (CMP-1.8).
+- `vocabulary.json` has the names of the data model with the names they replace
+  (`data_fields`), the systems of heights with their spellings (`height_systems`)
+  and the fields of each project's documents that take a new unit suffix
+  (`renamed_fields`). `standards/reference/hydrological_year.json` holds the
+  reference cases of the hydrological year.
 - `nogat-handoff/1` accepts `peak_discharge_m3_per_s` beside
   `peak_discharge_m3s`, `station_code` beside `station` in an origin, a dataset
   key as `source`, and the optional `provider`, `dataset`, `series_version`,
