@@ -3,12 +3,6 @@
   "project": "Hydrograf",
   "entries": [
     {
-      "rule": "NC-CLI",
-      "id": "no_crs:bbox",
-      "code": "no_crs",
-      "remove_with": "the box has --crs or declares deg (AGI-3.14)"
-    },
-    {
       "rule": "NC-COPIES",
       "id": "FORMULAS.md",
       "code": "missing_copy",
@@ -55,36 +49,6 @@
       "id": "copy:frontend/css/tokens.css",
       "code": "stale_copy",
       "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:max_area",
-      "code": "missing_suffix",
-      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:max_volume",
-      "code": "missing_suffix",
-      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:min_area",
-      "code": "missing_suffix",
-      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:min_volume",
-      "code": "missing_suffix",
-      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     }
   ]
 }
