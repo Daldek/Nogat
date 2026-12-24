@@ -3,6 +3,24 @@
   "project": "Koga",
   "entries": [
     {
+      "rule": "NC-CLI",
+      "id": "no_format:end",
+      "code": "no_format",
+      "remove_with": "the option declares its format (AGI-3.13)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "no_format:start",
+      "code": "no_format",
+      "remove_with": "the option declares its format (AGI-3.13)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "outputs_together:output_dir",
+      "code": "outputs_together",
+      "remove_with": "root and output_dir form one one_of group (DEV-19.1)"
+    },
+    {
       "rule": "NC-COPIES",
       "id": "FORMULAS.md",
       "code": "missing_copy",

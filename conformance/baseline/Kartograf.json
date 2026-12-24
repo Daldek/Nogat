@@ -3,6 +3,42 @@
   "project": "Kartograf",
   "entries": [
     {
+      "rule": "NC-CLI",
+      "id": "no_check:cache clear",
+      "code": "no_check",
+      "remove_with": "the command has --check (AGI-3.17)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "no_pair:--no-browser",
+      "code": "no_pair",
+      "remove_with": "the option is --x and --no-x (AGI-3.11)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "no_pair:--no-cache",
+      "code": "no_pair",
+      "remove_with": "the option is --x and --no-x (AGI-3.11)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "path_name:path",
+      "code": "path_name",
+      "remove_with": "the option's name ends in _file, _dir or _path, the old name an alias (AGI-3.15)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "positional:sheet",
+      "code": "positional",
+      "remove_with": "the value takes a flag, the old form accepted for a time (AGI-3.1)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "wrong_option_type:version",
+      "code": "wrong_option_type",
+      "remove_with": "the option takes a name of its own, the old one an alias (AGI-3.4)"
+    },
+    {
       "rule": "NC-COPIES",
       "id": "FORMULAS.md",
       "code": "missing_copy",
@@ -21,10 +57,58 @@
       "remove_with": "6.72"
     },
     {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:bbox_crs",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:max_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:min_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--bbox-crs",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--max-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--min-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
       "rule": "NC-PINS",
       "id": "backends",
       "code": "unconstrained_backend",
       "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:scripts/nogat_interface.py",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",

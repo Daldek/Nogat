@@ -213,6 +213,7 @@ no option uses one of them for something else:
 | `--help`, `-h` | the help of the program, a group or a command (AGI-3.7) |
 | `--version`, `-V` | the program's name and version (AGI-3.7) |
 | `--json` | machine output: the result envelope (AGI-3.2) |
+| `--schema` | the catalog entry of a command in place of a run, where a tool offers it (AGI-2.4) |
 | `--lang` | language of human-readable output, `pl` or `en` (AGI-9.2) |
 | `--verbose`, `-v` / `--quiet`, `-q` | log level (AGI-3.18) |
 | `--check` | plan without effects; the only option for it (DEV-19.10) |
@@ -271,6 +272,7 @@ named by its method or its quantity (`hydrolog tc faa`, `meteorolog climate
 spi`). A verb below has this meaning in every tool; what the list lacks takes a
 verb of its own. `check` is a flag, never a command.
 
+<!-- generated: command-verbs from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Verb | What it does |
 |---|---|
 | `download` | writes remote data into files or a store |
@@ -285,6 +287,7 @@ verb of its own. `check` is a flag, never a command.
 | `run` | runs a model or another program |
 | `init` | creates a store or a project |
 | `validate` | tests an input against its rules |
+<!-- end generated -->
 
 *Why:* an agent infers from the verb whether a command uses the network and
 writes.
@@ -296,7 +299,8 @@ their names for something else. `--verbose` with `--quiet` is
 `validation_error`. These four short flags and `-o` are the only ones.
 
 **AGI-3.11** An option that is on or off is `--x` and `--no-x`, and its name says
-what it turns on: never `--no-no-x`, never `--x true`.
+what it turns on: never `--no-no-x`, never `--x true`. The on-or-off flags of
+AGI-3.4 are given or not: `--check` has no `--no-check`.
 
 **AGI-3.12** A list is values joined by commas, the flag given again, or both;
 the values add up. Texts that may hold a comma, such as a provider's line, are
@@ -430,7 +434,7 @@ projects to an unpublished schema (ECO-123).
 complete `<tool>-commands/1` catalog: enumerate `commands list` and assemble
 `commands schema --command "<group> <command>" --json` when the full answer
 exceeds DOC-1.7 or needs a command. `cli.json` separately covers the whole CLI
-tree, `routes.json` every route of every ASGI app including pages and private
+tree, an old name in its time (AGI-3.20) marked `deprecated` with `replaced_by`, `routes.json` every route of every ASGI app including pages and private
 routes, `library.json` the signatures of `__all__`, `config.json` the default
 of each non-secret key and `secret: true` without a default for a credential,
 and `calls.json` the cross-project CLI and REST calls of its code and

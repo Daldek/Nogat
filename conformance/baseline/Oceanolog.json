@@ -3,6 +3,36 @@
   "project": "Oceanolog",
   "entries": [
     {
+      "rule": "NC-CLI",
+      "id": "wrong_option_type:layer",
+      "code": "wrong_option_type",
+      "remove_with": "the option takes a name of its own, the old one an alias (AGI-3.4)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:first_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:last_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--first-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--last-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
       "rule": "NC-UNITS",
       "id": "catalog:option:axis",
       "code": "missing_suffix",

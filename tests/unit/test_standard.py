@@ -308,6 +308,7 @@ def test_vocabulary_refuses_a_name_without_suffix_twice_or_in_an_unknown_unit() 
     ("document", "block"),
     [
         ("standards/AGENT_INTERFACE.md", "shared-options"),
+        ("standards/AGENT_INTERFACE.md", "command-verbs"),
         ("standards/DEVELOPMENT_STANDARDS.md", "names-without-suffix"),
         ("standards/DEVELOPMENT_STANDARDS.md", "function-prefixes"),
     ],
@@ -322,6 +323,7 @@ def test_generated_tables_are_fresh_and_regenerate_from_vocabulary(
     vocabulary = _vocabulary()
     kind = {
         "shared-options": "options",
+        "command-verbs": "command_verbs",
         "names-without-suffix": "unsuffixed",
         "function-prefixes": "verbs",
     }[block]

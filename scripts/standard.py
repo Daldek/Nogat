@@ -2,8 +2,8 @@
 
 `uv run scripts/ecosystem.py standard` runs every check and exits 1 on a
 problem; `--write` first regenerates the blocks this module owns (the error
-registry tables in standards/ERROR_REGISTRY.md, the tables of AGI-3.4, DEV-8.2
-and DEV-8.3 from standards/vocabulary.json, and CMP-4.3's from `UNITS`).
+registry tables in standards/ERROR_REGISTRY.md, the tables of AGI-3.4, AGI-3.9,
+DEV-8.2 and DEV-8.3 from standards/vocabulary.json, and CMP-4.3's from `UNITS`).
 """
 
 from __future__ import annotations
@@ -285,7 +285,10 @@ def error_tables(registry: dict[str, Any]) -> dict[str, str]:
 
 
 def vocabulary_tables(vocabulary: dict[str, Any]) -> dict[str, str]:
-    """Return the tables of vocabulary.json (AGI-3.4, DEV-8.2, DEV-8.3) by block."""
+    """Return the tables of vocabulary.json by block.
+
+    They are those of AGI-3.4, AGI-3.9, DEV-8.2 and DEV-8.3.
+    """
     options = ["| Option | Meaning |", "|---|---|"]
     options += [f"| {o['label']} | {o['meaning']} |" for o in vocabulary["options"]]
     verbs = ["| Prefix | Meaning |", "|---|---|"]
@@ -294,8 +297,13 @@ def vocabulary_tables(vocabulary: dict[str, Any]) -> dict[str, str]:
     for entry in vocabulary["unsuffixed"]:
         declared = ", ".join(f"`{unit}`" for unit in entry["units"]) or "none declared"
         unsuffixed.append(f"| `{entry['name']}` | {declared} | {entry['meaning']} |")
+    commands = ["| Verb | What it does |", "|---|---|"]
+    commands += [
+        f"| `{c['verb']}` | {c['meaning']} |" for c in vocabulary["command_verbs"]
+    ]
     return {
         "shared-options": "\n".join(options) + "\n",
+        "command-verbs": "\n".join(commands) + "\n",
         "names-without-suffix": "\n".join(unsuffixed) + "\n",
         "function-prefixes": "\n".join(verbs) + "\n",
     }

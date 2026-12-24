@@ -628,19 +628,27 @@ class Name:
     place: str
 
 
+def _current(entries: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the commands or options of `cli.json` that are no old names."""
+    return [entry for entry in entries if not entry.get("deprecated")]
+
+
 def public_names(tree: Tree) -> list[Name]:
-    """Return the names of the CLI, the catalog and the MCP tools at the ref."""
+    """Return the names of the CLI, the catalog and the MCP tools at the ref.
+
+    A name kept for a time after a renaming (`deprecated`, AGI-3.20) is left out.
+    """
     ref, names = tree.ref, []
     cli = tree.member("cli.json") or {}
     for program in cli.get("programs", []):
-        for command in program.get("commands", []):
+        for command in _current(program.get("commands", [])):
             place = f"{ref}:{INTERFACE}/cli.json"
             # A program run as a Python module (`python -m scripts.clean`) is
             # named by its module path, not cased as a command.
             module = "." in command["name"] and command["name"] == program["name"]
             kind = "program" if module else "command"
             names.append(Name("cli", kind, command["name"], None, place))
-            for option in command.get("options", []):
+            for option in _current(command.get("options", [])):
                 names.append(
                     Name("cli", "option", option["name"], option.get("unit"), place)
                 )
@@ -866,6 +874,246 @@ class Units:
                     )
                 )
         return findings
+
+
+# --- the command line (NC-CLI) ------------------------------------------------------
+
+_LIFECYCLE = frozenset({"server", "mcp", "serve", "doctor", "status"})
+"""Commands without a group, outside the catalog (AGI-3.19)."""
+_TYPES = {
+    "string": {"string", "array", "object"},  # a list or an inline geometry
+    "number": {"number"},
+    "integer": {"integer"},
+    "boolean": {"boolean"},
+}
+
+
+class CommandLine:
+    """NC-CLI: the convention of the command line (AGI §3) in the snapshot.
+
+    It reads `cli.json`, and `catalog.json` where the project has one. One finding
+    per check and name says in how many commands the name stands. A name marked
+    `deprecated` is in its time (AGI-3.20) and never fails. How a program behaves
+    is the matter of the reference test module, not of this rule.
+    """
+
+    id = "NC-CLI"
+
+    def __init__(self, vocabulary: Mapping[str, Any] | None = None) -> None:
+        vocabulary = vocabulary if vocabulary is not None else _vocabulary()
+        self.types = {
+            _words(name): entry["type"][name]
+            for entry in vocabulary["options"]
+            for name in entry["names"]
+            if name.startswith("--")
+        }
+        self.short = {
+            name: _words(entry["names"][k - 1])
+            for entry in vocabulary["options"]
+            for k, name in enumerate(entry["names"])
+            if not name.startswith("--")
+        }
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return a finding for each check a name of the command line fails."""
+        found: dict[tuple[str, str], tuple[str, str, str, list[str]]] = {}
+        ref = target.tree.ref
+
+        def add(code: str, name: str, command: str, rule: str, why: str) -> None:
+            member = "catalog.json" if code in _CATALOG_CODES else "cli.json"
+            place = f"{ref}:{INTERFACE}/{member}"
+            found.setdefault((code, name), (place, rule, why, []))[3].append(command)
+
+        cli = target.tree.member("cli.json") or {}
+        catalog = target.tree.member("catalog.json")
+        for program in cli.get("programs", []):
+            self._program(program, add, typed=catalog is None)
+        if catalog is not None:
+            self._catalog(catalog, cli, add)
+        return [
+            _finding(
+                target,
+                self.id,
+                f"{code}:{name}",
+                code,
+                place,
+                rule,
+                f"{name} {why}"
+                + (f" ({_places(commands)})" if commands != [name] else ""),
+            )
+            for (code, name), (place, rule, why, commands) in found.items()
+        ]
+
+    def _wrong_type(self, name: str, kind: str, *, exact: bool) -> str | None:
+        """Return why an option's type is not its shared name's (AGI-3.4).
+
+        A CLI snapshot cannot tell every type (`exact` false): there only a value
+        in place of an on-or-off flag counts, or the other way round.
+        """
+        shared = self.types.get(_words(name))
+        if shared is None or kind in _TYPES[shared]:
+            return None
+        if not exact and "boolean" not in (shared, kind):
+            return None
+        return f"is {kind}, the shared name is {shared}"
+
+    def _program(
+        self, program: Mapping[str, Any], add: Callable[..., None], *, typed: bool
+    ) -> None:
+        """Check one program; `typed`: no catalog tells the types of its options."""
+        commands = _current(program["commands"])
+        names = {command["name"] for command in commands}
+        module = "." in program["name"]
+        groups = {name.rsplit(" ", 1)[0] for name in names if " " in name}
+        for command in commands:
+            name = command["name"]
+            if (
+                groups
+                and " " not in name
+                and name not in groups | _LIFECYCLE | {program["name"]}
+            ):
+                add("no_group", name, name, "AGI-3.1", "is a command without a group")
+            if name.split(" ")[-1] == "check" and name not in groups:
+                add(
+                    "check_command",
+                    name,
+                    name,
+                    "AGI-3.9",
+                    "is named check, which is a flag alone",
+                )
+            options = _current(command["options"])
+            flags = {option["name"] for option in options}
+            for option in options:
+                self._option(
+                    option, flags, name if not module else program["name"], add, typed
+                )
+
+    def _option(
+        self,
+        option: Mapping[str, Any],
+        flags: set[str],
+        command: str,
+        add: Callable[..., None],
+        typed: bool,
+    ) -> None:
+        name, kind = option["name"], option.get("type", "string")
+        if not name.startswith("-"):
+            add("positional", name, command, "AGI-3.1", "has no flag")
+            return
+        short = name if not name.startswith("--") else option.get("short")
+        if short and self.short.get(short) != _words(name):
+            add("short_flag", short, command, "AGI-3.10", f"is a short flag of {name}")
+        if not name.startswith("--"):
+            return
+        if typed and (why := self._wrong_type(name, kind, exact=False)):
+            add("wrong_type", name, command, "AGI-3.4", why)
+        if kind != "boolean" or "/" in name or _words(name) in self.types:
+            return
+        if name.startswith("--no-"):
+            if f"--{name[5:]}" not in flags:
+                add("no_pair", name, command, "AGI-3.11", f"has no --{name[5:]}")
+        elif option.get("negative", "") is None and f"--no-{name[2:]}" not in flags:
+            add("no_pair", name, command, "AGI-3.11", f"has no --no-{name[2:]}")
+
+    def _catalog(
+        self,
+        catalog: Mapping[str, Any],
+        cli: Mapping[str, Any],
+        add: Callable[..., None],
+    ) -> None:
+        own = next(
+            (p for p in cli.get("programs", []) if p["name"] == catalog.get("tool")),
+            None,
+        )
+        flags = {
+            command["name"]: {option["name"] for option in command["options"]}
+            for command in (own or {}).get("commands", [])
+        }
+        operations = {command["name"] for command in catalog["commands"]}
+        if own is not None:
+            self._parity(_current(own["commands"]), operations, add)
+        for command in catalog["commands"]:
+            name = command["name"]
+            options = {option["name"]: option for option in command["options"]}
+            for option in options.values():
+                self._catalog_option(option, name, add)
+            if (
+                command["effects"]["writes"] != "none"
+                and "check" not in options
+                and "--check" not in flags.get(name, set())
+            ):
+                add("no_check", name, name, "AGI-3.17", "writes and has no --check")
+            if (
+                "bbox" in options
+                and not options.keys() & {"crs", "bbox_crs"}
+                and options["bbox"].get("unit") != "deg"
+            ):
+                why = "has no crs, nor the unit deg of EPSG:4326"
+                add("no_crs", "bbox", name, "AGI-3.14", why)
+            if {"root", "output_dir"} <= options.keys() and not _together(
+                command, "root", "output_dir"
+            ):
+                why = "may be given with root: they are no one_of group"
+                add("outputs_together", "output_dir", name, "DEV-19.1", why)
+
+    def _catalog_option(
+        self, option: Mapping[str, Any], command: str, add: Callable[..., None]
+    ) -> None:
+        name = option["name"]
+        if why := self._wrong_type(name, option["type"], exact=True):
+            add("wrong_option_type", name, command, "AGI-3.4", why)
+        if name in ("start", "end") and "format" not in option:
+            add("no_format", name, command, "AGI-3.13", "declares no format")
+        if (
+            option.get("path_role") == "input"
+            and name not in ("geometry", "plan")
+            and not name.endswith(("_file", "_dir", "_path", "_root"))
+        ):
+            why = "names a file and ends in none of _file, _dir, _path"
+            add("path_name", name, command, "AGI-3.15", why)
+
+    def _parity(
+        self,
+        commands: Sequence[Mapping[str, Any]],
+        operations: set[str],
+        add: Callable[..., None],
+    ) -> None:
+        """Compare the business operations of the CLI with the catalog's."""
+        names = {command["name"] for command in commands}
+        groups = {name.rsplit(" ", 1)[0] for name in names if " " in name}
+        for name in sorted(operations - names):
+            add("not_in_cli", name, name, "AGI-3.19", "is in the catalog alone")
+        for name in sorted(names - operations - groups):
+            if " " in name and not name.startswith("admin "):
+                add("not_in_catalog", name, name, "AGI-3.19", "is in the CLI alone")
+
+
+_CATALOG_CODES = frozenset(
+    {
+        "no_check",
+        "no_crs",
+        "no_format",
+        "not_in_cli",
+        "outputs_together",
+        "path_name",
+        "wrong_option_type",
+    }
+)
+
+
+def _places(commands: Sequence[str]) -> str:
+    """Return the first command of a finding and how many more there are."""
+    more = f" and {len(commands) - 1} more" if len(commands) > 1 else ""
+    return f"{commands[0]}{more}"
+
+
+def _together(command: Mapping[str, Any], *names: str) -> bool:
+    """Whether the catalog says that at most one of the options is given."""
+    groups = {o.get("one_of") for o in command["options"] if o["name"] in names}
+    if len(groups) == 1 and None not in groups:
+        return True
+    alternatives = command.get("one_of") or []
+    return all([name] in alternatives for name in names)
 
 
 # --- consumers against producers at their pins (NC-LIB, NC-CALLS) -------------------
@@ -1763,6 +2011,7 @@ RULES: dict[str, Rule] = {
         Parity(),
         Names(),
         Units(),
+        CommandLine(),
         Copies(),
         Http(),
         Deploy(),

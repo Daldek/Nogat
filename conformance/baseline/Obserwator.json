@@ -3,6 +3,84 @@
   "project": "Obserwator",
   "entries": [
     {
+      "rule": "NC-CLI",
+      "id": "check_command:pmaxtp check",
+      "code": "check_command",
+      "remove_with": "the command takes another verb or becomes --check, the old name an alias (AGI-3.9)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "check_command:store check",
+      "code": "check_command",
+      "remove_with": "the command takes another verb or becomes --check, the old name an alias (AGI-3.9)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "no_check:store check",
+      "code": "no_check",
+      "remove_with": "the command has --check (AGI-3.17)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "no_crs:bbox",
+      "code": "no_crs",
+      "remove_with": "the box has --crs or declares deg (AGI-3.14)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "no_group:version",
+      "code": "no_group",
+      "remove_with": "the command gets its group, the old name an alias (AGI-3.1)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "no_pair:--no-browser",
+      "code": "no_pair",
+      "remove_with": "the option is --x and --no-x (AGI-3.11)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "not_in_catalog:config show",
+      "code": "not_in_catalog",
+      "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "not_in_catalog:gui serve",
+      "code": "not_in_catalog",
+      "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "path_name:staging",
+      "code": "path_name",
+      "remove_with": "the option's name ends in _file, _dir or _path, the old name an alias (AGI-3.15)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "path_name:user_locations",
+      "code": "path_name",
+      "remove_with": "the option's name ends in _file, _dir or _path, the old name an alias (AGI-3.15)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "path_name:version",
+      "code": "path_name",
+      "remove_with": "the option's name ends in _file, _dir or _path, the old name an alias (AGI-3.15)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "positional:key-id",
+      "code": "positional",
+      "remove_with": "the value takes a flag, the old form accepted for a time (AGI-3.1)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "wrong_option_type:version",
+      "code": "wrong_option_type",
+      "remove_with": "the option takes a name of its own, the old one an alias (AGI-3.4)"
+    },
+    {
       "rule": "NC-COPIES",
       "id": "FORMULAS.md",
       "code": "missing_copy",
@@ -63,10 +141,46 @@
       "remove_with": "4.157-p1"
     },
     {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:first_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:last_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--first-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--last-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
       "rule": "NC-PINS",
       "id": "backends",
       "code": "unconstrained_backend",
       "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:scripts/nogat_interface.py",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     }
   ]
 }

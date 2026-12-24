@@ -44,6 +44,17 @@
       "rule": "AGI-3.2"
     },
     {
+      "label": "`--schema`",
+      "names": [
+        "--schema"
+      ],
+      "meaning": "the catalog entry of a command in place of a run, where a tool offers it (AGI-2.4)",
+      "type": {
+        "--schema": "boolean"
+      },
+      "rule": "AGI-2.4"
+    },
+    {
       "label": "`--lang`",
       "names": [
         "--lang"
@@ -474,6 +485,120 @@
       "units": [],
       "meaning": "width of a histogram's class, in the unit of its series",
       "rule": "DEV-8.2"
+    }
+  ],
+  "deprecated": [
+    {
+      "name": "first_year",
+      "replaced_by": "--years",
+      "rule": "AGI-3.13"
+    },
+    {
+      "name": "last_year",
+      "replaced_by": "--years",
+      "rule": "AGI-3.13"
+    },
+    {
+      "name": "min_year",
+      "replaced_by": "--years",
+      "rule": "AGI-3.13"
+    },
+    {
+      "name": "max_year",
+      "replaced_by": "--years",
+      "rule": "AGI-3.13"
+    },
+    {
+      "name": "since",
+      "replaced_by": "--start",
+      "rule": "AGI-3.13"
+    },
+    {
+      "name": "until",
+      "replaced_by": "--end",
+      "rule": "AGI-3.13"
+    },
+    {
+      "name": "bbox_crs",
+      "replaced_by": "--crs",
+      "rule": "AGI-3.14"
+    },
+    {
+      "name": "lat",
+      "replaced_by": "--latitude",
+      "rule": "AGI-3.14"
+    },
+    {
+      "name": "lon",
+      "replaced_by": "--longitude",
+      "rule": "AGI-3.14"
+    },
+    {
+      "name": "dry_run",
+      "replaced_by": "--check",
+      "rule": "AGI-3.17"
+    }
+  ],
+  "command_verbs": [
+    {
+      "verb": "download",
+      "meaning": "writes remote data into files or a store",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "fetch",
+      "meaning": "gives remote data as the result, writes none",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "sync",
+      "meaning": "brings a store in line with its source",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "read",
+      "meaning": "gives stored or local data, offline",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "list",
+      "meaning": "names what there is: datasets, stored versions",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "find",
+      "meaning": "gives identifiers by criteria",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "show",
+      "meaning": "gives one thing, such as the settings",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "export",
+      "meaning": "writes a file for a user",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "build",
+      "meaning": "makes derived data",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "run",
+      "meaning": "runs a model or another program",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "init",
+      "meaning": "creates a store or a project",
+      "rule": "AGI-3.9"
+    },
+    {
+      "verb": "validate",
+      "meaning": "tests an input against its rules",
+      "rule": "AGI-3.9"
     }
   ],
   "verbs": [

@@ -3,6 +3,30 @@
   "project": "Meteorolog",
   "entries": [
     {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:first_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:last_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--first-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--last-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
       "rule": "NC-UNITS",
       "id": "catalog:option:air_density_kgm3",
       "code": "unknown_unit",

@@ -2050,8 +2050,8 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
 
     Generated outputs: the error tables of ERROR_REGISTRY.md and
     schemas/agent/error-1.schema.json, both from error_registry.json; the tables
-    of AGI-3.4, DEV-8.2 and DEV-8.3 from vocabulary.json; and the table of CMP-4.3
-    from `UNITS` of nogat_formulas.py.
+    of AGI-3.4, AGI-3.9, DEV-8.2 and DEV-8.3 from vocabulary.json; and the table of
+    CMP-4.3 from `UNITS` of nogat_formulas.py.
     """
     errors = _read_json(STANDARDS / "error_registry.json")
     vocabulary = _read_json(VOCABULARY)
@@ -2066,7 +2066,7 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
     if not vocabulary_problems:
         tables = standard.vocabulary_tables(vocabulary)
         documents[STANDARDS / "AGENT_INTERFACE.md"] = {
-            "shared-options": tables["shared-options"]
+            name: tables[name] for name in ("shared-options", "command-verbs")
         }
         documents[STANDARDS / "DEVELOPMENT_STANDARDS.md"] = {
             name: tables[name] for name in ("names-without-suffix", "function-prefixes")
