@@ -74,6 +74,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 | [reference/](reference/nogat_logging.py) | The reference module of server logs, `nogat_logging.py`, that every Python server copies byte for byte (DEV-12.9) |
 | [reference/nogat_formulas.py](reference/nogat_formulas.py) | The reference module of formula specs, checks and generated tests, copied byte for byte by every project that computes (CMP-8.1) |
 | [reference/nogat_cli.py](reference/nogat_cli.py) | The reference module that runs a project's program against the convention of the command line, copied byte for byte by every project that has one (AGI-3.21) |
+| [reference/nogat_http.py](reference/nogat_http.py) | The reference module of requests to providers: the program's name, its retries and the second try of a scheduled download, copied by a project that downloads (DAT-9.3) |
 | [reference/hydrological_year.json](reference/hydrological_year.json) | Reference cases of the hydrological year, copied by a project that computes it itself (DAT-3.4) |
 
 ## Open decisions

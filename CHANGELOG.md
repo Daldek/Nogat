@@ -14,6 +14,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   forms of CSV and JSON, provenance, copies of stores, the current version,
   deletion by the operator alone, downloads. A project that reads a provider's
   files declares its conventions with control cases (CMP-1.8).
+- `nogat_http.py`, a reference module without a connection of its own: the
+  `User-Agent` of a program, which failures are tried again and after how long, and
+  the one second try of a scheduled download (DAT-9.3, DEV-13.2). `drift` and `sync`
+  know it.
 - `conformance` has the rule `NC-DATA`, the names of the data model in a project's
   published schemas, its `openapi.json` and its catalog: an old field name without
   the present one beside it, a closed schema of an exchanged document, a document
