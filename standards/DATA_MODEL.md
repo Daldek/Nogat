@@ -186,7 +186,9 @@ ellipsoid says `"area_method": "ellipsoidal"`.
 
 **DAT-6.1** No schema of a document between tools closes its objects. A reader
 passes over a field it does not know; in a file a person wrote it adds the notice
-`unknown_field`, which names it.
+`unknown_field`, which names it. This rule is about data that programs exchange: a
+file of a program's settings refuses an unknown key, since a misspelt one would
+give a wrong result.
 *Why:* a closed schema makes every added field a break (AGI-4.1), and a misspelt
 name must still be seen.
 
