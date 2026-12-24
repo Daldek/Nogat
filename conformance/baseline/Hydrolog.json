@@ -3,12 +3,6 @@
   "project": "Hydrolog",
   "entries": [
     {
-      "rule": "NC-LIB",
-      "id": "statystyk.tool",
-      "code": "private_module",
-      "remove_with": "Statystyk names it public, or the project stops importing it"
-    },
-    {
       "rule": "NC-PINS",
       "id": "copy:src/hydrolog/gui/web/nogat/tokens.css",
       "code": "stale_copy",
