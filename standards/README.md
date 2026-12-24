@@ -182,6 +182,10 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     amended, ECO-012), and a package names no other project without its address
     in its dependencies or extras (REL-5.1 amended, ECO-016); `NC-PINS` checks
     both.
+  - A published table that several projects use has one home, named by the
+    registry's `provides` and read through its public API; a copy is compared
+    with it by a test, and every stored product records the table's version
+    (CMP-2.5 amended).
 - 1.11 (on `develop`, unpublished):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own

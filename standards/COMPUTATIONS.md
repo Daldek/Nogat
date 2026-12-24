@@ -110,7 +110,14 @@ hydrograph, critical values of a test, texture class limits) is a data file
 with its source, edition and page, and the spec records its SHA-256. It is
 transcribed twice independently and the transcriptions are compared before
 the file is accepted; the comparison is kept in `tests/oracles/`. A table is
-never written into code.
+never written into code. A table that several projects use has one home, the
+project that lists it in its `provides` (HUB-2.5), and is read through that
+project's public API (AGI-7.1); a copy elsewhere names the version it holds,
+and a test compares it with the home's. The table's `formula_version` rises
+with every change of a value, and every stored product made with the table
+records it (CMP-2.8).
+*Why:* two copies that part give one place two results, and a product made
+with the older table looks current.
 
 **CMP-2.6** `docs/FORMULAS.md` and `formulas/<id>.toml` are generated from the
 specs and checked fresh (DEV-10.4). They show per formula the equation,
