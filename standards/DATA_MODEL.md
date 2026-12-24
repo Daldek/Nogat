@@ -222,9 +222,10 @@ the package, named in the catalog.
 The result envelope already says the first two (AGI-4.2) and adds `inputs` alone.
 The sidecar of a store has the same facts in its own fields (DEV-19.16), and a
 hand-off names the origin of each input (`nogat-handoff/1`). A CSV or a plain
-directory has the block beside it in `PROVENANCE.json`. A document without the
-block is one of unknown provenance, not an error. A project with a database keeps
-the block in a table of it.
+directory has the block beside it in `PROVENANCE.json`: one per file, by its name
+(`nogat-provenance/1`, `schemas/exchange/provenance-1.schema.json`). A document
+without the block is one of unknown provenance, not an error. A project with a
+database keeps the block in a table of it.
 
 **DAT-7.2** The lines of DEV §20 are an array of texts, `attribution` and
 `terms_notice`, in every document and every file's metadata. A program finds the
