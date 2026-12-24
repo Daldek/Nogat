@@ -1,0 +1,32 @@
+# Release set candidate-28 (REL-6.4): the commit of each member.
+# Moved by `uv run scripts/ecosystem.py set bump <Project>`; README.md is
+# generated from this file (`set readme`). `runs` lists the passing runs
+# of verify-candidate at these commits (REL-6.5); a bump drops them.
+
+runs = [
+    "https://github.com/Daldek/Nogat/actions/runs/51474385040",
+]
+
+[Kartograf]
+commit = "cc957650fc8b332aa896b2ad0f19ca70e32d5399"
+
+[Obserwator]
+commit = "7fc6c89085236b4ccd6ac4d3716e2f9c1726280f"
+
+[Hydrolog]
+commit = "df37f7f8d7a1198c717df0d684c4519aac2fc756"
+
+[Hydrograf]
+commit = "493f3b6c953f377d159aed0b9913e13ac2a2ce9d"
+
+[Archiwista]
+commit = "e6e42698b9fafedb6697d197d76c432220cb1e46"
+
+[Statystyk]
+commit = "bb1d869f8fc37d7f4182baff52afdedc79eb40d3"
+
+[Meteorolog]
+commit = "2d48e095752a8bcb8a5dbf35e18c4c36f87787e5"
+
+[Szkarpawa]
+commit = "15139cbcf1652df40d0bd10ae85031b0d9d0c571"

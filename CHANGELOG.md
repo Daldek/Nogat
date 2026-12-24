@@ -67,6 +67,101 @@ the standard are listed in [standards/README.md](standards/README.md).
   dependency on a private one, and `set` refuses a private member.
 - `nogat_logging.py`: `ServerLog.access` and `AccessLog` take `site`, the GUI a
   front served the request for.
+
+### Changed
+
+- The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
+  4.0 for its discharge, water levels and catchment boundaries (DEV-20.12).
+- `nogat-server/1`: the base of an API major on the document's own host is
+  relative to the document, `{"1": "../v1"}`, in the schema's description and
+  examples, and so are `ogcapi`, `gui` and `terms` in the examples (AGI-6.7).
+- `drift`, `set check` and `NC-PINS` ask for no pin of a dependency without
+  `library` in `via`, a program or a server; `NC-CALLS` checks its stored calls,
+  an outside consumer's against the producer's newest release; `validate`
+  refuses a circle of package dependencies (HUB-2.6, REL-6.6).
+- `NC-LIB` accepts `__all__` of a public module, which a re-export passes on.
+- The registry's `pypi` of Obserwator is `null`: no release of it is on PyPI
+  (HUB-2.1).
+- The registry: Tuga is `active`, and Szkarpawa and Latarnik depend on it;
+  Hydraulik reads Oceanolog's files, a dependency of kind `data`.
+- `standard` compares the markers of DEV-19.12 with the ids of the registry's
+  stores, Obserwator's data root and Koga's store included.
+- The registry follows Hydrolog's ADR-0083: Hydrolog no longer depends on
+  Obserwator, neither as a package nor for PMAXTP, and only reads the series
+  files a user exports from it (kind `data`); a design rainfall takes a depth
+  you give. Latarnik's entry names its `python_manifests` (HUB-2.8).
+- 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
+  Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
+  options removed with `precip pmaxtp`.
+- Kit `2.0.0`, breaking (ECO-120): `design/kit/` holds the API page of a REST
+  server alone, its three files unchanged since `1.6.0`. A project's copy of
+  the former GUI components is its own code: `drift` no longer compares it, nor
+  a copy of the manifest `nogat-kit.json`, and `sync` leaves both as they are.
+- The registry's `own_components` names the directory of the GUI components a
+  project keeps as its own code, Archiwista's `src/archiwista/web/nogat`, and
+  `drift` lists it (HUB-2.1, HUB-4.1); the known findings on copies of the
+  removed kit files leave the baselines.
+
+### Removed
+
+- The kit's app menu, sources strip, hand-off module, base maps, map legend,
+  charts, command builder and admin panel, with their guidelines, specimens and
+  tests, and the mockups of Hydrograf and Hydrolog: Latarnik's own code from
+  now on (ECO-120).
+- The regulamin and its template for other operators, with `scripts/terms.py`:
+  their text is written in Latarnik alone (ECO-120).
+
+### Fixed
+
+- `conformance`: a program run as a Python module and a positional argument
+  keep their Python names, and a re-export of `szkarpawa.nogat_formulas` is no
+  stale copy; 24 false entries leave the baselines.
+- `nogat_interface.py`: an option a child parser defines again is listed once,
+  a paged `commands schema` is read command by command, and Python 3.13 writes
+  `pathlib.Path` as the other versions do.
+- `nogat_logging.py` passes mypy 2.5 in strict mode, and a record logged with
+  `exc_info=False` is written; before, it was lost to the reduced error of the
+  log's own failure (DEV-12.4).
+- The registry names Latarnik's command line, `latarnik`.
+- `NC-COPIES` and `sync` ask a library, a tool with no CLI, MCP server or REST,
+  for no agent schemas (DEV §1).
+- `sync` writes `tokens.css` whole under the comment of DEV-15.3; it dropped
+  the file's own first comment, so `drift` read each synced copy as `modified`.
+- `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
+  its other rules do, not in the checkout's working tree.
+
+## [0.11.0] - 2026-12-24
+
+### Added
+
+- Release set `v0.11.0` (`release-sets/v0.11.0/`, REL-6.6, HUB-7.2), the
+  round of standard 1.11: candidate-28, verified by the workflow
+  `verify-candidate` (run 51474385040; its result and the Windows failures in
+  the set's README), with every member at a new annotated release tag:
+  Szkarpawa `v0.6.0`, Statystyk `v0.3.0`, Kartograf `v0.14.0`, Obserwator
+  `v3.12.0`, Meteorolog `v0.2.0`, Archiwista `v0.10.0`, Hydrolog `v0.16.0`
+  and Hydrograf `v0.10.0` (an app on its own lock, not installed by the
+  set). Each commits the snapshot of its interfaces (ECO-123). The
+  third-party packages stay at v0.10.0's versions (143 packages in the
+  lock). As before, the set is installed as an environment, not with
+  `uv tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- **A pair of this set that does not work together:** Obserwator 3.12.0's
+  analyses do not run on Hydrolog 0.16.0. `obserwator analyses build` and the
+  analyses its GUI computes on request call `stats` and `meteo` commands that
+  Hydrolog 0.15.0 removed; they need Hydrolog 0.12.0 in an environment of its
+  own, named by `OBSERWATOR_HYDROLOG_COMMAND` (the commands are in the set's
+  README). Stored analyses and the rest of Obserwator are not affected.
+- **Kartograf 0.14.0's page may stay empty on Windows** (`gui serve`; the set's
+  README says when). Its command line, server and library are not affected.
+- The set also publishes the round of 2026-12-18 and 2026-12-19, which
+  released its members without `nogat` (REL-6.6): candidate-26, verified by
+  run 50248662599, then Szkarpawa `v0.5.0`, Statystyk `v0.2.2`, Kartograf
+  `v0.13.0`, Obserwator `v3.11.0` and its patch `v3.11.1`, Meteorolog
+  `v0.1.2`, Archiwista `v0.9.0`, Hydrolog `v0.15.0` and Hydrograf `v0.9.0`.
+- Standard 1.11 is published: it reaches `main` with this release, and the
+  merge commit is tagged `std-1.11` (HUB-6.1); its changes (ECO-117 to
+  ECO-119 and ECO-121 to ECO-124) are listed in `standards/README.md`. The
+  kit is 1.6.0.
 - `set check --ref <branch>` reads each consumer at its branch of that name,
   local or on origin, where it has one (a milestone's plan branches), else at
   its integration ref, and names the ref read in the manifest column
@@ -117,8 +212,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   sample document, `specimen-api-docs.json`; `tests/browser/test_api_docs.py`
   runs it under a CSP of `'self'` alone at the root and under a prefix, on a
   hostile copy of the sample and on documents it cannot draw.
-- Standard 1.11, unpublished: the version lines of `standards/`,
-  `ecosystem.yaml` and `error_registry.json` agree (HUB-6.1).
+- Standard 1.11; the version lines of `standards/`, `ecosystem.yaml` and
+  `error_registry.json` agree (HUB-6.1).
 - AGI-4.5 to AGI-4.7 and DEV-11.4, standard 1.11 (ECO-123):
   the committed `nogat-interface/1` snapshot format and its schema in
   `schemas/interface/`, with checks for missing members and secret
@@ -192,37 +287,6 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
-- The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
-  4.0 for its discharge, water levels and catchment boundaries (DEV-20.12).
-- `nogat-server/1`: the base of an API major on the document's own host is
-  relative to the document, `{"1": "../v1"}`, in the schema's description and
-  examples, and so are `ogcapi`, `gui` and `terms` in the examples (AGI-6.7).
-- `drift`, `set check` and `NC-PINS` ask for no pin of a dependency without
-  `library` in `via`, a program or a server; `NC-CALLS` checks its stored calls,
-  an outside consumer's against the producer's newest release; `validate`
-  refuses a circle of package dependencies (HUB-2.6, REL-6.6).
-- `NC-LIB` accepts `__all__` of a public module, which a re-export passes on.
-- The registry's `pypi` of Obserwator is `null`: no release of it is on PyPI
-  (HUB-2.1).
-- The registry: Tuga is `active`, and Szkarpawa and Latarnik depend on it;
-  Hydraulik reads Oceanolog's files, a dependency of kind `data`.
-- `standard` compares the markers of DEV-19.12 with the ids of the registry's
-  stores, Obserwator's data root and Koga's store included.
-- The registry follows Hydrolog's ADR-0083: Hydrolog no longer depends on
-  Obserwator, neither as a package nor for PMAXTP, and only reads the series
-  files a user exports from it (kind `data`); a design rainfall takes a depth
-  you give. Latarnik's entry names its `python_manifests` (HUB-2.8).
-- 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
-  Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
-  options removed with `precip pmaxtp`.
-- Kit `2.0.0`, breaking (ECO-120): `design/kit/` holds the API page of a REST
-  server alone, its three files unchanged since `1.6.0`. A project's copy of
-  the former GUI components is its own code: `drift` no longer compares it, nor
-  a copy of the manifest `nogat-kit.json`, and `sync` leaves both as they are.
-- The registry's `own_components` names the directory of the GUI components a
-  project keeps as its own code, Archiwista's `src/archiwista/web/nogat`, and
-  `drift` lists it (HUB-2.1, HUB-4.1); the known findings on copies of the
-  removed kit files leave the baselines.
 - The registry marks Latarnik `private`: `conformance` leaves it out of a run
   on every project.
 - The registry drops Hydrolog's dependency on Meteorolog, which Hydrolog
@@ -271,34 +335,6 @@ the standard are listed in [standards/README.md](standards/README.md).
   corresponding GPL sources offered when an image is given to others. Current
   execution still uses the source-built executable; downloaded ready-made
   binaries and images remain excluded.
-
-### Removed
-
-- The kit's app menu, sources strip, hand-off module, base maps, map legend,
-  charts, command builder and admin panel, with their guidelines, specimens and
-  tests, and the mockups of Hydrograf and Hydrolog: Latarnik's own code from
-  now on (ECO-120).
-- The regulamin and its template for other operators, with `scripts/terms.py`:
-  their text is written in Latarnik alone (ECO-120).
-
-### Fixed
-
-- `conformance`: a program run as a Python module and a positional argument
-  keep their Python names, and a re-export of `szkarpawa.nogat_formulas` is no
-  stale copy; 24 false entries leave the baselines.
-- `nogat_interface.py`: an option a child parser defines again is listed once,
-  a paged `commands schema` is read command by command, and Python 3.13 writes
-  `pathlib.Path` as the other versions do.
-- `nogat_logging.py` passes mypy 2.5 in strict mode, and a record logged with
-  `exc_info=False` is written; before, it was lost to the reduced error of the
-  log's own failure (DEV-12.4).
-- The registry names Latarnik's command line, `latarnik`.
-- `NC-COPIES` and `sync` ask a library, a tool with no CLI, MCP server or REST,
-  for no agent schemas (DEV §1).
-- `sync` writes `tokens.css` whole under the comment of DEV-15.3; it dropped
-  the file's own first comment, so `drift` read each synced copy as `modified`.
-- `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
-  its other rules do, not in the checkout's working tree.
 
 ## [0.10.0] - 2026-12-14
 
@@ -2142,7 +2178,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/Daldek/Nogat/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Daldek/Nogat/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Daldek/Nogat/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Daldek/Nogat/compare/v0.7.1...v0.8.0

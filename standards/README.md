@@ -189,7 +189,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     registry's `provides` and read through its public API; a copy is compared
     with it by a test, and every stored product records the table's version
     (CMP-2.5 amended).
-- 1.11 (on `develop`, unpublished):
+- 1.11 (published with Nogat `v0.11.0` on 2026-12-24, tag `std-1.11`):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own
     not-found page; a path under the admin API that no admin route serves
