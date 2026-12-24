@@ -140,7 +140,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     values were fetched (DEV-20.2 amended, ECO-130).
   - A paused project has no routes, says so first in its README with the versions
     it works with, gets no `request` issue from a round, and has a day by which
-    it returns or is archived; Retman is the first (HUB-2.1, HUB-2.9 and DOC-12.1
+    it returns or is archived: Retman, 2027-12-31 (HUB-2.1, HUB-2.9 and DOC-12.1
     amended, ECO-131).
   - Hydrolog keeps the ecosystem's handbook of applied hydrology, in Polish and
     under CC BY 4.0, with the formulas of Hydrolog, Statystyk and Meteorolog
@@ -165,6 +165,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     `X-Forwarded-Prefix`; each collection's id is unique in the ecosystem and
     registered in `interfaces.ogcapi`, which `validate` checks; map tiles are
     OGC API – Tiles under `/ogcapi/` (AGI-6.1 and AGI-6.9 amended, ECO-120).
+  - A front of several OGC APIs composes `tileMatrixSets` beside `collections`
+    (AGI-6.9 amended, ECO-120), and `[nogat.operator]` has `logo`, the file of
+    the operator's logo (DEV-18.1 amended).
   - `request_limit` and `request_window` limit each client or client key,
     `job_limit` its active jobs (AGI-6.9 and AGI-6.10 amended, ECO-120).
   - A front answers `nogat-server/1` on every host it serves and `/health` for

@@ -51,9 +51,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   when it names another one than Nogat's own `pyproject.toml`, which fixes
   hatchling 1.33.0 and setuptools 84.2.1. The baselines hold the projects'
   missing versions and the bare Kartograf of Obserwator 3.12.0.
-- Retman is `paused` in the registry: the routing table of AGENTS.md no longer
-  sends a task to it, and `validate` refuses the routes of a paused project
-  (HUB-2.1, ECO-131).
+- Retman is `paused` in the registry until 2027-12-31 at the latest: the routing
+  table of AGENTS.md no longer sends a task to it, and `validate` refuses the
+  routes of a paused project (HUB-2.1, ECO-131).
 - The registry has Tuga, the servers' shared HTTP layer, a library with the
   exchanges `tuga` and `tuga-testing`, and Szkarpawa's dependency on it
   (ECO-120), with its mark and accent in `design/`; Koga provides
@@ -135,6 +135,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   (CMP-4.3), so `NC-UNITS` knows them. 13 known findings leave the baselines of
   Hydraulik, Hydrograf, Hydrolog and Oceanolog. A project with a copy of
   `nogat_formulas.py` copies it again.
+- 24 known findings leave Hydrograf's baseline: its front key, credentials from
+  files, its port, the security of its operator routes, a stale copy.
+- Standard 1.12 in preparation: a front composes `/ogcapi/tileMatrixSets` too
+  (AGI-6.9), and `[nogat.operator]` has `logo` (DEV-18.1).
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.
@@ -183,8 +187,16 @@ the standard are listed in [standards/README.md](standards/README.md).
   the file's own first comment, so `drift` read each synced copy as `modified`.
 - `NC-SCHEMA` asks a project without an interface in the registry, such as the
   QGIS plugin Goniec, for no `interface/` snapshot (AGI-4.5).
+- `NC-DEPLOY` takes `<project>-admin.key` for the fixed file of
+  `<PREFIX>ADMIN_API_KEY_FILE`, the name ECO-067 gives it.
+- `NC-HTTP` and `NC-PARITY` ask a front, which passes on its computations'
+  `/api/v1/openapi.json`, for no OpenAPI document of its own (ECO-120).
 - `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
   its other rules do, not in the checkout's working tree.
+- The `audit` job of `standards/ci/ci.yml` leaves out the ecosystem's own
+  distributions by their source in the lock, not by a list of names: a project
+  the copied list did not know, Tuga, stopped the audit of six projects.
+  `standard` compares no list of it with the registry any more.
 
 ## [0.11.0] - 2026-12-24
 

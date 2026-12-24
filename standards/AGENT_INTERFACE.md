@@ -670,13 +670,14 @@ its map tiles as OGC API – Tiles (AGI-6.1), and keeps it there for work on one
 computer. Each collection's id is unique in the ecosystem and registered in
 `ecosystem.yaml` (`interfaces.ogcapi`), so that a front may serve the
 collections of several servers at one address: it composes the landing page,
-`conformance`, the union of their classes, and `collections`, the union of
-their lists, from the servers' own, their links naming that address; it passes
-`/ogcapi/collections/<id>` and every path below it unchanged to the server that
-owns `<id>`, drops the collections of a server that does not answer, and
-rewrites no answer. It limits each client to `request_limit` requests in
-`request_window` seconds (300 in 60 by default; `429 rate_limited` with
-`Retry-After` above), a client being an IPv4 address or an IPv6 /64 network,
+`conformance`, the union of their classes, `collections`, the union of their
+lists, and, where a server has tiles, `tileMatrixSets`, the union of theirs,
+each set once, from the servers' own, their links naming that address; it passes
+`/ogcapi/collections/<id>`, `/ogcapi/tileMatrixSets/<id>` and every path below
+them unchanged to a server that has `<id>`, drops what a server that does not
+answer has, and rewrites no answer. It limits each client to `request_limit`
+requests in `request_window` seconds (300 in 60 by default; `429 rate_limited`
+with `Retry-After` above), a client being an IPv4 address or an IPv6 /64 network,
 and keeps its own logs (DEV §12) and an empty CORS. A deployment's proxy sets
 or clears `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Prefix`
 itself, since most pass on what their client sent. A server serving a front

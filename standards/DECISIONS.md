@@ -4473,6 +4473,10 @@ from its backend, its proxy passing the whole of `/api/v1/docs/` on.
 
 ## ECO-120 Latarnik, the required front of a public deployment; the tools serve computation
 
+**Amended (2026-12-24):** the front composes `tileMatrixSets` too: a tool's
+description of a tile set passes unchanged and links its tile matrix set at the
+front's address, so without it the link leads nowhere (AGI-6.9).
+
 **Decision.** A public deployment runs Latarnik, profile `app`, in front of
 every GUI it opens to others, and Latarnik's repository is private. Latarnik is
 the one place of the users' data and of the duties toward them: the pages and
@@ -4981,8 +4985,8 @@ of its document carries the edition on.
 **Decision.** A project with `status: paused` has no `routes`, says so in the
 first lines of its README with the versions it works with, gets no `request`
 issue from a release round, and the decision that pauses it names its last day
-(HUB-2.1). Retman is paused from 2026-12-24. Its last day is proposed, not yet
-confirmed: by 2027-12-31 it returns or its repository is archived.
+(HUB-2.1). Retman is paused from 2026-12-24. By 2027-12-31 it returns or its
+repository is archived.
 
 **Why.** Retman works with its tools' commits of November 2026, which lack
 later corrections of data and formulas, and the routing table still sent agents
