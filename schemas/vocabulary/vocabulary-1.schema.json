@@ -50,7 +50,7 @@
       }
     },
     "unsuffixed": {
-      "description": "The names of physical quantities that carry no unit suffix (DEV-8.2), a closed list: NC-UNITS asks every other name for one.",
+      "description": "The names of physical quantities that carry no unit suffix (DEV-8.2), a closed list. NC-UNITS asks every other name that declares a unit for its suffix; it cannot tell that a name without unit and suffix is a physical quantity.",
       "type": "array",
       "items": {
         "type": "object",

@@ -154,7 +154,9 @@ def test_an_option_has_its_short_flag_its_pair_and_its_old_names() -> None:
     pair.old_names = {"--tree": "--hierarchy"}  # type: ignore[attr-defined]
     both = command.add_argument("--resolution", "-r")
     both.old_names = {"-r": "--resolution"}  # type: ignore[attr-defined]
-    cli = read_argparse(root, "app", old_commands={"data get": "data download"})
+    cli = read_argparse(
+        root, "app", old_commands={"data get": "data download"}, removed_in="0.3.0"
+    )
     VALIDATOR.validate({"schema": "nogat-interface/1", "members": _members(cli=cli)})
 
     options = _options(cli, "data download")
@@ -172,7 +174,10 @@ def test_an_option_has_its_short_flag_its_pair_and_its_old_names() -> None:
         "options": [],
         "deprecated": True,
         "replaced_by": "data download",
+        "removed_in": "0.3.0",
     } in cli["programs"][0]["commands"]
+    ends = {n for n, o in options.items() if o.get("removed_in") == "0.3.0"}
+    assert ends == set(replaced)
 
 
 def test_a_typer_toggle_is_a_pair_and_its_alias_an_old_name() -> None:

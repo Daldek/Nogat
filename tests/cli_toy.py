@@ -11,9 +11,10 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 BROKEN = os.environ.get("CLI_TOY_BREAK", "")
-VALUES = {"--length-km", "--input-file", "--output"}
+VALUES = {"--length-km", "--input-file", "--output", "--bbox", "--crs"}
 SWITCHES = {"--check", "--no-hierarchy", "--hierarchy"}
 OLD = {"--length": "--length-km"}
+SHORT = {"-V": "--version", "-h": "--help", "-v": "--verbose", "-q": "--quiet"}
 COMMANDS: dict[tuple[str, ...], tuple[str, str]] = {
     ("tc", "faa"): ("Compute a time.", "Oblicz czas."),
     ("data", "write"): ("Write a file.", "Zapisz plik."),
@@ -29,12 +30,13 @@ EXAMPLE = {
 def warn(old: list[str]) -> None:
     for name in old:
         if BROKEN != "silent_alias":
-            line = f"{name!r} is deprecated: use {OLD[name]!r}; 0.3.0 removes it."
-            print(f"Warning (deprecated): {line}", file=sys.stderr)
+            line = f"„{name}” to dawna nazwa: użyj „{OLD[name]}”; usunie ją 0.3.0."
+            print(f"Ostrzeżenie (deprecated): {line}", file=sys.stderr)
 
 
 def fail(code: str, exit_code: int, reason: str, message: str, **more: Any) -> NoReturn:
-    print(f"Error: {message}", file=sys.stderr)
+    shown = f"Błąd: {message}" if BROKEN == "english_error" else f"Błąd ({reason})"
+    print(shown, file=sys.stderr)
     document = {
         "schema": "toy-error/1",
         "code": code,
@@ -79,8 +81,8 @@ def main(words: list[str]) -> int:
             polish = queue.pop(0) == "pl"
         elif word in ("--json", "--verbose", "--quiet", "--version", "--help"):
             general.add(word)
-        elif word in ("-V", "-h"):
-            general.add({"-V": "--version", "-h": "--help"}[word])
+        elif word in SHORT and not (BROKEN == "no_short_log_flags" and word in "-v-q"):
+            general.add(SHORT[word])
         elif word in SWITCHES:
             given[word] = ""
         elif word in VALUES | OLD.keys() or (
@@ -92,6 +94,8 @@ def main(words: list[str]) -> int:
             value = queue.pop(0)
             if flag in given and BROKEN != "last_wins":
                 fail("validation_error", 2, "repeated_option", f"{flag} twice")
+            if word in OLD and BROKEN == "alias_other_unit":
+                value = str(float(value) * 1000)
             given[flag] = value
         elif word.startswith("-"):
             unknown = unknown or word
@@ -122,8 +126,12 @@ def main(words: list[str]) -> int:
         return 0
     if {"--verbose", "--quiet"} <= general:
         fail("validation_error", 2, "not_allowed", "--verbose with --quiet")
-    if os.environ.get("TOY_LOG_LEVEL", "info") != "info":
-        fail("validation_error", 2, "not_allowed", "TOY_LOG_LEVEL")
+    shared = "info" if BROKEN == "own_log_level_alone" else "NOGAT_LOG_LEVEL"
+    for name in ("TOY_LOG_LEVEL", shared):
+        if os.environ.get(name, "info") != "info":
+            fail("validation_error", 2, "not_allowed", name)
+    if "--bbox" in given and "--crs" not in given and BROKEN != "box_without_crs":
+        fail("validation_error", 2, "missing_option", "--bbox needs --crs")
     if "--input-file" in given and not Path(given["--input-file"]).is_file():
         fail("not_found", 3, "path_missing", "No such file")
     result: dict[str, Any] = {"length_km": given.get("--length-km")}
@@ -132,6 +140,10 @@ def main(words: list[str]) -> int:
             Path(given["--output"]).write_text("toy", encoding="utf-8")
         elif BROKEN == "plan_writes":
             Path("plan.json").write_text("{}", encoding="utf-8")
+        elif BROKEN == "plan_deletes":
+            Path("a.csv").unlink()
+        elif BROKEN == "plan_changes_settings":
+            Path(os.environ["NOGAT_CONFIG"]).write_text("[toy]", encoding="utf-8")
     if level == ("config", "show"):
         result = {
             "schema": "toy-config/1",
@@ -145,7 +157,11 @@ def main(words: list[str]) -> int:
         if BROKEN == "settings_by_name":
             result["settings"] = {"lang": {"value": "pl"}}
     if not machine:
-        print("\x1b[1mok\x1b[0m" if BROKEN == "colour" else "ok")
+        dumb = BROKEN == "colour_when_dumb" and os.environ.get("TERM") == "dumb"
+        coloured = BROKEN == "colour" or (dumb and sys.stdout.isatty())
+        print("\x1b[1mok\x1b[0m" if coloured else "ok")
+        if BROKEN == "english_notice":
+            print("\n".join(f"{n} is deprecated: use {OLD[n]}" for n in old))
         return 0
     notices = [
         {
