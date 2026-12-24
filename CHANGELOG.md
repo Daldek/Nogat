@@ -91,6 +91,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   Obserwator, neither as a package nor for PMAXTP, and only reads the series
   files a user exports from it (kind `data`); a design rainfall takes a depth
   you give. Latarnik's entry names its `python_manifests` (HUB-2.8).
+- The registry names Obserwator as the only project that fetches PMAXTP, after
+  Hydrograf's ADR-099 and Hydraulik's ADR-0024: both take a rain depth you give,
+  their routes say so, and Hydrograf's route of a catchment's design depth is
+  gone. What they still read of Obserwator is a file the user exports (kind
+  `data`). Seven known findings leave their baselines.
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.

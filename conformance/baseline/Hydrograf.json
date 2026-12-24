@@ -184,12 +184,6 @@
     },
     {
       "rule": "NC-LIB",
-      "id": "kartograf.providers.pl.skorowidz",
-      "code": "private_module",
-      "remove_with": "Kartograf names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
       "id": "kartograf.testing",
       "code": "private_module",
       "remove_with": "Kartograf names it public, or the project stops importing it"
@@ -205,12 +199,6 @@
       "id": "copy:schemas/nogat/server-1.schema.json",
       "code": "stale_copy",
       "remove_with": "4.14-p11"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "deps:affine",
-      "code": "range_conflict",
-      "remove_with": "the projects' ranges of affine meet"
     },
     {
       "rule": "NC-UNITS",
@@ -245,18 +233,6 @@
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:min_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:probability",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:probability_percent",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },

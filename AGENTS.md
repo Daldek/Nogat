@@ -41,14 +41,13 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Classify hydrologic soil groups (HSG) from clay, sand and silt rasters you already have | [Hydrolog][hydrolog] | `hydrolog soil hsg` |
 | Open Hydrolog's GUI in the browser | [Hydrolog][hydrolog] | `hydrolog gui serve` |
 | Delineate the watershed of a point in Poland and read its parameters | [Hydrograf][hydrograf] | `GET /api/v1/watershed/delineate` |
-| Generate a design hydrograph for a point in Poland from PMAXTP rainfall | [Hydrograf][hydrograf] | `POST /api/v1/jobs {"command": "hydrograph generate", "options": …}` |
+| Generate a design hydrograph for a point in Poland from a rain depth you give | [Hydrograf][hydrograf] | `POST /api/v1/jobs {"command": "hydrograph generate", "options": …}` |
 | Delineate a network of subcatchments at control points (closing section, tributaries, gauges) | [Hydrograf][hydrograf] | `POST /api/v1/jobs {"command": "network delineate", "options": …}` |
 | Preview a network of subcatchments while placing control points (areas, reach lengths, outlines) | [Hydrograf][hydrograf] | `POST /api/v1/network/preview` |
 | Cut a terrain profile along a line | [Hydrograf][hydrograf] | `POST /api/v1/terrain/profile` |
-| Compute the PMAXTP design depth of a catchment for a duration and a probability | [Hydrograf][hydrograf] | `POST /api/v1/precipitation/depth` |
 | Check which engines (SFINCS, SWMM, D-Flow FM) this machine can run | [Hydraulik][hydraulik] (research) | `hydraulik engines check` |
 | Fetch terrain, land cover and soil groups of a model area through Kartograf | [Hydraulik][hydraulik] (research) | `hydraulik terrain download` |
-| Write a design rain table from a Hydrolog shape and a PMAXTP depth | [Hydraulik][hydraulik] (research) | `hydraulik rainfall build` |
+| Write a design rain table from a Hydrolog shape and a rain depth you give | [Hydraulik][hydraulik] (research) | `hydraulik rainfall build` |
 | Write a sea level, tide or river discharge series as a model's boundary file | [Hydraulik][hydraulik] (research) | `hydraulik boundary build` |
 | Build a SFINCS flood model directory from terrain and rain | [Hydraulik][hydraulik] (research) | `hydraulik model build` |
 | Run a SFINCS flood model and read its maxima and water balance | [Hydraulik][hydraulik] (research) | `hydraulik model run` |
