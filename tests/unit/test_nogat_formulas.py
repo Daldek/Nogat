@@ -782,6 +782,7 @@ def test_the_units_table_holds_the_exact_constants_it_cites() -> None:
         "in": (Fraction("0.0254"), 0),
         "ft": (foot, 0),
         "mi": (Fraction("1609.344"), 0),
+        "m3": (Fraction(1), 0),
         "m3_per_s": (Fraction(1), 0),
         "l_per_s": (Fraction("0.001"), 0),
         "ft3_per_s": (Fraction("0.028316846592"), 0),
@@ -792,6 +793,8 @@ def test_the_units_table_holds_the_exact_constants_it_cites() -> None:
         "K": (Fraction(1), 0),
         "degC": (Fraction(1), Fraction("273.15")),
         "degF": (Fraction(5, 9), Fraction("459.67") * Fraction(5, 9)),
+        "deg": (Fraction(1), 0),
+        "percent": (Fraction("0.01"), 0),
     }
     assert {name: (u.factor, u.offset) for name, u in UNITS.items()} == expected
     assert all(u.source.citation and u.source.locator for u in UNITS.values())

@@ -199,30 +199,6 @@
       "id": "copy:schemas/nogat/server-1.schema.json",
       "code": "stale_copy",
       "remove_with": "4.14-p11"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:latitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:longitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:max_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:min_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]
 }

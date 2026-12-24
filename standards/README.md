@@ -275,6 +275,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     that defines it; both tables are generated from it. Provider ids stay in
     the registry's `data_sources`, and the unit suffix map is derived from
     `UNITS` of the formulas reference module, never kept apart (CMP-4.3).
+  - The units table has `m3` (volume), `deg` (angle) and `percent` (fraction),
+    and an option's `unit` is spelled as in the table (CMP-4.3 amended).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and
