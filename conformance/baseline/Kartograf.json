@@ -52,6 +52,12 @@
     },
     {
       "rule": "NC-COPIES",
+      "id": "nogat_cli.py",
+      "code": "missing_copy",
+      "remove_with": "the project's contract tests run the module (AGI-3.21)"
+    },
+    {
+      "rule": "NC-COPIES",
       "id": "nogat_formulas.py",
       "code": "missing_copy",
       "remove_with": "6.72"

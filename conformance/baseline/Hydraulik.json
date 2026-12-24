@@ -153,6 +153,12 @@
       "remove_with": "the option's name ends in _file, _dir or _path, the old name an alias (AGI-3.15)"
     },
     {
+      "rule": "NC-COPIES",
+      "id": "nogat_cli.py",
+      "code": "missing_copy",
+      "remove_with": "the project's contract tests run the module (AGI-3.21)"
+    },
+    {
       "rule": "NC-PINS",
       "id": "backends",
       "code": "unconstrained_backend",

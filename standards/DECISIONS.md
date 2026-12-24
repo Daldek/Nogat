@@ -5100,7 +5100,7 @@ and a test of each program's behaviour finds a wrong one.
 
 **Consequence.** Standard 1.13: AGI-3.1 to AGI-3.8, AGI-2.2, AGI-2.4, AGI-9.2,
 DEV-12.2, DEV-18.6, DEV-19.1, DEV-19.10, DEV-19.17 and ERR-1 are amended;
-AGI-3.9 to AGI-3.20 are new. No code of the error registry and no schema of
+AGI-3.9 to AGI-3.21 are new. No code of the error registry and no schema of
 `schemas/agent/` changes. Each tool renames in one minor release, with aliases;
 Obserwator adds the new names in a `3.x` release and removes the old ones in its
 `4.0.0`.

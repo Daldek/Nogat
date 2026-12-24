@@ -506,6 +506,7 @@ SOURCES = {
     "error-1.schema.json": "schemas/agent/error-1.schema.json",
     "error_registry.json": "standards/error_registry.json",
     "card-1.schema.json": "schemas/formula/card-1.schema.json",
+    "nogat_cli.py": "standards/reference/nogat_cli.py",
     "nogat_formulas.py": "standards/reference/nogat_formulas.py",
     "tokens.css": "design/tokens.css",
 }
@@ -533,7 +534,8 @@ def required_copies(project: Mapping[str, Any]) -> list[Required]:
     A `tool` with a CLI, an MCP server or REST (a library has none, DEV §1)
     that is not built on Szkarpawa holds the agent schemas `commands-1`,
     `result-1` and `error-1` with `error_registry.json`, and
-    `command-list-1` when it emits `<tool>-command-list/1`; a GUI (an `app`, or
+    `command-list-1` when it emits `<tool>-command-list/1`; a project with a CLI
+    that is not built on Szkarpawa holds `nogat_cli.py` (AGI-3.21); a GUI (an `app`, or
     a `gui` interface) holds `tokens.css` (DEV-15.3). With `computes: true` a
     project holds the generated `docs/FORMULAS.md` (CMP-2.6), never copied,
     and, unless built on Szkarpawa, `nogat_formulas.py` and `card-1.schema.json`
@@ -553,6 +555,8 @@ def required_copies(project: Mapping[str, Any]) -> list[Required]:
         ]
         if _emits(project, "command-list"):
             names.append(("command-list-1.schema.json", False))
+    if interfaces.get("cli") and not szkarpawa:
+        names.append(("nogat_cli.py", False))
     if "app" in profiles or "gui" in interfaces:
         names.append(("tokens.css", False))
     required = [Required(n, SOURCES[n], computes_only=c) for n, c in names]
@@ -2460,6 +2464,8 @@ def default_place(project: Mapping[str, Any], required: Required) -> str:
     """Where a copy goes when the project holds none yet."""
     if required.name == "nogat_formulas.py":
         return f"src/{str(project['name']).lower()}/nogat_formulas.py"
+    if required.name == "nogat_cli.py":
+        return "scripts/nogat_cli.py"
     if required.name == "tokens.css":
         return f"src/{str(project['name']).lower()}/gui/web/nogat/tokens.css"
     return f"schemas/nogat/{required.name}"

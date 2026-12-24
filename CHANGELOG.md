@@ -26,6 +26,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   a file's option without `-file`, a write without `--check`. `NC-NAMES` reports
   the names `vocabulary.json` lists under `deprecated` (`first_year`, `bbox_crs`,
   `dry_run` …). The baselines hold what the tools rename in their own steps.
+- `nogat_cli.py`, a reference module: 15 checks that run a project's program
+  against AGI §3, its documents and exit codes, its flags in both places, help,
+  language and colour, a plan that writes nothing and the warnings of old names
+  (AGI-3.21). `drift` and `sync` know it, and `NC-COPIES` asks for it where the
+  registry names a CLI.
 - `nogat_interface.py` writes an option's `short` and `negative`, marks old names
   (`old_names` on the declaration, `old_commands` of the reader) and reads
   `config show` with `settings` as a list. Projects copy it again.

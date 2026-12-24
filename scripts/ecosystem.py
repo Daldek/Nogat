@@ -90,6 +90,7 @@ COPIED_PATHS = (
     "standards/reference/nogat_formulas.py",
     "standards/reference/nogat_logging.py",
     "standards/reference/nogat_interface.py",
+    "standards/reference/nogat_cli.py",
     "design/tokens.css",
     "design/marks",
     "design/kit",

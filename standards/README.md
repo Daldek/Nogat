@@ -72,6 +72,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 | [ci/](ci/README.md) | Templates for `scripts/gate.sh`, the commit-message check, GitHub Actions workflows and Dependabot (DEV-7.6, DEV-7.7, DEV-13.6) |
 | [reference/](reference/nogat_logging.py) | The reference module of server logs, `nogat_logging.py`, that every Python server copies byte for byte (DEV-12.9) |
 | [reference/nogat_formulas.py](reference/nogat_formulas.py) | The reference module of formula specs, checks and generated tests, copied byte for byte by every project that computes (CMP-8.1) |
+| [reference/nogat_cli.py](reference/nogat_cli.py) | The reference module that runs a project's program against the convention of the command line, copied byte for byte by every project that has one (AGI-3.21) |
 
 ## Open decisions
 
@@ -101,7 +102,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     outputs and plans, progress on stderr, shared reasons of a wrong call, and
     one time an old name stays accepted (AGI-3.1 to AGI-3.8, AGI-2.2, AGI-2.4,
     AGI-9.2, DEV-12.2, DEV-19.1, DEV-19.10, DEV-19.17 and ERR-1 amended,
-    AGI-3.9 to AGI-3.20 new, ECO-134).
+    AGI-3.9 to AGI-3.21 new, ECO-134).
   - `config show --json` has one form in every tool, `settings` and
     `credentials` as lists (DEV-18.6 amended, ECO-134).
   - The checker's rule `NC-CLI` holds the committed snapshots to AGI §3, and
