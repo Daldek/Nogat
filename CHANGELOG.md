@@ -14,6 +14,12 @@ the standard are listed in [standards/README.md](standards/README.md).
   forms of CSV and JSON, provenance, copies of stores, the current version,
   deletion by the operator alone, downloads. A project that reads a provider's
   files declares its conventions with control cases (CMP-1.8).
+- `conformance` has the rule `NC-DATA`, the names of the data model in a project's
+  published schemas, its `openapi.json` and its catalog: an old field name without
+  the present one beside it, a closed schema of an exchanged document, a document
+  without a schema, a dataset key outside DAT-2.2, a height without its system. The
+  baselines hold what each project changes in its own step.
+- `drift` and `sync` know copies of `standards/vocabulary.json`.
 - `ecosystem.yaml` lists `providers`, one id per organisation, and each data
   source names its own (HUB-2.7); `validate` refuses a source without a provider
   and a provider without a source. New sources: `pgw`, `dlr` and `gdanskiewody`.

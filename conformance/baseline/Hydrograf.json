@@ -69,6 +69,174 @@
       "remove_with": "6.72"
     },
     {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-depressions/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-hydrograph/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-instance/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-layer-attribution/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-layer-export/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-layer-image/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-layers/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-map-layers/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-network-preview/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-network/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-point/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-scenarios/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-terrain-profile/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-thresholds/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-watershed-preview/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydrograf-watershed/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_vertical_crs:elevation_m",
+      "code": "no_vertical_crs",
+      "remove_with": "the document names the system of its heights (DAT-5.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_vertical_crs:elevation_max_m",
+      "code": "no_vertical_crs",
+      "remove_with": "the document names the system of its heights (DAT-5.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_vertical_crs:elevation_mean_m",
+      "code": "no_vertical_crs",
+      "remove_with": "the document names the system of its heights (DAT-5.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_vertical_crs:elevation_min_m",
+      "code": "no_vertical_crs",
+      "remove_with": "the document names the system of its heights (DAT-5.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_vertical_crs:elevations_m",
+      "code": "no_vertical_crs",
+      "remove_with": "the document names the system of its heights (DAT-5.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:divide_slope",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:forest_pct",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:hsg_assumed_pct",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:percentage",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:relief_ratio",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:station",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:urban_pct",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
       "rule": "NC-DEPLOY",
       "id": "admin_api_key",
       "code": "credential_from_environment",
@@ -269,6 +437,18 @@
     {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/handoff-1.schema.json",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/job-1.schema.json",
       "code": "stale_copy",
       "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },

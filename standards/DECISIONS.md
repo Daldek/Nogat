@@ -5172,8 +5172,8 @@ modules, not one more dependency.
 
 **Consequence.** Standard 1.14: DAT-1.1 to DAT-10.2 and CMP-1.8 are new; DEV-13.2,
 DEV-18.7, DEV-19.15, DEV-19.16, DEV-20.6, AGI-4.1 and HUB-2.7 are amended. No code of the error
-registry changes: `replica`, `assumed_utc` and `unknown_field` are a reason and two
-notices. Producers and consumers follow HUB-5.2 for what is added, and DAT-1.1 for
+registry changes: `replica` and `time_without_zone` are reasons, `assumed_utc` and
+`unknown_field` notices. Producers and consumers follow HUB-5.2 for what is added, and DAT-1.1 for
 what is renamed. Data built before keep their values: areas measured on the
 ellipsoid, times of extremes without a zone and results computed with the old
 position of a daily value change only when their data are built again for another

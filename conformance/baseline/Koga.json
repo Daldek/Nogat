@@ -25,6 +25,12 @@
       "id": "FORMULAS.md",
       "code": "missing_copy",
       "remove_with": "6.72"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:datum",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
     }
   ]
 }

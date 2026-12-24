@@ -103,6 +103,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     `nogat-handoff/1` accepts both forms (AGI-4.1 amended, ECO-135).
   - What a project decides when it reads a provider's files is declared as Tier B
     with a control case (CMP-1.8 new, ECO-135).
+  - The checker's rule `NC-DATA` holds the published schemas, the REST documents
+    and the dataset keys of the catalog to DATA_MODEL.md; what values mean is for
+    each tool's own tests (DAT-1.3).
   - The registry keeps providers, one id per organisation, apart from their data
     sources (HUB-2.7 amended, ECO-135).
 - 1.13 (in preparation, unpublished):
