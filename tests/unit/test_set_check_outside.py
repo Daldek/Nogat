@@ -343,3 +343,34 @@ def test_set_check_ref_reads_a_consumer_at_its_plan_branch_where_it_has_one(
     out = capsys.readouterr().out
     assert "plan/x:pyproject.toml" in out
     assert "origin/develop:pyproject.toml" in out
+
+
+def test_set_check_fails_until_the_candidate_names_each_build_backend(
+    tmp_path: Path,
+    producer: tuple[Path, str, str],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _, commit, _ = producer
+    registry = _registry(tmp_path, {"Built": commit}, [])
+    requirement = f"producer @ git+{URL}@{commit}"
+    _push(
+        tmp_path / "_seeds" / "Built",
+        {
+            "pyproject.toml": f'[project]\ndependencies = ["{requirement}"]\n'
+            '[build-system]\nrequires = ["hatchling>=1.27"]\n'
+        },
+    )
+    directory = _set(tmp_path, commit)
+    line = "[tool.uv]\nbuild-constraint-dependencies = "
+    pyproject = directory / "pyproject.toml"
+    pyproject.write_text(line + '["hatchling>=1.33.0"]\n', encoding="utf-8")
+
+    with pytest.raises(ecosystem.Failure) as caught:
+        ecosystem.check_set(registry, directory)
+    assert caught.value.code == "conflict"
+    assert caught.value.details["backends"] == ["hatchling"]
+
+    pyproject.write_text(line + '["hatchling==1.33.0"]\n', encoding="utf-8")
+    capsys.readouterr()
+    assert ecosystem.check_set(registry, directory) == 0
+    assert "build backends: hatchling 1.33.0" in capsys.readouterr().out

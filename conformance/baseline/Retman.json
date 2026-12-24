@@ -4,6 +4,12 @@
   "entries": [
     {
       "rule": "NC-PINS",
+      "id": "backends",
+      "code": "unconstrained_backend",
+      "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
+    },
+    {
+      "rule": "NC-PINS",
       "id": "copy:schemas/nogat/commands-1.schema.json",
       "code": "stale_copy",
       "remove_with": "the project copies the file again from Nogat (DEV-15.6)"

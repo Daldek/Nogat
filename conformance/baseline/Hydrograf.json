@@ -268,6 +268,12 @@
     },
     {
       "rule": "NC-PINS",
+      "id": "backends",
+      "code": "unconstrained_backend",
+      "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
+    },
+    {
+      "rule": "NC-PINS",
       "id": "copy:backend/core/nogat_logging.py",
       "code": "stale_copy",
       "remove_with": "4.14-p11"

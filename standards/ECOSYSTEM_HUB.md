@@ -230,9 +230,11 @@ that checkout makes the consumer `unreadable`, never `ok`. The registry's
 at their own pace, each a project with `python_manifests` (`validate`
 checks it): `set check` lists such a consumer's pins that differ from the
 set as `outside` and does not fail on them, and every other consumer must
-hold the set's commits. Its table, outside rows included, stays with the
-working documents outside the repository (ECO-116), never in
-`release-sets/`, so a private consumer's pins stay out of the public record.
+hold the set's commits. It fails while the candidate names no exact version of
+a build backend a consumer declares (REL-6.4). Its table, outside rows
+included, stays with the working documents outside the repository (ECO-116),
+never in `release-sets/`, so a private consumer's pins stay out of the public
+record.
 `set apply --project <P> [--path <dir>]` rewrites P's pins, the `rev`
 of `[tool.uv.sources]` and the ref of a `git+` URL, to the full commits, and
 a `tag` source whose tag, peeled in the producer's fetched checkout, names
@@ -244,8 +246,9 @@ resolves to in P's fetched checkout (default `origin/<branch>`) in
 `pyproject.toml`, drops the recorded runs and regenerates the README; then
 `uv lock --project <candidate>`. `set readme
 --check`, in the gate, fails when the README is stale or the `pyproject.toml`
-installs other commits than `members.toml` or an app. `set verify --workdir
-<dir> [--member <P>]` runs the suites of REL-6.5 on the machine it runs on.
+installs other commits than `members.toml` or an app, or names a build backend
+at another version than Nogat's own `pyproject.toml` (DEV-6.3). `set verify
+--workdir <dir> [--member <P>]` runs the suites of REL-6.5 on the machine it runs on.
 *Why:* consumers that pin one producer at different commits cannot be
 installed together (REL-6.1); an outside consumer moves its pins in its own
 sessions, and the record of a set is public (ECO-122).

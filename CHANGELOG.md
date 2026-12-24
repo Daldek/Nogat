@@ -8,6 +8,14 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Standard 1.12 in preparation: a locked install fixes its build backends
+  (DEV-6.3) and no package names another project without its address (REL-5.1).
+  `NC-PINS` reports `unconstrained_backend`, `other_backend` and
+  `bare_sibling`; `set check` fails while the candidate names no version of a
+  backend the consumers declare (REL-6.4, HUB-4.9), and `set readme --check`
+  when it names another one than Nogat's own `pyproject.toml`, which fixes
+  hatchling 1.33.0 and setuptools 84.2.1. The baselines hold the projects'
+  missing versions and the bare Kartograf of Obserwator 3.12.0.
 - The registry has Tuga, the servers' shared HTTP layer, a library with the
   exchanges `tuga` and `tuga-testing`, and Szkarpawa's planned dependency on it
   (ECO-120), with its mark and accent in `design/`; Koga provides
@@ -182,6 +190,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   an outside consumer's against the producer's newest release; `validate`
   refuses a circle of package dependencies (HUB-2.6, REL-6.6).
 - `NC-LIB` accepts `__all__` of a public module, which a re-export passes on.
+- The registry's `pypi` of Obserwator is `null`: no release of it is on PyPI
+  (HUB-2.1).
 - The registry: Szkarpawa and Latarnik depend on Tuga; Hydraulik reads
   Oceanolog's files, a dependency of kind `data`.
 - `standard` compares the markers of DEV-19.12 with the ids of the registry's

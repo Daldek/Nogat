@@ -173,6 +173,11 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
   - A project may name public modules beside its top level, each with its
     `__all__` and listed in `library.json`; every other submodule stays private
     (AGI-7.1 amended, ECO-126).
+  - Every repository with a `uv.lock` fixes the exact version of each build
+    backend, the one the current candidate names (DEV-6.3, REL-6.4 and HUB-4.9
+    amended, ECO-012), and a package names no other project without its address
+    in its dependencies or extras (REL-5.1 amended, ECO-016); `NC-PINS` checks
+    both.
 - 1.11 (on `develop`, unpublished):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own

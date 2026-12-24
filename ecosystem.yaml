@@ -222,7 +222,7 @@ projects:
     repo: https://github.com/Daldek/Obserwator
     python_manifests: [pyproject.toml]
     visibility: public
-    distribution: {pypi: obserwator, import_name: obserwator}
+    distribution: {pypi: null, import_name: obserwator}
     interfaces:
       cli: obserwator
       mcp: obserwator mcp

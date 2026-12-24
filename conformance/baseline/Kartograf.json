@@ -40,6 +40,12 @@
     },
     {
       "rule": "NC-PINS",
+      "id": "backends",
+      "code": "unconstrained_backend",
+      "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
+    },
+    {
+      "rule": "NC-PINS",
       "id": "copy:src/kartograf/gui/web/nogat/tokens.css",
       "code": "stale_copy",
       "remove_with": "4.153"

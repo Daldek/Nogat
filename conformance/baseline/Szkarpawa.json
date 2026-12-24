@@ -1,5 +1,12 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Szkarpawa",
-  "entries": []
+  "entries": [
+    {
+      "rule": "NC-PINS",
+      "id": "backends",
+      "code": "unconstrained_backend",
+      "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
+    }
+  ]
 }
