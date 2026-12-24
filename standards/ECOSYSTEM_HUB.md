@@ -13,7 +13,8 @@ Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
    documents (`schemas/agent/`, AGI-4.1) and of the documents exchanged
    between GUIs or between a server and its clients (`schemas/exchange/`:
    the hand-off `nogat-handoff/1`, the description of a server
-   `nogat-server/1`, a server's job `nogat-job/1`), the visual identity
+   `nogat-server/1`, a server's job `nogat-job/1`) or left beside written files
+   (`nogat-provenance/1`), the visual identity
    (`design/`, DEV-15.3) and the API page of the REST servers (`design/kit/`,
    AGI-6.12); Nogat itself runs no GUI (ECO-058), and Latarnik, in a private
    repository, is the required front of a public deployment (ECO-120);

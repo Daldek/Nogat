@@ -18,6 +18,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   units `W/m2`, `degC/d` and `1/h`, with the four fields of Meteorolog and Oceanolog that
   take their suffixes. `bottom_salinity_threshold` of Oceanolog keeps its name: a
   practical salinity has no unit.
+- `schemas/exchange/provenance-1.schema.json`, `nogat-provenance/1`: the file
+  `PROVENANCE.json` beside a CSV or in a plain directory, a block for each file: its
+  producer, its computation, its inputs and the providers' lines (DAT-7.1).
 - `nogat_http.py`, a reference module without a connection of its own: the
   `User-Agent` of a program, which failures are tried again and after how long, and
   the one second try of a scheduled download (DAT-9.3, DEV-13.2). `drift` and `sync`
