@@ -11,10 +11,10 @@ consumer and `set bump <P>` moves a member.
 | Member | Commit |
 |---|---|
 | Kartograf | [`171b63020fbf20711d7a092aa56278fb876b3a73`](https://github.com/Daldek/Kartograf/commit/171b63020fbf20711d7a092aa56278fb876b3a73) |
-| Obserwator | [`3e9e269e6492219a62af06223c3f4c7b7187cd36`](https://github.com/Daldek/Obserwator/commit/3e9e269e6492219a62af06223c3f4c7b7187cd36) |
+| Obserwator | [`4241f10581a114cd30d6834df1fbf91d35e26700`](https://github.com/Daldek/Obserwator/commit/4241f10581a114cd30d6834df1fbf91d35e26700) |
 | Hydrolog | [`914925cb08734469e9851692679297755671de36`](https://github.com/Daldek/Hydrolog/commit/914925cb08734469e9851692679297755671de36) |
 | Hydrograf | [`6d04d93e30b61b4167e01f84dc3f16261bf21c72`](https://github.com/Daldek/Hydrograf/commit/6d04d93e30b61b4167e01f84dc3f16261bf21c72) |
-| Archiwista | [`8a1e395eb520e34941480ea75fbbcf98d5832df2`](https://github.com/Daldek/Archiwista/commit/8a1e395eb520e34941480ea75fbbcf98d5832df2) |
+| Archiwista | [`a61264b7304b7c56d1145f42375508125ea945fa`](https://github.com/Daldek/Archiwista/commit/a61264b7304b7c56d1145f42375508125ea945fa) |
 | Statystyk | [`9b52f2715e34d65fa234ab71537b69249e53d4e5`](https://github.com/Daldek/Statystyk/commit/9b52f2715e34d65fa234ab71537b69249e53d4e5) |
 | Meteorolog | [`39ebf9bba1c67770285d542052669a2e1dc5679b`](https://github.com/Daldek/Meteorolog/commit/39ebf9bba1c67770285d542052669a2e1dc5679b) |
 | Szkarpawa | [`fa76ffa14e5f19eeb498f7acde8191e2740a7c0c`](https://github.com/Daldek/Szkarpawa/commit/fa76ffa14e5f19eeb498f7acde8191e2740a7c0c) |
