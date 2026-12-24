@@ -892,6 +892,8 @@ class Units:
 
 _LIFECYCLE = frozenset({"server", "mcp", "serve", "doctor", "status"})
 """Commands without a group, outside the catalog (AGI-3.19)."""
+_RESERVED = frozenset({"server", "jobs", "docs"})
+"""Words of a server's own routes, never a group of commands (AGI-6.1)."""
 _TYPES = {
     "string": {"string", "array", "object"},  # a list or an inline geometry
     "number": {"number"},
@@ -942,6 +944,7 @@ class CommandLine:
             self._program(program, add, typed=catalog is None)
         if catalog is not None:
             self._catalog(catalog, cli, add)
+        self._reserved(target, cli, catalog, add)
         return [
             _finding(
                 target,
@@ -955,6 +958,24 @@ class CommandLine:
             )
             for (code, name), (place, rule, why, commands) in found.items()
         ]
+
+    @staticmethod
+    def _reserved(
+        target: Target,
+        cli: Mapping[str, Any],
+        catalog: Mapping[str, Any] | None,
+        add: Callable[..., None],
+    ) -> None:
+        """Check that no group has a reserved word; an `app` may have `jobs`."""
+        app = "app" in (target.project.get("profiles") or [])
+        reserved = _RESERVED - {"jobs"} if app else _RESERVED
+        commands = [c for p in cli.get("programs", []) for c in p["commands"]]
+        commands += (catalog or {}).get("commands", [])
+        names = dict.fromkeys(command["name"] for command in _current(commands))
+        for name in names:
+            group, _, verb = name.partition(" ")
+            if verb and group in reserved:
+                add("reserved_group", group, name, "AGI-6.1", "is a reserved group")
 
     def _wrong_type(self, name: str, kind: str, *, exact: bool) -> str | None:
         """Return why an option's type is not its shared name's (AGI-3.4).

@@ -105,6 +105,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     AGI-3.9 to AGI-3.21 new, ECO-134).
   - `config show --json` has one form in every tool, `settings` and
     `credentials` as lists (DEV-18.6 amended, ECO-134).
+  - An `app` whose own jobs are its product may have the group `jobs`;
+    `commands-1` allows it and refuses the reserved group `docs`, and `NC-CLI`
+    refuses all three reserved groups to a `tool` (AGI-6.1 amended, ECO-134).
   - The checker's rule `NC-CLI` holds the committed snapshots to AGI §3, and
     `cli.json` marks an old name in its time (AGI-4.6 amended).
 - 1.12 (on `develop`, unpublished):
