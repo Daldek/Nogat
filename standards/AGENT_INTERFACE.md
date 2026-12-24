@@ -376,10 +376,15 @@ there with the reason.
 unknown fields; removing or changing meaning increments it, with the
 author's consent (REL-1.4), but only past a number released on the
 producer's `main`: a breaking change to an unreleased
-document keeps its number. A new value of an existing field or a new form of
-an identifier is additive under the conditions of ECO-085. The schemas of the
-result envelope, the error
-document and the catalog are Nogat's `schemas/agent/` (`result-1`,
+document keeps its number. The wave of the data model (ECO-135) is the one
+exception: in it a field is renamed within `/<n>`, by a producer before its
+`1.0.0` and by Obserwator. A reader then knows a name by the field's presence,
+never by the document's number, and takes the new one where both stand (DAT-1.1).
+The schema names both, the old one `deprecated`, from the release in which the
+readers take both, and the new one alone once the writers have changed;
+Obserwator writes both until its next major. A new value of an existing field or a
+new form of an identifier is additive under the conditions of ECO-085. The schemas
+of the result envelope, the error document and the catalog are Nogat's `schemas/agent/` (`result-1`,
 `error-1`, `command-list-1`, `commands-1`); each project copies them with
 `error_registry.json` (ERR-3), a tool on Szkarpawa through it (DEV-15.6),
 and its contract tests validate its documents against them. Domain schemas
