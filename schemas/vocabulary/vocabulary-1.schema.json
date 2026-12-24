@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Daldek/Nogat/main/schemas/vocabulary/vocabulary-1.schema.json",
   "title": "nogat-vocabulary/1",
-  "description": "The shared names of the standard: AGI-3.4's option names, DEV-8.2's names without a unit suffix, the names of the data model (DAT-10.1) and its systems of heights (DAT-5.2), AGI-3.9's verbs of commands and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of these rules are generated from it; provider ids are the registry's data_sources, never copied here.",
+  "description": "The shared names of the standard: AGI-3.4's option names, DEV-8.2's names without a unit suffix, the names of the data model (DAT-10.1) and its systems of heights (DAT-5.2), AGI-3.9's verbs of commands and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of these rules are generated from it; provider ids are the registry's providers, never copied here.",
   "type": "object",
   "required": ["schema", "providers", "options", "unsuffixed", "data_fields", "height_systems", "command_verbs", "verbs"],
   "additionalProperties": false,
@@ -15,7 +15,7 @@
       "additionalProperties": false,
       "properties": {
         "registry": {"const": "ecosystem.yaml"},
-        "key": {"const": "data_sources"},
+        "key": {"const": "providers"},
         "note": {"type": "string"}
       }
     },

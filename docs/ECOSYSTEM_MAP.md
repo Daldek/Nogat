@@ -32,13 +32,16 @@ flowchart LR
   Koga["Koga<br/>research"]
   subgraph external[External data sources]
     src_gugik(["gugik"])
+    src_pgw(["pgw"])
     src_cuzk(["cuzk"])
     src_clms(["clms"])
+    src_dlr(["dlr"])
     src_soilgrids(["soilgrids"])
     src_imgw(["imgw"])
     src_chmu(["chmu"])
     src_camels_pl(["camels-pl"])
     src_pig(["pig"])
+    src_gdanskiewody(["gdanskiewody"])
     src_cmems(["cmems"])
     src_smhi(["smhi"])
     src_syke(["syke"])
@@ -55,8 +58,10 @@ flowchart LR
     src_emodnet(["emodnet"])
   end
   src_gugik --> Kartograf
+  src_pgw --> Kartograf
   src_cuzk --> Kartograf
   src_clms --> Kartograf
+  src_dlr --> Kartograf
   src_soilgrids --> Kartograf
   src_camels_pl --> Kartograf
   src_mml --> Kartograf
@@ -69,6 +74,7 @@ flowchart LR
   src_chmu --> Obserwator
   src_camels_pl --> Obserwator
   src_pig --> Obserwator
+  src_gdanskiewody --> Obserwator
   src_cmems --> Obserwator
   src_smhi --> Obserwator
   src_syke --> Obserwator
@@ -389,27 +395,30 @@ flowchart LR
 Direct access only; data obtained through another project is shown in the
 data-flow diagram.
 
-| Source | Country | Licence | Accessed directly by |
-|---|---|---|---|
-| [GUGiK (Główny Urząd Geodezji i Kartografii)](https://www.geoportal.gov.pl) | PL | free reuse with attribution (Prawo geodezyjne i kartograficzne) | Kartograf, Hydrograf, Archiwista |
-| [ČÚZK (Český úřad zeměměřický a katastrální)](https://geoportal.cuzk.cz) | CZ | CC BY 4.0 | Kartograf |
-| [Copernicus Land Monitoring Service (CORINE Land Cover)](https://land.copernicus.eu) | EU | Copernicus data policy, attribution required | Kartograf |
-| [ISRIC SoilGrids](https://soilgrids.org) | global | CC BY 4.0 | Kartograf |
-| [IMGW-PIB (archives, live API and telemetry, hydro.imgw.pl operational data, PMAXTP atlas)](https://danepubliczne.imgw.pl) | PL | IMGW-PIB terms of reuse, attribution required | Obserwator |
-| [ČHMÚ open data (historical, recent and now sets)](https://opendata.chmi.cz) | CZ | CC BY 4.0 | Obserwator |
-| [CAMELS-PL (catchments, gauges, attributes, signatures, forcing and simulations of 869 IMGW-PIB gauges; Zenodo)](https://doi.org/10.5281/zenodo.20133182) | PL | CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education); its discharge, water levels and catchment boundaries come from IMGW-PIB, whose terms apply beside it | Kartograf, Obserwator |
-| [PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)](https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer) | PL | CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse | Obserwator |
-| [Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)](https://doi.org/10.48670/moi-00032) | EU | Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required | Obserwator |
-| [SMHI (Sveriges meteorologiska och hydrologiska institut, meteorological and hydrological observations)](https://opendata.smhi.se) | SE | CC BY 4.0 | Obserwator |
-| [Syke (Suomen ympäristökeskus, Hydrologiarajapinta)](https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata) | FI | CC BY 4.0 | Obserwator |
-| [FMI (Ilmatieteen laitos, open data observations)](https://opendata.fmi.fi) | FI | CC BY 4.0 | Obserwator |
-| [Maanmittauslaitos (INSPIRE Administrative Units, the state of Finland)](https://inspire-wfs.maanmittauslaitos.fi/inspire-wfs/au/wfs) | FI | CC BY 4.0 | Kartograf |
-| [Maa- ja Ruumiamet (Haldus- ja asustusjaotus, municipalities with the maritime border)](https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html) | EE | Maa- ja Ruumiamet open data, source and validity date required | Kartograf |
-| [VĮ Registrų centras (Adresų registras, counties)](https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data) | LT | CC BY 4.0 | Kartograf |
-| [Valsts zemes dienests (Valsts adrešu reģistra atvērtie dati)](https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati) | LV | CC BY 4.0 | Kartograf |
-| [GKÚ Bratislava (INSPIRE Správne jednotky from ZBGIS)](https://www.gku.sk/geoportal-en/inspire/download-services/) | SK | CC BY 4.0 | Kartograf |
-| [OpenStreetMap](https://www.openstreetmap.org) | global | ODbL | Hydrograf, Archiwista |
-| [Copernicus Climate Change Service, Climate Data Store (ERA5, CERRA, GTSM-ERA5 water levels)](https://cds.climate.copernicus.eu) | EU | CC BY 4.0 (since 2025-07-02); the Copernicus programme's attribution and each data set's citation required | Koga |
-| [Copernicus Marine Service (Baltic Sea models, BALTICSEA_MULTIYEAR_PHY_003_011, BALTICSEA_ANALYSISFORECAST_PHY_003_006, BALTICSEA_MULTIYEAR_WAV_003_015)](https://doi.org/10.48670/moi-00013) | EU | Copernicus Marine Service licence, credit 2.4(a) with the products' DOIs and records of use (2.6) required | Koga |
-| [SMHI E-HYPE on Zenodo (modelled river discharge; v3.1.8 1961–2019, FLOWS2C-EH 2000–2024)](https://doi.org/10.5281/zenodo.10185658) | SE | CC BY 4.0 (the records 10.5281/zenodo.10185658 and 10.5281/zenodo.21874531, the latter under embargo until 2026-12-31); never HypeWeb (CC BY-SA 4.0) | Koga |
-| [EMODnet (European Marine Observation and Data Network, Bathymetry DTM and coastline)](https://emodnet.ec.europa.eu/en/bathymetry) | EU | CC BY 4.0 (EMODnet Digital Bathymetry DTM 2024, https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1); the coastline's terms checked for Kartograf v0.12.0 | Kartograf |
+| Source | Provider | Area | Licence | Accessed directly by |
+|---|---|---|---|---|
+| [GUGiK (Główny Urząd Geodezji i Kartografii)](https://www.geoportal.gov.pl) | `gugik` | PL | free reuse with attribution (Prawo geodezyjne i kartograficzne) | Kartograf, Hydrograf, Archiwista |
+| [PGW Wody Polskie (materials of the third planning cycle, IIaPGW)](https://apgw.gov.pl/pl/III-cykl-materialy-do-pobrania) | `pgw` | PL | none named on the page of the data | Kartograf |
+| [ČÚZK (Český úřad zeměměřický a katastrální)](https://geoportal.cuzk.cz) | `cuzk` | CZ | CC BY 4.0 | Kartograf |
+| [Copernicus Land Monitoring Service (CORINE Land Cover)](https://land.copernicus.eu) | `clms` | EU | Copernicus data policy, attribution required | Kartograf |
+| [DLR Geoservice (preview of CORINE Land Cover 1990)](https://geoservice.dlr.de/eoc/land/wms) | `clms` | EU | Copernicus data policy, attribution required | Kartograf |
+| [ISRIC SoilGrids](https://soilgrids.org) | `isric` | GLOBAL | CC BY 4.0 | Kartograf |
+| [IMGW-PIB (archives, live API and telemetry, hydro.imgw.pl operational data, PMAXTP atlas)](https://danepubliczne.imgw.pl) | `imgw` | PL | IMGW-PIB terms of reuse, attribution required | Obserwator |
+| [ČHMÚ open data (historical, recent and now sets)](https://opendata.chmi.cz) | `chmu` | CZ | CC BY 4.0 | Obserwator |
+| [CAMELS-PL (catchments, gauges, attributes, signatures, forcing and simulations of 869 IMGW-PIB gauges; Zenodo)](https://doi.org/10.5281/zenodo.20133182) | `camels` | PL | CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education); its discharge, water levels and catchment boundaries come from IMGW-PIB, whose terms apply beside it | Kartograf, Obserwator |
+| [PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)](https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer) | `pig` | PL | CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse | Obserwator |
+| [Gdańskie Wody (rain, water levels and weather of the Gdańsk area, hourly)](https://pomiary.gdanskiewody.pl) | `gdanskiewody` | PL | terms not known yet; the data are off by default and no server gives them out | Obserwator |
+| [Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)](https://doi.org/10.48670/moi-00032) | `cmems` | EU | Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required | Obserwator |
+| [SMHI (Sveriges meteorologiska och hydrologiska institut, meteorological and hydrological observations)](https://opendata.smhi.se) | `smhi` | SE | CC BY 4.0 | Obserwator |
+| [Syke (Suomen ympäristökeskus, Hydrologiarajapinta)](https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata) | `syke` | FI | CC BY 4.0 | Obserwator |
+| [FMI (Ilmatieteen laitos, open data observations)](https://opendata.fmi.fi) | `fmi` | FI | CC BY 4.0 | Obserwator |
+| [Maanmittauslaitos (INSPIRE Administrative Units, the state of Finland)](https://inspire-wfs.maanmittauslaitos.fi/inspire-wfs/au/wfs) | `mml` | FI | CC BY 4.0 | Kartograf |
+| [Maa- ja Ruumiamet (Haldus- ja asustusjaotus, municipalities with the maritime border)](https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html) | `maru` | EE | Maa- ja Ruumiamet open data, source and validity date required | Kartograf |
+| [VĮ Registrų centras (Adresų registras, counties)](https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data) | `rc` | LT | CC BY 4.0 | Kartograf |
+| [Valsts zemes dienests (Valsts adrešu reģistra atvērtie dati)](https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati) | `vzd` | LV | CC BY 4.0 | Kartograf |
+| [GKÚ Bratislava (INSPIRE Správne jednotky from ZBGIS)](https://www.gku.sk/geoportal-en/inspire/download-services/) | `gku` | SK | CC BY 4.0 | Kartograf |
+| [OpenStreetMap](https://www.openstreetmap.org) | `osm` | GLOBAL | ODbL | Hydrograf, Archiwista |
+| [Copernicus Climate Change Service, Climate Data Store (ERA5, CERRA, GTSM-ERA5 water levels)](https://cds.climate.copernicus.eu) | `c3s` | EU | CC BY 4.0 (since 2025-07-02); the Copernicus programme's attribution and each data set's citation required | Koga |
+| [Copernicus Marine Service (Baltic Sea models, BALTICSEA_MULTIYEAR_PHY_003_011, BALTICSEA_ANALYSISFORECAST_PHY_003_006, BALTICSEA_MULTIYEAR_WAV_003_015)](https://doi.org/10.48670/moi-00013) | `cmems` | EU | Copernicus Marine Service licence, credit 2.4(a) with the products' DOIs and records of use (2.6) required | Koga |
+| [SMHI E-HYPE on Zenodo (modelled river discharge; v3.1.8 1961–2019, FLOWS2C-EH 2000–2024)](https://doi.org/10.5281/zenodo.10185658) | `smhi` | SE | CC BY 4.0 (the records 10.5281/zenodo.10185658 and 10.5281/zenodo.21874531, the latter under embargo until 2026-12-31); never HypeWeb (CC BY-SA 4.0) | Koga |
+| [EMODnet (European Marine Observation and Data Network, Bathymetry DTM and coastline)](https://emodnet.ec.europa.eu/en/bathymetry) | `emodnet` | EU | CC BY 4.0 (EMODnet Digital Bathymetry DTM 2024, https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1); the coastline's terms checked for Kartograf v0.12.0 | Kartograf |

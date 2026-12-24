@@ -8,113 +8,177 @@ standard_version: "1.14"
 
 outside_consumers: [Hydraulik, Retman]
 
+providers:
+  - {id: gugik, name: GUGiK, country: PL}
+  - {id: pgw, name: Państwowe Gospodarstwo Wodne Wody Polskie, country: PL}
+  - {id: cuzk, name: ČÚZK, country: CZ}
+  - {id: clms, name: Copernicus Land Monitoring Service, country: EU}
+  - {id: isric, name: ISRIC – World Soil Information, country: NL}
+  - {id: imgw, name: IMGW-PIB, country: PL}
+  - {id: chmu, name: ČHMÚ, country: CZ}
+  - {id: camels, name: CAMELS-PL, country: PL}
+  - {id: pig, name: PIG-PIB, country: PL}
+  - {id: gdanskiewody, name: Gdańskie Wody, country: PL}
+  - {id: cmems, name: Copernicus Marine Service, country: EU}
+  - {id: smhi, name: SMHI, country: SE}
+  - {id: syke, name: Syke, country: FI}
+  - {id: fmi, name: FMI (Ilmatieteen laitos), country: FI}
+  - {id: mml, name: Maanmittauslaitos, country: FI}
+  - {id: maru, name: Maa- ja Ruumiamet, country: EE}
+  - {id: rc, name: VĮ Registrų centras, country: LT}
+  - {id: vzd, name: Valsts zemes dienests, country: LV}
+  - {id: gku, name: GKÚ Bratislava, country: SK}
+  - {id: osm, name: OpenStreetMap, country: GLOBAL}
+  - {id: c3s, name: Copernicus Climate Change Service, country: EU}
+  - {id: emodnet, name: EMODnet, country: EU}
+
 data_sources:
   - id: gugik
+    provider: gugik
     name: GUGiK (Główny Urząd Geodezji i Kartografii)
     country: PL
     url: https://www.geoportal.gov.pl
     licence: free reuse with attribution (Prawo geodezyjne i kartograficzne)
+  - id: pgw
+    provider: pgw
+    name: PGW Wody Polskie (materials of the third planning cycle, IIaPGW)
+    country: PL
+    url: https://apgw.gov.pl/pl/III-cykl-materialy-do-pobrania
+    licence: none named on the page of the data
   - id: cuzk
+    provider: cuzk
     name: ČÚZK (Český úřad zeměměřický a katastrální)
     country: CZ
     url: https://geoportal.cuzk.cz
     licence: CC BY 4.0
   - id: clms
+    provider: clms
     name: Copernicus Land Monitoring Service (CORINE Land Cover)
     country: EU
     url: https://land.copernicus.eu
     licence: Copernicus data policy, attribution required
+  - id: dlr
+    provider: clms
+    name: DLR Geoservice (preview of CORINE Land Cover 1990)
+    country: EU
+    url: https://geoservice.dlr.de/eoc/land/wms
+    licence: Copernicus data policy, attribution required
   - id: soilgrids
+    provider: isric
     name: ISRIC SoilGrids
-    country: global
+    country: GLOBAL
     url: https://soilgrids.org
     licence: CC BY 4.0
   - id: imgw
+    provider: imgw
     name: IMGW-PIB (archives, live API and telemetry, hydro.imgw.pl operational data, PMAXTP atlas)
     country: PL
     url: https://danepubliczne.imgw.pl
     licence: IMGW-PIB terms of reuse, attribution required
   - id: chmu
+    provider: chmu
     name: ČHMÚ open data (historical, recent and now sets)
     country: CZ
     url: https://opendata.chmi.cz
     licence: CC BY 4.0
   - id: camels-pl
+    provider: camels
     name: CAMELS-PL (catchments, gauges, attributes, signatures, forcing and simulations of 869 IMGW-PIB gauges; Zenodo)
     country: PL
     url: https://doi.org/10.5281/zenodo.20133182
     licence: CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education); its discharge, water levels and catchment boundaries come from IMGW-PIB, whose terms apply beside it
   - id: pig
+    provider: pig
     name: "PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)"
     country: PL
     url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer
     licence: CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse
+  - id: gdanskiewody
+    provider: gdanskiewody
+    name: Gdańskie Wody (rain, water levels and weather of the Gdańsk area, hourly)
+    country: PL
+    url: https://pomiary.gdanskiewody.pl
+    licence: terms not known yet; the data are off by default and no server gives them out
   - id: cmems
+    provider: cmems
     name: Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)
     country: EU
     url: https://doi.org/10.48670/moi-00032
     licence: Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required
   - id: smhi
+    provider: smhi
     name: SMHI (Sveriges meteorologiska och hydrologiska institut, meteorological and hydrological observations)
     country: SE
     url: https://opendata.smhi.se
     licence: CC BY 4.0
   - id: syke
+    provider: syke
     name: Syke (Suomen ympäristökeskus, Hydrologiarajapinta)
     country: FI
     url: https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata
     licence: CC BY 4.0
   - id: fmi
+    provider: fmi
     name: FMI (Ilmatieteen laitos, open data observations)
     country: FI
     url: https://opendata.fmi.fi
     licence: CC BY 4.0
   - id: mml
+    provider: mml
     name: Maanmittauslaitos (INSPIRE Administrative Units, the state of Finland)
     country: FI
     url: https://inspire-wfs.maanmittauslaitos.fi/inspire-wfs/au/wfs
     licence: CC BY 4.0
   - id: maru
+    provider: maru
     name: Maa- ja Ruumiamet (Haldus- ja asustusjaotus, municipalities with the maritime border)
     country: EE
     url: https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html
     licence: Maa- ja Ruumiamet open data, source and validity date required
   - id: rc-lt
+    provider: rc
     name: VĮ Registrų centras (Adresų registras, counties)
     country: LT
     url: https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data
     licence: CC BY 4.0
   - id: vzd
+    provider: vzd
     name: Valsts zemes dienests (Valsts adrešu reģistra atvērtie dati)
     country: LV
     url: https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati
     licence: CC BY 4.0
   - id: gku
+    provider: gku
     name: GKÚ Bratislava (INSPIRE Správne jednotky from ZBGIS)
     country: SK
     url: https://www.gku.sk/geoportal-en/inspire/download-services/
     licence: CC BY 4.0
   - id: osm
+    provider: osm
     name: OpenStreetMap
-    country: global
+    country: GLOBAL
     url: https://www.openstreetmap.org
     licence: ODbL
   - id: c3s
+    provider: c3s
     name: Copernicus Climate Change Service, Climate Data Store (ERA5, CERRA, GTSM-ERA5 water levels)
     country: EU
     url: https://cds.climate.copernicus.eu
     licence: CC BY 4.0 (since 2025-07-02); the Copernicus programme's attribution and each data set's citation required
   - id: cmems-models
+    provider: cmems
     name: Copernicus Marine Service (Baltic Sea models, BALTICSEA_MULTIYEAR_PHY_003_011, BALTICSEA_ANALYSISFORECAST_PHY_003_006, BALTICSEA_MULTIYEAR_WAV_003_015)
     country: EU
     url: https://doi.org/10.48670/moi-00013
     licence: Copernicus Marine Service licence, credit 2.4(a) with the products' DOIs and records of use (2.6) required
   - id: ehype
+    provider: smhi
     name: SMHI E-HYPE on Zenodo (modelled river discharge; v3.1.8 1961–2019, FLOWS2C-EH 2000–2024)
     country: SE
     url: https://doi.org/10.5281/zenodo.10185658
     licence: CC BY 4.0 (the records 10.5281/zenodo.10185658 and 10.5281/zenodo.21874531, the latter under embargo until 2026-12-31); never HypeWeb (CC BY-SA 4.0)
   - id: emodnet
+    provider: emodnet
     name: EMODnet (European Marine Observation and Data Network, Bathymetry DTM and coastline)
     country: EU
     url: https://emodnet.ec.europa.eu/en/bathymetry
@@ -168,7 +232,7 @@ projects:
         command: kartograf gui serve
       - task: Write a bash or PowerShell script that downloads an area's data on another machine
         command: kartograf script generate
-    data_sources: [gugik, cuzk, clms, soilgrids, camels-pl, mml, maru, rc-lt, vzd, gku, emodnet]
+    data_sources: [gugik, pgw, cuzk, clms, dlr, soilgrids, camels-pl, mml, maru, rc-lt, vzd, gku, emodnet]
     provides:
       - id: kartograf-files
         kind: dataset
@@ -265,7 +329,7 @@ projects:
         command: obserwator current hydro
       - task: Get PMAXTP design precipitation of a point in Poland
         command: obserwator pmaxtp fetch
-    data_sources: [imgw, chmu, camels-pl, pig, cmems, smhi, syke, fmi]
+    data_sources: [imgw, chmu, camels-pl, pig, gdanskiewody, cmems, smhi, syke, fmi]
     provides:
       - id: obserwator-store/1
         kind: store

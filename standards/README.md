@@ -103,6 +103,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     `nogat-handoff/1` accepts both forms (AGI-4.1 amended, ECO-135).
   - What a project decides when it reads a provider's files is declared as Tier B
     with a control case (CMP-1.8 new, ECO-135).
+  - The registry keeps providers, one id per organisation, apart from their data
+    sources (HUB-2.7 amended, ECO-135).
 - 1.13 (in preparation, unpublished):
   - The units table gives each unit its text in documents, its suffix in names,
     its UCUM code and its CF name, and has 20 more units; a name ends in the

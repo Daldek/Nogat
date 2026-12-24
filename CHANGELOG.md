@@ -14,6 +14,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   forms of CSV and JSON, provenance, copies of stores, the current version,
   deletion by the operator alone, downloads. A project that reads a provider's
   files declares its conventions with control cases (CMP-1.8).
+- `ecosystem.yaml` lists `providers`, one id per organisation, and each data
+  source names its own (HUB-2.7); `validate` refuses a source without a provider
+  and a provider without a source. New sources: `pgw`, `dlr` and `gdanskiewody`.
 - `vocabulary.json` has the names of the data model with the names they replace
   (`data_fields`), the systems of heights with their spellings (`height_systems`)
   and the fields of each project's documents that take a new unit suffix
