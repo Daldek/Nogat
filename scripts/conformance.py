@@ -452,6 +452,8 @@ class Parity:
 class Pins:
     """NC-PINS: `validate`, `deps` and `drift` as findings (HUB §4, DEV-15.6).
 
+    Also bare names of other projects (REL-5.1) and build backends (DEV-6.3).
+
     `ecosystem.py` gives the provider, which reads the registry and each
     project's tree at the ref it is checked at, not the working tree those
     commands read; each finding goes to its project.

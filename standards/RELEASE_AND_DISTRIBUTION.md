@@ -120,7 +120,14 @@ PyPI upload (`mcp-publisher` with GitHub OIDC).
 ## 5. Dependencies between ecosystem projects
 
 **REL-5.1** Before a project is on PyPI, consumers pin its release tag:
-`nogat-<project> @ git+https://github.com/Daldek/<Project>@vX.Y.Z`.
+`nogat-<project> @ git+https://github.com/Daldek/<Project>@vX.Y.Z`. A package
+MUST NOT name such a project without its address in `[project]` `dependencies`
+or an extra, even where `[tool.uv.sources]` gives the address; a bare name or a
+range is allowed in a dependency group and in a manifest that builds no package
+(an `app`, a release set), with the address in `[tool.uv.sources]`.
+*Why:* `[tool.uv.sources]` never reaches the package's metadata, so pip and
+every installer of the wheel take the name from PyPI, where another author may
+hold it.
 
 **REL-5.2** After it is on PyPI, a `tool` depends on a compatible range:
 `>=0.9,<0.10` while the producer is `0.y`, `>=1.2,<2` from `1.0`. An `app`
@@ -181,8 +188,11 @@ from it, and its `pyproject.toml` and `uv.lock` (as in REL-6.1). The
 `pyproject.toml` installs each member with a package, with the extras its
 gate installs, from `[tool.uv.sources]` at the `rev` of `members.toml`, and
 its `dev` group is the union of the members' `dev` groups; an app is not
-installed. Members' development heads may be pinned by commit (REL-5.3);
-every consumer pins each of them at the commit of the current candidate, the
+installed. `build-constraint-dependencies` of its `[tool.uv]` names one exact
+version of every build backend the projects declare (`hatchling`,
+`setuptools`), the one place every repository takes them from (DEV-6.3).
+Members' development heads may be pinned by commit (REL-5.3); every consumer
+pins each of them at the commit of the current candidate, the
 highest `<N>`, kept by `uv run scripts/ecosystem.py set
 check|apply|bump|readme|verify` (HUB-4.9), except a consumer the registry
 lists in `outside_consumers`: not a member, it pins members at its own pace.

@@ -241,8 +241,15 @@ installing from a wheel (ECO-011).
 **DEV-6.3** `uv.lock` MUST be committed, and every environment of the
 repository (development, CI, deployment, container build) MUST be installed
 with `uv sync --locked`; the check of a built wheel (REL-2.3) installs the
-wheel.
-*Why:* ECO-012; a stale lock fails the install instead of being ignored.
+wheel. The `pyproject.toml` beside it MUST fix one exact version (`==`) of
+every build backend the projects declare in `[build-system]`, the version the
+current candidate names (REL-6.4), in `build-constraint-dependencies` of
+`[tool.uv]`; a consumer in `outside_consumers` (HUB-4.9) MAY fix another one.
+*Why:* ECO-012; a stale lock fails the install instead of being ignored. The
+lock names no backend that builds a Git dependency, and `uv lock --check` sees
+a constraint that changed, never one that is missing. The constraint decides
+only what is built: a wheel in uv's cache stays as it was built until
+`uv cache clean <package>`.
 
 **DEV-6.4** (`tool`) Runtime dependencies on third-party packages MUST be
 ranges with a lower bound; an upper bound only for a known incompatibility,

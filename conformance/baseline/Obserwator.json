@@ -178,6 +178,18 @@
     },
     {
       "rule": "NC-PINS",
+      "id": "backends",
+      "code": "unconstrained_backend",
+      "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "bare:Kartograf",
+      "code": "bare_sibling",
+      "remove_with": "Obserwator's release after 3.12.0"
+    },
+    {
+      "rule": "NC-PINS",
       "id": "copy:src/obserwator/gui/web/nogat/tokens.css",
       "code": "stale_copy",
       "remove_with": "6.96-p1"

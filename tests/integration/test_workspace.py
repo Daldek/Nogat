@@ -671,6 +671,27 @@ def test_set_readme_check_fails_when_the_candidate_installs_other_commits(
     assert caught.value.details["reason"] == "stale_candidate"
 
 
+def test_the_candidate_and_nogat_fix_the_same_backend_versions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    registry = {"projects": [_project("Producer")]}
+    directory = _set(tmp_path, {"Producer": SET})
+    backends = "[tool.uv]\nbuild-constraint-dependencies = "
+    _write(
+        directory / "pyproject.toml",
+        _candidate_pyproject(SET) + backends + '["hatchling==1.33.0"]\n',
+    )
+    _write(directory / "uv.lock", "")
+    monkeypatch.setattr(ecosystem, "ROOT", tmp_path)
+
+    _write(tmp_path / "pyproject.toml", backends + '["hatchling==1.27.0"]\n')
+    (problem,) = ecosystem.candidate_problems(registry, directory, {"Producer": SET})
+    assert "hatchling 1.33.0, Nogat's own pyproject.toml 1.27.0" in problem
+
+    _write(tmp_path / "pyproject.toml", backends + '["hatchling==1.33.0"]\n')
+    assert ecosystem.candidate_problems(registry, directory, {"Producer": SET}) == []
+
+
 def test_set_verify_checks_out_each_member_and_reports_failed_suites(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

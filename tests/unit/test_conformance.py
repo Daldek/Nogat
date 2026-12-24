@@ -13,6 +13,7 @@ import conformance
 import ecosystem
 import jsonschema
 import pytest
+from packaging.version import Version
 from referencing import Registry, Resource
 
 SCHEMAS = Path(__file__).resolve().parents[2] / "schemas"
@@ -352,17 +353,22 @@ def test_main_report_exits_zero_and_lists_findings(
     assert code == 11
 
 
+def _candidate_files(number: int, members: str) -> dict[str, str]:
+    directory = f"release-sets/candidate-{number}"
+    return {f"{directory}/members.toml": members, f"{directory}/pyproject.toml": ""}
+
+
 def _nogat_root(tmp_path: Path, members: str) -> tuple[Path, Path]:
     """A Nogat checkout with an origin whose chore/candidate-91 holds members."""
     origin = tmp_path / "origin.git"
     root = tmp_path / "Nogat"
     root.mkdir()
     _git(root, "init", "-q", "-b", "develop")
-    _commit(root, {"release-sets/candidate-90/members.toml": members}, "c90")
+    _commit(root, _candidate_files(90, members), "c90")
     subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True)
     _git(root, "remote", "add", "origin", str(origin))
     _git(root, "checkout", "-q", "-b", "chore/candidate-91")
-    _commit(root, {"release-sets/candidate-91/members.toml": members}, "c91")
+    _commit(root, _candidate_files(91, members), "c91")
     _git(root, "push", "-q", "origin", "chore/candidate-91")
     _git(root, "checkout", "-q", "develop")
     return root, origin
@@ -1020,6 +1026,177 @@ def test_pins_findings_read_the_ref_not_the_working_tree(
         ("copy:schemas/nogat/result-1.schema.json", "stale_copy"),
         ("pin:Producer", "behind_pin"),
     ]
+
+
+ALPHA_AT = "alpha @ git+https://github.com/Daldek/Alpha@v1.0.0"
+BUILT = '[build-system]\nrequires = ["hatchling>=1.27"]\n'
+SOURCES = '[tool.uv.sources]\nalpha = { git = "https://github.com/Daldek/Alpha" }\n'
+
+
+def _registered(name: str, **fields: Any) -> dict[str, Any]:
+    return {
+        "name": name,
+        "profiles": ["tool"],
+        "repo": f"https://github.com/Daldek/{name}",
+        "distribution": {"pypi": None, "import_name": name.lower()},
+        "python_manifests": ["pyproject.toml"],
+        "depends_on": [],
+        **fields,
+    }
+
+
+def _pins_of(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    files: dict[str, str],
+    *,
+    alpha: dict[str, Any] | None = None,
+    outside: bool = False,
+    set_backends: dict[str, str] | None = None,
+) -> list[conformance.Finding]:
+    """NC-PINS on Beta, holding `files`, beside Alpha, built by setuptools."""
+    for name, held in (
+        (
+            "Alpha",
+            {"pyproject.toml": '[build-system]\nrequires = ["setuptools>=77"]\n'},
+        ),
+        ("Beta", files),
+    ):
+        (tmp_path / name).mkdir()
+        _git(tmp_path / name, "init", "-q", "-b", "develop")
+        _commit(tmp_path / name, held, "x")
+        _git(tmp_path / name, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(tmp_path))
+    monkeypatch.setattr(ecosystem, "validate", lambda registry: [])
+    monkeypatch.setattr(ecosystem, "copy_rows", lambda registry, root, trees: [])
+    beta = _registered("Beta")
+    registry = {
+        "projects": [_registered("Alpha", **(alpha or {})), beta],
+        "outside_consumers": ["Beta"] if outside else [],
+    }
+    target = conformance.Target(beta, conformance.Tree(tmp_path / "Beta", "develop"))
+    named = {name: Version(v) for name, v in (set_backends or {}).items()}
+    return ecosystem.pins_findings(registry, [target], named)
+
+
+@pytest.mark.parametrize(
+    ("manifest", "places"),
+    [
+        (
+            '[project]\ndependencies = ["alpha>=1,<2"]\n' + BUILT + SOURCES,
+            "dependencies",
+        ),
+        (
+            "[project.optional-dependencies]\n"
+            f'maps = ["{ALPHA_AT}"]\nall = ["alpha[x]"]\nrain = ["nogat-alpha"]\n'
+            + BUILT,
+            "extra all, extra rain",
+        ),
+        (f'[project]\ndependencies = ["{ALPHA_AT}"]\n' + BUILT, None),
+        # No package, so no metadata: the sources give the address.
+        ('[project]\ndependencies = ["alpha>=1,<2"]\n' + SOURCES, None),
+        (
+            '[project]\ndependencies = ["alpha>=1"]\n'
+            + BUILT
+            + "[tool.uv]\npackage = false\n",
+            None,
+        ),
+        ('[dependency-groups]\ndev = ["alpha"]\n' + BUILT + SOURCES, None),
+        # Its own extras, and a package that is no project.
+        (
+            '[project.optional-dependencies]\nall = ["beta[x]", "alphabet"]\n' + BUILT,
+            None,
+        ),
+    ],
+)
+def test_a_package_that_names_a_project_without_its_address_is_a_bare_sibling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, manifest: str, places: str | None
+) -> None:
+    found = _pins_of(tmp_path, monkeypatch, {"pyproject.toml": manifest})
+
+    assert [(f.id, f.code, f.standard) for f in found] == (
+        [("bare:Alpha", "bare_sibling", "REL-5.1")] if places else []
+    )
+    assert all(f.message.startswith(f"{places}: ") for f in found)
+
+
+def test_a_project_on_pypi_is_named_by_its_name_there_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest = '[project]\ndependencies = ["nogat-alpha>=1,<2"]\n' + BUILT
+    on_pypi = {"distribution": {"pypi": "nogat-alpha", "import_name": "alpha"}}
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+
+    named = {"pyproject.toml": manifest}
+    assert _pins_of(tmp_path / "a", monkeypatch, named, alpha=on_pypi) == []
+    named = {"pyproject.toml": manifest.replace("nogat-alpha", "alpha")}
+    found = _pins_of(tmp_path / "b", monkeypatch, named, alpha=on_pypi)
+    assert [f.code for f in found] == ["bare_sibling"]
+
+
+@pytest.mark.parametrize(
+    ("constraints", "found"),
+    [
+        (None, [("backends", "unconstrained_backend")]),
+        # Alpha's backend counts too: Beta's lock may build Alpha.
+        ('"hatchling==1.33.0"', [("backends", "unconstrained_backend")]),
+        (
+            '"hatchling==1.33.0", "setuptools>=84"',
+            [("backends", "unconstrained_backend")],
+        ),
+        (
+            '"hatchling==1.33.*", "setuptools==84.2.1"',
+            [("backends", "unconstrained_backend")],
+        ),
+        (
+            '"hatchling==1.33.0; python_version < \'3.13\'", "setuptools==84.2.1"',
+            [("backends", "unconstrained_backend")],
+        ),
+        ('"hatchling==1.33", "setuptools==84.2.1"', []),
+        (
+            '"hatchling==1.33.0", "setuptools==80.9.0"',
+            [("backend:setuptools", "other_backend")],
+        ),
+    ],
+)
+def test_a_locked_project_fixes_the_backends_the_candidate_names(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    constraints: str | None,
+    found: list[tuple[str, str]],
+) -> None:
+    line = (
+        f"[tool.uv]\nbuild-constraint-dependencies = [{constraints}]\n"
+        if constraints
+        else ""
+    )
+    files = {"pyproject.toml": BUILT + line, "uv.lock": ""}
+    named = {"hatchling": "1.33.0", "setuptools": "84.2.1"}
+
+    findings = _pins_of(tmp_path, monkeypatch, files, set_backends=named)
+
+    assert [(f.id, f.code) for f in findings] == found
+
+
+def test_an_outside_consumer_may_fix_another_backend_version(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    line = '[tool.uv]\nbuild-constraint-dependencies = ["setuptools==80.9.0"]\n'
+    findings = _pins_of(
+        tmp_path,
+        monkeypatch,
+        {"pyproject.toml": line, "uv.lock": ""},
+        outside=True,
+        set_backends={"setuptools": "84.2.1"},
+    )
+    assert [(f.code, f.outside) for f in findings] == [("other_backend", True)]
+
+
+def test_a_project_without_a_lock_fixes_no_backend(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert _pins_of(tmp_path, monkeypatch, {"pyproject.toml": BUILT}) == []
 
 
 # --- NC-HTTP and NC-DEPLOY ---------------------------------------------------------

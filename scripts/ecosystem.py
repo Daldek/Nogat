@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import graphlib
 import hashlib
 import json
@@ -38,7 +39,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
@@ -789,18 +790,85 @@ def _matches(
     A match is the import name, the PyPI name, `nogat-<project>` or the
     producer's repository URL in the requirement or in its uv `sources`.
     """
-    names = {
-        canonicalize_name(n)
-        for n in (
-            producer["distribution"]["import_name"],
-            producer["distribution"]["pypi"],
-            f"nogat-{producer['name']}",
-        )
-        if n
-    }
-    if canonicalize_name(req.name) in names:
+    if canonicalize_name(req.name) in _package_names(producer):
         return True
     return _names_repo(req, sources, producer["repo"])
+
+
+def _package_names(project: Mapping[str, Any]) -> set[str]:
+    """Names a requirement may give a project's package, canonical."""
+    distribution = project["distribution"]
+    names = (
+        distribution["import_name"],
+        distribution["pypi"],
+        f"nogat-{project['name']}",
+    )
+    return {canonicalize_name(n) for n in names if n}
+
+
+def _requirements(lines: Iterable[str]) -> Iterator[Requirement]:
+    """Parse requirement strings; one that is no valid requirement is skipped."""
+    for line in lines:
+        try:
+            yield Requirement(line)
+        except InvalidRequirement:
+            continue
+
+
+def _bare_siblings(
+    registry: Mapping[str, Any], consumer: str, data: Mapping[str, Any]
+) -> dict[str, list[str]]:
+    """Other projects a package's metadata names without an address (REL-5.1).
+
+    Each with the places in `[project]` that name it: `dependencies` or an
+    extra. A manifest that builds no package, as uv decides it, publishes no
+    metadata; a project on PyPI may be named by its `distribution.pypi`
+    (REL-5.2).
+    """
+    if not data.get("tool", {}).get("uv", {}).get("package", "build-system" in data):
+        return {}
+    siblings: dict[str, str] = {}
+    for project in registry["projects"]:
+        if project["name"] != consumer:
+            names = _package_names(project) | {canonicalize_name(project["name"])}
+            names.discard(canonicalize_name(project["distribution"]["pypi"] or ""))
+            siblings.update(dict.fromkeys(names, project["name"]))
+    metadata = data.get("project", {})
+    places = {"dependencies": metadata.get("dependencies") or []}
+    for extra, lines in (metadata.get("optional-dependencies") or {}).items():
+        places[f"extra {extra}"] = lines
+    found: dict[str, list[str]] = {}
+    for place, lines in places.items():
+        for req in _requirements(lines):
+            sibling = siblings.get(canonicalize_name(req.name))
+            if sibling is not None and not req.url:
+                found.setdefault(sibling, []).append(place)
+    return found
+
+
+def _build_backends(data: Mapping[str, Any]) -> set[str]:
+    """Names of the packages a manifest's `[build-system]` requires."""
+    lines = data.get("build-system", {}).get("requires") or []
+    return {canonicalize_name(req.name) for req in _requirements(lines)}
+
+
+def _backend_versions(data: Mapping[str, Any]) -> dict[str, Version]:
+    """Exact versions of `[tool.uv] build-constraint-dependencies` by name (DEV-6.3).
+
+    A range, a wildcard and a constraint under a marker fix no version.
+    """
+    uv = data.get("tool", {}).get("uv", {})
+    versions: dict[str, Version] = {}
+    for req in _requirements(uv.get("build-constraint-dependencies") or []):
+        specifiers = list(req.specifier)
+        if (
+            len(specifiers) == 1
+            and specifiers[0].operator == "=="
+            and not specifiers[0].version.endswith(".*")
+            and req.marker is None
+        ):
+            versions[canonicalize_name(req.name)] = Version(specifiers[0].version)
+    return versions
 
 
 def _pin(req: Requirement) -> tuple[str, str]:
@@ -1314,7 +1382,9 @@ def candidate_problems(
 
     Each member with a package (`distribution.import_name`) is a dependency
     pinned at its commit by `[tool.uv.sources]`; an app is not installed
-    (REL-6.1). Lists a missing pyproject.toml or uv.lock (REL-6.4).
+    (REL-6.1). Lists a missing pyproject.toml or uv.lock (REL-6.4) and each
+    build backend the candidate names at another version than Nogat's own
+    pyproject.toml (DEV-6.3).
     """
     pyproject = directory / "pyproject.toml"
     problems = [
@@ -1340,6 +1410,14 @@ def candidate_problems(
                 f"{_shown(pyproject)}: {name} is pinned by {shown}, "
                 f"not by the rev {commits[name]} of [tool.uv.sources]"
             )
+    if backends := _backend_versions(_toml(pyproject)):
+        own = _backend_versions(_toml(ROOT / "pyproject.toml"))
+        problems += [
+            f"{_shown(pyproject)}: names {name} {version}, Nogat's own "
+            f"pyproject.toml {own.get(name) or 'no exact version'} (DEV-6.3)"
+            for name, version in sorted(backends.items())
+            if own.get(name) != version
+        ]
     return problems
 
 
@@ -1470,9 +1548,12 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
     member is compared as the commit the tag names in the producer's fetched
     checkout, an annotated tag peeled; a tag the checkout lacks makes the
     consumer unreadable (REL-5.3). The pins of a consumer in the registry's
-    `outside_consumers` that are not `ok` are `outside` and never fail.
+    `outside_consumers` that are not `ok` are `outside` and never fail. Below
+    the table, the version the candidate names of each build backend the
+    consumers declare (REL-6.4).
     Failure `conflict` when another pin differs from the set, is no commit or
-    names a producer outside it; `not_found` when a consumer cannot be read.
+    names a producer outside it, or when the candidate names no exact version
+    of a backend; `not_found` when a consumer cannot be read.
     """
     commits = members(registry, directory)
     outside = set(registry.get("outside_consumers") or [])
@@ -1481,6 +1562,7 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
         + ", ".join(f"{name} {commit[:7]}" for name, commit in commits.items())
     )
     rows: list[tuple[str, str, str, str, str, str]] = []
+    declared_backends: set[str] = set()
     fetched: dict[Path, Failure | None] = {}
     for consumer in registry["projects"]:
         manifests = consumer.get("python_manifests") or []
@@ -1499,7 +1581,7 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
         try:
             _fetch_once(repo, fetched)
             read_at = _consumer_ref(repo, consumer, ref)
-            read = _reader_at(repo, read_at)
+            read = functools.cache(_reader_at(repo, read_at))
             parsed = [
                 (
                     m,
@@ -1508,6 +1590,9 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
                 )
                 for m in manifests
             ]
+            for m in manifests:
+                if m.endswith(".toml"):
+                    declared_backends |= _build_backends(_toml(repo / m, read))
         except Failure as e:
             rows.append((name, "—", read_at, "—", "—", f"unreadable: {e.message}"))
             continue
@@ -1535,6 +1620,16 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
             if not found and producer["name"] in packages:
                 rows.append((*who, read_at, (commit or "—")[:7], "—", "not declared"))
     _table(("consumer", "producer", "manifest", "set", "pinned", "state"), rows)
+    pyproject = directory / "pyproject.toml"
+    named = _backend_versions(_toml(pyproject)) if pyproject.is_file() else {}
+    if declared_backends:
+        print(
+            "\nbuild backends: "
+            + ", ".join(
+                f"{name} {named.get(name) or 'not named'}"
+                for name in sorted(declared_backends)
+            )
+        )
     unreadable = sorted({r[0] for r in rows if r[5].startswith("unreadable")})
     passing = ("ok", "not declared", "outside")
     wrong = sorted({r[0] for r in rows if r[5] not in passing} - set(unreadable))
@@ -1553,6 +1648,16 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
             hint="clone the missing checkouts (HUB §3), fetch their branches "
             "or correct a pinned tag",
             details={"reason": "unreadable_consumer", "consumers": unreadable},
+        )
+    if unnamed := sorted(declared_backends - named.keys()):
+        raise Failure(
+            "conflict",
+            f"{_shown(pyproject)} names no exact version of the build "
+            f"backend {', '.join(unnamed)} (REL-6.4)",
+            hint='add "<name>==<version>" to [tool.uv] '
+            f"build-constraint-dependencies, then uv lock --project "
+            f"{_shown(directory)}",
+            details={"reason": "unnamed_backend", "backends": unnamed},
         )
     return 0
 
@@ -2060,15 +2165,28 @@ def _tree_at(project: dict[str, Any], ref: str) -> conformance.Tree:
     return tree
 
 
-def _candidate_commits(number: int) -> dict[str, str]:
-    """Return the member commits of candidate-<N>, from the tree or its branch."""
-    relative = f"release-sets/candidate-{number}/members.toml"
+def _candidate_text(number: int, name: str) -> str:
+    """Return the text of a file of candidate-<N>, from the tree or its branch."""
+    relative = f"release-sets/candidate-{number}/{name}"
     path = ROOT / relative
     if path.is_file():
-        return conformance.candidate_members(_read(path))
+        return _read(path)
     _git(ROOT, "fetch", "--quiet", "origin", code="source_unavailable")
-    text = _git(ROOT, "show", f"origin/chore/candidate-{number}:{relative}")
-    return conformance.candidate_members(text)
+    return _git(ROOT, "show", f"origin/chore/candidate-{number}:{relative}")
+
+
+def _candidate_commits(number: int) -> dict[str, str]:
+    """Return the member commits of candidate-<N>, from the tree or its branch."""
+    return conformance.candidate_members(_candidate_text(number, "members.toml"))
+
+
+def _candidate_backends(number: int | None) -> dict[str, Version]:
+    """Return the build backends' versions candidate-<N> or the current one names."""
+    if number is None:
+        return _backend_versions(_toml(candidate() / "pyproject.toml"))
+    text = _candidate_text(number, "pyproject.toml")
+    path = RELEASE_SETS / f"candidate-{number}" / "pyproject.toml"
+    return _backend_versions(_toml(path, lambda _: text))
 
 
 def conformance_targets(
@@ -2122,18 +2240,44 @@ def conformance_targets(
     return targets
 
 
+def _manifest_tables(
+    project: Mapping[str, Any], tree: conformance.Tree
+) -> dict[str, dict[str, Any]]:
+    """Return a project's pyproject.toml manifests at a ref, parsed, by path.
+
+    One that is no valid TOML is left out: `pin_rows` reports it.
+    """
+    tables = {}
+    for manifest in project.get("python_manifests") or []:
+        if not manifest.endswith(".toml") or (raw := tree.read(manifest)) is None:
+            continue
+        try:
+            tables[manifest] = tomllib.loads(raw.decode("utf-8"))
+        except ValueError:
+            continue
+    return tables
+
+
 def pins_findings(
-    registry: dict[str, Any], targets: Sequence[conformance.Target]
+    registry: dict[str, Any],
+    targets: Sequence[conformance.Target],
+    set_backends: Mapping[str, Version] | None = None,
 ) -> list[conformance.Finding]:
-    """NC-PINS: what `validate`, `deps` and `drift` report, as findings.
+    """NC-PINS: what `validate`, `deps` and `drift` report, and what an install takes.
 
     Registry problems (Nogat's), ranges no version satisfies (each declaring
     project), copies of Nogat behind or modified, and pins that are local
     paths, unreadable, undeclared or behind the producer's latest tag; an
-    outside consumer's behind pin is marked `outside` (REL-5.3). Copies and
-    manifests are read at each target's ref, another project's manifests at its
-    integration branch, never in a checkout's working tree.
+    outside consumer's behind pin is marked `outside` (REL-5.3). Another
+    project's bare name in a package's metadata (`bare_sibling`, REL-5.1).
+    Beside a `uv.lock`, a build backend of any project without an exact version
+    (`unconstrained_backend`) or at another one than `set_backends`, the
+    candidate's (`other_backend`, an outside consumer's marked `outside`,
+    DEV-6.3). Copies and manifests are read at each target's ref, another
+    project's manifests at its integration branch, never in a checkout's
+    working tree.
     """
+    set_backends = set_backends or {}
 
     def finding(
         project: str,
@@ -2213,6 +2357,60 @@ def pins_findings(
                     outside=code == "behind_pin" and consumer in outside,
                 )
             )
+    tables = {
+        entry["name"]: _manifest_tables(entry, trees[entry["name"]])
+        for entry in registry["projects"]
+        if entry["name"] in trees
+    }
+    backends = {
+        name
+        for manifests in tables.values()
+        for data in manifests.values()
+        for name in _build_backends(data)
+    }
+    for target in targets:
+        for manifest, data in tables.get(target.name, {}).items():
+            for sibling, places in _bare_siblings(registry, target.name, data).items():
+                found.append(
+                    finding(
+                        target.name,
+                        f"bare:{sibling}",
+                        "bare_sibling",
+                        manifest,
+                        "REL-5.1",
+                        f"{', '.join(places)}: names {sibling} without its address",
+                    )
+                )
+            lock = PurePosixPath(manifest).with_name("uv.lock").as_posix()
+            if lock not in target.tree.paths():
+                continue
+            versions = _backend_versions(data)
+            if missing := sorted(backends - versions.keys()):
+                found.append(
+                    finding(
+                        target.name,
+                        "backends",
+                        "unconstrained_backend",
+                        manifest,
+                        "DEV-6.3",
+                        "[tool.uv] build-constraint-dependencies names no exact "
+                        f"version of {', '.join(missing)}",
+                    )
+                )
+            found += [
+                finding(
+                    target.name,
+                    f"backend:{name}",
+                    "other_backend",
+                    manifest,
+                    "DEV-6.3",
+                    f"builds with {name} {versions[name]}, the candidate names "
+                    f"{version}",
+                    outside=target.name in outside,
+                )
+                for name, version in sorted(set_backends.items())
+                if name in versions and versions[name] != version
+            ]
     return found
 
 
@@ -2343,7 +2541,11 @@ def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
         resolver = pin_resolver(registry)
         rules = {
             **conformance.RULES,
-            "NC-PINS": conformance.Pins(lambda: pins_findings(registry, targets)),
+            "NC-PINS": conformance.Pins(
+                lambda: pins_findings(
+                    registry, targets, _candidate_backends(args.candidate)
+                )
+            ),
             "NC-LIB": conformance.Library(resolver),
             "NC-CALLS": conformance.Calls(
                 resolver,
