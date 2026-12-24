@@ -137,7 +137,7 @@ override-dependencies = [
     "kartograf[gui,mcp,server] @ git+https://github.com/Daldek/Kartograf@b965b8e761a6fe40993d615c7a2a1f39d03705e1",
     "obserwator[full] @ git+https://github.com/Daldek/Obserwator@0dfbf0efe83d5b786eb585b483a2e62ab27c8903",
     "statystyk[all] @ git+https://github.com/Daldek/Statystyk@b10d3b33f1651366e8c82f8f8726dde3944b0377",
-    "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog@e625b8966d5846fa5d7beb1c4046f9f14012b371",
+    "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog@06081c683c04c2c77298b0f92362d108a046cc03",
     "szkarpawa[all] @ git+https://github.com/Daldek/Szkarpawa@bd5552bba8dbd21abbf0c119f75377147864fb91",
     "tuga[client,testing] @ git+https://github.com/Daldek/Tuga@a79cb409e767606b1e65252dd1103fbc8c8a3433",
 ]
@@ -145,9 +145,9 @@ override-dependencies = [
 [tool.uv.sources]
 kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "b965b8e761a6fe40993d615c7a2a1f39d03705e1" }
 obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "0dfbf0efe83d5b786eb585b483a2e62ab27c8903" }
-hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "47ad935756cd74dec14c41d557e046c39c2b2112" }
+hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "f28bfd239091628f5d99ac0efec667a3d1e6bf4c" }
 archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "e6e42698b9fafedb6697d197d76c432220cb1e46" }
 statystyk = { git = "https://github.com/Daldek/Statystyk", rev = "b10d3b33f1651366e8c82f8f8726dde3944b0377" }
-meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "e625b8966d5846fa5d7beb1c4046f9f14012b371" }
+meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "06081c683c04c2c77298b0f92362d108a046cc03" }
 szkarpawa = { git = "https://github.com/Daldek/Szkarpawa", rev = "bd5552bba8dbd21abbf0c119f75377147864fb91" }
 tuga = { git = "https://github.com/Daldek/Tuga", rev = "a79cb409e767606b1e65252dd1103fbc8c8a3433" }

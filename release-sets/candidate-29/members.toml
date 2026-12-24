@@ -10,10 +10,10 @@ commit = "b965b8e761a6fe40993d615c7a2a1f39d03705e1"
 commit = "0dfbf0efe83d5b786eb585b483a2e62ab27c8903"
 
 [Hydrolog]
-commit = "47ad935756cd74dec14c41d557e046c39c2b2112"
+commit = "f28bfd239091628f5d99ac0efec667a3d1e6bf4c"
 
 [Hydrograf]
-commit = "180f76db84a261e06e8a8fd0755204c87207c658"
+commit = "5f5aed246e66a03fe5ff3fda47eacac9fdfd04d3"
 
 [Archiwista]
 commit = "e6e42698b9fafedb6697d197d76c432220cb1e46"
@@ -22,7 +22,7 @@ commit = "e6e42698b9fafedb6697d197d76c432220cb1e46"
 commit = "b10d3b33f1651366e8c82f8f8726dde3944b0377"
 
 [Meteorolog]
-commit = "e625b8966d5846fa5d7beb1c4046f9f14012b371"
+commit = "06081c683c04c2c77298b0f92362d108a046cc03"
 
 [Szkarpawa]
 commit = "bd5552bba8dbd21abbf0c119f75377147864fb91"
