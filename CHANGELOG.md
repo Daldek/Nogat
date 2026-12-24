@@ -106,6 +106,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   from AGI-6.1 (A-ADR-070).
 - 24 known findings leave Hydrograf's baseline: its front key, credentials from
   files, its port, the security of its operator routes, a stale copy.
+- Four known findings leave the baselines at candidate-30: the build backends of
+  Kartograf, Obserwator and Archiwista, and Hydrograf's import of
+  `kartograf.testing`, which is public now.
 - The registry has the ids of Hydrograf's six collections under `/ogcapi/`
   (AGI-6.9): the streams from 1 ha, 10 ha, 1 km² and 10 km², the land cover and
   the terrain.

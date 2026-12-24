@@ -45,12 +45,6 @@
       "remove_with": "4.155"
     },
     {
-      "rule": "NC-LIB",
-      "id": "kartograf.testing",
-      "code": "private_module",
-      "remove_with": "Kartograf names it public, or the project stops importing it"
-    },
-    {
       "rule": "NC-PINS",
       "id": "copy:frontend/css/tokens.css",
       "code": "stale_copy",

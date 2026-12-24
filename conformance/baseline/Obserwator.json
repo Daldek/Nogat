@@ -61,12 +61,6 @@
       "id": "paths",
       "code": "repeated_prefix",
       "remove_with": "4.157-p1"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "backends",
-      "code": "unconstrained_backend",
-      "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
     }
   ]
 }
