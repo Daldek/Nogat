@@ -184,79 +184,7 @@
     },
     {
       "rule": "NC-LIB",
-      "id": "hydrolog.catalog",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.exceptions",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.morphometry",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.morphometry.profile",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.nogat_formulas",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.operations",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.precipitation",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.routing.document",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.runoff",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.testing",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "hydrolog.time",
-      "code": "private_module",
-      "remove_with": "Hydrolog names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
       "id": "kartograf.providers.pl.skorowidz",
-      "code": "private_module",
-      "remove_with": "Kartograf names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "kartograf.sources.edition",
       "code": "private_module",
       "remove_with": "Kartograf names it public, or the project stops importing it"
     },
@@ -268,63 +196,9 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "backends",
-      "code": "unconstrained_backend",
-      "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:backend/core/nogat_logging.py",
-      "code": "stale_copy",
-      "remove_with": "4.14-p11"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:backend/scripts/nogat_interface.py",
-      "code": "stale_copy",
-      "remove_with": "4.14-p11"
-    },
-    {
-      "rule": "NC-PINS",
       "id": "copy:frontend/css/tokens.css",
       "code": "stale_copy",
       "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/command-list-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/commands-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/handoff-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/record-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.14-p11"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/result-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",
