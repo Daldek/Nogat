@@ -495,7 +495,19 @@ projects:
     python_manifests: [backend/pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: null}
-    interfaces: {cli: null, mcp: null, rest: "/api/v1", python: null, ports: {server: 8080}}
+    interfaces:
+      cli: null
+      mcp: null
+      rest: "/api/v1"
+      python: null
+      ogcapi:
+        - hydrograf-streams-10000
+        - hydrograf-streams-100000
+        - hydrograf-streams-1000000
+        - hydrograf-streams-10000000
+        - hydrograf-land-cover
+        - hydrograf-terrain
+      ports: {server: 8080}
     routes:
       - task: Delineate the watershed of a point in Poland and read its parameters
         command: GET /api/v1/watershed/delineate
