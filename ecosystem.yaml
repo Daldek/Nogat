@@ -436,13 +436,19 @@ projects:
       - id: hydrolog-testing
         kind: library
         summary: hydrolog.testing builds network documents, the tables route network writes and the precip hyetograph envelope with the real code, offline, for the contract tests of consumers (DEV-10.6, Hydrolog ADR-0011).
+      - id: hydrolog-cover-cn
+        kind: dataset
+        summary: From the release after 0.16.0 (Hydrolog ADR-0086), the shared table (CMP-2.5) of BDOT10k's land cover classes with the TR-55 cover, condition and curve numbers of each, read as hydrolog.cover_cn (COVER_ROWS, cover_curve_number); its version is COVER_CN.formula_version.
+      - id: hydrolog-texture-hsg
+        kind: dataset
+        summary: From the release after 0.16.0 (Hydrolog ADR-0086), the shared table (CMP-2.5) of the hydrologic soil group of each USDA texture class, read as hydrolog.texture (TEXTURE_TO_HSG); its version is TEXTURE_HSG.formula_version.
     depends_on:
       - project: Obserwator
         kind: data
         status: active
         via: [file]
         exchange: [obserwator-series-csv]
-        note: No package dependency (Hydrolog ADR-0083); the stats and hydrometrics commands read series CSV exported by `obserwator series export --output FILE`, and `commands batch` runs the calls of Obserwator's analyses build over its series export files (ECO-059). A design rainfall takes a depth or a depth-duration curve the user gives, for a point in Poland from `obserwator pmaxtp fetch`.
+        note: No package dependency in any extra and no call of Obserwator (Hydrolog ADR-0083); the stats and hydrometrics commands read the series CSV that `obserwator series export --output FILE` writes, with its units and providers' lines, as a file the user gives.
       - project: Kartograf
         kind: data
         status: active
@@ -897,7 +903,7 @@ projects:
   - name: Tuga
     summary: "Server layer of the tools: clients' keys, limits, trusted proxy, /health, provider cache, client."
     profiles: [tool]
-    status: research
+    status: active
     repo: https://github.com/Daldek/Tuga
     python_manifests: [pyproject.toml]
     visibility: public
@@ -907,10 +913,10 @@ projects:
     provides:
       - id: tuga
         kind: library
-        summary: "Planned for 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1)."
+        summary: "From 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1)."
       - id: tuga-testing
         kind: library
-        summary: "Planned for 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process."
+        summary: "From 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process."
     depends_on: []
 
   - name: Koga

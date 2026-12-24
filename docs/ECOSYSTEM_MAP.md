@@ -28,7 +28,7 @@ flowchart LR
   Meteorolog["Meteorolog<br/>research"]
   Oceanolog["Oceanolog<br/>research"]
   Szkarpawa["Szkarpawa<br/>research"]
-  Tuga["Tuga<br/>research"]
+  Tuga["Tuga<br/>active"]
   Koga["Koga<br/>research"]
   subgraph external[External data sources]
     src_gugik(["gugik"])
@@ -144,7 +144,7 @@ flowchart LR
 | [Meteorolog](https://github.com/Daldek/Meteorolog) | tool | research | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | [Oceanolog](https://github.com/Daldek/Oceanolog) | tool | research | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
 | [Szkarpawa](https://github.com/Daldek/Szkarpawa) | tool | research | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
-| [Tuga](https://github.com/Daldek/Tuga) | tool | research | Server layer of the tools: clients' keys, limits, trusted proxy, /health, provider cache, client. |
+| [Tuga](https://github.com/Daldek/Tuga) | tool | active | Server layer of the tools: clients' keys, limits, trusted proxy, /health, provider cache, client. |
 | [Koga](https://github.com/Daldek/Koga) | tool | research | Model of a sea on Hydraulik's engines, the Baltic first; boundaries for coastal models. |
 
 ## Dependencies and exchanged data
@@ -205,7 +205,7 @@ flowchart LR
 - **Obserwator → Statystyk**: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
 - **Obserwator → Meteorolog**: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
 - **Obserwator → Oceanolog**: Planned (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
-- **Hydrolog → Obserwator**: No package dependency (Hydrolog ADR-0083); the stats and hydrometrics commands read series CSV exported by `obserwator series export --output FILE`, and `commands batch` runs the calls of Obserwator's analyses build over its series export files (ECO-059). A design rainfall takes a depth or a depth-duration curve the user gives, for a point in Poland from `obserwator pmaxtp fetch`.
+- **Hydrolog → Obserwator**: No package dependency in any extra and no call of Obserwator (Hydrolog ADR-0083); the stats and hydrometrics commands read the series CSV that `obserwator series export --output FILE` writes, with its units and providers' lines, as a file the user gives.
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
 - **Hydrolog → Szkarpawa**: Since Hydrolog 0.13.0 (ECO-106), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
 - **Hydrolog → Statystyk**: Since Hydrolog 0.14.0 (ECO-105); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
@@ -302,6 +302,8 @@ flowchart LR
 | `hydrolog-gui` | service | — | Browser GUI over the catalog (extra gui), served by hydrolog gui serve, 127.0.0.1:8070 by default; since 0.11.0 a client of hydrolog server's /api/v1 in the same process, keeping no session, cookie or upload on the server. |
 | `hydrolog-series/1` | document | Obserwator, Archiwista | A station's series for the statistics (daily values with dates, or an annual extreme of each year), the payload of a nogat-handoff/1 that the GUI's Statystyka przepływów opens (Hydrolog ADR-0020). |
 | `hydrolog-testing` | library | Hydraulik | hydrolog.testing builds network documents, the tables route network writes and the precip hyetograph envelope with the real code, offline, for the contract tests of consumers (DEV-10.6, Hydrolog ADR-0011). |
+| `hydrolog-cover-cn` | dataset | — | From the release after 0.16.0 (Hydrolog ADR-0086), the shared table (CMP-2.5) of BDOT10k's land cover classes with the TR-55 cover, condition and curve numbers of each, read as hydrolog.cover_cn (COVER_ROWS, cover_curve_number); its version is COVER_CN.formula_version. |
+| `hydrolog-texture-hsg` | dataset | — | From the release after 0.16.0 (Hydrolog ADR-0086), the shared table (CMP-2.5) of the hydrologic soil group of each USDA texture class, read as hydrolog.texture (TEXTURE_TO_HSG); its version is TEXTURE_HSG.formula_version. |
 
 ### Hydrograf
 
@@ -360,8 +362,8 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `tuga` | library | Latarnik, Szkarpawa | Planned for 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1). |
-| `tuga-testing` | library | Szkarpawa | Planned for 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process. |
+| `tuga` | library | Latarnik, Szkarpawa | From 0.1.0 (ECO-120), the package tuga, MIT, the reference implementation of AGI §6 — the ASGI layer (clients' keys, the run key, limits per client, the trusted proxy, the guard of hosts, cross-site writes and bodies, problem documents, /health, nogat-server/1) and ProviderCache, the cache of providers' answers, on the standard library alone; tuga.client (extra client), with which a front or a tool calls a service of [nogat.services] with its own key; a git dependency pinned by tag (REL-5.1). |
+| `tuga-testing` | library | Szkarpawa | From 0.1.0 (ECO-120), tuga.testing (extra testing), the conformance suite a server runs against itself in its own tests: a named case per rule of AGI §6, calling the ASGI app in the test's process. |
 
 ### Koga
 

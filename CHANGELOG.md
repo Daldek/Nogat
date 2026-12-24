@@ -8,6 +8,11 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Standard 1.12 in preparation: a published table that several projects use has
+  one home, and a stored product records the table's version (CMP-2.5). The
+  registry names Hydrolog as the home of two: the curve numbers of BDOT10k's
+  land cover (`hydrolog-cover-cn`) and the soil groups of the texture classes
+  (`hydrolog-texture-hsg`).
 - Standard 1.12 in preparation: a locked install fixes its build backends
   (DEV-6.3) and no package names another project without its address (REL-5.1).
   `NC-PINS` reports `unconstrained_backend`, `other_backend` and
@@ -20,7 +25,7 @@ the standard are listed in [standards/README.md](standards/README.md).
   table of AGENTS.md no longer sends a task to it, and `validate` refuses the
   routes of a paused project (HUB-2.1, ECO-131).
 - The registry has Tuga, the servers' shared HTTP layer, a library with the
-  exchanges `tuga` and `tuga-testing`, and Szkarpawa's planned dependency on it
+  exchanges `tuga` and `tuga-testing`, and Szkarpawa's dependency on it
   (ECO-120), with its mark and accent in `design/`; Koga provides
   `koga-store/1`, and `own_components` names Latarnik's.
 - Standard 1.12 in preparation: what a page of another site can send a server
@@ -195,15 +200,14 @@ the standard are listed in [standards/README.md](standards/README.md).
 - `NC-LIB` accepts `__all__` of a public module, which a re-export passes on.
 - The registry's `pypi` of Obserwator is `null`: no release of it is on PyPI
   (HUB-2.1).
-- The registry: Szkarpawa and Latarnik depend on Tuga; Hydraulik reads
-  Oceanolog's files, a dependency of kind `data`.
+- The registry: Tuga is `active`, and Szkarpawa and Latarnik depend on it;
+  Hydraulik reads Oceanolog's files, a dependency of kind `data`.
 - `standard` compares the markers of DEV-19.12 with the ids of the registry's
   stores, Obserwator's data root and Koga's store included.
 - The registry follows Hydrolog's ADR-0083: Hydrolog no longer depends on
-  Obserwator and only reads its series files (kind `data`), and a design
-  rainfall takes a depth you give, for a point in Poland from
-  `obserwator pmaxtp fetch`. Latarnik's entry names its `python_manifests`
-  (HUB-2.8).
+  Obserwator, neither as a package nor for PMAXTP, and only reads the series
+  files a user exports from it (kind `data`); a design rainfall takes a depth
+  you give. Latarnik's entry names its `python_manifests` (HUB-2.8).
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.
