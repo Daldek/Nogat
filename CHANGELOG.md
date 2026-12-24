@@ -25,9 +25,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   when it names another one than Nogat's own `pyproject.toml`, which fixes
   hatchling 1.33.0 and setuptools 84.2.1. The baselines hold the projects'
   missing versions and the bare Kartograf of Obserwator 3.12.0.
-- Retman is `paused` in the registry: the routing table of AGENTS.md no longer
-  sends a task to it, and `validate` refuses the routes of a paused project
-  (HUB-2.1, ECO-131).
+- Retman is `paused` in the registry until 2027-12-31 at the latest: the routing
+  table of AGENTS.md no longer sends a task to it, and `validate` refuses the
+  routes of a paused project (HUB-2.1, ECO-131).
 - The registry has Tuga, the servers' shared HTTP layer, a library with the
   exchanges `tuga` and `tuga-testing`, and Szkarpawa's dependency on it
   (ECO-120), with its mark and accent in `design/`; Koga provides
