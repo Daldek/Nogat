@@ -1264,11 +1264,28 @@ _PUBLIC_PATHS = {
 _GUI_GROUPS = {"admin", "feedback", "stats", "terms"}
 _OPERATIONS = {"get", "put", "post", "delete", "patch"}
 _API = "/api/v1"
+# The headers AGI-6.2 and AGI-6.13 give to a credential: none is a CSRF header.
+_KEY_HEADERS = {"authorization", "x-admin-key", "x-api-key"}
+# A route whose methods the snapshot does not list answers any.
+_ANY_METHOD = "*"
 
 
 def _shape(path: str) -> str:
     """Return a path with every parameter as `{}`, for comparing templates."""
     return re.sub(r"\{[^}]+\}", "{}", path)
+
+
+def _methods(route: Mapping[str, Any]) -> set[str]:
+    """Return the methods a route answers, `_ANY_METHOD` when it lists none."""
+    return set(route.get("methods") or [_ANY_METHOD])
+
+
+def _has_client_key(schemes: Mapping[str, Mapping[str, Any]]) -> bool:
+    """Whether a document declares its clients' key, HTTP `bearer` (AGI-6.13)."""
+    return any(
+        s.get("type") == "http" and str(s.get("scheme")).lower() == "bearer"
+        for s in schemes.values()
+    )
 
 
 def _serves_a_client(target: Target, registry: Mapping[str, Any]) -> bool:
@@ -1284,21 +1301,28 @@ def _serves_a_client(target: Target, registry: Mapping[str, Any]) -> bool:
 class Http:
     """NC-HTTP: the served routes and the OpenAPI document follow AGI §6.
 
-    `routes.json`: each app answers `/health` (`no_health`) and one of them
-    `/api/v1/openapi.json` (`no_openapi_route`); an app that is a tool's API
-    serves nothing beside `/api/v1/`, `/ogcapi/`, `/health` and the documents
-    (`foreign_prefix`); map tiles are under `/ogcapi/` (`tiles_outside_ogcapi`)
-    and a GUI's own routes outside `/api/v1/` (`gui_route_in_api`); every
-    other route of `/api/v1/`, but one that refuses a command the catalog does
-    not serve, is in the document (`undocumented_route`).
-    `openapi.json`: its `servers` URL resolves to `/api/v1` (`servers_url`), no
-    path repeats it (`repeated_prefix`), each is served (`unserved_path`), a
-    job's parameter is `job_id` (`job_parameter`), an operation that answers
-    `401` names its security (`undeclared_security`) by schemes the document
-    has (`unknown_scheme`), a write with a cookie its CSRF header
+    `routes.json`: each app answers `GET` and `HEAD` `/health` (`no_health`) and
+    one of them `/api/v1/openapi.json` (`no_openapi_route`); an app that is a
+    tool's API serves nothing beside `/api/v1/`, `/ogcapi/`, `/health` and the
+    documents (`foreign_prefix`); map tiles are under `/ogcapi/`
+    (`tiles_outside_ogcapi`) and a GUI's own routes outside `/api/v1/`
+    (`gui_route_in_api`); every other route of `/api/v1/`, but one that refuses
+    a command the catalog does not serve, is in the document
+    (`undocumented_route`), a deprecated alias too (REL-1.5): one that a
+    decision keeps out of it is an entry of the baseline, since no member of a
+    snapshot declares it.
+    `openapi.json`: its `servers` URL resolves to `/api/v1` behind any prefix
+    (`servers_url`), no path repeats it (`repeated_prefix`), each is served
+    (`unserved_path`) by the methods it documents and no other, `HEAD` and
+    `OPTIONS` aside (`method_differs`), a job's parameter is `job_id`
+    (`job_parameter`), an operation that answers `401` names its security
+    (`undeclared_security`) by schemes the document has (`unknown_scheme`), a
+    write with a cookie a CSRF header, which is no credential's
     (`missing_csrf`), errors are `application/problem+json`
     (`not_problem_json`), and a server that a front or a tool calls declares
-    their key, HTTP `bearer` (`no_client_key`).
+    their key, HTTP `bearer` (`no_client_key`). An empty `security` says that an
+    operation is open, which a sign-in answering `401` is; it is a finding where
+    the document has the clients' key, which every request but `/health` needs.
     """
 
     id = "NC-HTTP"
@@ -1330,10 +1354,7 @@ class Http:
             self._routes(routes, documented, commands, add)
         if openapi and _serves_a_client(target, context.registry):
             schemes = openapi.get("components", {}).get("securitySchemes") or {}
-            if not any(
-                s.get("type") == "http" and str(s.get("scheme")).lower() == "bearer"
-                for s in schemes.values()
-            ):
+            if not _has_client_key(schemes):
                 add(
                     "client-key",
                     "no_client_key",
@@ -1360,14 +1381,21 @@ class Http:
         }
         own = _GUI_GROUPS - {c["name"].split(" ")[0] for c in commands}
         for app in apps:
-            paths = [r["path"] for r in app["routes"]]
-            if "/health" not in paths:
+            health = {
+                method
+                for route in app["routes"]
+                if route["path"] == "/health"
+                for method in _methods(route)
+            }
+            missing = set() if _ANY_METHOD in health else {"GET", "HEAD"} - health
+            if missing:
                 add(
                     f"health:{app['name']}",
                     "no_health",
                     "routes.json",
                     "AGI-6.11",
-                    f"the app {app['name']} serves no /health",
+                    f"the app {app['name']} serves no {' or '.join(sorted(missing))} "
+                    "/health",
                 )
             for route in app["routes"]:
                 path = route["path"]
@@ -1449,23 +1477,24 @@ class Http:
         """Check the document; return the served shapes of its paths."""
         member = "openapi.json"
         servers = [str(s.get("url", "")) for s in openapi.get("servers") or []]
+        # A base that starts at the root is right only without a prefix.
+        prefix = "/prefix"
         bases = {
-            urljoin(f"{_API}/openapi.json", url).rstrip("/") if "://" not in url else ""
-            for url in servers
+            urljoin(f"{prefix}{_API}/openapi.json", url).rstrip("/") for url in servers
         }
-        if bases != {_API}:
+        if bases != {f"{prefix}{_API}"}:
             add(
                 "servers",
                 "servers_url",
                 member,
                 "AGI-6.2",
                 f"servers {servers or 'absent'} must be one relative URL that "
-                f"resolves to {_API}",
+                f"resolves to {_API} behind any prefix",
             )
         repeated = [
             p for p in openapi["paths"] if p == _API or p.startswith(f"{_API}/")
         ]
-        if repeated and bases == {_API}:
+        if repeated and any(base.endswith(_API) for base in bases):
             add(
                 "paths",
                 "repeated_prefix",
@@ -1473,11 +1502,10 @@ class Http:
                 "AGI-6.2",
                 f"{len(repeated)} path(s) repeat {_API}, which servers already names",
             )
-        served = (
-            {_shape(r["path"]) for app in routes["apps"] for r in app["routes"]}
-            if routes
-            else None
-        )
+        served: dict[str, set[str]] = {}
+        for app in routes["apps"] if routes else []:
+            for route in app["routes"]:
+                served.setdefault(_shape(route["path"]), set()).update(_methods(route))
         schemes = openapi.get("components", {}).get("securitySchemes") or {}
         documented, plain = set(), 0
         for path, item in openapi["paths"].items():
@@ -1485,13 +1513,28 @@ class Http:
             rooted = path in repeated or (repeated and path in _PUBLIC_PATHS)
             full = path if rooted else f"{_API}{path}"
             documented.add(_shape(full))
-            if served is not None and _shape(full) not in served:
+            answered = served.get(_shape(full), set())
+            named = {method.upper() for method in item if method in _OPERATIONS}
+            if routes and not answered:
                 add(
                     f"path:{path}",
                     "unserved_path",
                     member,
                     "AGI-6.2",
                     f"{full} is in the document but no app serves it",
+                )
+            elif (
+                routes
+                and _ANY_METHOD not in answered
+                and answered - {"HEAD", "OPTIONS"} != named
+            ):
+                add(
+                    f"methods:{path}",
+                    "method_differs",
+                    member,
+                    "AGI-6.2",
+                    f"{full} is documented with {', '.join(sorted(named)) or 'none'}, "
+                    f"served with {', '.join(sorted(answered))}",
                 )
             job = re.search(r"/jobs/\{([^}]+)\}", path)
             if job and job[1] != "job_id":
@@ -1532,7 +1575,7 @@ class Http:
         add: Any,
     ) -> None:
         required = operation.get("security", openapi.get("security"))
-        if required is None:
+        if required is None or (not any(required) and _has_client_key(schemes)):
             if "401" in operation.get("responses", {}):
                 add(
                     f"security:{label}",
@@ -1551,8 +1594,14 @@ class Http:
                 f"{label} names the security scheme {name}, which the document lacks",
             )
         for option in required:
-            where = {schemes.get(name, {}).get("in") for name in option}
-            if method != "get" and "cookie" in where and "header" not in where:
+            used = [schemes.get(name, {}) for name in option]
+            csrf = any(
+                s.get("in") == "header"
+                and str(s.get("name")).lower() not in _KEY_HEADERS
+                for s in used
+            )
+            cookie = any(s.get("in") == "cookie" for s in used)
+            if method != "get" and cookie and not csrf:
                 add(
                     "csrf",
                     "missing_csrf",
@@ -1566,14 +1615,15 @@ class Deploy:
     """NC-DEPLOY: `config.json` follows the deployment rules (DEV §13, §18).
 
     Ports: each server the registry gives a port has its key, `port` or
-    `<server>_port`, at that default (`port_not_declared`, `port_differs`).
-    Credentials: each lists its `files`, the fixed key file first and the
-    variable `*_FILE` second; without them its value comes from the
-    environment (`credential_from_environment`), with another order or a lone
-    `*_FILE` the fixed file is missing (`no_fixed_key_file`). Addresses: a key
-    with another tool's address stands outside the shared table
-    (`own_address`), and a `services` key holds `tool` and `url` per service
-    and nothing else (`malformed_services`).
+    `<server>_port`, and every such key that default (`port_not_declared`,
+    `port_differs`). Credentials: each lists its `files`, its own fixed key file
+    first and its own variable `<NAME>_FILE` second; without them its value
+    comes from the environment (`credential_from_environment`), with other
+    files, another order or a lone `*_FILE` the fixed file is missing
+    (`no_fixed_key_file`). Addresses: a key with another tool's address stands
+    outside the shared table (`own_address`), and a `services` key holds `tool`,
+    a tool's name, and `url` per service and nothing else
+    (`malformed_services`).
     """
 
     id = "NC-DEPLOY"
@@ -1595,7 +1645,7 @@ class Deploy:
         ports = (target.project.get("interfaces") or {}).get("ports") or {}
         for server, port in ports.items():
             names = [f"{server}_port"] + (["port"] if server == "server" else [])
-            declared = [keys[n].get("default") for n in names if n in keys]
+            declared = {n: keys[n].get("default") for n in names if n in keys}
             if not declared:
                 add(
                     f"port:{server}",
@@ -1603,23 +1653,44 @@ class Deploy:
                     "HUB-2.10",
                     f"the {server}'s registered port {port} is no key of config show",
                 )
-            elif declared[0] != port:
+            elif wrong := [f"{n} {d}" for n, d in declared.items() if d != port]:
                 add(
                     f"port:{server}",
                     "port_differs",
                     "HUB-2.10",
-                    f"the {server}'s default port is {declared[0]}, registered {port}",
+                    f"the {server}'s default is {', '.join(wrong)}, registered {port}",
                 )
         self._credentials(target, keys, add)
         self._addresses(target, context, keys, add)
         return sorted(findings)
 
     @staticmethod
+    def _key_files(project: str, name: str) -> tuple[list[str], list[str]]:
+        """Return what a credential's two files may be, by its name in `config.json`.
+
+        The variable is the credential's own with `_FILE`, with the project's
+        name before a setting's (DEV-13.1, DEV-18.3). The fixed file has the
+        same name (DEV-18.6), where a last `_KEY` may be left out: the standard
+        writes `<tool>-api.key` and `<tool>-front.key` for `<TOOL>_API_KEY` and
+        `<TOOL>_FRONT_KEY`, those two exactly (AGI-6.8, AGI-6.13).
+        """
+        variable = re.sub(r"[.-]", "_", name).upper()
+        own = variable.removeprefix(f"{project.upper()}_")
+        stem = own.lower().replace("_", "-")
+        stems = [stem.removesuffix("-key")]
+        if stem not in {"api-key", "front-key", stems[0]}:
+            stems.append(stem)
+        variables = dict.fromkeys([variable, f"{project.upper()}_{own}"])
+        return (
+            [f"keys/{project}-{s}.key" for s in stems],
+            [f"{v}_FILE" for v in variables],
+        )
+
+    @classmethod
     def _credentials(
-        target: Target, keys: Mapping[str, Mapping[str, Any]], add: Any
+        cls, target: Target, keys: Mapping[str, Mapping[str, Any]], add: Any
     ) -> None:
         project = str(target.project["name"]).lower()
-        fixed = re.compile(rf"^keys/{re.escape(project)}-[a-z0-9-]+\.key$")
         named = {
             f.casefold() for entry in keys.values() for f in entry.get("files", [])
         }
@@ -1627,6 +1698,7 @@ class Deploy:
             if not entry["secret"]:
                 continue
             files = entry.get("files")
+            fixed, variables = cls._key_files(project, name)
             if files is None and name.casefold().endswith("_file"):
                 if name.casefold() not in named:
                     add(
@@ -1643,17 +1715,13 @@ class Deploy:
                     "DEV-13.1",
                     f"{name} lists no files: its value comes from the environment",
                 )
-            elif (
-                len(files) != 2
-                or not fixed.match(files[0])
-                or not files[1].endswith("_FILE")
-            ):
+            elif len(files) != 2 or files[0] not in fixed or files[1] not in variables:
                 add(
                     name,
                     "no_fixed_key_file",
                     "DEV-13.1",
-                    f"{name} reads {files}, not keys/{project}-<name>.key and then "
-                    "the file of <NAME>_FILE",
+                    f"{name} reads {files}, not {' or '.join(fixed)} and then "
+                    f"the file of {' or '.join(variables)}",
                 )
 
     @staticmethod
@@ -1683,6 +1751,7 @@ class Deploy:
         if not isinstance(services, dict) or not all(
             isinstance(entry, dict)
             and set(entry) == {"tool", "url"}
+            and re.fullmatch(r"[a-z][a-z0-9-]*", str(entry["tool"] or ""))
             and re.match(r"^https?://[^/@?#]+(/[^?#]*)?$", str(entry["url"]))
             for entry in services.values()
         ):
@@ -1690,7 +1759,7 @@ class Deploy:
                 "services",
                 "malformed_services",
                 "DEV-18.1",
-                "services must map each service to exactly its tool and url",
+                "services must map each service to exactly its tool's name and url",
             )
 
 

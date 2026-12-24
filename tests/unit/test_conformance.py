@@ -1211,7 +1211,7 @@ def _served() -> dict[str, Any]:
     problem = {"content": {"application/problem+json": {}}, "description": "No."}
     ok = {"description": "Fine."}
     routes = [
-        _http("/health"),
+        _http("/health", "GET", "HEAD"),
         _http("/docs"),
         _http("/ogcapi/collections/{id}/map/tiles/{set}"),
         _http("/api/v1/openapi.json"),
@@ -1221,7 +1221,7 @@ def _served() -> dict[str, Any]:
         _http("/api/v1/data/write", "POST"),
         _http("/api/v1/jobs/{id}"),
     ]
-    gui = [_http("/"), _http("/health"), _http("/api/admin/stats"), *routes[3:]]
+    gui = [_http("/"), routes[0], _http("/api/admin/stats"), *routes[3:]]
     return {
         **CLEAN_MEMBERS,
         "routes.json": {
@@ -1319,6 +1319,7 @@ def _add(app: dict[str, Any], path: str) -> None:
     ("code", "change"),
     [
         ("no_health", lambda a, o: _drop(a[1], "/health")),
+        ("no_health", lambda a, o: a[0]["routes"][0].update(methods=["GET"])),
         (
             "no_openapi_route",
             lambda a, o: [_drop(x, "/api/v1/openapi.json") for x in a],
@@ -1333,6 +1334,8 @@ def _add(app: dict[str, Any], path: str) -> None:
             "servers_url",
             lambda a, o: o.update(servers=[{"url": "/api/v1"}, {"url": "/"}]),
         ),
+        # Right at the root, wrong behind a prefix.
+        ("servers_url", lambda a, o: o.update(servers=[{"url": "/api/v1"}])),
         (
             "servers_url",
             lambda a, o: o.update(servers=[{"url": "https://x.org/api/v1"}]),
@@ -1345,6 +1348,17 @@ def _add(app: dict[str, Any], path: str) -> None:
         ),
         ("unserved_path", lambda a, o: o["paths"].update({"/data/gone": {}})),
         (
+            "method_differs",
+            lambda a, o: o["paths"].update(
+                {"/data/read": {"put": o["paths"]["/data/read"]["get"]}}
+            ),
+        ),
+        # A served write that the document of the same path leaves out.
+        (
+            "method_differs",
+            lambda a, o: a[0]["routes"].append(_http("/api/v1/data/read", "POST")),
+        ),
+        (
             "job_parameter",
             lambda a, o: o["paths"].update(
                 {"/jobs/{id}": o["paths"].pop("/jobs/{job_id}")}
@@ -1354,11 +1368,27 @@ def _add(app: dict[str, Any], path: str) -> None:
             "undeclared_security",
             lambda a, o: o["paths"]["/data/write"]["post"].pop("security"),
         ),
+        # Open by its own words, on a server whose every request needs the key.
+        (
+            "undeclared_security",
+            lambda a, o: o["paths"]["/data/write"]["post"].update(security=[]),
+        ),
+        (
+            "undeclared_security",
+            lambda a, o: o["paths"]["/data/write"]["post"].update(security=[{}]),
+        ),
         ("unknown_scheme", lambda a, o: o["components"]["securitySchemes"].pop("Key")),
         (
             "missing_csrf",
             lambda a, o: o["paths"]["/data/write"]["post"].update(
                 security=[{"Cookie": []}]
+            ),
+        ),
+        # The run key's header is no CSRF header.
+        (
+            "missing_csrf",
+            lambda a, o: o["paths"]["/data/write"]["post"].update(
+                security=[{"Cookie": [], "Key": []}]
             ),
         ),
         (
@@ -1391,11 +1421,69 @@ def test_a_server_nobody_calls_needs_no_client_key(tmp_path: Path) -> None:
     assert conformance.check([target], registry, rules=SERVED_RULES) == []
 
 
+def test_an_open_sign_in_answers_401_without_a_scheme(tmp_path: Path) -> None:
+    members = _served()
+    document = members["openapi.json"]
+    del document["components"]["securitySchemes"]["Client"]
+    write = document["paths"]["/data/write"]["post"]
+    write["security"] = []
+    target = conformance.Target(SERVED_ENTRY, _gamma(tmp_path, members))
+    registry = {"projects": [SERVED_ENTRY]}
+    assert conformance.check([target], registry, rules=SERVED_RULES) == []
+
+
+def test_a_route_that_lists_no_methods_answers_any(tmp_path: Path) -> None:
+    members = _served()
+    for app in members["routes.json"]["apps"]:
+        for route in app["routes"]:
+            route["methods"] = []
+    assert _served_hits(tmp_path, members) == {}
+
+
+def test_a_deprecated_alias_stands_in_the_document(tmp_path: Path) -> None:
+    members = _served()
+    _add(members["routes.json"]["apps"][0], "/api/v1/data/former")
+    assert _served_hits(tmp_path / "silent", members) == {
+        "NC-HTTP": {"undocumented_route"}
+    }
+    members["openapi.json"]["paths"]["/data/former"] = {
+        "get": {"deprecated": True, "responses": {"200": {"description": "Fine."}}}
+    }
+    assert _served_hits(tmp_path / "declared", members) == {}
+
+
+@pytest.mark.parametrize(
+    ("name", "files"),
+    [
+        ("GAMMA_FRONT_KEY", ["keys/gamma-front.key", "GAMMA_FRONT_KEY_FILE"]),
+        # A provider's variable has no name of the tool; a `_KEY` may stay.
+        ("ATLAS_KEY", ["keys/gamma-atlas-key.key", "ATLAS_KEY_FILE"]),
+        ("ATLAS_KEY", ["keys/gamma-atlas.key", "GAMMA_ATLAS_KEY_FILE"]),
+        ("ATLAS_LOGIN", ["keys/gamma-atlas-login.key", "ATLAS_LOGIN_FILE"]),
+        # A setting's name, whose variable is <TOOL>_<KEY>.
+        ("admin_api_key", ["keys/gamma-admin-api.key", "GAMMA_ADMIN_API_KEY_FILE"]),
+    ],
+)
+def test_a_credential_names_its_own_two_files(
+    tmp_path: Path, name: str, files: list[str]
+) -> None:
+    members = _served()
+    members["config.json"]["keys"][name] = {"secret": True, "files": files}
+    assert _served_hits(tmp_path, members) == {}
+
+
 @pytest.mark.parametrize(
     ("code", "change"),
     [
         ("port_not_declared", lambda k: k.pop("gui_port")),
         ("port_differs", lambda k: k["port"].update(default=8070)),
+        # One right name of the port hides no wrong one.
+        (
+            "port_differs",
+            lambda k: (
+                k.update(server_port=dict(k["port"])) or k["port"].update(default=8070)
+            ),
+        ),
         # A reader of the environment's value, alone or beside the file it names.
         ("credential_from_environment", lambda k: k["GAMMA_API_KEY"].pop("files")),
         # A reader of the named file only, without the fixed key file.
@@ -1407,6 +1495,25 @@ def test_a_server_nobody_calls_needs_no_client_key(tmp_path: Path) -> None:
             "no_fixed_key_file",
             lambda k: k["GAMMA_API_KEY"]["files"].reverse(),
         ),
+        # Another credential's file, first or second.
+        (
+            "no_fixed_key_file",
+            lambda k: k["GAMMA_API_KEY"].update(
+                files=["keys/gamma-front.key", "GAMMA_API_KEY_FILE"]
+            ),
+        ),
+        (
+            "no_fixed_key_file",
+            lambda k: k["GAMMA_API_KEY"].update(
+                files=["keys/gamma-api.key", "GAMMA_FRONT_KEY_FILE"]
+            ),
+        ),
+        (
+            "no_fixed_key_file",
+            lambda k: k["GAMMA_API_KEY"].update(
+                files=["keys/gamma-api-key.key", "GAMMA_API_KEY_FILE"]
+            ),
+        ),
         (
             "own_address",
             lambda k: k.update(delta_url={"secret": False, "default": "https://d.org"}),
@@ -1414,6 +1521,10 @@ def test_a_server_nobody_calls_needs_no_client_key(tmp_path: Path) -> None:
         (
             "malformed_services",
             lambda k: k["services"]["default"]["delta"].pop("tool"),
+        ),
+        (
+            "malformed_services",
+            lambda k: k["services"]["default"]["delta"].update(tool=None),
         ),
         (
             "malformed_services",
