@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.11 · in preparation on `develop`; the published version is 1.10, tagged `std-1.10` (HUB-6.1)
+Standard 1.11 · published with Nogat `v0.11.0`, tagged `std-1.11` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -88,7 +88,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.11 (on `develop`, unpublished):
+- 1.11 (published with Nogat `v0.11.0` on 2026-12-24, tag `std-1.11`):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own
     not-found page; a path under the admin API that no admin route serves
