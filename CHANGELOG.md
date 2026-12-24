@@ -14,6 +14,12 @@ the standard are listed in [standards/README.md](standards/README.md).
   forms of CSV and JSON, provenance, copies of stores, the current version,
   deletion by the operator alone, downloads. A project that reads a provider's
   files declares its conventions with control cases (CMP-1.8).
+- `nogat-handoff/1` accepts `peak_discharge_m3_per_s` beside
+  `peak_discharge_m3s`, `station_code` beside `station` in an origin, a dataset
+  key as `source`, and the optional `provider`, `dataset`, `series_version`,
+  `sha256`, `computation_version` and `formula_versions`;
+  a field may be renamed so in this one wave (AGI-4.1). Projects copy the schema
+  before they write a new name.
 - Standard 1.13 in preparation: one table of units (CMP-4.3, ECO-133). `UNITS`
   of `nogat_formulas.py` gives each unit its text (`m3/s`), its suffix in names
   (`_m3_per_s`), its UCUM code and its CF name, and has 41 units; `convert()`

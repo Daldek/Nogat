@@ -97,6 +97,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     copy and its current version are called, for deletion and for downloads
     (DAT-1.1 to DAT-9.3 new; DEV-13.2, DEV-18.7, DEV-19.15, DEV-19.16 and
     DEV-20.6 amended, ECO-135).
+  - In this one wave a field is renamed inside the present version of its
+    document, readers first, in every tool before its `1.0.0` and in Obserwator;
+    `nogat-handoff/1` accepts both forms (AGI-4.1 amended, ECO-135).
   - What a project decides when it reads a provider's files is declared as Tier B
     with a control case (CMP-1.8 new, ECO-135).
 - 1.13 (in preparation, unpublished):
