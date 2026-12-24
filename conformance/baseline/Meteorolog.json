@@ -3,6 +3,84 @@
   "project": "Meteorolog",
   "entries": [
     {
+      "rule": "NC-DATA",
+      "id": "old_name:air_density_kgm3",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:calm_ms",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:class_bounds_ms",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:frost_tmin_c",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:growing_base_c",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:gust_factor_min_speed_ms",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:heating_base_c",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:heating_limit_c",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:hot_tmax_c",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:ice_tmax_c",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:summer_tmax_c",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:thresholds_ms",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:tropical_tmin_c",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
       "rule": "NC-NAMES",
       "id": "catalog:option:first_year",
       "code": "deprecated_name",

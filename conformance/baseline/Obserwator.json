@@ -105,6 +105,102 @@
       "remove_with": "6.72"
     },
     {
+      "rule": "NC-DATA",
+      "id": "dataset_key:xx.cmems",
+      "code": "dataset_key",
+      "remove_with": "the key begins with the area of its data, the old one an alias (DAT-2.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-analyses/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-data/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-meta/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-observation/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-plan/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-series/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-store/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:air_temp_c",
+      "code": "old_name",
+      "remove_with": "the present name stands beside the old one (DAT-1.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:flow_m3s",
+      "code": "old_name",
+      "remove_with": "the present name stands beside the old one (DAT-1.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:gauge_zero_datum",
+      "code": "old_name",
+      "remove_with": "the present name stands beside the old one (DAT-1.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:hydrolog_version",
+      "code": "old_name",
+      "remove_with": "the present name stands beside the old one (DAT-1.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:station",
+      "code": "old_name",
+      "remove_with": "the present name stands beside the old one (DAT-1.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:temperature_c",
+      "code": "old_name",
+      "remove_with": "the present name stands beside the old one (DAT-1.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:water_temp_c",
+      "code": "old_name",
+      "remove_with": "the present name stands beside the old one (DAT-1.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:wind_speed_ms",
+      "code": "old_name",
+      "remove_with": "the present name stands beside the old one (DAT-1.1)"
+    },
+    {
       "rule": "NC-DEPLOY",
       "id": "OBSERWATOR_ADMIN_API_KEY",
       "code": "credential_from_environment",
@@ -179,6 +275,12 @@
     {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:schemas/nogat/handoff-1.schema.json",
       "code": "stale_copy",
       "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },

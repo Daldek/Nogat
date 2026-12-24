@@ -1822,6 +1822,127 @@ def test_nc_cli_compares_the_operations_of_the_cli_and_the_catalog(
     assert _catalog_codes(tmp_path, other) == {"not_in_cli", "not_in_catalog"}
 
 
+# --- NC-DATA: the names of the data ---------------------------------------------------
+
+RIVER = "gamma-river/1"
+RIVER_ENTRY = {
+    **CLEAN_ENTRY,
+    "provides": [{"id": RIVER, "kind": "document", "summary": "A river."}],
+}
+VOCABULARY = {
+    "data_fields": [
+        {"name": "station_code", "old": ["station"]},
+        {"name": "vertical_crs", "old": ["datum"]},
+    ],
+    "renamed_fields": [
+        {"project": "Gamma", "fields": {"peak_c": "peak_degc"}},
+        {"project": "Delta", "fields": {"calm_ms": "calm_m_per_s"}},
+    ],
+}
+
+
+def _document(*fields: str, **more: Any) -> dict[str, Any]:
+    return {"type": "object", "properties": {f: {} for f in fields}, **more}
+
+
+def _data_findings(
+    tmp_path: Path, schema: dict[str, Any] | None, **members: Any
+) -> list[str]:
+    tree = _gamma(tmp_path, {**CLEAN_MEMBERS, **members})
+    files = {"src/delta/schemas/delta-lake-1.schema.json": json.dumps(CLOSED)}
+    if schema is not None:
+        files["src/gamma/schemas/gamma-river-1.schema.json"] = json.dumps(schema)
+    _commit(tree.directory, files, "schemas")
+    registry = {"providers": [{"id": "imgw"}, {"id": "cmems"}]}
+    findings = conformance.Data(VOCABULARY).check(
+        conformance.Target(RIVER_ENTRY, conformance.Tree(tree.directory, "HEAD")),
+        conformance.Context(registry),
+    )
+    return sorted(finding.id for finding in findings)
+
+
+CLOSED = _document("station", additionalProperties=False)
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        _document("station_code", "peak_degc", "flow_m3_per_s"),
+        _document("station_code", "station", "peak_degc", "peak_c"),
+        # Another project's old name, a count and milliseconds are no old names here.
+        _document("calm_ms", "missing_hours", "duration_ms"),
+        _document("elevation_m", "gauge_zero_m", "vertical_crs"),
+        # The system stands once, above the objects with the heights.
+        {
+            **_document("vertical_crs"),
+            "$defs": {"place": _document("elevation_min_m")},
+        },
+        {"type": "object", "properties": {"station": {"$ref": "#/$defs/station"}}},
+    ],
+    ids=["new", "both", "not-ours", "height", "system-above", "station-object"],
+)
+def test_nc_data_passes_the_names_of_the_model(
+    tmp_path: Path, schema: dict[str, Any]
+) -> None:
+    assert _data_findings(tmp_path, schema) == []
+
+
+@pytest.mark.parametrize(
+    ("schema", "stable"),
+    [
+        (_document("station"), "old_name:station"),
+        (_document("peak_c"), "old_name:peak_c"),
+        (_document("flow_m3s"), "old_name:flow_m3s"),
+        ({"items": [_document("datum")]}, "old_name:datum"),
+        (_document("elevation_mean_m"), "no_vertical_crs:elevation_mean_m"),
+        (_document(additionalProperties=False), f"closed_schema:{RIVER}"),
+        (None, f"no_schema:{RIVER}"),
+    ],
+)
+def test_nc_data_fails_alone(
+    tmp_path: Path, schema: dict[str, Any] | None, stable: str
+) -> None:
+    assert _data_findings(tmp_path, schema) == [stable]
+
+
+def test_nc_data_reads_the_server_s_documents(tmp_path: Path) -> None:
+    components = {
+        "Station": _document("station", "elevation_m"),
+        "Place": _document("station_code", "vertical_crs"),
+    }
+    openapi = {"openapi": "3.1.0", "components": {"schemas": components}}
+    assert _data_findings(tmp_path, _document(), **{"openapi.json": openapi}) == [
+        "no_vertical_crs:elevation_m",
+        "old_name:station",
+    ]
+
+
+def test_nc_data_reads_the_dataset_keys_and_result_ids_of_the_catalog(
+    tmp_path: Path,
+) -> None:
+    keys = [
+        "pl.imgw.hydro_daily",
+        "eu.cmems.tide_gauge_hourly",
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "pl.imgwpib.hydro_daily",
+    ]
+    operation = _operation(
+        {"name": "dataset", "enum": [{"value": key} for key in keys]}
+    )
+    results = ["gamma-lake/1", "gamma-commands/1", "delta-lake/1"]
+    catalog = {
+        "schema": "gamma-commands/1",
+        "tool": "gamma",
+        "commands": [{**operation, "result": {"schema": result}} for result in results],
+    }
+    assert _data_findings(tmp_path, _document(), **{"catalog.json": catalog}) == [
+        "dataset_key:pl.imgwpib",
+        "dataset_key:xx.cmems",
+        "no_schema:gamma-lake/1",
+    ]
+
+
 # --- NC-LIB and NC-CALLS: consumers against producers at their pins -----------------
 
 KAPPA = {"name": "Kappa", "profiles": [], "interfaces": {"python": "kappa"}}

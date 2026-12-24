@@ -88,6 +88,7 @@ COPIED_PATHS = (
     "schemas/formula",
     "schemas/log",
     "standards/error_registry.json",
+    "standards/vocabulary.json",
     "standards/reference/nogat_formulas.py",
     "standards/reference/nogat_logging.py",
     "standards/reference/nogat_interface.py",

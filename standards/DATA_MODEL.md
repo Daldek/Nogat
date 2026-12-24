@@ -15,6 +15,7 @@ exchanges data. Requirements follow the reading rules of
 |---|---|---|
 | DAT-1.1 | Readers learn a new name first, writers use it last | a reader takes `station_code` and `station` before any tool stops writing `station` |
 | DAT-1.2 | A stored file is never rewritten for a name | a file with `discharge_m3s` is read for good |
+| DAT-1.3 | What a schema cannot show has a test | `test_a_daily_value_stands_in_the_middle_of_its_day` (DAT-3.3) |
 | DAT-2.1 | A station is its provider and its code | `"provider": "IMGW", "station_code": "149180010"`; in one text `IMGW:149180010` |
 | DAT-2.2 | A dataset key begins with the area of the data | `pl.imgw.hydro_daily`, `eu.cmems.tide_gauge_hourly`, `global.isric.soilgrids` |
 | DAT-2.3 | One short id per provider | `"provider": "GUGIK"`, and `gugik` in a key; „GUGiK” for people |
@@ -52,6 +53,11 @@ names.
 reader takes the old one for good. A rule that changes a *value* binds data
 built from then on, and no rule of this document asks for a recomputation.
 *Why:* a stored version is known by the SHA-256 of its bytes.
+
+**DAT-1.3** `NC-DATA` (AGI-4.7) holds a project's published schemas, its REST
+documents and its dataset keys to these names. What a schema cannot show, such as
+the hour a day begins, the system of a stored height, a refused time or the bytes
+of a CSV, each project holds by a test of its own that names the rule.
 
 ---
 
@@ -91,9 +97,10 @@ in a store. An id that names a file has only ASCII letters, digits, `.`, `-` and
 `Z`. A reader takes any offset and compares moments, not texts. The time a person
 reads is local and names its zone.
 
-**DAT-3.2** A document between tools with a time that has no zone is
-`validation_error`. In a person's own file such a time is read as UTC, with the
-notice `assumed_utc`. A provider's time of an unknown zone is stored as a date, or
+**DAT-3.2** A document between tools with a time that has no zone is malformed:
+`data_error`, reason `time_without_zone`; given as an option or in a request it is
+`validation_error` with the same reason. In a person's own file such a time is read
+as UTC, with the notice `assumed_utc`. A provider's time of an unknown zone is stored as a date, or
 as the provider's text.
 
 **DAT-3.3** A daily value keeps the date the provider gave it. Its variable

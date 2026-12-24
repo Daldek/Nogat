@@ -9,6 +9,42 @@
       "remove_with": "the option takes a name of its own, the old one an alias (AGI-3.4)"
     },
     {
+      "rule": "NC-DATA",
+      "id": "old_name:bottom_salinity_threshold",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:datum",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:latitude_deg",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:longitude_deg",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:station",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "old_name:thermocline_gradient_c_per_m",
+      "code": "old_name",
+      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
+    },
+    {
       "rule": "NC-NAMES",
       "id": "catalog:option:first_year",
       "code": "deprecated_name",
