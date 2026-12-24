@@ -2223,11 +2223,7 @@ def conformance_targets(
         repo = checkout(entry)
         if (
             project is None
-            and not any(
-                value
-                for key, value in (entry.get("interfaces") or {}).items()
-                if key != "ports"
-            )
+            and not conformance.has_interface(entry)
             and entry["name"] not in commits
             and not (repo / ".git").exists()
         ):
