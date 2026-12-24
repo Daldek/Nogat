@@ -64,6 +64,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   a file's option without `-file`, a write without `--check`. `NC-NAMES` reports
   the names `vocabulary.json` lists under `deprecated` (`first_year`, `bbox_crs`,
   `dry_run` …). The baselines hold what the tools rename in their own steps.
+- The group `jobs` is allowed to an `app` whose own jobs are its product
+  (AGI-6.1, ECO-134). `commands-1`, and with it the command an error, a result
+  and a command list name, takes `jobs …` and refuses the reserved group `docs`;
+  `NC-CLI` reports `reserved_group`: `server` or `docs` in any project, `jobs` in
+  a `tool`. A project with a copy of `commands-1.schema.json` copies it again.
 - `nogat_cli.py`, a reference module: 15 checks that run a project's program
   against AGI §3, its documents and exit codes, its flags in both places, help,
   language and colour, a plan that writes nothing and the warnings of old names

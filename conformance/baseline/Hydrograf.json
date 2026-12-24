@@ -9,48 +9,6 @@
       "remove_with": "the box has --crs or declares deg (AGI-3.14)"
     },
     {
-      "rule": "NC-CLI",
-      "id": "no_pair:--no-hillshade",
-      "code": "no_pair",
-      "remove_with": "the option is --x and --no-x (AGI-3.11)"
-    },
-    {
-      "rule": "NC-CLI",
-      "id": "no_pair:--no-json",
-      "code": "no_pair",
-      "remove_with": "the option is --x and --no-x (AGI-3.11)"
-    },
-    {
-      "rule": "NC-CLI",
-      "id": "no_pair:--no-kartograf-cn",
-      "code": "no_pair",
-      "remove_with": "the option is --x and --no-x (AGI-3.11)"
-    },
-    {
-      "rule": "NC-CLI",
-      "id": "no_pair:--no-plots",
-      "code": "no_pair",
-      "remove_with": "the option is --x and --no-x (AGI-3.11)"
-    },
-    {
-      "rule": "NC-CLI",
-      "id": "no_pair:--no-resume",
-      "code": "no_pair",
-      "remove_with": "the option is --x and --no-x (AGI-3.11)"
-    },
-    {
-      "rule": "NC-CLI",
-      "id": "no_pair:--no-skip-existing",
-      "code": "no_pair",
-      "remove_with": "the option is --x and --no-x (AGI-3.11)"
-    },
-    {
-      "rule": "NC-CLI",
-      "id": "no_pair:--no-smooth-streams",
-      "code": "no_pair",
-      "remove_with": "the option is --x and --no-x (AGI-3.11)"
-    },
-    {
       "rule": "NC-COPIES",
       "id": "FORMULAS.md",
       "code": "missing_copy",
@@ -259,36 +217,6 @@
       "id": "/api/v1/terms",
       "code": "gui_route_in_api",
       "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "kartograf.testing",
-      "code": "private_module",
-      "remove_with": "Kartograf names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:option:--dry-run",
-      "code": "deprecated_name",
-      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:option:--lat",
-      "code": "deprecated_name",
-      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:option:--lon",
-      "code": "deprecated_name",
-      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:backend/scripts/nogat_interface.py",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",

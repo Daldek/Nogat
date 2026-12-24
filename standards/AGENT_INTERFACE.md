@@ -560,8 +560,8 @@ command whose inputs a URL cannot carry (an object such as a geometry or a
 network, a long array such as a series), which stays read-only and needs no
 key; a route released as `GET` keeps its method (REL-1.1), and such an input
 comes with a new command. `?check=true` for plans; the response body is the
-result envelope. `server`, `jobs` and `docs` are reserved and never a catalog
-group.
+result envelope. `server`, `jobs` and `docs` are reserved and never a group of
+commands; an `app` whose own jobs are its product may have the group `jobs`.
 A server's map tiles are OGC API – Tiles under `/ogcapi/` (AGI-6.9), never a
 group or a route of `/api/v1`.
 An option with `path_role` is local: a server refuses it with `forbidden` and

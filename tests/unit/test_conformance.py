@@ -1774,6 +1774,36 @@ def test_nc_cli_fails_alone(
     assert _rules_hit(_gamma(tmp_path, members)) == {"NC-CLI": {code}}
 
 
+@pytest.mark.parametrize(
+    ("group", "profile", "code"),
+    [
+        ("jobs", "tool", {"reserved_group"}),
+        ("jobs", "app", set()),
+        ("docs", "app", {"reserved_group"}),
+        ("server", "app", {"reserved_group"}),
+    ],
+)
+def test_nc_cli_gives_the_group_jobs_to_an_app_alone(
+    tmp_path: Path, group: str, profile: str, code: set[str]
+) -> None:
+    entry = {**CLEAN_ENTRY, "profiles": [profile]}
+    in_cli = {"cli.json": _cli(READ, _command(f"{group} list"))}
+    in_catalog = {
+        "cli.json": _cli(READ, _command(f"{group} list")),
+        "catalog.json": {
+            "schema": "gamma-commands/1",
+            "tool": "gamma",
+            "commands": [_operation(), {**_operation(), "name": f"{group} list"}],
+        },
+    }
+    for number, members in enumerate((in_cli, in_catalog)):
+        tree = _gamma(tmp_path / str(number), members)
+        findings = conformance.CommandLine().check(
+            conformance.Target(entry, tree), conformance.Context({})
+        )
+        assert {finding.code for finding in findings} == code
+
+
 def test_a_program_without_groups_and_a_module_need_none(tmp_path: Path) -> None:
     for number, cli in enumerate(
         (

@@ -45,7 +45,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Delineate a network of subcatchments at control points (closing section, tributaries, gauges) | [Hydrograf][hydrograf] | `POST /api/v1/jobs {"command": "network delineate", "options": …}` |
 | Preview a network of subcatchments while placing control points (areas, reach lengths, outlines) | [Hydrograf][hydrograf] | `POST /api/v1/network/preview` |
 | Cut a terrain profile along a line | [Hydrograf][hydrograf] | `POST /api/v1/terrain/profile` |
-| Check which engines (SFINCS, SWMM, D-Flow FM) this machine can run | [Hydraulik][hydraulik] (research) | `hydraulik engines check` |
+| Check which engines (SFINCS, SWMM, D-Flow FM) this machine can run | [Hydraulik][hydraulik] (research) | `hydraulik engines list` |
 | Fetch terrain, land cover and soil groups of a model area through Kartograf | [Hydraulik][hydraulik] (research) | `hydraulik terrain download` |
 | Write a design rain table from a Hydrolog shape and a rain depth you give | [Hydraulik][hydraulik] (research) | `hydraulik rainfall build` |
 | Write a sea level, tide or river discharge series as a model's boundary file | [Hydraulik][hydraulik] (research) | `hydraulik boundary build` |
