@@ -60,8 +60,8 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | List the download schedule of Archiwista's host with each entry's next and last run | [Archiwista][archiwista] | `archiwista schedule list` |
 | Compute flood quantiles from annual maxima, for example of an Obserwator export | [Statystyk][statystyk] (research) | `statystyk series frequency` |
 | Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations | [Statystyk][statystyk] (research) | `statystyk commands list` |
-| Find a climate index of a station: precipitation, temperature, SPI, spells, snow | [Meteorolog][meteorolog] (research) | `meteorolog commands list` |
-| Find a sea analysis: TEOS-10, stratification, currents, Baltic inflows, sea level, tides | [Oceanolog][oceanolog] (research) | `oceanolog commands list` |
+| Find a climate index of a station: precipitation, temperature, SPI, spells, snow, wind | [Meteorolog][meteorolog] (research) | `meteorolog commands list` |
+| Find a sea analysis: TEOS-10, stratification, currents, waves, Baltic inflows, sea level, tides | [Oceanolog][oceanolog] (research) | `oceanolog commands list` |
 
 [kartograf]: https://raw.githubusercontent.com/Daldek/Kartograf/main/AGENTS.md
 [obserwator]: https://raw.githubusercontent.com/Daldek/Obserwator/main/AGENTS.md
@@ -97,7 +97,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 Every tool (profile `tool`) is called the same way:
 
 1. **Discover, do not guess:** `<tool> commands list` lists the commands; `<tool> commands schema --command "<group> <verb>"` gives the options of one, with values and examples.
-2. **Check, then run:** a command that writes has `--check`, which plans without effects; run the plan first.
+2. **Check, then run:** a command that writes has `--check`, which plans without effects, unless its catalog entry has `check: null`; run the plan first.
 3. **Read the result:** `status` of the envelope is `ok`, `partial` or `failed` (exit 0, 10, 11); `partial` and `failed` are results, not errors: read `items` and retry only the failed units.
 4. **Decide by code:** an error is a document on the last line of stderr; its `code` and exit code come from the shared error registry (below).
 5. **Know where data goes:** `--output-dir` (`-o`) writes plain files and `--output` one file; `--root` writes the versioned store of Kartograf, Obserwator and Koga (default `<data_dir>/<tool>`); `--force` replaces existing files and nothing else is overwritten; an `--output-dir` inside a store is refused with `conflict`.

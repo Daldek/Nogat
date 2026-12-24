@@ -15,7 +15,7 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120) | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Tuga (the servers' shared HTTP layer, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, no interface yet) |
+| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120), but Kartograf and Hydrolog still have `gui serve` | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Tuga (the servers' shared HTTP layer, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, its interfaces not released yet) |
 | `app` | Deployed service: a server with a deployment of its own, an app with accounts, or the front of a public deployment | Obserwator (until its `4.0.0` removes its GUI), Hydrograf (a server with its database; its operator interface under `/api/admin/`, on its local network only, until a Latarnik there has an admin panel able to take Hydrograf's operator sections: resources, cleanup, data preparation and the sewer network, ECO-120), Archiwista (a GUI with accounts), Latarnik (the front; its repository private) |
 | `hub` | Registry, standard and user package | Nogat |
 | `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |
@@ -401,7 +401,7 @@ module (`kartograf.testing`, `obserwator.testing`) in its installed wheel,
 not under `tests/`, that builds small, valid instances, offline, of every
 format another project reads from its store or files (registry edges whose
 `via` includes `store` or `file`), and keep it in step with those formats;
-the registry lists it in the producer's `exchange` as `<tool>-testing`.
+the registry lists it in the producer's `provides` as `<tool>-testing`.
 Consumers' contract tests use it, with the producer at the version they pin,
 not the producer's formats written by hand.
 *Why:* a format change then breaks the consumer's tests at the producer's

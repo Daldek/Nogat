@@ -288,7 +288,9 @@ release set:
 uv tool install nogat
 ```
 
-Until every member is on PyPI, a `nogat` release is a git tag, installed with
+The package does not exist yet: a release set is installed as an environment,
+as its README says. Once it exists and until every member is on PyPI, a `nogat`
+release is a git tag, installed with
 `uv tool install git+https://github.com/Daldek/Nogat@vX.Y.Z`; `nogat` goes to
 PyPI once all members are there. uv is the only documented installer. System
 components are not installed but checked by `nogat doctor`: Docker, the

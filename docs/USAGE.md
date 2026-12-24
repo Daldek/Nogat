@@ -53,6 +53,8 @@ uv run scripts/ecosystem.py deps            # compare third-party dependencies a
 uv run scripts/ecosystem.py drift           # compare consumers' pins with producers' latest tags, and copies of Nogat's files
 uv run scripts/ecosystem.py standard        # check the standard's IDs, links, budgets, generated tables
 uv run scripts/ecosystem.py set check       # compare consumers' pins with the release set candidate (--ref BRANCH: at that branch where a consumer has it)
+uv run scripts/ecosystem.py sync PROJECT --check   # name PROJECT's copies of Nogat's files that are behind; without --check, refresh them
+uv run scripts/ecosystem.py conformance     # check the members' committed interface/ snapshots against the NC-* rules
 ```
 
 `deps` and `drift` read the projects' checkouts next to Nogat, or under

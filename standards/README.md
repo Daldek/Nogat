@@ -189,6 +189,13 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     registry's `provides` and read through its public API; a copy is compared
     with it by a test, and every stored product records the table's version
     (CMP-2.5 amended).
+  - Corrections of fact, no rule changed: a git pin names a distribution as its
+    `pyproject.toml` does (REL-5.1); the CRS of `--bbox` is `--bbox-crs` or
+    `--crs` (AGI-3.4); not every tool has a `<tool>-mcp` script (AGI-5.1); the
+    `nogat` package and `docs/user/` do not exist yet (HUB-7.1, DOC-1.2); a
+    `<tool>-testing` module is in the registry's `provides` (DEV-10.6, REL-6.5);
+    Kartograf and Hydrolog still have a GUI and Koga's interfaces are not
+    released (DEV §1).
 - 1.11 (published with Nogat `v0.11.0` on 2026-12-24, tag `std-1.11`):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own
