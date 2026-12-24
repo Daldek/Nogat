@@ -759,8 +759,9 @@ addresses; the table `operator` of who runs a deployment open to others: `name`,
 processes IP addresses for the operator, `processor_transfer`, the sentence
 on that processor's transfers outside the EEA, empty without them,
 `processor_cookie`, the sentence on its cookie against bots, empty without
-one, `mail_provider`, the service holding the operator's mailbox, and
+one, `mail_provider`, the service holding the operator's mailbox,
 `mail_transfer`, the sentence on its processing outside the EEA, empty
+without it, and `logo`, the file of the operator's logo (DEV-15.3), none
 without it; and the base maps of a GUI with a map: `basemaps`,
 the ids of the GUI's catalogue entries it allows, every entry by default and `[]`
 none, joined by `,` in an environment variable, `basemap_mirrors`, a table

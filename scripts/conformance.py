@@ -399,11 +399,17 @@ _MEMBER_OF_INTERFACE = {
 }
 
 
+def _is_front(project: Mapping[str, Any]) -> bool:
+    """Whether the registry gives the project a front's server (HUB-2.10)."""
+    return "front" in ((project.get("interfaces") or {}).get("ports") or {})
+
+
 class Parity:
     """NC-PARITY where a project's own tests do not reach (AGI-1.1, AGI-1.2).
 
     Across projects: each interface the registry names for a project has its
-    member in the snapshot (`interface_missing`). Without a business catalog,
+    member in the snapshot (`interface_missing`), but a front's REST interface,
+    whose document is its computations' (ECO-120). Without a business catalog,
     whose parity the project's contract tests cover, each MCP tool
     `<project>_<words>` has the CLI command of those words (`mcp_without_cli`).
     """
@@ -417,7 +423,9 @@ class Parity:
         interfaces = target.project.get("interfaces") or {}
         for interface, member in sorted(_MEMBER_OF_INTERFACE.items()):
             # `null` in the registry says the project has no such interface.
-            declared = interfaces.get(interface) is not None
+            declared = interfaces.get(interface) is not None and not (
+                interface == "rest" and _is_front(target.project)
+            )
             if declared and tree.read(f"{INTERFACE}/{member}") is None:
                 findings.append(
                     _finding(
@@ -1311,7 +1319,8 @@ class Http:
     """NC-HTTP: the served routes and the OpenAPI document follow AGI §6.
 
     `routes.json`: each app answers `GET` and `HEAD` `/health` (`no_health`) and
-    one of them `/api/v1/openapi.json` (`no_openapi_route`); an app that is a
+    one of them `/api/v1/openapi.json` (`no_openapi_route`), which a front
+    passes on with every path of `/api/v1/` (ECO-120); an app that is a
     tool's API serves nothing beside `/api/v1/`, `/ogcapi/`, `/health` and the
     documents (`foreign_prefix`); map tiles are under `/ogcapi/`
     (`tiles_outside_ogcapi`) and a GUI's own routes outside `/api/v1/`
@@ -1360,7 +1369,7 @@ class Http:
             openapi = None
         documented = self._document(openapi, routes, add) if openapi else None
         if routes:
-            self._routes(routes, documented, commands, add)
+            self._routes(target, routes, documented, commands, add)
         if openapi and _serves_a_client(target, context.registry):
             schemes = openapi.get("components", {}).get("securitySchemes") or {}
             if not _has_client_key(schemes):
@@ -1376,6 +1385,7 @@ class Http:
 
     def _routes(
         self,
+        target: Target,
         routes: Mapping[str, Any],
         documented: set[str] | None,
         commands: Sequence[Mapping[str, Any]],
@@ -1434,9 +1444,10 @@ class Http:
                         f"the tool's server serves {path} outside /api/v1/, "
                         "/ogcapi/ and /health",
                     )
-        if not any(
-            r["path"] == f"{_API}/openapi.json" for app in apps for r in app["routes"]
-        ):
+        documents = {f"{_API}/openapi.json"}
+        if _is_front(target.project):
+            documents.add(f"{_API}/{{path:path}}")
+        if not any(r["path"] in documents for app in apps for r in app["routes"]):
             add(
                 "openapi",
                 "no_openapi_route",
@@ -1681,7 +1692,8 @@ class Deploy:
         name before a setting's (DEV-13.1, DEV-18.3). The fixed file has the
         same name (DEV-18.6), where a last `_KEY` may be left out: the standard
         writes `<tool>-api.key` and `<tool>-front.key` for `<TOOL>_API_KEY` and
-        `<TOOL>_FRONT_KEY`, those two exactly (AGI-6.8, AGI-6.13).
+        `<TOOL>_FRONT_KEY`, those two exactly (AGI-6.8, AGI-6.13). The admin key,
+        `<PREFIX>ADMIN_API_KEY`, may also be `<project>-admin.key` (ECO-067).
         """
         variable = re.sub(r"[.-]", "_", name).upper()
         own = variable.removeprefix(f"{project.upper()}_")
@@ -1689,6 +1701,8 @@ class Deploy:
         stems = [stem.removesuffix("-key")]
         if stem not in {"api-key", "front-key", stems[0]}:
             stems.append(stem)
+        if stem == "admin-api-key":
+            stems.append("admin")
         variables = dict.fromkeys([variable, f"{project.upper()}_{own}"])
         return (
             [f"keys/{project}-{s}.key" for s in stems],
