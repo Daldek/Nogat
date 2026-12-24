@@ -93,6 +93,9 @@ the standard are listed in [standards/README.md](standards/README.md).
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.
+- 102 known findings leave the baselines of eleven projects at the pins of
+  candidate-29: private imports, build backends without a version, credentials
+  and ports without their fixed place, stale copies.
 - Kit `2.0.0`, breaking (ECO-120): `design/kit/` holds the API page of a REST
   server alone, its three files unchanged since `1.6.0`. A project's copy of
   the former GUI components is its own code: `drift` no longer compares it, nor

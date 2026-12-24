@@ -3,12 +3,6 @@
   "project": "Hydraulik",
   "entries": [
     {
-      "rule": "NC-CALLS",
-      "id": "kartograf:pin",
-      "code": "unpinned_producer",
-      "remove_with": "the registry and the project's manifest name the same dependency (HUB-2.6)"
-    },
-    {
       "rule": "NC-PINS",
       "id": "backends",
       "code": "unconstrained_backend",
@@ -25,18 +19,6 @@
       "id": "copy:scripts/nogat_interface.py",
       "code": "stale_copy",
       "remove_with": "4.84-p1"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "pin:Kartograf",
-      "code": "undeclared_pin",
-      "remove_with": "the registry and the project's manifest name the same dependency (HUB-2.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "pin:Oceanolog",
-      "code": "undeclared_pin",
-      "remove_with": "the registry and the project's manifest name the same dependency (HUB-2.6)"
     },
     {
       "rule": "NC-UNITS",
