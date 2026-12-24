@@ -2,8 +2,8 @@
   "schema": "nogat-vocabulary/1",
   "providers": {
     "registry": "ecosystem.yaml",
-    "key": "data_sources",
-    "note": "Provider ids are the ids of the registry's data_sources; never copied here."
+    "key": "providers",
+    "note": "Provider ids are the ids of the registry's providers (HUB-2.7); never copied here."
   },
   "options": [
     {

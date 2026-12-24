@@ -39,6 +39,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -228,6 +229,20 @@ def validate(registry: dict[str, Any]) -> list[str]:
     if problems:
         return problems
 
+    for kind in ("providers", "data_sources"):
+        ids = Counter(entry["id"] for entry in registry[kind])
+        problems += [f"{kind}: {i!r} is listed twice" for i, n in ids.items() if n > 1]
+    providers = {p["id"] for p in registry["providers"]}
+    problems += [
+        f"data source {s['id']!r}: unknown provider {s['provider']!r} (HUB-2.7)"
+        for s in registry["data_sources"]
+        if s["provider"] not in providers
+    ]
+    sourced = {s["provider"] for s in registry["data_sources"]}
+    problems += [
+        f"provider {p!r} has no data source (HUB-2.7)"
+        for p in sorted(providers - sourced)
+    ]
     sources = {s["id"] for s in registry["data_sources"]}
     projects = {p["name"]: p for p in registry["projects"]}
     if len(projects) != len(registry["projects"]):
@@ -443,13 +458,13 @@ def render(registry: dict[str, Any]) -> str:
         "Direct access only; data obtained through another project is shown in the",
         "data-flow diagram.",
         "",
-        "| Source | Country | Licence | Accessed directly by |",
-        "|---|---|---|---|",
+        "| Source | Provider | Area | Licence | Accessed directly by |",
+        "|---|---|---|---|---|",
     ]
     for sid, s in sources.items():
         users = [p["name"] for p in projects if sid in p["data_sources"]]
         out.append(
-            f"| [{s['name']}]({s['url']}) | {s['country']} "
+            f"| [{s['name']}]({s['url']}) | `{s['provider']}` | {s['country']} "
             f"| {guide.cell(s['licence'])} | {', '.join(users) or '—'} |"
         )
     out.append("")

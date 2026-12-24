@@ -304,6 +304,20 @@ def test_validate_refuses_a_collection_id_two_projects_list() -> None:
     ]
 
 
+def test_validate_asks_each_source_for_a_provider_and_each_provider_for_a_source() -> (
+    None
+):
+    registry = copy.deepcopy(ecosystem.load())
+    soil = next(s for s in registry["data_sources"] if s["id"] == "soilgrids")
+    soil["provider"] = "soilgrids"
+    registry["providers"].append(registry["providers"][0])
+    assert ecosystem.validate(registry) == [
+        "providers: 'gugik' is listed twice",
+        "data source 'soilgrids': unknown provider 'soilgrids' (HUB-2.7)",
+        "provider 'isric' has no data source (HUB-2.7)",
+    ]
+
+
 def test_validate_refuses_two_servers_on_one_port() -> None:
     registry, statystyk = _registry_with("Statystyk")
     statystyk["interfaces"]["ports"] = {"server": 8070}

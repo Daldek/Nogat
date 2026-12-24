@@ -5,7 +5,7 @@
   "description": "Registry of ecosystem projects: structure only (ECOSYSTEM_HUB §2, ECO-034). Versions and pins are read from the repositories.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "standard_version", "data_sources", "projects"],
+  "required": ["schema", "standard_version", "providers", "data_sources", "projects"],
   "properties": {
     "schema": {"const": "nogat-ecosystem/1"},
     "standard_version": {"type": "string", "pattern": "^\\d+\\.\\d+$"},
@@ -15,16 +15,31 @@
       "uniqueItems": true,
       "items": {"type": "string", "pattern": "^[A-Z][A-Za-z]+$"}
     },
+    "providers": {
+      "description": "The organisations that publish data: the id is the middle part of a dataset key and, in upper case, a document's `provider` (DAT-2.3, HUB-2.7).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "country"],
+        "properties": {
+          "id": {"$ref": "#/$defs/provider"},
+          "name": {"description": "The name for people.", "type": "string", "minLength": 1},
+          "country": {"$ref": "#/$defs/country"}
+        }
+      }
+    },
     "data_sources": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "country", "url", "licence"],
+        "required": ["id", "provider", "name", "country", "url", "licence"],
         "properties": {
           "id": {"$ref": "#/$defs/id"},
+          "provider": {"$ref": "#/$defs/provider"},
           "name": {"type": "string"},
-          "country": {"type": "string"},
+          "country": {"$ref": "#/$defs/country"},
           "url": {"type": "string", "format": "uri"},
           "licence": {"type": "string"}
         }
@@ -34,6 +49,8 @@
   },
   "$defs": {
     "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9./-]*$"},
+    "provider": {"type": "string", "pattern": "^[a-z][a-z0-9]*$"},
+    "country": {"description": "ISO 3166-1 alpha-2, `EU` or `GLOBAL` (DEV-19.16).", "type": "string", "pattern": "^([A-Z]{2}|GLOBAL)$"},
     "nullable_string": {"type": ["string", "null"]},
     "project": {
       "type": "object",
