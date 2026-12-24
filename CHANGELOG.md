@@ -14,7 +14,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   under `unsuffixed`. `NC-UNITS` reports `missing_suffix`, a declared unit whose
   suffix the name lacks, and no longer `unit_conflict`, which a suffix rules
   out. A project with a copy of `nogat_formulas.py` copies it again.
-
+- Standard 1.13 in preparation: the convention of the command line (AGI §3,
+  ECO-134), for every project that has one; `vocabulary.json` has the options it
+  shares, `--input-file`, `--sheet`, `--dataset`, `--product`, `--release`,
+  `--provider`, `--year-type`, a point's and the short flags among them, and
+  `--crs` alone for the CRS of `--bbox`.
 - Standard 1.12 in preparation: Hydrolog's `docs/podrecznik/` is the ecosystem's
   handbook of applied hydrology, the one documentation in Polish and under
   CC BY 4.0 (DOC-1.2, ECO-132). The registry has Hydrolog's development

@@ -374,7 +374,8 @@ consistently across projects:
 | `export_` | write a derived file for users |
 <!-- end generated -->
 
-*Why:* an agent infers effects (network, writes) from the name.
+*Why:* an agent infers effects (network, writes) from the name. The verbs of
+commands are AGI-3.9's.
 
 ---
 
@@ -456,8 +457,8 @@ enforces freshness (ECO-123).
 **DEV-12.1** Modules use `logging.getLogger(__name__)`; libraries MUST NOT
 configure handlers or call `print`.
 
-**DEV-12.2** CLI logs and progress go to stderr; the level is set by
-`--verbose`/`--quiet` and `<TOOL>_LOG_LEVEL`.
+**DEV-12.2** CLI logs and progress go to stderr; AGI-3.18 says what sets the
+level and how progress looks.
 *Why:* stdout is reserved for results (AGI §3).
 
 **DEV-12.3** Use `%`-style arguments in log calls; never log secrets, tokens
@@ -855,11 +856,20 @@ export.
 the size of a store.
 
 **DEV-18.6** Every `tool` has `<tool> config show --json`: each key with its
-value and source, each credential under `credentials` by its name,
-`{state, files, source, hidden}`: `present` or `missing`, the two places it is
-read from in order (`["keys/<tool>-<name>.key", "<TOOL>_<NAME>_FILE"]`), the
-one it came from and whether the fixed file hides another, the store root with
-its source (DEV-19.2) and its size. `nogat doctor` uses only this command.
+value and source, each credential with its state, `present` or `missing`, the
+two places it is read from in order (`["keys/<tool>-<name>.key",
+"<TOOL>_<NAME>_FILE"]`), the one it came from and whether the fixed file hides
+another, the store root with its source (DEV-19.2) and its size. The document is `<tool>-config/1`:
+
+| Field | Value |
+|---|---|
+| `config_file` | `{path, exists}` of `nogat.toml` |
+| `settings` | a list of `{key, value, source, name}`: `source` is `option`, `env`, `file` or `default`, `name` the variable or the table that gives the value, or `null` |
+| `credentials` | a list of `{name, state, files, source, hidden}` |
+| `store` | `{root, source, name, exists, size_bytes}`, or `null` for a tool without a store |
+
+A tool adds fields of its own beside these. `nogat doctor` uses only this
+command.
 *Why:* `nogat` learns a tool's settings from the tool, not from a copy of its
 rules; a forgotten file at the fixed path would silently replace the credential
 a unit was given (ECO-125).
@@ -947,7 +957,8 @@ ECO-051); a tool without a store writes with `--output` and `--output-dir` as
 AGI-3.4 says.
 
 **DEV-19.1** The location of the data files a command writes comes from these
-options and from no other (not `--store`, not `--path`):
+options and from no other (not `--store`, not `--path`), except a second file
+beside the result, `--<what>-output`, and `--inject` (AGI-3.16):
 
 | CLI | API (keyword-only) | `path_role` | Meaning |
 |---|---|---|---|
@@ -1021,7 +1032,8 @@ nothing is overwritten. In store mode `--force` fetches again and gives a new
 version or `unchanged`, and never overwrites.
 
 **DEV-19.10** `--check` is the only way to plan without effects, in both
-modes, and `check_command` returns the same plan (AGI-2.1). In plain mode the
+modes, and `check_command` returns the same plan (AGI-2.1). It writes nothing,
+not the plan either (AGI-3.17); a plan without a target is a success. In plain mode the
 plan lists each target with its action: `write`, `replace` (only with
 `--force`) or `conflict`; a plan that lists `conflict` is a successful result
 (status `ok`, exit 0), and only the real run fails with `conflict`. In store
@@ -1089,7 +1101,7 @@ meaning; a tool brings its sidecar in line by adding optional fields within
 (ECO-051).
 
 **DEV-19.17** Options that act on versions are valid only in store mode:
-`--upgrade`, `--plan` (saved update plans), the selection of several
+`--upgrade`, `--plan` (an update plan kept from `--check --json`), the selection of several
 campaigns (`--all-campaigns`) and any update mode other than the default;
 with `output_dir` each is a `validation_error` that names `--root`.
 

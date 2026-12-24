@@ -143,6 +143,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-131](#eco-131-a-paused-project-says-so-has-no-routes-and-names-its-last-day-retman) | A paused project says so, has no routes and names its last day: Retman | accepted | 2026-12-24 |
 | [ECO-132](#eco-132-one-polish-handbook-of-applied-hydrology-kept-in-hydrolog) | One Polish handbook of applied hydrology, kept in Hydrolog | accepted | 2026-12-24 |
 | [ECO-133](#eco-133-one-table-of-units-a-text-a-suffix-a-ucum-code-and-a-cf-name) | One table of units: a text, a suffix, a UCUM code and a CF name | accepted | 2026-12-24 |
+| [ECO-134](#eco-134-one-convention-of-the-command-line-for-every-project-that-has-one) | One convention of the command line, for every project that has one | accepted | 2026-12-24 |
 
 ---
 
@@ -5057,3 +5058,49 @@ for days and years: it would rename correct names in four tools for nothing.
 names first, each with an alias; the fields of documents follow with the rules of
 the data model, so a result may still hold `discharge_m3s` until then. Szkarpawa
 and Hydraulik copy the module again.
+
+## ECO-134 One convention of the command line, for every project that has one
+
+**Decision.** AGI §3 is one chapter with one table of its rules. Six choices stand
+behind it:
+
+1. The second word of a command is a verb for an action on data or a store, and
+   may be the method or the quantity of a computation (AGI-3.9). No command is
+   renamed for this rule.
+2. The rules bind every project with a command line, an `app` too; the rules of
+   the catalog bind a `tool` only.
+3. A renamed name stays accepted through one minor release in `0.y` and until
+   the next major from `1.0`, and warns in the result, in the help and in a failed
+   run (AGI-3.20). This one rule takes the place of an exception for each round,
+   as ECO-101 and ECO-108 were; principle 12 holds from the day the time ends.
+4. The rules are those the tools already follow best: one place for the shared
+   flags, one form of yes and no, of lists, dates, years and areas, one role for
+   each output, one plan that writes nothing, one form of errors and settings
+   (AGI-3.10 to AGI-3.18, DEV-18.6).
+5. The conventions are shared, not the code: a command line written by hand stays
+   where it is and meets the rules in its own code.
+6. `server`, `mcp` and `admin` run the program and are no operations of its
+   catalog; every other command of a tool is in both (AGI-3.19). A tool serves no
+   page, so `gui serve` is no name of the convention (ECO-120); Obserwator's works
+   as an old name until its `4.0.0`.
+
+**Why.** Eleven command lines came from seven parsers, and each differed wherever
+the standard was silent: three rules for the place of a flag, five forms of a
+list, one of which kept the last value without a word, three ways to name the
+CRS of a box, so that four numbers were metres in one tool and degrees in the
+next. A person or an agent who knew one tool guessed wrong in another.
+
+**Rejected.** A verb in every command: about ninety names changed, `hydrolog tc
+faa` among them, for no clearer meaning. The rules for `tool` alone: the two
+command lines an operator uses most would stay outside. Every command line on
+Szkarpawa: weeks of work to exchange parsers that can follow the same rules. No
+aliases in `0.y`: every script and stored call breaks on the day of a release.
+One shared module that builds the error document: the document has its schema,
+and a test of each program's behaviour finds a wrong one.
+
+**Consequence.** Standard 1.13: AGI-3.1 to AGI-3.8, AGI-2.2, AGI-2.4, AGI-9.2,
+DEV-12.2, DEV-18.6, DEV-19.1, DEV-19.10, DEV-19.17 and ERR-1 are amended;
+AGI-3.9 to AGI-3.20 are new. No code of the error registry and no schema of
+`schemas/agent/` changes. Each tool renames in one minor release, with aliases;
+Obserwator adds the new names in a `3.x` release and removes the old ones in its
+`4.0.0`.
