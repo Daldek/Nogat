@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.13 · IDs `DEV-…`
+Part of standard 1.14 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -566,7 +566,7 @@ credentials: DEV-18.4; a production host: DEV-18.8).
 *Why:* ECO-121, ECO-125.
 
 **DEV-13.2** Every HTTP request MUST have a timeout; retries use bounded
-exponential backoff.
+exponential backoff, and follow only a network error, `408`, `429` or `5xx`.
 
 **DEV-13.3** Inputs that become paths MUST be resolved and checked against
 allowed roots; reject `..`, control characters and URL metacharacters in
@@ -882,8 +882,8 @@ the servers and timers an operator runs, keeps four parts:
    the data (a NAS or a server's disk), and nowhere else. One exception: a
    store built from others (Obserwator's data root) lives on the disk of the
    host that builds and serves it, under `[obserwator] root`, and its one
-   copy under `data_dir` (DEV-18.2) is both its backup and Archiwista's view
-   of it. On a host only what can be rebuilt lies outside `data_dir`, under
+   copy under `data_dir` (DEV-18.2), a replica (DAT-8.1), is both its backup and
+   Archiwista's view of it. On a host only what can be rebuilt lies outside `data_dir`, under
    `cache_dir` and `state_dir` on a local disk: caches, indexes, databases
    (PostGIS, Archiwista's index), scratch (`TMPDIR`), container images; and
    the spool of the captures of current data that ECO-113 leaves on the
@@ -1073,9 +1073,8 @@ existing descendants, and a nested store is a `conflict`.
 **DEV-19.15** Store mode keeps the layout of the tool:
 `…/versions/…/<label>_<sha8>/<file>` with `<file>.meta.json` beside it,
 published by `os.link` from `.incoming/` with the sidecar linked last, so it
-needs hard links. The current version is the one the tool's read API returns;
-a link to it at a standard path is the tool's own addition, not part of this
-convention.
+needs hard links. The current version is the one the tool names (DAT-8.2); a link
+to it at a standard path is the tool's own addition, not part of this convention.
 
 **DEV-19.16** Every sidecar `<tool>-meta/N` has these fields with the same
 meaning; a tool brings its sidecar in line by adding optional fields within
@@ -1086,16 +1085,19 @@ meaning; a tool brings its sidecar in line by adding optional fields within
 | `schema` | `<tool>-meta/N` |
 | `producer` | name of the package that wrote the file (`distribution.import_name` in the registry) |
 | `producer_version` | version of that package |
-| `dataset` | dataset key `<scope>.<provider>.<name>` as written, never rewritten; scope is a country code, `eu` or `global` |
-| `dataset_key` | current key of `dataset` (a renamed key resolved), null when the tool does not know it; the read API returns it |
+| `dataset` | dataset key `<scope>.<provider>.<name>` (DAT-2.2) as written, never rewritten |
+| `dataset_key` | current key of `dataset` (a renamed key resolved), null when the tool does not know it; the read API returns it, and a sidecar MAY hold it |
 | `country` | country of the data in capitals: ISO 3166-1 alpha-2 code, `EU` or `GLOBAL` |
-| `provider` | short name of the organisation that publishes the data |
+| `provider` | id of the organisation that publishes the data (DAT-2.3); a display name in an older sidecar is read as its id |
 | `size_bytes` | size of the main file in bytes |
 | `sha256` | SHA-256 of the main file, 64 lower-case hexadecimal digits |
-| `downloaded_at` | UTC time the file was downloaded or built, ISO 8601 with offset |
-| `license` | object `{id, attribution, url}`: licence identifier, attribution text, link to the terms |
+| `downloaded_at` | the moment the file was downloaded or built (DAT-3.1) |
+| `license` | object `{id, attribution, url}`: licence identifier, a summary for people, link to the terms; the lines a program reads are `attribution` (DAT-7.2) |
 | `request` | object: the request that produced the file, in the tool's own keys |
 | `extra` | object: tool-specific details; a reader ignores keys it does not know |
+| `attribution`, `terms_notice` | optional: the lines, arrays (DAT-7.2) |
+| `tier`, `publication` | optional: how far the provider has verified the data, `verified` when absent (DEV-20.8), and its own word for it |
+| `horizontal_crs`, `vertical_crs`, `vertical_epoch` | optional: the systems of the data (DAT §5); null for data without that dimension |
 
 *Why:* a consumer reads the stores of every tool through the same fields
 (ECO-051).
@@ -1409,7 +1411,7 @@ table takes values only, so the lines of a copy stay beside its button
 `attribution`, an array of the lines as strings. A consumer shows the lines it
 receives with the data and carries them into its own products and further
 hand-offs, merged without duplicates; a field a project already has for them
-outside a CSV (`license.attribution` of a sidecar, DEV-19.16) stays.
+outside a CSV (`license.attribution` of a sidecar, DEV-19.16) stays (DAT-7.2).
 *Why:* the obligation follows the data through every tool (ECO-060).
 
 **DEV-20.7** Every GUI view and every exported product with IMGW-PIB,

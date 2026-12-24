@@ -1,6 +1,6 @@
 # Computations: formulas, their limits and their verification
 
-Part of standard 1.13 · IDs `CMP-…`
+Part of standard 1.14 · IDs `CMP-…`
 
 The tools compute hydrological, meteorological and geographical quantities
 that engineers and researchers rely on, and academics audit the formulas. A
@@ -66,6 +66,15 @@ within a scheme's stability bound. A *constraint* is a relation between inputs
 publishes for them. An *oracle* is an independent way to get the output: an
 exact solution, a different algorithm, or an established implementation. A
 *frozen oracle* is an oracle's output stored as data (CMP-6.4).
+
+**CMP-1.8** A project that turns a provider's files into data declares what it
+decides there as Tier B: for each family of files a `TierBSpec` with the day and
+the zone of a value (DAT-3.3), the codes of missing values and flags, the way
+values are summed or averaged, and which of two sources wins. Each has a control
+case: a piece of a provider's file with the result expected from it. The units
+come from the units table (CMP-4.3).
+*Why:* every consumer of the data inherits these conventions, and none can see
+them in the numbers (ECO-135).
 
 ---
 

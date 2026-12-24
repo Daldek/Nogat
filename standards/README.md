@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.13 · in preparation on `develop`; the published version is 1.11, tagged `std-1.11` (HUB-6.1)
+Standard 1.14 · in preparation on `develop`; the published version is 1.11, tagged `std-1.11` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -35,7 +35,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
   one line (a reason or an ECO reference). Dated facts and the state of named
   projects stay out of rules.
 - Requirement IDs are `PREFIX-n.m` (`ERR-n` in the error registry), with
-  prefix `DEV`, `DOC`, `AGI`, `ERR`, `REL`, `HUB` or `CMP`; a section is cited as
+  prefix `DEV`, `DOC`, `AGI`, `DAT`, `ERR`, `REL`, `HUB` or `CMP`; a section is cited as
   `PREFIX §n`, for example `DEV §18`; `ECO-nnn` is a decision in
   [DECISIONS.md](DECISIONS.md).
 - IDs are stable: never renumbered, never reused. A deleted requirement
@@ -64,6 +64,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 | [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, GUIs (visual identity, copies of Nogat's files, the HTTP surface of a GUI's server), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
 | [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md) | File set, links, the vault of `docs/`, neutral text and size budgets, the short README, CLAUDE.md, AGENTS.md, llms.txt, the progress note, CHANGELOG, ADR, PRD, ARCHITECTURE, USAGE, templates, ecosystem user documentation (DOC-…) |
 | [AGENT_INTERFACE.md](AGENT_INTERFACE.md) | Command catalog, CLI, result and error documents, MCP, REST, Python library, generated guides, languages, discoverability (AGI-…) |
+| [DATA_MODEL.md](DATA_MODEL.md) | The data model: stations, datasets, providers, time, units, places, the form of files, provenance, stores and their copies, downloads (DAT-…) |
 | [COMPUTATIONS.md](COMPUTATIONS.md) | Formulas: tiers, ranges, preconditions, specs, errors and notices at the limits, input types and units, reference cases, oracles, generated range, type and property tests, the coverage of intervals, mutation testing, gross defects (CMP-…) |
 | [ERROR_REGISTRY.md](ERROR_REGISTRY.md) + [error_registry.json](error_registry.json) | Shared error codes, exit codes, HTTP statuses (ERR-…) |
 | [RELEASE_AND_DISTRIBUTION.md](RELEASE_AND_DISTRIBUTION.md) | Versioning, release procedure, channels (PyPI, GitHub Releases, MCP Registry), MCP Registry entry, dependencies between projects, release sets, support (REL-…) |
@@ -89,6 +90,15 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.14 (in preparation, unpublished):
+  - New topic document DATA_MODEL.md with the prefix `DAT`: one table of rules
+    with an example each for what a station, a dataset, a provider, a moment, a
+    daily value, a year, a height, an area, a file, a result's origin, a store's
+    copy and its current version are called, for deletion and for downloads
+    (DAT-1.1 to DAT-9.3 new; DEV-13.2, DEV-18.7, DEV-19.15, DEV-19.16 and
+    DEV-20.6 amended, ECO-135).
+  - What a project decides when it reads a provider's files is declared as Tier B
+    with a control case (CMP-1.8 new, ECO-135).
 - 1.13 (in preparation, unpublished):
   - The units table gives each unit its text in documents, its suffix in names,
     its UCUM code and its CF name, and has 20 more units; a name ends in the
