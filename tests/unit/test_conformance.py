@@ -274,6 +274,23 @@ def test_no_snapshot_is_a_finding_with_its_document(project_repo: Path) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("interfaces", "asked"),
+    [
+        ({"cli": None, "mcp": None, "rest": None, "python": None}, False),
+        ({"cli": None, "ports": {"server": 8080}}, False),
+        ({"cli": None, "python": "kartograf"}, True),
+    ],
+)
+def test_only_a_project_with_an_interface_is_asked_for_a_snapshot(
+    project_repo: Path, interfaces: dict[str, Any], asked: bool
+) -> None:
+    entry = {**ENTRY, "interfaces": interfaces}
+    target = conformance.Target(entry, conformance.Tree(project_repo, "HEAD~1"))
+    findings = conformance.check([target], {"projects": [entry]}, only="NC-SCHEMA")
+    assert [f.code for f in findings] == (["no_snapshot"] if asked else [])
+
+
 class _OutsideRule:
     """A rule that marks an outside consumer's finding, as NC-LIB will."""
 

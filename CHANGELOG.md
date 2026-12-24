@@ -137,6 +137,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   for no agent schemas (DEV §1).
 - `sync` writes `tokens.css` whole under the comment of DEV-15.3; it dropped
   the file's own first comment, so `drift` read each synced copy as `modified`.
+- `NC-SCHEMA` asks a project without an interface in the registry, such as the
+  QGIS plugin Goniec, for no `interface/` snapshot (AGI-4.5).
 - `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
   its other rules do, not in the checkout's working tree.
 
