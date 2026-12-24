@@ -146,6 +146,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     `X-Forwarded-Prefix`; each collection's id is unique in the ecosystem and
     registered in `interfaces.ogcapi`, which `validate` checks; map tiles are
     OGC API – Tiles under `/ogcapi/` (AGI-6.1 and AGI-6.9 amended, ECO-120).
+  - A front of several OGC APIs composes `tileMatrixSets` beside `collections`
+    (AGI-6.9 amended, ECO-120), and `[nogat.operator]` has `logo`, the file of
+    the operator's logo (DEV-18.1 amended).
   - `request_limit` and `request_window` limit each client or client key,
     `job_limit` its active jobs (AGI-6.9 and AGI-6.10 amended, ECO-120).
   - A front answers `nogat-server/1` on every host it serves and `/health` for

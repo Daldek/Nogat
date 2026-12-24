@@ -21,36 +21,6 @@
       "remove_with": "6.72"
     },
     {
-      "rule": "NC-DEPLOY",
-      "id": "admin_api_key",
-      "code": "credential_from_environment",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "database_url",
-      "code": "credential_from_environment",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "database_url_override",
-      "code": "credential_from_environment",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "port:server",
-      "code": "port_not_declared",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "postgres_password",
-      "code": "credential_from_environment",
-      "remove_with": "4.91"
-    },
-    {
       "rule": "NC-HTTP",
       "id": "/api/tiles",
       "code": "tiles_outside_ogcapi",
@@ -75,114 +45,6 @@
       "remove_with": "4.155"
     },
     {
-      "rule": "NC-HTTP",
-      "id": "client-key",
-      "code": "no_client_key",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:DELETE /admin/feedback/{feedback_id}",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:DELETE /admin/sewer",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/bootstrap/status",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/bootstrap/stream",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/cleanup/estimate",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/feedback",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/resources",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/sewer/status",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/stats",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/status",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:PATCH /admin/feedback/{feedback_id}",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/bootstrap/cancel",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/bootstrap/start",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/bootstrap/upload-boundary",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/cleanup",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/sewer/upload",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:PUT /admin/sewer/config",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
       "rule": "NC-LIB",
       "id": "kartograf.testing",
       "code": "private_module",
@@ -193,12 +55,6 @@
       "id": "copy:frontend/css/tokens.css",
       "code": "stale_copy",
       "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/server-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.14-p11"
     },
     {
       "rule": "NC-UNITS",

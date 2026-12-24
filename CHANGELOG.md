@@ -104,6 +104,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   spelled as in `UNITS`, analyses by the tools that compute them. Four enter
   Archiwista's: the map tiles of its previews under `/api/`, a recorded deviation
   from AGI-6.1 (A-ADR-070).
+- 24 known findings leave Hydrograf's baseline: its front key, credentials from
+  files, its port, the security of its operator routes, a stale copy.
+- Standard 1.12 in preparation: a front composes `/ogcapi/tileMatrixSets` too
+  (AGI-6.9), and `[nogat.operator]` has `logo` (DEV-18.1).
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.
@@ -152,6 +156,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   the file's own first comment, so `drift` read each synced copy as `modified`.
 - `NC-SCHEMA` asks a project without an interface in the registry, such as the
   QGIS plugin Goniec, for no `interface/` snapshot (AGI-4.5).
+- `NC-DEPLOY` takes `<project>-admin.key` for the fixed file of
+  `<PREFIX>ADMIN_API_KEY_FILE`, the name ECO-067 gives it.
+- `NC-HTTP` and `NC-PARITY` ask a front, which passes on its computations'
+  `/api/v1/openapi.json`, for no OpenAPI document of its own (ECO-120).
 - `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
   its other rules do, not in the checkout's working tree.
 - The `audit` job of `standards/ci/ci.yml` leaves out the ecosystem's own
