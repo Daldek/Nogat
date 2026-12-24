@@ -104,6 +104,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   spelled as in `UNITS`, analyses by the tools that compute them. Four enter
   Archiwista's: the map tiles of its previews under `/api/`, a recorded deviation
   from AGI-6.1 (A-ADR-070).
+- Standard 1.12 in preparation: the units table of `nogat_formulas.py` has `m3`,
+  `deg` and `percent`, and an option's `unit` is spelled as in the table
+  (CMP-4.3), so `NC-UNITS` knows them. 13 known findings leave the baselines of
+  Hydraulik, Hydrograf, Hydrolog and Oceanolog. A project with a copy of
+  `nogat_formulas.py` copies it again.
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.

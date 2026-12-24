@@ -112,12 +112,6 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:storage_m3",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "cli:option:--celerity-m-per-s",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
@@ -215,12 +209,6 @@
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--slope-m-per-m",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--storage-m3",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }

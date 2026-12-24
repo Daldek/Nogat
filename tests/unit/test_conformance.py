@@ -1609,6 +1609,9 @@ def test_clean_names_and_units_pass(tmp_path: Path) -> None:
         _option("--output-dir"),
         _option("--area-km2", "km2"),
         _option("--depth", "mm"),
+        _option("--latitude", "deg"),
+        _option("--storage-m3", "m3"),
+        _option("--exceedance-percent", "percent"),
         _option("--year"),  # beside the shared `--years`: another meaning
         _option("--series/--no-series"),
     )
@@ -1652,6 +1655,11 @@ def test_nc_names_flags_a_deprecated_name(tmp_path: Path) -> None:
     [
         (_option("--depth", "furlong"), "unknown_unit"),
         (_option("--area-km2"), "undeclared_unit"),
+        (_option("--latitude", "°"), "unknown_unit"),
+        (_option("--exceedance-percent", "%"), "unknown_unit"),
+        (_option("--direction-deg"), "undeclared_unit"),
+        (_option("--storage-m3"), "undeclared_unit"),
+        (_option("--exceedance-percent"), "undeclared_unit"),
         (_option("--flow-m3-per-s", "l_per_s"), "suffix_mismatch"),
     ],
 )

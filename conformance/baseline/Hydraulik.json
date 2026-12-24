@@ -22,12 +22,6 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:probability_percent",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "cli:option:--building-raise-m",
       "code": "undeclared_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"

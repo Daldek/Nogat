@@ -215,7 +215,9 @@ needs values, and a non-finite element where the spec forbids gaps.
 **CMP-4.3** Units are part of a variable's public name (`area_km2`,
 `slope_m_per_m`, `duration_min`). Every conversion is an entry of the units
 table of the reference module, an exact rational or published constant with
-its source; no formula module contains a conversion literal.
+its source; no formula module contains a conversion literal. An option's `unit`
+(AGI-2.3) is spelled as in that table: `m3`, `deg` and `percent`, not `m³`, `°`
+or `%`.
 
 ---
 

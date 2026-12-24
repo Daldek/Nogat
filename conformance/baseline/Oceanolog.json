@@ -4,12 +4,6 @@
   "entries": [
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:axis",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "catalog:option:bounds",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
@@ -35,18 +29,6 @@
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:halocline_gradient",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:latitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:longitude",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
@@ -88,12 +70,6 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "cli:option:--axis",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "cli:option:--bounds",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
@@ -119,18 +95,6 @@
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--halocline-gradient",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--latitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--longitude",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },

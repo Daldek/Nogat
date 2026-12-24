@@ -4324,8 +4324,8 @@ class Unit:
     """A unit of the units table (CMP-4.3).
 
     A value ``v`` in this unit is ``factor * v + offset`` in the reference unit of
-    its quantity: square metre, metre, cubic metre per second, second or kelvin.
-    Factors and offsets are exact.
+    its quantity: square metre, metre, cubic metre, cubic metre per second, second,
+    kelvin, degree or, for a fraction, the number one. Factors and offsets are exact.
     """
 
     name: str
@@ -4389,6 +4389,7 @@ UNITS: Final[Mapping[str, Unit]] = MappingProxyType(
             ),
             Unit(name="ft", quantity="length", factor=_FOOT, source=_FACTORS),
             Unit(name="mi", quantity="length", factor=5280 * _FOOT, source=_FACTORS),
+            Unit(name="m3", quantity="volume", factor=Fraction(1), source=_PREFIX),
             Unit(
                 name="m3_per_s",
                 quantity="discharge",
@@ -4433,6 +4434,17 @@ UNITS: Final[Mapping[str, Unit]] = MappingProxyType(
                     locator="Appendix B.8, t/°C = (t/°F - 32)/1.8, with section 2.3.1 "
                     "of the SI Brochure",
                     url=_SP811_URL,
+                ),
+            ),
+            Unit(name="deg", quantity="angle", factor=Fraction(1), source=_ACCEPTED),
+            Unit(
+                name="percent",
+                quantity="fraction",
+                factor=Fraction(1, 100),
+                source=Source(
+                    citation=_SI,
+                    locator="section 5.4.7, percent is the number 0.01",
+                    url=_SI_URL,
                 ),
             ),
         )
