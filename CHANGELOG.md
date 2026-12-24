@@ -8,6 +8,10 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Added
 
+- Standard 1.12 in preparation: Hydrolog's `docs/podrecznik/` is the ecosystem's
+  handbook of applied hydrology, the one documentation in Polish and under
+  CC BY 4.0 (DOC-1.2, ECO-132). The registry has Hydrolog's development
+  dependency on Meteorolog, whose formulas it shows.
 - Standard 1.12 in preparation: a published table that several projects use has
   one home, and a stored product records the table's version (CMP-2.5). The
   registry names Hydrolog as the home of two: the curve numbers of BDOT10k's
