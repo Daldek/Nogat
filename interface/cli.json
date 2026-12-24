@@ -8,6 +8,7 @@
             {
               "default": false,
               "name": "--check",
+              "negative": null,
               "required": false,
               "type": "boolean"
             }
@@ -49,6 +50,7 @@
             {
               "default": false,
               "name": "--report",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -61,12 +63,14 @@
             {
               "default": false,
               "name": "--tables",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "default": false,
               "name": "--write-baseline",
+              "negative": null,
               "required": false,
               "type": "boolean"
             }
@@ -78,6 +82,7 @@
             {
               "default": false,
               "name": "--installed",
+              "negative": null,
               "required": false,
               "type": "boolean"
             }
@@ -97,6 +102,7 @@
             {
               "default": false,
               "name": "--check",
+              "negative": null,
               "required": false,
               "type": "boolean"
             }
@@ -155,6 +161,7 @@
             {
               "default": false,
               "name": "--check",
+              "negative": null,
               "required": false,
               "type": "boolean"
             }
@@ -182,6 +189,7 @@
             {
               "default": false,
               "name": "--no-review",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -205,6 +213,7 @@
             {
               "default": false,
               "name": "--write",
+              "negative": null,
               "required": false,
               "type": "boolean"
             }
@@ -216,12 +225,14 @@
             {
               "default": false,
               "name": "--check",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "default": false,
               "name": "--no-computes",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },

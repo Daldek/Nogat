@@ -1,5 +1,24 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Szkarpawa",
-  "entries": []
+  "entries": [
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/szkarpawa/nogat_formulas.py",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/szkarpawa/nogat_interface.py",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/szkarpawa/schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
+    }
+  ]
 }

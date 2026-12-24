@@ -1678,6 +1678,148 @@ def test_nc_units_fails_alone(
     assert _rules_hit(_gamma(tmp_path, _with_options(option))) == {"NC-UNITS": {code}}
 
 
+# --- NC-CLI: the convention of the command line --------------------------------------
+
+
+def _cli(*commands: dict[str, Any], program: str = "gamma") -> dict[str, Any]:
+    return {
+        "schema": "gamma-cli/1",
+        "programs": [{"name": program, "commands": list(commands)}],
+    }
+
+
+def _command(name: str, *options: dict[str, Any], **more: Any) -> dict[str, Any]:
+    return {"name": name, "options": list(options), **more}
+
+
+def _switch(name: str, negative: str | None) -> dict[str, Any]:
+    return {"name": name, "type": "boolean", "required": False, "negative": negative}
+
+
+OLD = {"deprecated": True}
+READ = _command("data read")
+
+
+def test_nc_cli_passes_the_convention_and_names_in_their_time(tmp_path: Path) -> None:
+    cli = _cli(
+        _command("gamma"),
+        _command("data"),
+        _command(
+            "data read",
+            {**_option("--output-dir"), "short": "-o"},
+            _switch("--hierarchy", "--no-hierarchy"),
+            _switch("--force", None),
+            {**_option("-r"), **OLD, "replaced_by": "--resolution"},
+            {**_option("--first-year"), **OLD, "replaced_by": "--years"},
+            {**_option("--flow-m3s"), **OLD, "replaced_by": "--flow-m3-per-s"},
+        ),
+        _command("data-read", _option("area"), **OLD, replaced_by="data read"),
+        _command("server"),
+        _command("mcp"),
+    )
+    assert _rules_hit(_gamma(tmp_path, {**CLEAN_MEMBERS, "cli.json": cli})) == {}
+
+
+@pytest.mark.parametrize(
+    ("commands", "code"),
+    [
+        ([_command("data read", _option("area"))], "positional"),
+        (
+            [_command("data read", {**_option("--resolution"), "short": "-r"})],
+            "short_flag",
+        ),
+        ([_command("data read", {**_option("--output"), "short": "-o"})], "short_flag"),
+        ([_command("data read", _option("--version"))], "wrong_type"),
+        ([_command("data read", _switch("--hierarchy", None))], "no_pair"),
+        ([_command("data read", _switch("--no-plots", None))], "no_pair"),
+        ([READ, _command("data check")], "check_command"),
+        ([READ, _command("reindex")], "no_group"),
+    ],
+)
+def test_nc_cli_fails_alone(
+    tmp_path: Path, commands: list[dict[str, Any]], code: str
+) -> None:
+    members = {**CLEAN_MEMBERS, "cli.json": _cli(*commands)}
+    assert _rules_hit(_gamma(tmp_path, members)) == {"NC-CLI": {code}}
+
+
+def test_a_program_without_groups_and_a_module_need_none(tmp_path: Path) -> None:
+    for number, cli in enumerate(
+        (
+            _cli(_command("gamma"), _command("backup"), _command("restore")),
+            _cli(_command("scripts.clean"), program="scripts.clean"),
+        )
+    ):
+        tree = _gamma(tmp_path / str(number), {**CLEAN_MEMBERS, "cli.json": cli})
+        assert "NC-CLI" not in _rules_hit(tree)
+
+
+def _operation(
+    *options: dict[str, Any], writes: str = "none", **more: Any
+) -> dict[str, Any]:
+    return {
+        "name": "data read",
+        "options": [{"type": "string", **option} for option in options],
+        "effects": {"writes": writes},
+        **more,
+    }
+
+
+def _catalog_codes(tmp_path: Path, *operations: dict[str, Any]) -> set[str]:
+    catalog = {
+        "schema": "gamma-commands/1",
+        "tool": "gamma",
+        "commands": list(operations),
+    }
+    tree = _gamma(tmp_path, {"cli.json": _cli(READ), "catalog.json": catalog})
+    findings = conformance.CommandLine().check(
+        conformance.Target(CLEAN_ENTRY, tree), conformance.Context({})
+    )
+    return {finding.code for finding in findings}
+
+
+def test_nc_cli_passes_a_catalog_that_keeps_the_convention(tmp_path: Path) -> None:
+    operation = _operation(
+        {"name": "input_file", "path_role": "input"},
+        {"name": "geometry", "path_role": "input"},
+        {"name": "run_dir", "path_role": "input"},
+        {"name": "start", "format": "date"},
+        {"name": "bbox", "unit": "deg"},
+        {"name": "root", "one_of": "target"},
+        {"name": "output_dir", "one_of": "target"},
+        {"name": "check", "type": "boolean"},
+        writes="add",
+    )
+    assert _catalog_codes(tmp_path / "a", operation) == set()
+    # A computation needs no --check.
+    assert _catalog_codes(tmp_path / "b", _operation()) == set()
+
+
+@pytest.mark.parametrize(
+    ("operation", "code"),
+    [
+        (_operation({"name": "version"}), "wrong_option_type"),
+        (_operation({"name": "layer", "type": "boolean"}), "wrong_option_type"),
+        (_operation({"name": "start"}), "no_format"),
+        (_operation({"name": "bbox"}), "no_crs"),
+        (_operation({"name": "dem", "path_role": "input"}), "path_name"),
+        (_operation(writes="add"), "no_check"),
+        (_operation({"name": "root"}, {"name": "output_dir"}), "outputs_together"),
+    ],
+)
+def test_nc_cli_fails_alone_on_a_catalog(
+    tmp_path: Path, operation: dict[str, Any], code: str
+) -> None:
+    assert _catalog_codes(tmp_path, operation) == {code}
+
+
+def test_nc_cli_compares_the_operations_of_the_cli_and_the_catalog(
+    tmp_path: Path,
+) -> None:
+    other = {**_operation(), "name": "data export"}
+    assert _catalog_codes(tmp_path, other) == {"not_in_cli", "not_in_catalog"}
+
+
 # --- NC-LIB and NC-CALLS: consumers against producers at their pins -----------------
 
 KAPPA = {"name": "Kappa", "profiles": [], "interfaces": {"python": "kappa"}}

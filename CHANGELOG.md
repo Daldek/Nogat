@@ -19,6 +19,16 @@ the standard are listed in [standards/README.md](standards/README.md).
   shares, `--input-file`, `--sheet`, `--dataset`, `--product`, `--release`,
   `--provider`, `--year-type`, a point's and the short flags among them, and
   `--crs` alone for the CRS of `--bbox`.
+- `conformance` has the rule `NC-CLI`, the convention of the command line in the
+  committed snapshots: a value without a flag, a short flag, an on-or-off option
+  without its pair, a command without a group or named `check`, a command that is
+  in the catalog or the CLI alone, a box without its CRS, a date without `format`,
+  a file's option without `-file`, a write without `--check`. `NC-NAMES` reports
+  the names `vocabulary.json` lists under `deprecated` (`first_year`, `bbox_crs`,
+  `dry_run` …). The baselines hold what the tools rename in their own steps.
+- `nogat_interface.py` writes an option's `short` and `negative`, marks old names
+  (`old_names` on the declaration, `old_commands` of the reader) and reads
+  `config show` with `settings` as a list. Projects copy it again.
 - Standard 1.12 in preparation: Hydrolog's `docs/podrecznik/` is the ecosystem's
   handbook of applied hydrology, the one documentation in Polish and under
   CC BY 4.0 (DOC-1.2, ECO-132). The registry has Hydrolog's development

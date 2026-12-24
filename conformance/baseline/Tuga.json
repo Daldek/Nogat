@@ -1,5 +1,18 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Tuga",
-  "entries": []
+  "entries": [
+    {
+      "rule": "NC-PINS",
+      "id": "copy:scripts/nogat_interface.py",
+      "code": "stale_copy",
+      "remove_with": "Tuga's next release copies the file again (DEV-15.6)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "copy:src/tuga/schemas/nogat/error_registry.json",
+      "code": "stale_copy",
+      "remove_with": "Tuga's next release copies the file again (DEV-15.6)"
+    }
+  ]
 }

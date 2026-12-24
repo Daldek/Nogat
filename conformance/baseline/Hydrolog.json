@@ -3,6 +3,42 @@
   "project": "Hydrolog",
   "entries": [
     {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:bbox_crs",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:first_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "catalog:option:last_year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--bbox-crs",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--first-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
+      "rule": "NC-NAMES",
+      "id": "cli:option:--last-year",
+      "code": "deprecated_name",
+      "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
+    },
+    {
       "rule": "NC-PINS",
       "id": "copy:src/hydrolog/gui/web/nogat/tokens.css",
       "code": "stale_copy",

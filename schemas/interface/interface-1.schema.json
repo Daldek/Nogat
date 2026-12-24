@@ -28,6 +28,8 @@
     }
   },
   "$defs": {
+    "deprecated": {"description": "An old name in its time after a renaming (AGI-3.20); absent for a current name.", "const": true},
+    "replaced_by": {"description": "The name that replaces an old one.", "type": "string", "minLength": 1},
     "absent": {
       "description": "An absent file and its nonempty reason, read from interface/README.md rather than committed as a JSON placeholder.",
       "type": "object",
@@ -55,6 +57,8 @@
                   "required": ["name", "options"],
                   "properties": {
                     "name": {"type": "string", "minLength": 1},
+                    "deprecated": {"$ref": "#/$defs/deprecated"},
+                    "replaced_by": {"$ref": "#/$defs/replaced_by"},
                     "options": {
                       "type": "array",
                       "items": {
@@ -62,14 +66,20 @@
                         "required": ["name"],
                         "properties": {
                           "name": {"type": "string", "minLength": 1},
+                          "short": {"description": "The short flag beside a long name.", "type": "string", "pattern": "^-[a-zA-Z]$"},
+                          "negative": {"description": "Of a boolean: its `--no-x`, or null (AGI-3.11).", "type": ["string", "null"], "pattern": "^--no-"},
+                          "deprecated": {"$ref": "#/$defs/deprecated"},
+                          "replaced_by": {"$ref": "#/$defs/replaced_by"},
                           "type": {"type": "string", "minLength": 1},
                           "required": {"type": "boolean"},
                           "default": {},
                           "unit": {"type": "string", "minLength": 1}
-                        }
+                        },
+                        "dependentRequired": {"deprecated": ["replaced_by"], "replaced_by": ["deprecated"]}
                       }
                     }
-                  }
+                  },
+                  "dependentRequired": {"deprecated": ["replaced_by"], "replaced_by": ["deprecated"]}
                 }
               }
             }
