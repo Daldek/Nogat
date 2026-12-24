@@ -94,6 +94,16 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     suffix of its unit, the names without one are a closed list, and an option's
     `unit` is the table's text: `%`, not `percent` (CMP-4.3, DEV-8.2, DEV-9.2
     and AGI-2.3 amended, ECO-133).
+  - AGI §3 is the convention of the command line, one table of rules with an
+    example each, and binds every project that has one: flags alone and in full,
+    a verb or a computation's method as the second word, six flags that work
+    everywhere, one form of yes and no, lists, dates, years, areas, inputs,
+    outputs and plans, progress on stderr, shared reasons of a wrong call, and
+    one time an old name stays accepted (AGI-3.1 to AGI-3.8, AGI-2.2, AGI-2.4,
+    AGI-9.2, DEV-12.2, DEV-19.1, DEV-19.10, DEV-19.17 and ERR-1 amended,
+    AGI-3.9 to AGI-3.20 new, ECO-134).
+  - `config show --json` has one form in every tool, `settings` and
+    `credentials` as lists (DEV-18.6 amended, ECO-134).
 - 1.12 (on `develop`, unpublished):
   - Latarnik is the required front of a public deployment, in a private
     repository, and a tool serves no GUI: DEV §1 gives `private` a meaning and

@@ -7,15 +7,41 @@
   },
   "options": [
     {
+      "label": "`--help`, `-h`",
+      "names": [
+        "--help",
+        "-h"
+      ],
+      "meaning": "the help of the program, a group or a command (AGI-3.7)",
+      "type": {
+        "--help": "boolean",
+        "-h": "boolean"
+      },
+      "rule": "AGI-3.7"
+    },
+    {
+      "label": "`--version`, `-V`",
+      "names": [
+        "--version",
+        "-V"
+      ],
+      "meaning": "the program's name and version (AGI-3.7)",
+      "type": {
+        "--version": "boolean",
+        "-V": "boolean"
+      },
+      "rule": "AGI-3.7"
+    },
+    {
       "label": "`--json`",
       "names": [
         "--json"
       ],
-      "meaning": "machine output",
+      "meaning": "machine output: the result envelope (AGI-3.2)",
       "type": {
         "--json": "boolean"
       },
-      "rule": "AGI-3.4"
+      "rule": "AGI-3.2"
     },
     {
       "label": "`--lang`",
@@ -30,6 +56,23 @@
       "cites": [
         "AGI-9.2"
       ]
+    },
+    {
+      "label": "`--verbose`, `-v` / `--quiet`, `-q`",
+      "names": [
+        "--verbose",
+        "-v",
+        "--quiet",
+        "-q"
+      ],
+      "meaning": "log level (AGI-3.18)",
+      "type": {
+        "--verbose": "boolean",
+        "-v": "boolean",
+        "--quiet": "boolean",
+        "-q": "boolean"
+      },
+      "rule": "AGI-3.18"
     },
     {
       "label": "`--check`",
@@ -55,6 +98,20 @@
         "--yes": "boolean"
       },
       "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--force`",
+      "names": [
+        "--force"
+      ],
+      "meaning": "ignore caches and existing results: replace existing target files in plain mode, fetch again in store mode and never overwrite a version (DEV-19.9)",
+      "type": {
+        "--force": "boolean"
+      },
+      "rule": "AGI-3.4",
+      "cites": [
+        "DEV-19.9"
+      ]
     },
     {
       "label": "`--output`",
@@ -102,6 +159,17 @@
       ]
     },
     {
+      "label": "`--input-file`",
+      "names": [
+        "--input-file"
+      ],
+      "meaning": "the main data file of a command (AGI-3.15)",
+      "type": {
+        "--input-file": "string"
+      },
+      "rule": "AGI-3.15"
+    },
+    {
       "label": "`--project`",
       "names": [
         "--project"
@@ -113,19 +181,17 @@
       "rule": "AGI-3.4"
     },
     {
-      "label": "`--bbox` + `--bbox-crs` or `--crs`",
+      "label": "`--bbox` + `--crs`",
       "names": [
         "--bbox",
-        "--bbox-crs",
         "--crs"
       ],
-      "meaning": "bounding box `min_x,min_y,max_x,max_y` and its CRS",
+      "meaning": "bounding box `min_x,min_y,max_x,max_y` and its CRS (AGI-3.14)",
       "type": {
         "--bbox": "string",
-        "--bbox-crs": "string",
         "--crs": "string"
       },
-      "rule": "AGI-3.4"
+      "rule": "AGI-3.14"
     },
     {
       "label": "`--geometry` + `--layer`",
@@ -141,6 +207,47 @@
       "rule": "AGI-3.4"
     },
     {
+      "label": "`--latitude` / `--longitude`",
+      "names": [
+        "--latitude",
+        "--longitude"
+      ],
+      "meaning": "a point in degrees (AGI-3.14)",
+      "type": {
+        "--latitude": "number",
+        "--longitude": "number"
+      },
+      "unit": {
+        "--latitude": "deg",
+        "--longitude": "deg"
+      },
+      "rule": "AGI-3.14"
+    },
+    {
+      "label": "`--x` / `--y` + `--crs`",
+      "names": [
+        "--x",
+        "--y"
+      ],
+      "meaning": "a point in the CRS of `--crs` (AGI-3.14)",
+      "type": {
+        "--x": "number",
+        "--y": "number"
+      },
+      "rule": "AGI-3.14"
+    },
+    {
+      "label": "`--sheet`",
+      "names": [
+        "--sheet"
+      ],
+      "meaning": "map sheet code",
+      "type": {
+        "--sheet": "string"
+      },
+      "rule": "AGI-3.4"
+    },
+    {
       "label": "`--teryt`",
       "names": [
         "--teryt"
@@ -150,6 +257,50 @@
         "--teryt": "string"
       },
       "rule": "AGI-3.4"
+    },
+    {
+      "label": "`--dataset`",
+      "names": [
+        "--dataset"
+      ],
+      "meaning": "key of a dataset, `<scope>.<provider>.<name>` (AGI-3.15)",
+      "type": {
+        "--dataset": "string"
+      },
+      "rule": "AGI-3.15"
+    },
+    {
+      "label": "`--product`",
+      "names": [
+        "--product"
+      ],
+      "meaning": "kind of data, where a command offers several (AGI-3.15)",
+      "type": {
+        "--product": "string"
+      },
+      "rule": "AGI-3.15"
+    },
+    {
+      "label": "`--release`",
+      "names": [
+        "--release"
+      ],
+      "meaning": "published edition of a dataset or a product (AGI-3.15)",
+      "type": {
+        "--release": "string"
+      },
+      "rule": "AGI-3.15"
+    },
+    {
+      "label": "`--provider`",
+      "names": [
+        "--provider"
+      ],
+      "meaning": "who publishes the data (AGI-3.15)",
+      "type": {
+        "--provider": "string"
+      },
+      "rule": "AGI-3.15"
     },
     {
       "label": "`--station` / `--stations`",
@@ -170,37 +321,34 @@
         "--start",
         "--end"
       ],
-      "meaning": "ISO dates or datetimes",
+      "meaning": "first and last date or date-time, both included (AGI-3.13)",
       "type": {
         "--start": "string",
         "--end": "string"
       },
-      "rule": "AGI-3.4"
+      "rule": "AGI-3.13"
     },
     {
       "label": "`--years`",
       "names": [
         "--years"
       ],
-      "meaning": "year range `YYYY-YYYY` or list",
+      "meaning": "years: `2024`, `1991-2020`, `1991-` or a list of them (AGI-3.13)",
       "type": {
         "--years": "string"
       },
-      "rule": "AGI-3.4"
+      "rule": "AGI-3.13"
     },
     {
-      "label": "`--force`",
+      "label": "`--year-type`",
       "names": [
-        "--force"
+        "--year-type"
       ],
-      "meaning": "ignore caches and existing results: replace existing target files in plain mode, fetch again in store mode and never overwrite a version (DEV-19.9)",
+      "meaning": "`calendar` or `hydrological` (AGI-3.13)",
       "type": {
-        "--force": "boolean"
+        "--year-type": "string"
       },
-      "rule": "AGI-3.4",
-      "cites": [
-        "DEV-19.9"
-      ]
+      "rule": "AGI-3.13"
     },
     {
       "label": "`--workers`",
@@ -234,19 +382,6 @@
       "meaning": "sandbox root (MCP)",
       "type": {
         "--allow-dir": "string"
-      },
-      "rule": "AGI-3.4"
-    },
-    {
-      "label": "`--verbose` / `--quiet`",
-      "names": [
-        "--verbose",
-        "--quiet"
-      ],
-      "meaning": "log level",
-      "type": {
-        "--verbose": "boolean",
-        "--quiet": "boolean"
       },
       "rule": "AGI-3.4"
     }

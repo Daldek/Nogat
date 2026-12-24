@@ -4,8 +4,8 @@ Part of standard 1.13 · IDs `AGI-…`
 
 How a project exposes its functionality to programs and AI agents: Python
 library, CLI, MCP server, REST API, `llms.txt` and `AGENTS.md`. It applies to
-profile `tool` in full and to profile `app` for the documents (AGI §4), the
-REST API (AGI §6) and languages (AGI §9). Until the `nogat` package exists,
+profile `tool` in full and to profile `app` for its command line (AGI §3), the
+documents (AGI §4), the REST API (AGI §6) and languages (AGI §9). Until the `nogat` package exists,
 the `hub`'s scripts report errors as AGI-3.3 and ERR say and are exempt from
 the rest of AGI §3; the hub takes part in AGI §8 through the routing table of
 HUB-4.3 (ECO-044, ECO-048).
@@ -72,8 +72,8 @@ copy of its parser.
 
 | Field | Meaning |
 |---|---|
-| `name` | `<group> <verb>` as typed in the CLI, English, lowercase |
-| `operation_id` | `<tool>_<group>_<verb>`, snake_case, unique in the ecosystem; also the MCP tool name and OpenAPI `operationId` |
+| `name` | `<group> <command>` as typed in the CLI, English, lowercase; the second word is a verb, or for a computation its method or quantity (AGI-3.9) |
+| `operation_id` | `<tool>_<group>_<command>`, snake_case, unique in the ecosystem; also the MCP tool name and OpenAPI `operationId` |
 | `function` | public Python function implementing it |
 | `summary` | one sentence starting with a verb (budget DOC-1.7) |
 | `description` | what it does, **when to use**, **when not to use (and what instead)**, main limit |
@@ -126,78 +126,235 @@ at least `name`, `operation_id`, `summary` and `read_only`, and MAY carry
 serves it, AGI-6.8) and `computation_version` (CMP-2.9), returned by
 `<tool> commands list --json` and the MCP tool `<tool>_commands_list`; and
 the full catalog `<tool>-commands/1`, returned by `<tool> commands schema
-[--command "<group> <verb>"] --json` and the MCP tool
-`<tool>_commands_schema` (AGI-5.9).
+[--command "<group> <command>"] --json` and the MCP tool
+`<tool>_commands_schema` (AGI-5.9). Without `--command` a tool pages through its
+catalog, or, where the whole exceeds DOC-1.7, MAY refuse with `validation_error`
+and the hint `<tool> commands list`; it always answers for a named command. The
+list has every operation of the tool, never the commands of AGI-3.19.
+Archiwista's `commands list` lists the commands of its producers, not its own
+(ECO-059).
 *Why:* discovery starts from a short list; the options, rules and examples
 of every command in one answer cost an agent's context before it has chosen
 a command (ECO-075).
 
 ---
 
-## 3. CLI
+## 3. The command line
 
-**AGI-3.1** Shape: `<tool> <group> <verb> [--option value ...]`; one
-executable per project; option flags are kebab-case forms of option names
-(`--output-dir` ↔ `output_dir`).
+These rules bind every project with a command line, an `app` too; the rules of
+the command catalog (AGI §2) bind a `tool` alone (ECO-134). Each rule has one
+row here and its full text below, or at its own place.
 
-**AGI-3.2** `--json` prints exactly one JSON document (the result envelope,
-AGI-4.2) on stdout and nothing else. Without `--json`, a human-readable
-rendering. Logs, progress and warnings go to stderr. Outcomes `partial` and
-`failed` (exit 10 and 11) print the envelope; an error (ERR §2) prints
+| Rule | In short | Example |
+|---|---|---|
+| AGI-3.1 | Tool, group, command, then flags | `kartograf sheet parse --sheet N-34-130-D-d-2-4` |
+| AGI-3.2 | With `--json`, one document on stdout | `statystyk series trend --input-file q.csv --json` |
+| AGI-3.3 | An error ends stderr and sets the exit code | `hydrolog tc none` → exit 2, `{"schema":"hydrolog-error/1","code":"validation_error",…}` |
+| AGI-3.4 | One name for one thing, in every tool | `--station 150160180`, never `--gauge-id` |
+| AGI-3.5 | A question only at a terminal | `archiwista project delete --project kaczawa --yes` |
+| AGI-3.6 | Colour only at a terminal | `NO_COLOR=1 obserwator datasets list` |
+| AGI-3.7 | Help says what, then values, then examples | `koga fields download --help` |
+| AGI-3.8 | The guides and the MCP server have fixed names | `hydrolog commands guide --format llms` |
+| AGI-3.9 | A verb for an action, a method for a computation | `obserwator store list`; `hydrolog tc faa` |
+| AGI-3.10 | Six flags work everywhere, in either place | `hydrolog --lang en tc faa …` and `hydrolog tc faa … --lang en` |
+| AGI-3.11 | Yes and no are two flags | `--hierarchy`, `--no-hierarchy` |
+| AGI-3.12 | A list: commas, or the flag again | `--stations 150160180,149180020` or `--stations 150160180 --stations 149180020` |
+| AGI-3.13 | Days are ISO, the last one counts; years are a range | `--start 2024-05-01 --end 2024-05-31`; `--years 1991-2020` |
+| AGI-3.14 | A box or a point names its CRS | `--bbox 500000,360000,510000,370000 --crs EPSG:2180` |
+| AGI-3.15 | A file's flag ends in `-file` | `--input-file q.csv --watershed-file wilga.json` |
+| AGI-3.16 | Three outputs with three roles | `-o ./nmt` (a directory), `--output peaks.csv` (one file), `--root /srv/kartograf` (a store) |
+| AGI-3.17 | `--check` plans and writes nothing | `obserwator store sync --dataset pl.imgw.hydro_daily --years 2024 --check` |
+| AGI-3.18 | Progress and logs go to stderr | `[3/120] 2024/codz_2024_03.zip` |
+| AGI-3.19 | What runs the program is not in the catalog | `meteorolog server --port 8072` |
+| AGI-3.20 | An old name works for a time and says so | `kartograf store entries` runs, with `deprecated`: use `store list` |
+| AGI-2.4 | The catalog: a list, then one command | `kartograf commands schema --command "sheet parse" --json` |
+| AGI-9.2 | People read Polish, programs English | `Błąd: nieznane polecenie` in the terminal, `"message":"Unknown command"` in the document |
+| DEV-8.2 | A physical name ends in its unit | `--discharge-m3-per-s 12.5`, `--max-gap-days 3` |
+| DEV-18.6 | One form of the settings | `oceanolog config show --json` |
+
+**AGI-3.1** The shape is `<tool> <group> <command> --option value`. A project has
+one executable; `<tool>-mcp` beside it only starts the MCP server (AGI-5.1). A
+flag is the option's name in kebab-case (`output_dir`, `--output-dir`). Every
+value has a flag: no positional arguments. A shortened flag (`--out`) is an
+error. A program whose commands would all share one group has no group, and
+neither has a script run as a Python module.
+*Why:* a new option never changes what an old line means.
+
+**AGI-3.2** `--json` prints exactly one JSON document, the result envelope
+(AGI-4.2), on one line of stdout and nothing else, for every command that gives a
+result. Without `--json` a person reads a rendering. Logs, progress and warnings
+go to stderr; the envelope carries its warnings in `notices`. Outcomes `partial`
+and `failed` (exit 10 and 11) print the envelope; an error (ERR §2) prints
 nothing on stdout.
 *Why:* stdout then always parses as the declared result type
 (https://clispec.dev/).
 
-**AGI-3.3** On an error, the last line of stderr is the error document
-(AGI-4.3) as compact JSON, in both modes; the exit code comes from the
-registry. Outcomes (ERR §1) print no error document.
-*Why:* ECO-019; agents read the last stderr line without parsing prose.
+**AGI-3.3** On an error, the last line of stderr is the error document (AGI-4.3),
+in both modes, as compact JSON: one line, no space after `,` and `:`. The exit
+code comes from the registry. An unknown group, command or option exits 2, a
+missing input file 3. Outcomes (ERR §1) print no error document.
+`details.option` is the option's name, `details.flag` the flag as typed, and
+`details.reason` one of these where it applies:
 
-**AGI-3.4** Where the concept applies, projects MUST use these option names:
+| Reason | Code |
+|---|---|
+| `unknown_command`, `unknown_option`, `missing_option`, `repeated_option`, `wrong_type`, `out_of_range`, `not_allowed` | `validation_error` |
+| `path_missing` | `not_found` |
+
+*Why:* ECO-019; agents read the last stderr line without parsing prose, and
+repair a call by its reason.
+
+**AGI-3.4** Where the concept applies, projects MUST use these option names, and
+no option uses one of them for something else:
 
 <!-- generated: shared-options from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Option | Meaning |
 |---|---|
-| `--json` | machine output |
+| `--help`, `-h` | the help of the program, a group or a command (AGI-3.7) |
+| `--version`, `-V` | the program's name and version (AGI-3.7) |
+| `--json` | machine output: the result envelope (AGI-3.2) |
 | `--lang` | language of human-readable output, `pl` or `en` (AGI-9.2) |
+| `--verbose`, `-v` / `--quiet`, `-q` | log level (AGI-3.18) |
 | `--check` | plan without effects; the only option for it (DEV-19.10) |
 | `--yes` | confirm without prompt |
+| `--force` | ignore caches and existing results: replace existing target files in plain mode, fetch again in store mode and never overwrite a version (DEV-19.9) |
 | `--output` | the one output file of a command that writes exactly one file (DEV-19.1) |
 | `--output-dir`, `-o` | directory for plain output files, no metadata; `-o` is its short form and no other option's (DEV-19.1) |
 | `--root` | store root; default the store's fixed name under `data_dir` (DEV-18.2, DEV-19.2) |
+| `--input-file` | the main data file of a command (AGI-3.15) |
 | `--project` | project manifest path or name |
-| `--bbox` + `--bbox-crs` or `--crs` | bounding box `min_x,min_y,max_x,max_y` and its CRS |
+| `--bbox` + `--crs` | bounding box `min_x,min_y,max_x,max_y` and its CRS (AGI-3.14) |
 | `--geometry` + `--layer` | area from a vector file |
+| `--latitude` / `--longitude` | a point in degrees (AGI-3.14) |
+| `--x` / `--y` + `--crs` | a point in the CRS of `--crs` (AGI-3.14) |
+| `--sheet` | map sheet code |
 | `--teryt` | Polish administrative unit code |
+| `--dataset` | key of a dataset, `<scope>.<provider>.<name>` (AGI-3.15) |
+| `--product` | kind of data, where a command offers several (AGI-3.15) |
+| `--release` | published edition of a dataset or a product (AGI-3.15) |
+| `--provider` | who publishes the data (AGI-3.15) |
 | `--station` / `--stations` | station identifier(s) |
-| `--start` / `--end` | ISO dates or datetimes |
-| `--years` | year range `YYYY-YYYY` or list |
-| `--force` | ignore caches and existing results: replace existing target files in plain mode, fetch again in store mode and never overwrite a version (DEV-19.9) |
+| `--start` / `--end` | first and last date or date-time, both included (AGI-3.13) |
+| `--years` | years: `2024`, `1991-2020`, `1991-` or a list of them (AGI-3.13) |
+| `--year-type` | `calendar` or `hydrological` (AGI-3.13) |
 | `--workers` | parallelism |
 | `--limit` / `--cursor` | pagination |
 | `--allow-dir` | sandbox root (MCP) |
-| `--verbose` / `--quiet` | log level |
 <!-- end generated -->
 
 *Why:* shared names let agents transfer knowledge between tools.
 
-**AGI-3.5** Non-interactive by default when stdin is not a TTY: no prompts,
-`--yes` to confirm; every input is settable by flag, environment variable or
-file, except credentials, which have no flag. A credential comes from
+**AGI-3.5** A question is asked only when stdin is a terminal, and `--yes`
+answers it beforehand. Without a terminal, a command that deletes needs `--yes`,
+else it is `validation_error`. Every input is settable by flag, environment
+variable or file, except credentials, which have no flag. A credential comes from
 `<config>/nogat/keys/<tool>-<name>.key`, then from the file named by
-`<TOOL>_<NAME>_FILE`, never from a variable that holds it; nothing secret goes on a command line, in a unit file, in a compose
-`environment` or in a log (DEV-13.1, DEV-18.4).
+`<TOOL>_<NAME>_FILE`, never from a variable that holds it; nothing secret goes on
+a command line, in a unit file, in a compose `environment` or in a log (DEV-13.1,
+DEV-18.4).
 
 **AGI-3.6** No ANSI colour when stdout is not a TTY, when `NO_COLOR` is set
 or with `TERM=dumb`.
 
-**AGI-3.7** `--help` starts with one sentence saying what the command does,
-lists enum values with meanings, and ends with examples. `--version` prints
-the package version.
+**AGI-3.7** `--help` works for the program, a group and a command. It starts with
+one sentence saying what this does, marks the required options, lists enum
+values with meanings, and ends with examples that run outside the repository. A
+call without a command prints the program's help and exits 0. `--version` prints
+`<tool> <version>`.
 
-**AGI-3.8** `<tool> commands guide --format agents|llms|agents-md-block`
+**AGI-3.8** (`tool`) `<tool> commands guide --format agents|llms|agents-md-block`
 renders AGENTS.md, llms.txt and the block of AGI-8.2 (AGI §8); `<tool> mcp`
 starts the MCP server (AGI §5).
+
+**AGI-3.9** An action on data or a store is named by a verb. A computation is
+named by its method or its quantity (`hydrolog tc faa`, `meteorolog climate
+spi`). A verb below has this meaning in every tool; what the list lacks takes a
+verb of its own. `check` is a flag, never a command.
+
+| Verb | What it does |
+|---|---|
+| `download` | writes remote data into files or a store |
+| `fetch` | gives remote data as the result, writes none |
+| `sync` | brings a store in line with its source |
+| `read` | gives stored or local data, offline |
+| `list` | names what there is: datasets, stored versions |
+| `find` | gives identifiers by criteria |
+| `show` | gives one thing, such as the settings |
+| `export` | writes a file for a user |
+| `build` | makes derived data |
+| `run` | runs a model or another program |
+| `init` | creates a store or a project |
+| `validate` | tests an input against its rules |
+
+*Why:* an agent infers from the verb whether a command uses the network and
+writes.
+
+**AGI-3.10** Every command takes `-h`/`--help`, `-V`/`--version`, `--json`,
+`--lang`, `-v`/`--verbose` and `-q`/`--quiet`, before the group and after the
+command, whether or not the catalog lists them; no option of a command takes
+their names for something else. `--verbose` with `--quiet` is
+`validation_error`. These four short flags and `-o` are the only ones.
+
+**AGI-3.11** An option that is on or off is `--x` and `--no-x`, and its name says
+what it turns on: never `--no-no-x`, never `--x true`.
+
+**AGI-3.12** A list is values joined by commas, the flag given again, or both;
+the values add up. Texts that may hold a comma, such as a provider's line, are
+never split: one flag per text, or a JSON array. An option with one value given
+twice is `validation_error`, reason `repeated_option`.
+*Why:* the last value won in silence.
+
+**AGI-3.13** `--start` and `--end` are ISO 8601 dates or date-times, and the end
+is included; the catalog says which in `format`. `--years` is a year, a range, a
+range open at one end, or a list of them: `2024`, `1991-2020`, `1991-`,
+`2001,2010-2012`. `--year-type` is `calendar` or `hydrological`; without it the
+help says which year the command counts.
+
+**AGI-3.14** A box is `--bbox min_x,min_y,max_x,max_y` with `--crs`. `--crs` is
+required; only a command that takes nothing but EPSG:4326 has no `--crs`. A point
+is `--latitude` and `--longitude` in degrees, or `--x` and `--y` with `--crs`. An
+area is one of `--bbox`, `--geometry` (with `--layer`), `--teryt`, `--sheet`.
+*Why:* the same four numbers were metres in one tool and degrees in the next.
+
+**AGI-3.15** `--input-file` is the main data file of a command. Another option
+that names a file ends in `-file`, a directory in `-dir`, either of them in
+`-path`; `--geometry`, `--plan` and `--root` keep their names. `--dataset` takes
+the key of a dataset, `--product` a kind of data, `--release` a published
+edition, `--provider` who publishes it.
+
+**AGI-3.16** `--output-dir` (`-o`) is a directory for plain files, `--output` the
+one file of a command that writes one, `--root` the root of a store; each keeps
+its role (DEV-19.1). A second file a command writes beside its result has
+`--<what>-output`; `--inject` is AGI-8.2's. `--force` replaces a file or fetches
+again, and never answers a question.
+
+**AGI-3.17** Every command that writes has `--check`, the only way to plan
+(DEV-19.10). It writes nothing: no plan file, no journal, no store. A plan with
+nothing to do is a success, exit 0. A command that only reads or computes needs
+no `--check`. A plan is kept as `--check --json > plan.json` and run with
+`--plan plan.json`.
+
+**AGI-3.18** The log level is the first of `-v` or `-q`, `<TOOL>_LOG_LEVEL`,
+`NOGAT_LOG_LEVEL` and `log_level` in `nogat.toml`; an unknown level is
+`validation_error`. Work of many units shows its progress on stderr, one line per
+unit: `[i/n]` and the unit's name; `--quiet` turns it off.
+
+**AGI-3.19** Commands that run or look after the program have fixed names:
+`server` (REST), `mcp`, an app's `serve`, `doctor` and `status`, without a
+group, and the privileged group `admin`. They are in `cli.json` (AGI-4.6) and not
+in the catalog. Every other command of a `tool` is in both; none is missing from
+one of them. A server listens on 127.0.0.1 at its registered port unless told
+otherwise (AGI-6.9, HUB-2.10).
+
+**AGI-3.20** A renamed command, option or value stays accepted: in `0.y` through
+the minor release that renames it, and from `1.0` until the next major (REL-1.1,
+REL-1.5). It does what the new name does. The warning `deprecated` names the old
+name, the new one and the release that removes it: in `notices`, in `--help` and
+on stderr of a failed run. Lists show the new name alone. A changed default or
+form of output waits as long. A name that takes a new meaning first loses the
+old one, for the same time. A name no release carried changes without an alias.
+*Why:* scripts, stored calls and other tools use the names; a warning that only
+a successful run shows is not seen (ECO-134).
 
 ---
 
@@ -271,7 +428,7 @@ projects to an unpublished schema (ECO-123).
 
 **AGI-4.6** `catalog.json` preserves every unmodified command entry of the
 complete `<tool>-commands/1` catalog: enumerate `commands list` and assemble
-`commands schema --command "<group> <verb>" --json` when the full answer
+`commands schema --command "<group> <command>" --json` when the full answer
 exceeds DOC-1.7 or needs a command. `cli.json` separately covers the whole CLI
 tree, `routes.json` every route of every ASGI app including pages and private
 routes, `library.json` the signatures of `__all__`, `config.json` the default
@@ -300,7 +457,7 @@ and the SDK version are pinned in `pyproject.toml` and recorded in USAGE.
 (https://modelcontextprotocol.io/specification/2026-07-28/changelog).
 
 **AGI-5.2** Tool names are the catalog `operation_id`:
-`<tool>_<group>_<verb>`, characters `[a-z0-9_]`, at most 48 characters,
+`<tool>_<group>_<command>`, characters `[a-z0-9_]`, at most 48 characters,
 deterministic order in `tools/list`.
 *Why:* ECO-018; clients prepend `mcp__` and the server name to every tool
 name, so short names avoid truncation.
@@ -380,7 +537,7 @@ code, hint).
 ## 6. REST API (projects with a server)
 
 **AGI-6.1** Where the project has a command catalog, its operations are
-exposed at `/api/v1/<group>/<verb>`, each command's route being the `rest` of
+exposed at `/api/v1/<group>/<command>`, each command's route being the `rest` of
 its catalog entry (`{method, path, key}`, `null` for a command the server
 does not serve); `GET` for read-only, `POST` for writing and for a read-only
 command whose inputs a URL cannot carry (an object such as a geometry or a
@@ -548,7 +705,7 @@ subscriber holds a whole /64, and a router may take `run%0A` for `run`
 in its catalog and is served as a job, `nogat-job/1`
 (`schemas/exchange/job-1.schema.json`):
 
-- `POST /api/v1/jobs` with `{"command": "<group> <verb>", "options": {…}}`,
+- `POST /api/v1/jobs` with `{"command": "<group> <command>", "options": {…}}`,
   access as AGI-6.8 gives that command, answers `202`, `Location:
   jobs/<id>` and the job's document;
 - `GET /api/v1/jobs/<id>`, whose path parameter is `job_id` in OpenAPI
@@ -732,7 +889,9 @@ stored next to them (`i18n.pl`) and used for human-readable output.
 on the last stderr line, MCP results, descriptions and instructions, REST
 responses without `Accept-Language` (AGI-6.4), AGENTS.md, llms.txt and
 OpenAPI. Human-readable output (CLI without `--json`, UI) follows the key
-`lang` of DEV-18.1 (default `pl`) and the option `--lang`.
+`lang` of DEV-18.1 (default `pl`) and the option `--lang`: every text of it, the
+help, an error's hint and the words of the argument parser too, in Polish with
+its diacritics.
 *Why:* end users are Polish (ECO-005); agents read English and must get the
 same text whatever the user's setting (ECO-042).
 

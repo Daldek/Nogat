@@ -256,7 +256,8 @@ def test_committed_vocabulary_is_clean() -> None:
 
 def test_vocabulary_refuses_a_duplicate_name() -> None:
     vocabulary = _vocabulary()
-    vocabulary["options"].append({**vocabulary["options"][0], "label": "again"})
+    json_entry = next(e for e in vocabulary["options"] if e["names"] == ["--json"])
+    vocabulary["options"].append({**json_entry, "label": "again"})
     problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, UNITS)
     assert problems == [
         "standards/vocabulary.json: options: '--json' is defined 2 times"
