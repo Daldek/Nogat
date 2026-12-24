@@ -12,6 +12,7 @@ import copy
 import json
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
 
 import jsonschema
 import pytest
@@ -61,12 +62,12 @@ def test_a_service_without_what_a_client_needs_is_refused(key: str) -> None:
         {"schema": "nogat-server/1", "services": []},
         {"schema": "nogat-server/2", "services": SCHEMA["examples"][0]["services"]},
         _service(api={}),
-        _service(api={"v1": "/api/v1"}),
-        _service(api={"0": "/api/v0"}),
+        _service(api={"v1": "../v1"}),
+        _service(api={"0": "../v0"}),
         _service(tool="Obserwator"),
         _service(capabilities=["series", "series"]),
-        _service(terms={"url": "/terms.html"}),
-        _service(terms={"url": "/terms.html", "version": "1"}),
+        _service(terms={"url": "../../terms.html"}),
+        _service(terms={"url": "../../terms.html", "version": "1"}),
         _service(state="down"),
     ],
     ids=[
@@ -92,8 +93,24 @@ def test_capabilities_are_the_tools_own_words() -> None:
     assert _errors(_service(tool="kartograf", capabilities=words)) == []
 
 
+@pytest.mark.parametrize("prefix", ["", "/hydrolog"])
+def test_references_of_the_own_host_are_right_behind_any_prefix(prefix: str) -> None:
+    root = f"https://tools.example.org{prefix}"
+    tool, front = (example["services"][0] for example in SCHEMA["examples"])
+    named = [
+        (tool["api"]["1"], "/api/v1"),
+        (tool["ogcapi"], "/ogcapi/"),
+        (front["api"]["1"], "/api/v1"),
+        (front["ogcapi"], "/ogcapi/"),
+        (front["gui"], "/"),
+        (front["terms"]["url"], "/terms.html"),
+    ]
+    for reference, path in named:
+        assert urljoin(f"{root}/api/v1/server", reference) == root + path
+
+
 def test_a_major_beside_v1_and_an_absolute_base_are_taken() -> None:
-    api = {"1": "/api/v1", "2": "https://hydrolog.example.org/api/v2"}
+    api = {"1": "../v1", "2": "https://hydrolog.example.org/api/v2"}
     assert _errors(_service(api=api)) == []
 
 

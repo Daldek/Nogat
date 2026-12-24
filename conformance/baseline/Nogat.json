@@ -1,12 +1,5 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Nogat",
-  "entries": [
-    {
-      "rule": "NC-SCHEMA",
-      "id": "interface",
-      "code": "no_snapshot",
-      "remove_with": "proposed"
-    }
-  ]
+  "entries": []
 }

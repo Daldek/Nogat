@@ -1,6 +1,6 @@
 # Documentation standards
 
-Part of standard 1.11 · IDs `DOC-…`
+Part of standard 1.12 · IDs `DOC-…`
 
 Documentation has three audiences, and each file serves one of them:
 
@@ -44,13 +44,20 @@ docs/
 └── PRD.md  ARCHITECTURE.md  USAGE.md
 ```
 
-Nogat also has `docs/user/` (DOC §12) and, in the repository root,
-`release-sets/` (REL §6). Working documents, the progress note (DOC §6),
+Nogat also has, in the repository root, `release-sets/` (REL §6), and
+`docs/user/` (DOC §12) once it is written. Hydrolog also has `docs/podrecznik/`, the ecosystem's
+handbook of applied hydrology: in Polish and under CC BY 4.0, the one exception
+to DEV-2.1 and DEV-16.1 for documentation. It teaches the formulas of Hydrolog,
+Statystyk and Meteorolog, each in a frame generated from the specs of the tool
+that computes it (CMP-2.7), and its examples name that tool's command. A formula
+that moves to another tool keeps its chapter. Working documents, the progress note (DOC §6),
 plans (DEV-17.4), specifications, research notes, reports, runbooks and
 history notes, are kept outside the repository, in the maintainer's private
 notes; no committed file names their location (ECO-116).
 *Why:* fixed names let an agent find a document; a repository holds what the
-users and contributors of the released project need (ECO-116).
+users and contributors of the released project need (ECO-116). A reader of the
+handbook learns a subject, not a repository; when the formulas moved in Hydrolog
+0.14.0, 12,900 words of explanation were left only at an old tag (ECO-132).
 
 **DOC-1.4** Links between the files of a repository are relative, but
 `README.md`, `llms.txt` and `AGENTS.md`, which PyPI and external agents read,
@@ -130,7 +137,7 @@ short and links the rest; USAGE holds what a user or an agent needs next
 | 2 | `## What it is` | What the project does now and for whom (DOC-2.3) |
 | 3 | `## Installation` | Prerequisites in one line, then the commands: install, check and, for an `app`, start; the hub's install is HUB-7.1 |
 | 4 | `## First use` | 3–5 steps or commands |
-| 5 | `## More` | Links to `docs/USAGE.md`, the GUI's guide where there is one (DEV-15.14), the CHANGELOG and `LICENSE` |
+| 5 | `## More` | Links to `docs/USAGE.md`, the GUI's guide where there is one, the CHANGELOG and `LICENSE` |
 | 6 | Last line | `MIT licence · Author: …`, another licence only where an ADR states it (DEV-16.1) |
 
 README describes the current state only: no upgrade notes or release
@@ -340,7 +347,7 @@ in `docs/user/`, in English (ECO-005):
 - `recipes/`: cross-tool tasks, one file each (for example area → DEM →
   design rainfall → hydrograph), naming the tools, commands and the files
   passed between them;
-- `agents.md`: working with the tools through MCP and Retman.
+- `agents.md`: working with the tools through MCP.
 
 Tool-specific detail stays in each tool's USAGE; Nogat links to it.
 *Why:* each tool documents only itself; a user of the `nogat` package needs

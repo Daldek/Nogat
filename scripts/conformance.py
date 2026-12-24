@@ -15,6 +15,7 @@ a project must hold with the plan of `ecosystem.py sync` (DEV-15.6, CMP-8.1).
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 import shlex
@@ -24,6 +25,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
+from urllib.parse import urljoin
 
 INTERFACE = "interface"
 MEMBERS = (
@@ -203,6 +205,12 @@ class Context:
         return project in (self.registry.get("outside_consumers") or [])
 
 
+def has_interface(project: Mapping[str, Any]) -> bool:
+    """Whether the registry names an interface of a project; a port is none."""
+    interfaces = project.get("interfaces") or {}
+    return any(value for key, value in interfaces.items() if key != "ports")
+
+
 SCHEMAS = Path(__file__).resolve().parent.parent / "schemas"
 _ABSENT_LINE = re.compile(r"^- `(?P<name>[a-z]+\.json)`: (?P<reason>.+\S)\s*$")
 
@@ -237,7 +245,8 @@ def _snapshot_validator(schemas: Path) -> Any:
 class Schema:
     """NC-SCHEMA: a committed snapshot exists and is valid (AGI-4.1, AGI-4.5).
 
-    A ref without `interface/` is `no_snapshot`; a member that is not JSON or
+    A ref without `interface/` is `no_snapshot` where the registry names an
+    interface of the project, which AGI-4.5 asks; a member that is not JSON or
     not valid against `schemas/interface/` is `invalid_snapshot`; a member
     absent without its reason in `interface/README.md` is `unexplained_absence`.
     """
@@ -252,6 +261,8 @@ class Schema:
         """Return the snapshot's own findings."""
         tree, ref = target.tree, target.tree.ref
         if not tree.has_snapshot():
+            if not has_interface(target.project):
+                return []
             return [
                 _finding(
                     target,
@@ -450,8 +461,11 @@ class Parity:
 class Pins:
     """NC-PINS: `validate`, `deps` and `drift` as findings (HUB §4, DEV-15.6).
 
-    `ecosystem.py` gives the provider, which reads the registry and the
-    projects' checkouts as those commands do; each finding goes to its project.
+    Also bare names of other projects (REL-5.1) and build backends (DEV-6.3).
+
+    `ecosystem.py` gives the provider, which reads the registry and each
+    project's tree at the ref it is checked at, not the working tree those
+    commands read; each finding goes to its project.
     """
 
     id = "NC-PINS"
@@ -516,7 +530,8 @@ def _emits(project: Mapping[str, Any], kind: str) -> bool:
 def required_copies(project: Mapping[str, Any]) -> list[Required]:
     """Return the copies DEV-15.6 and CMP-8.1 require of a project, by its entry.
 
-    A `tool` not built on Szkarpawa holds the agent schemas `commands-1`,
+    A `tool` with a CLI, an MCP server or REST (a library has none, DEV §1)
+    that is not built on Szkarpawa holds the agent schemas `commands-1`,
     `result-1` and `error-1` with `error_registry.json`, and
     `command-list-1` when it emits `<tool>-command-list/1`; a GUI (an `app`, or
     a `gui` interface) holds `tokens.css` (DEV-15.3). With `computes: true` a
@@ -526,8 +541,10 @@ def required_copies(project: Mapping[str, Any]) -> list[Required]:
     """
     profiles = set(project.get("profiles") or [])
     szkarpawa = _on_szkarpawa(project)
+    interfaces = project.get("interfaces") or {}
+    library = not any(interfaces.get(kind) for kind in ("cli", "mcp", "rest"))
     names: list[tuple[str, bool]] = []
-    if "tool" in profiles and not szkarpawa:
+    if "tool" in profiles and not szkarpawa and not library:
         names += [
             ("commands-1.schema.json", False),
             ("result-1.schema.json", False),
@@ -536,7 +553,7 @@ def required_copies(project: Mapping[str, Any]) -> list[Required]:
         ]
         if _emits(project, "command-list"):
             names.append(("command-list-1.schema.json", False))
-    if "app" in profiles or "gui" in (project.get("interfaces") or {}):
+    if "app" in profiles or "gui" in interfaces:
         names.append(("tokens.css", False))
     required = [Required(n, SOURCES[n], computes_only=c) for n, c in names]
     if project.get("computes"):
@@ -618,7 +635,11 @@ def public_names(tree: Tree) -> list[Name]:
     for program in cli.get("programs", []):
         for command in program.get("commands", []):
             place = f"{ref}:{INTERFACE}/cli.json"
-            names.append(Name("cli", "command", command["name"], None, place))
+            # A program run as a Python module (`python -m scripts.clean`) is
+            # named by its module path, not cased as a command.
+            module = "." in command["name"] and command["name"] == program["name"]
+            kind = "program" if module else "command"
+            names.append(Name("cli", kind, command["name"], None, place))
             for option in command.get("options", []):
                 names.append(
                     Name("cli", "option", option["name"], option.get("unit"), place)
@@ -640,9 +661,10 @@ def public_names(tree: Tree) -> list[Name]:
 
 _CASING = {
     ("cli", "command"): re.compile(r"^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"),
-    # A Typer toggle reads as `--x/--no-x`.
+    ("cli", "program"): re.compile(r"^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)+$"),
+    # A Typer toggle reads as `--x/--no-x`; a positional is named as its parameter.
     ("cli", "option"): re.compile(
-        r"^(--[a-z][a-z0-9-]*(/--no-[a-z][a-z0-9-]*)?|-[a-zA-Z]|[a-z][a-z0-9-]*)$"
+        r"^(--[a-z][a-z0-9-]*(/--no-[a-z][a-z0-9-]*)?|-[a-zA-Z]|[a-z][a-z0-9_-]*)$"
     ),
     ("catalog", "command"): re.compile(r"^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"),
     ("catalog", "option"): re.compile(r"^[a-z][a-z0-9_]*$"),
@@ -898,6 +920,7 @@ class Use:
     name: str
     path: str
     line: int
+    member: str = ""  # what is taken from the submodule `name`, where it is named
 
 
 def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
@@ -906,6 +929,7 @@ def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
     tree = ast.parse(source, filename=path)
     uses: list[Use] = []
     aliases: dict[str, str] = {}
+    modules: dict[str, tuple[str, str]] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -914,6 +938,8 @@ def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
                     continue
                 if rest:
                     uses.append(Use(top, "module", rest, path, node.lineno))
+                    if alias.asname:
+                        modules[alias.asname] = (top, rest)
                 else:
                     uses.append(Use(top, "package", "", path, node.lineno))
                     aliases[alias.asname or top] = top
@@ -921,29 +947,31 @@ def imports_of(source: str, path: str, packages: Iterable[str]) -> list[Use]:
             top, _, rest = node.module.partition(".")
             if top not in wanted:
                 continue
-            if rest:
-                uses.append(Use(top, "module", rest, path, node.lineno))
-                continue
             for alias in node.names:
-                uses.append(Use(top, "name", alias.name, path, node.lineno))
+                if rest:
+                    use = Use(top, "module", rest, path, node.lineno, alias.name)
+                else:
+                    use = Use(top, "name", alias.name, path, node.lineno)
+                uses.append(use)
     for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Attribute)
-            and isinstance(node.value, ast.Name)
-            and node.value.id in aliases
-        ):
-            uses.append(
-                Use(aliases[node.value.id], "attribute", node.attr, path, node.lineno)
-            )
+        if not isinstance(node, ast.Attribute) or not isinstance(node.value, ast.Name):
+            continue
+        name = node.value.id
+        if name in aliases:
+            uses.append(Use(aliases[name], "attribute", node.attr, path, node.lineno))
+        elif name in modules:
+            top, rest = modules[name]
+            uses.append(Use(top, "module", rest, path, node.lineno, node.attr))
     return uses
 
 
 class Library:
-    """NC-LIB: a consumer imports only the producer's `__all__` at its pin (AGI-7.1).
+    """NC-LIB: a consumer imports only the producer's public API at its pin (AGI-7.1).
 
-    Read by AST from every module of the consumer's tree outside its tests: a
-    name or attribute outside the producer's `library.json` is `missing_name`,
-    a submodule `private_module`; a producer whose tree at the pin has no
+    The API is the top level's `__all__` and that of each module `library.json`
+    names public. Read by AST from every module of the consumer's tree outside
+    its tests: a name or attribute outside it is `missing_name`, any other
+    submodule `private_module`; a producer whose tree at the pin has no
     snapshot is `old_pin`; an ecosystem package the consumer imports without
     declaring it is `undeclared_import`. For an outside consumer `old_pin` is
     marked `outside` (its pin predates the snapshot); a name missing at the
@@ -1013,16 +1041,40 @@ class Library:
                 )
                 continue
             exports = {e["name"] for e in library.get("exports", [])}
+            public = {
+                m["name"].partition(".")[2]: {e["name"] for e in m["exports"]}
+                for m in library.get("modules", [])
+            }
             for use in sorted(
                 {
-                    (u.kind, u.name): u
+                    (u.kind, u.name, u.member if u.name in public else ""): u
                     for u in uses
                     if u.package == package and u.kind != "package"
                 }.values(),
-                key=lambda u: (u.kind, u.name),
+                key=lambda u: (u.kind, u.name, u.member),
             ):
                 place = f"{use.path}:{use.line}"
-                if use.kind == "module":
+                if use.kind != "module" and use.name in public:
+                    continue
+                if use.kind == "module" and use.name in public:
+                    inner = f"{use.name}.{use.member}"
+                    # `__all__` lists the public names: a re-export passes it on.
+                    taken = {"", "*", "__all__"} | public[use.name]
+                    if use.member in taken or inner in public:
+                        continue
+                    findings.append(
+                        _finding(
+                            target,
+                            self.id,
+                            f"{package}.{inner}",
+                            "missing_name",
+                            place,
+                            "AGI-7.1",
+                            f"{package}.{inner} is not in the __all__ of that public "
+                            f"module at {pin.kind} {pin.value}",
+                        )
+                    )
+                elif use.kind == "module":
                     findings.append(
                         _finding(
                             target,
@@ -1064,20 +1116,24 @@ def _template(path: str) -> re.Pattern[str]:
 
 
 class Calls:
-    """NC-CALLS: stored calls exist in the producer at the pinned version (AGI-1.2).
+    """NC-CALLS: stored calls exist in the version the consumer uses (AGI-1.2).
 
     Each command line of `calls.json` names a command of the producer's
     `catalog.json` at the consumer's pin (`unknown_command`) with options it
     has, besides the shared run flags (`unknown_option`); each REST call a
-    path and method of its `openapi.json` (`unknown_route`). A producer the
-    consumer does not pin is `unpinned_producer`; one without a snapshot at the
-    pin `old_pin`, marked `outside` for an outside consumer.
+    path and method of its `openapi.json` (`unknown_route`). Without a pin the
+    version is the one `programs` gives, for a producer the consumer runs as a
+    program or calls as a server (HUB-2.6). One it neither pins nor declares
+    so is `unpinned_producer`, one without a snapshot `old_pin`. For an outside
+    consumer `old_pin` and every finding against a version it does not pin are
+    marked `outside`.
     """
 
     id = "NC-CALLS"
 
-    def __init__(self, resolve: Resolver) -> None:
+    def __init__(self, resolve: Resolver, programs: Resolver) -> None:
         self.resolve = resolve
+        self.programs = programs
 
     def _producer(self, context: Context, name: str) -> Mapping[str, Any] | None:
         for entry in context.registry.get("projects", []):
@@ -1095,47 +1151,49 @@ class Calls:
         outside = context.outside_consumer(target.name)
         findings: list[Finding] = []
         pins: dict[str, Pin | None] = {}
+        unpinned: set[str] = set()
 
-        def producer_tree(name: str) -> tuple[Mapping[str, Any] | None, Pin | None]:
-            entry = self._producer(context, name)
-            if entry is None:
-                return None, None
+        def used(name: str) -> Pin | None:
             if name not in pins:
-                pins[name] = self.resolve(target, entry)
-            return entry, pins[name]
+                entry = self._producer(context, name)
+                pin = None if entry is None else self.resolve(target, entry)
+                if pin is None:
+                    unpinned.add(name)
+                    pin = None if entry is None else self.programs(target, entry)
+                pins[name] = pin
+            return pins[name]
 
-        def member(name: str, member_name: str) -> Any | None:
-            entry, pin = producer_tree(name)
-            stable = f"{name}:pin"
-            if entry is None or pin is None:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        stable,
-                        "unpinned_producer",
-                        place,
-                        "AGI-1.2",
-                        f"stores calls of {name} without pinning it",
-                    )
+        def add(name: str, stable: str, code: str, message: str) -> None:
+            apart = pins[name] is not None and (code == "old_pin" or name in unpinned)
+            findings.append(
+                Finding(
+                    target.name,
+                    self.id,
+                    f"{name}:{stable}",
+                    code,
+                    place,
+                    "AGI-1.2",
+                    message,
+                    outside and apart,
                 )
-                return None
+            )
+
+        def member(name: str, member_name: str) -> tuple[Any | None, str]:
+            pin = used(name)
+            if pin is None:
+                add(
+                    name,
+                    "pin",
+                    "unpinned_producer",
+                    f"stores calls of {name}, which it neither pins nor declares "
+                    "in the registry as a program or server it calls",
+                )
+                return None, ""
+            at = f"{name} at {pin.kind} {pin.value}"
             document = pin.tree.member(member_name)
             if document is None:
-                findings.append(
-                    Finding(
-                        target.name,
-                        self.id,
-                        f"{name}:old_pin",
-                        "old_pin",
-                        place,
-                        "AGI-1.2",
-                        f"its pin of {name} ({pin.kind} {pin.value}) "
-                        "predates the interface snapshot",
-                        outside,
-                    )
-                )
-            return document
+                add(name, "old_pin", "old_pin", f"{at} predates the interface snapshot")
+            return document, at
 
         shared = _RUN_FLAGS | {
             name
@@ -1143,7 +1201,7 @@ class Calls:
             for name in entry["names"]
         }
         for call in calls.get("commands", []):
-            catalog = member(call["producer"], "catalog.json")
+            catalog, at = member(call["producer"], "catalog.json")
             if catalog is None:
                 continue
             words = shlex.split(call["line"])[1:]
@@ -1162,17 +1220,11 @@ class Calls:
                 None,
             )
             if name is None:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        f"{call['producer']}:{' '.join(head)}",
-                        "unknown_command",
-                        place,
-                        "AGI-1.2",
-                        f"{call['line']!r}: no such command in "
-                        f"{call['producer']}'s catalog at the pin",
-                    )
+                add(
+                    call["producer"],
+                    " ".join(head),
+                    "unknown_command",
+                    f"{call['line']!r}: no such command in the catalog of {at}",
                 )
                 continue
             options = {
@@ -1182,19 +1234,14 @@ class Calls:
             for word in words:
                 flag = word.split("=", 1)[0]
                 if flag.startswith("--") and flag not in options | shared:
-                    findings.append(
-                        _finding(
-                            target,
-                            self.id,
-                            f"{call['producer']}:{name}:{flag}",
-                            "unknown_option",
-                            place,
-                            "AGI-1.2",
-                            f"{call['line']!r}: {name} has no option {flag}",
-                        )
+                    add(
+                        call["producer"],
+                        f"{name}:{flag}",
+                        "unknown_option",
+                        f"{call['line']!r}: {name} of {at} has no option {flag}",
                     )
         for call in calls.get("rest", []):
-            openapi = member(call["producer"], "openapi.json")
+            openapi, at = member(call["producer"], "openapi.json")
             if openapi is None:
                 continue
             method = call["method"].lower()
@@ -1203,24 +1250,540 @@ class Calls:
                 for path, operations in openapi.get("paths", {}).items()
             )
             if not known:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        f"{call['producer']}:{call['method']} {call['path']}",
-                        "unknown_route",
-                        place,
-                        "AGI-1.2",
-                        f"{call['method']} {call['path']} is not in "
-                        f"{call['producer']}'s OpenAPI at the pin",
-                    )
+                add(
+                    call["producer"],
+                    f"{call['method']} {call['path']}",
+                    "unknown_route",
+                    f"{call['method']} {call['path']} is not in the OpenAPI of {at}",
                 )
         return sorted(set(findings))
 
 
+# What a proxy of a tool's server passes besides the API: documents and redirects.
+_PUBLIC_PATHS = {
+    "/",
+    "/health",
+    "/llms.txt",
+    "/openapi.json",
+    "/docs",
+    "/redoc",
+    "/api/docs",
+}
+# A GUI's own routes, which DEV-15.22 keeps under /api/, never under /api/v1/.
+_GUI_GROUPS = {"admin", "feedback", "stats", "terms"}
+_OPERATIONS = {"get", "put", "post", "delete", "patch"}
+_API = "/api/v1"
+# The headers AGI-6.2 and AGI-6.13 give to a credential: none is a CSRF header.
+_KEY_HEADERS = {"authorization", "x-admin-key", "x-api-key"}
+# A route whose methods the snapshot does not list answers any.
+_ANY_METHOD = "*"
+
+
+def _shape(path: str) -> str:
+    """Return a path with every parameter as `{}`, for comparing templates."""
+    return re.sub(r"\{[^}]+\}", "{}", path)
+
+
+def _methods(route: Mapping[str, Any]) -> set[str]:
+    """Return the methods a route answers, `_ANY_METHOD` when it lists none."""
+    return set(route.get("methods") or [_ANY_METHOD])
+
+
+def _has_client_key(schemes: Mapping[str, Mapping[str, Any]]) -> bool:
+    """Whether a document declares its clients' key, HTTP `bearer` (AGI-6.13)."""
+    return any(
+        s.get("type") == "http" and str(s.get("scheme")).lower() == "bearer"
+        for s in schemes.values()
+    )
+
+
+def _serves_a_client(target: Target, registry: Mapping[str, Any]) -> bool:
+    """Whether a project of the registry reaches the target's server over REST."""
+    return any(
+        dep["project"] == target.name and "rest" in dep.get("via", [])
+        for entry in registry.get("projects", [])
+        if "plugin" not in entry.get("profiles", [])
+        for dep in entry.get("depends_on", [])
+    )
+
+
+class Http:
+    """NC-HTTP: the served routes and the OpenAPI document follow AGI §6.
+
+    `routes.json`: each app answers `GET` and `HEAD` `/health` (`no_health`) and
+    one of them `/api/v1/openapi.json` (`no_openapi_route`); an app that is a
+    tool's API serves nothing beside `/api/v1/`, `/ogcapi/`, `/health` and the
+    documents (`foreign_prefix`); map tiles are under `/ogcapi/`
+    (`tiles_outside_ogcapi`) and a GUI's own routes outside `/api/v1/`
+    (`gui_route_in_api`); every other route of `/api/v1/`, but one that refuses
+    a command the catalog does not serve, is in the document
+    (`undocumented_route`), a deprecated alias too (REL-1.5): one that a
+    decision keeps out of it is an entry of the baseline, since no member of a
+    snapshot declares it.
+    `openapi.json`: its `servers` URL resolves to `/api/v1` behind any prefix
+    (`servers_url`), no path repeats it (`repeated_prefix`), each is served
+    (`unserved_path`) by the methods it documents and no other, `HEAD` and
+    `OPTIONS` aside (`method_differs`), a job's parameter is `job_id`
+    (`job_parameter`), an operation that answers `401` names its security
+    (`undeclared_security`) by schemes the document has (`unknown_scheme`), a
+    write with a cookie a CSRF header, which is no credential's
+    (`missing_csrf`), errors are `application/problem+json`
+    (`not_problem_json`), and a server that a front or a tool calls declares
+    their key, HTTP `bearer` (`no_client_key`). An empty `security` says that an
+    operation is open, which a sign-in answering `401` is; it is a finding where
+    the document has the clients' key, which every request but `/health` needs.
+    """
+
+    id = "NC-HTTP"
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the findings on the snapshot's routes and OpenAPI document."""
+        found: dict[str, Finding] = {}
+        ref = target.tree.ref
+
+        def add(
+            stable: str, code: str, member: str, standard: str, message: str
+        ) -> None:
+            place = f"{ref}:{INTERFACE}/{member}"
+            found.setdefault(
+                stable,
+                _finding(target, self.id, stable, code, place, standard, message),
+            )
+
+        routes = target.tree.member("routes.json")
+        openapi = target.tree.member("openapi.json")
+        catalog = target.tree.member("catalog.json")
+        commands = catalog.get("commands", []) if isinstance(catalog, dict) else []
+        if not isinstance(routes, dict) or "apps" not in routes:
+            routes = None
+        if not isinstance(openapi, dict) or "paths" not in openapi:
+            openapi = None
+        documented = self._document(openapi, routes, add) if openapi else None
+        if routes:
+            self._routes(routes, documented, commands, add)
+        if openapi and _serves_a_client(target, context.registry):
+            schemes = openapi.get("components", {}).get("securitySchemes") or {}
+            if not _has_client_key(schemes):
+                add(
+                    "client-key",
+                    "no_client_key",
+                    "openapi.json",
+                    "AGI-6.13",
+                    "a front or a tool calls this server, but its document declares "
+                    "no client key (HTTP bearer)",
+                )
+        return sorted(found.values())
+
+    def _routes(
+        self,
+        routes: Mapping[str, Any],
+        documented: set[str] | None,
+        commands: Sequence[Mapping[str, Any]],
+        add: Any,
+    ) -> None:
+        apps = routes["apps"]
+        # A command the catalog says is not served keeps a route that refuses it.
+        refused = {
+            f"{_API}/{c['name'].replace(' ', '/')}"
+            for c in commands
+            if c.get("rest") is None
+        }
+        own = _GUI_GROUPS - {c["name"].split(" ")[0] for c in commands}
+        for app in apps:
+            health = {
+                method
+                for route in app["routes"]
+                if route["path"] == "/health"
+                for method in _methods(route)
+            }
+            missing = set() if _ANY_METHOD in health else {"GET", "HEAD"} - health
+            if missing:
+                add(
+                    f"health:{app['name']}",
+                    "no_health",
+                    "routes.json",
+                    "AGI-6.11",
+                    f"the app {app['name']} serves no {' or '.join(sorted(missing))} "
+                    "/health",
+                )
+            for route in app["routes"]:
+                path = route["path"]
+                parts = path.strip("/").split("/")
+                if "tiles" in parts and parts[0] != "ogcapi":
+                    at = "/" + "/".join(parts[: parts.index("tiles") + 1])
+                    add(
+                        at,
+                        "tiles_outside_ogcapi",
+                        "routes.json",
+                        "AGI-6.1",
+                        f"map tiles at {at}/, not OGC API - Tiles under /ogcapi/",
+                    )
+                elif path == _API or path.startswith(f"{_API}/"):
+                    if path not in refused:
+                        self._api_route(path, parts, route, documented, own, add)
+                elif (
+                    app["name"] == "api"
+                    and path not in _PUBLIC_PATHS
+                    and parts[0] != "ogcapi"
+                ):
+                    add(
+                        path,
+                        "foreign_prefix",
+                        "routes.json",
+                        "AGI-6.1",
+                        f"the tool's server serves {path} outside /api/v1/, "
+                        "/ogcapi/ and /health",
+                    )
+        if not any(
+            r["path"] == f"{_API}/openapi.json" for app in apps for r in app["routes"]
+        ):
+            add(
+                "openapi",
+                "no_openapi_route",
+                "routes.json",
+                "AGI-6.2",
+                f"no app serves {_API}/openapi.json",
+            )
+
+    @staticmethod
+    def _api_route(
+        path: str,
+        parts: Sequence[str],
+        route: Mapping[str, Any],
+        documented: set[str] | None,
+        own: set[str],
+        add: Any,
+    ) -> None:
+        group = parts[2] if len(parts) > 2 else ""
+        if group in own:
+            add(
+                f"{_API}/{group}",
+                "gui_route_in_api",
+                "routes.json",
+                "DEV-15.22",
+                f"{_API}/{group} is a GUI's own route: under /api/, not {_API}/",
+            )
+            return
+        if (
+            documented is None
+            or route["kind"] != "http"
+            or group in {"", "docs", "openapi.json"}
+            or ":path}" in path
+        ):
+            return
+        if _shape(path) not in documented:
+            add(
+                path,
+                "undocumented_route",
+                "routes.json",
+                "AGI-6.2",
+                f"{path} is served but not in the OpenAPI document",
+            )
+
+    def _document(
+        self, openapi: Mapping[str, Any], routes: Mapping[str, Any] | None, add: Any
+    ) -> set[str]:
+        """Check the document; return the served shapes of its paths."""
+        member = "openapi.json"
+        servers = [str(s.get("url", "")) for s in openapi.get("servers") or []]
+        # A base that starts at the root is right only without a prefix.
+        prefix = "/prefix"
+        bases = {
+            urljoin(f"{prefix}{_API}/openapi.json", url).rstrip("/") for url in servers
+        }
+        if bases != {f"{prefix}{_API}"}:
+            add(
+                "servers",
+                "servers_url",
+                member,
+                "AGI-6.2",
+                f"servers {servers or 'absent'} must be one relative URL that "
+                f"resolves to {_API} behind any prefix",
+            )
+        repeated = [
+            p for p in openapi["paths"] if p == _API or p.startswith(f"{_API}/")
+        ]
+        if repeated and any(base.endswith(_API) for base in bases):
+            add(
+                "paths",
+                "repeated_prefix",
+                member,
+                "AGI-6.2",
+                f"{len(repeated)} path(s) repeat {_API}, which servers already names",
+            )
+        served: dict[str, set[str]] = {}
+        for app in routes["apps"] if routes else []:
+            for route in app["routes"]:
+                served.setdefault(_shape(route["path"]), set()).update(_methods(route))
+        schemes = openapi.get("components", {}).get("securitySchemes") or {}
+        documented, plain = set(), 0
+        for path, item in openapi["paths"].items():
+            # In a document whose paths start at the root, so do its other pages.
+            rooted = path in repeated or (repeated and path in _PUBLIC_PATHS)
+            full = path if rooted else f"{_API}{path}"
+            documented.add(_shape(full))
+            answered = served.get(_shape(full), set())
+            named = {method.upper() for method in item if method in _OPERATIONS}
+            if routes and not answered:
+                add(
+                    f"path:{path}",
+                    "unserved_path",
+                    member,
+                    "AGI-6.2",
+                    f"{full} is in the document but no app serves it",
+                )
+            elif (
+                routes
+                and _ANY_METHOD not in answered
+                and answered - {"HEAD", "OPTIONS"} != named
+            ):
+                add(
+                    f"methods:{path}",
+                    "method_differs",
+                    member,
+                    "AGI-6.2",
+                    f"{full} is documented with {', '.join(sorted(named)) or 'none'}, "
+                    f"served with {', '.join(sorted(answered))}",
+                )
+            job = re.search(r"/jobs/\{([^}]+)\}", path)
+            if job and job[1] != "job_id":
+                add(
+                    f"job:{path}",
+                    "job_parameter",
+                    member,
+                    "AGI-6.10",
+                    f"{path} names a job's id {job[1]!r}, not 'job_id'",
+                )
+            for method, operation in item.items():
+                if method not in _OPERATIONS:
+                    continue
+                label = f"{method.upper()} {path}"
+                self._security(label, method, operation, openapi, schemes, add)
+                plain += sum(
+                    "application/problem+json" not in response.get("content", {})
+                    for status, response in operation.get("responses", {}).items()
+                    if status[0] in "45" and "$ref" not in response
+                )
+        if plain:
+            add(
+                "errors",
+                "not_problem_json",
+                member,
+                "AGI-6.3",
+                f"{plain} error response(s) are not application/problem+json",
+            )
+        return documented
+
+    @staticmethod
+    def _security(
+        label: str,
+        method: str,
+        operation: Mapping[str, Any],
+        openapi: Mapping[str, Any],
+        schemes: Mapping[str, Mapping[str, Any]],
+        add: Any,
+    ) -> None:
+        required = operation.get("security", openapi.get("security"))
+        if required is None or (not any(required) and _has_client_key(schemes)):
+            if "401" in operation.get("responses", {}):
+                add(
+                    f"security:{label}",
+                    "undeclared_security",
+                    "openapi.json",
+                    "AGI-6.2",
+                    f"{label} answers 401 but names no security",
+                )
+            return
+        for name in sorted({n for option in required for n in option} - set(schemes)):
+            add(
+                f"scheme:{name}",
+                "unknown_scheme",
+                "openapi.json",
+                "AGI-6.2",
+                f"{label} names the security scheme {name}, which the document lacks",
+            )
+        for option in required:
+            used = [schemes.get(name, {}) for name in option]
+            csrf = any(
+                s.get("in") == "header"
+                and str(s.get("name")).lower() not in _KEY_HEADERS
+                for s in used
+            )
+            cookie = any(s.get("in") == "cookie" for s in used)
+            if method != "get" and cookie and not csrf:
+                add(
+                    "csrf",
+                    "missing_csrf",
+                    "openapi.json",
+                    "AGI-6.2",
+                    f"{label} writes with a cookie but names no CSRF header with it",
+                )
+
+
+class Deploy:
+    """NC-DEPLOY: `config.json` follows the deployment rules (DEV §13, §18).
+
+    Ports: each server the registry gives a port has its key, `port` or
+    `<server>_port`, and every such key that default (`port_not_declared`,
+    `port_differs`). Credentials: each lists its `files`, its own fixed key file
+    first and its own variable `<NAME>_FILE` second; without them its value
+    comes from the environment (`credential_from_environment`), with other
+    files, another order or a lone `*_FILE` the fixed file is missing
+    (`no_fixed_key_file`). Addresses: a key with another tool's address stands
+    outside the shared table (`own_address`), and a `services` key holds `tool`,
+    a tool's name, and `url` per service and nothing else
+    (`malformed_services`).
+    """
+
+    id = "NC-DEPLOY"
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return the findings on the snapshot's configuration."""
+        config = target.tree.member("config.json")
+        if not isinstance(config, dict) or "keys" not in config:
+            return []
+        keys: Mapping[str, Mapping[str, Any]] = config["keys"]
+        place = f"{target.tree.ref}:{INTERFACE}/config.json"
+        findings: list[Finding] = []
+
+        def add(stable: str, code: str, standard: str, message: str) -> None:
+            findings.append(
+                _finding(target, self.id, stable, code, place, standard, message)
+            )
+
+        ports = (target.project.get("interfaces") or {}).get("ports") or {}
+        for server, port in ports.items():
+            names = [f"{server}_port"] + (["port"] if server == "server" else [])
+            declared = {n: keys[n].get("default") for n in names if n in keys}
+            if not declared:
+                add(
+                    f"port:{server}",
+                    "port_not_declared",
+                    "HUB-2.10",
+                    f"the {server}'s registered port {port} is no key of config show",
+                )
+            elif wrong := [f"{n} {d}" for n, d in declared.items() if d != port]:
+                add(
+                    f"port:{server}",
+                    "port_differs",
+                    "HUB-2.10",
+                    f"the {server}'s default is {', '.join(wrong)}, registered {port}",
+                )
+        self._credentials(target, keys, add)
+        self._addresses(target, context, keys, add)
+        return sorted(findings)
+
+    @staticmethod
+    def _key_files(project: str, name: str) -> tuple[list[str], list[str]]:
+        """Return what a credential's two files may be, by its name in `config.json`.
+
+        The variable is the credential's own with `_FILE`, with the project's
+        name before a setting's (DEV-13.1, DEV-18.3). The fixed file has the
+        same name (DEV-18.6), where a last `_KEY` may be left out: the standard
+        writes `<tool>-api.key` and `<tool>-front.key` for `<TOOL>_API_KEY` and
+        `<TOOL>_FRONT_KEY`, those two exactly (AGI-6.8, AGI-6.13).
+        """
+        variable = re.sub(r"[.-]", "_", name).upper()
+        own = variable.removeprefix(f"{project.upper()}_")
+        stem = own.lower().replace("_", "-")
+        stems = [stem.removesuffix("-key")]
+        if stem not in {"api-key", "front-key", stems[0]}:
+            stems.append(stem)
+        variables = dict.fromkeys([variable, f"{project.upper()}_{own}"])
+        return (
+            [f"keys/{project}-{s}.key" for s in stems],
+            [f"{v}_FILE" for v in variables],
+        )
+
+    @classmethod
+    def _credentials(
+        cls, target: Target, keys: Mapping[str, Mapping[str, Any]], add: Any
+    ) -> None:
+        project = str(target.project["name"]).lower()
+        named = {
+            f.casefold() for entry in keys.values() for f in entry.get("files", [])
+        }
+        for name, entry in keys.items():
+            if not entry["secret"]:
+                continue
+            files = entry.get("files")
+            fixed, variables = cls._key_files(project, name)
+            if files is None and name.casefold().endswith("_file"):
+                if name.casefold() not in named:
+                    add(
+                        name,
+                        "no_fixed_key_file",
+                        "DEV-13.1",
+                        f"{name} names a file, but no credential lists the fixed "
+                        "key file before it",
+                    )
+            elif files is None:
+                add(
+                    name,
+                    "credential_from_environment",
+                    "DEV-13.1",
+                    f"{name} lists no files: its value comes from the environment",
+                )
+            elif len(files) != 2 or files[0] not in fixed or files[1] not in variables:
+                add(
+                    name,
+                    "no_fixed_key_file",
+                    "DEV-13.1",
+                    f"{name} reads {files}, not {' or '.join(fixed)} and then "
+                    f"the file of {' or '.join(variables)}",
+                )
+
+    @staticmethod
+    def _addresses(
+        target: Target,
+        context: Context,
+        keys: Mapping[str, Mapping[str, Any]],
+        add: Any,
+    ) -> None:
+        others = {
+            str(entry["name"]).lower()
+            for entry in context.registry.get("projects", [])
+            if entry["name"] != target.name
+        }
+        for name in keys:
+            words = name.lower().split("_")
+            if words[-1] in {"url", "address"} and others & set(words[:-1]):
+                add(
+                    name,
+                    "own_address",
+                    "DEV-18.1",
+                    f"{name} holds a computation's address outside [nogat.services]",
+                )
+        services = keys.get("services", {}).get("default")
+        if services is None:
+            return
+        if not isinstance(services, dict) or not all(
+            isinstance(entry, dict)
+            and set(entry) == {"tool", "url"}
+            and re.fullmatch(r"[a-z][a-z0-9-]*", str(entry["tool"] or ""))
+            and re.match(r"^https?://[^/@?#]+(/[^?#]*)?$", str(entry["url"]))
+            for entry in services.values()
+        ):
+            add(
+                "services",
+                "malformed_services",
+                "DEV-18.1",
+                "services must map each service to exactly its tool's name and url",
+            )
+
+
 RULES: dict[str, Rule] = {
     rule.id: rule
-    for rule in (Schema(), ErrorCodes(), Parity(), Names(), Units(), Copies())
+    for rule in (
+        Schema(),
+        ErrorCodes(),
+        Parity(),
+        Names(),
+        Units(),
+        Copies(),
+        Http(),
+        Deploy(),
+    )
 }
 # Rules that read the tree or the checkouts, not the snapshot, run without one.
 WITHOUT_SNAPSHOT = {"NC-SCHEMA", "NC-COPIES", "NC-PINS", "NC-LIB"}
@@ -1235,8 +1798,8 @@ def check(
 ) -> list[Finding]:
     """Run the rules (or the one `only` names) on every target; sorted findings.
 
-    A target without `interface/` gets `no_snapshot` and only the rules that
-    read its tree, not its snapshot (NC-COPIES).
+    A target without `interface/` gets only the rules that read its tree, not
+    its snapshot (NC-COPIES), and `no_snapshot` where it has an interface.
     """
     rules = dict(rules or RULES)
     if only is not None:
@@ -1646,10 +2209,9 @@ def comparison_tables(
 # --- sync: the copies from a tag of the standard -----------------------------------
 
 TOKENS_COMMENT = (
-    "/* Copied from Nogat design/tokens.css at tag {tag} (commit {commit}, DEV-15.3). "
+    "/* Copied from Nogat design/tokens.css at {ref} (commit {commit}, DEV-15.3). "
     "Do not edit here:\n   change Nogat, then copy again. */\n"
 )
-_LEADING_COMMENT = re.compile(rb"\A/\*.*?\*/\r?\n", re.DOTALL)
 README = "schemas/nogat/README.md"
 
 
@@ -1671,52 +2233,77 @@ def default_place(project: Mapping[str, Any], required: Required) -> str:
     return f"schemas/nogat/{required.name}"
 
 
+def readme_place(project_paths: Iterable[str]) -> str:
+    """Where the generated list goes: beside the project's copy of the registry."""
+    held = [
+        p
+        for p in project_paths
+        if PurePosixPath(p).name == "error_registry.json" and not _ignored(p)
+    ]
+    if len(held) != 1:
+        return README
+    return str(PurePosixPath(held[0]).parent / "README.md")
+
+
 def plan_sync(
     project: Mapping[str, Any],
     project_paths: Sequence[str],
     read_source: Callable[[str], bytes],
     *,
-    tag: str,
+    ref: str,
     commit: str,
     computes: bool = True,
+    held: Mapping[str, str] | None = None,
 ) -> list[Write]:
     """Return the files `sync` writes into a project's checkout, README included.
 
-    Each copy NC-COPIES requires, from Nogat's `tag`, byte for byte, to each
-    path that already holds it or its default place; `tokens.css` gets
-    DEV-15.3's comment naming the tag in place of any leading comment;
-    `computes=False` leaves the computes-only copies out. The generated
-    `schemas/nogat/README.md` lists what was copied.
+    From Nogat's `ref` (a tag of the standard, or a plan branch while its
+    version is in preparation), byte for byte: each copy NC-COPIES requires,
+    to each path that already holds it or its default place, and every other
+    copy the project holds, `held` naming the source of each path;
+    `tokens.css` gets DEV-15.3's comment naming the ref before Nogat's bytes;
+    `computes=False` leaves the computes-only copies out. The generated README
+    beside the project's error registry lists what was copied.
     """
-    writes: list[Write] = []
+    dropped = set() if computes else {"nogat_formulas.py", "card-1.schema.json"}
+    sources = {
+        path: source
+        for path, source in (held or {}).items()
+        if PurePosixPath(source).name not in dropped
+    }
     for required in required_copies(project):
         if not required.copied or (required.computes_only and not computes):
             continue
         assert required.source is not None
-        data = read_source(required.source)
-        if required.name == "tokens.css":
-            body = _LEADING_COMMENT.sub(b"", data, count=1)
-            data = TOKENS_COMMENT.format(tag=tag, commit=commit[:7]).encode() + body
         for path in holding(project_paths, required) or [
             default_place(project, required)
         ]:
-            writes.append(Write(path, data, required.source))
-    writes.sort(key=lambda w: w.path)
+            sources[path] = required.source
+    writes: list[Write] = []
+    for path, source in sorted(sources.items()):
+        data = read_source(source)
+        if PurePosixPath(source).name == "tokens.css":
+            data = TOKENS_COMMENT.format(ref=ref, commit=commit[:7]).encode() + data
+        writes.append(Write(path, data, source))
     lines = [
         "# Copies of Nogat",
         "",
         (
             f"Generated by `uv run scripts/ecosystem.py sync {project['name']}` from "
-            f"Nogat's tag `{tag}` (commit `{commit[:12]}`); do not edit. Each file "
+            f"Nogat's `{ref}` (commit `{commit[:12]}`); do not edit. Each file "
             "is a byte-for-byte copy (DEV-15.6), `tokens.css` apart from its "
             "leading comment (DEV-15.3)."
         ),
         "",
-        "| File | Source in Nogat |",
-        "|---|---|",
-        *[f"| `{w.path}` | `{w.source}` |" for w in writes],
+        "| File | Source in Nogat | SHA-256 |",
+        "|---|---|---|",
+        *[
+            f"| `{w.path}` | `{w.source}` | `{hashlib.sha256(w.data).hexdigest()}` |"
+            for w in writes
+        ],
     ]
-    writes.append(Write(README, ("\n".join(lines) + "\n").encode(), "generated"))
+    readme = ("\n".join(lines) + "\n").encode()
+    writes.append(Write(readme_place(project_paths), readme, "generated"))
     return writes
 
 

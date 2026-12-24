@@ -113,14 +113,16 @@
       "rule": "AGI-3.4"
     },
     {
-      "label": "`--bbox` + `--crs`",
+      "label": "`--bbox` + `--bbox-crs` or `--crs`",
       "names": [
         "--bbox",
+        "--bbox-crs",
         "--crs"
       ],
       "meaning": "bounding box `min_x,min_y,max_x,max_y` and its CRS",
       "type": {
         "--bbox": "string",
+        "--bbox-crs": "string",
         "--crs": "string"
       },
       "rule": "AGI-3.4"

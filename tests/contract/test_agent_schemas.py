@@ -241,7 +241,7 @@ def _option(**changes: Any) -> dict[str, Any]:
     return _command(options=[_with(COMMAND["options"][0], **changes)])
 
 
-# The optional fields a command builder reads (AGI-2.3, DEV-15.17, ECO-093).
+# The optional fields a command builder reads (AGI-2.3, ECO-093).
 FORM = _command(
     one_of=[["sheet"], ["bbox", "bbox_crs"]],
     options=[

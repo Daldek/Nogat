@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import types
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -220,6 +221,23 @@ type _Name = str
 type _Pairs[T] = dict[T, T]
 
 
+def test_library_lists_the_modules_named_public() -> None:
+    def call() -> None: ...
+
+    package = SimpleNamespace(__name__="app", __all__=["VERSION"], VERSION="1")
+    client = SimpleNamespace(__name__="app.client", __all__=["call"], call=call)
+    library = read_library(package, "app", modules=[client])
+    assert library["modules"] == [
+        {"name": "app.client", "exports": [{"name": "call", "signature": "() -> None"}]}
+    ]
+    members = {**_members(), "library.json": library}
+    VALIDATOR.validate({"schema": "nogat-interface/1", "members": members})
+    assert "modules" not in read_library(package, "app")
+    foreign = SimpleNamespace(__name__="other.client", __all__=[])
+    with pytest.raises(ValueError, match="no submodule of app"):
+        read_library(package, "app", modules=[foreign])
+
+
 def test_library_signatures_have_one_form_on_every_python() -> None:
     def fetch(
         mode: Optional[Literal["a", "b"]] = None,  # noqa: UP045
@@ -232,7 +250,7 @@ def test_library_signatures_have_one_form_on_every_python() -> None:
     ) -> Optional[list[Any]]:  # noqa: UP045
         raise NotImplementedError
 
-    path = f"{Path.__module__}.Path"
+    path = "pathlib.Path"
     library = read_library(SimpleNamespace(__all__=["fetch"], fetch=fetch), "app")
     assert library["exports"][0]["signature"] == (
         "(mode: Literal['a', 'b'] | None = None, rows: dict[str, Any | None] = {}, "
@@ -363,6 +381,55 @@ def test_catalog_requiring_command_never_calls_unavailable_full_endpoint() -> No
         ("app", "commands", "schema", "--command", "data read", "--json"),
         ("app", "commands", "schema", "--command", "store list", "--json"),
     ]
+
+
+def test_catalog_reads_each_operation_when_the_full_answer_is_one_page() -> None:
+    ops = [_operation("data read"), _operation("store list")]
+    run, calls = _catalog_runner("app", ops, full_allowed=True)
+
+    def paged(argv: list[str]) -> str:
+        document = json.loads(run(argv))
+        page: dict[str, Any] = {"total": 2, "truncated": False}
+        if argv[-3:] == ["commands", "schema", "--json"]:
+            body = document.get("result", document)
+            body["commands"] = body["commands"][:1]
+            page = {"total": 2, "truncated": True, "next_cursor": "MQ=="}
+        document.get("result", document)["page"] = page
+        return json.dumps(document)
+
+    assert read_catalog(["app"], run=paged) == _catalog("app", ops)
+    assert calls[-1] == (
+        *("app", "commands", "schema"),
+        *("--command", "store list", "--json"),
+    )
+
+
+def test_an_option_a_child_parser_defines_again_is_listed_once() -> None:
+    parser = argparse.ArgumentParser(prog="app")
+    parser.add_argument("--lang", default="en")
+    child = parser.add_subparsers().add_parser("read")
+    child.add_argument("--lang", default="pl")
+    child.add_argument("--year", type=int)
+    commands = read_argparse(parser, "app")["programs"][0]["commands"]
+    options = next(c["options"] for c in commands if c["name"] == "read")
+    assert [(o["name"], o["default"]) for o in options] == [
+        ("--lang", "pl"),
+        ("--year", None),
+    ]
+
+
+def test_a_path_is_written_alike_where_pathlib_is_a_package() -> None:
+    """Python 3.13 keeps the classes of pathlib in `pathlib._local`."""
+    local = type("Path", (), {"__module__": "pathlib._local"})
+
+    def read(path: Any, default: Any = local) -> None: ...
+
+    read.__annotations__ = {"path": local, "default": Any, "return": None}
+    package = types.SimpleNamespace(__all__=["read"], read=read)
+    (export,) = read_library(package, "app")["exports"]
+    assert export["signature"] == (
+        "(path: pathlib.Path, default: Any = pathlib.Path) -> None"
+    )
 
 
 def test_catalog_refuses_a_missing_operation_in_a_full_response() -> None:
@@ -663,6 +730,16 @@ def test_config_keeps_defaults_marks_credentials_and_never_their_value() -> None
         "timeout": {"secret": False, "default": 30},
     }
     assert "present" not in json.dumps(config)
+
+
+def test_config_keeps_the_files_of_a_credential_and_not_its_state() -> None:
+    files = ["keys/app-api.key", "APP_API_KEY_FILE"]
+    entry = {"state": "present", "files": files, "source": files[0], "hidden": False}
+    document = {"keys": {}, "credentials": {"APP_API_KEY": entry}}
+    config = read_config(document, "app")
+    assert config["keys"] == {"APP_API_KEY": {"secret": True, "files": files}}
+    members = {**_members(), "config.json": config}
+    VALIDATOR.validate({"schema": "nogat-interface/1", "members": members})
 
 
 def test_config_directories_that_are_one_path_keep_their_own_placeholders() -> None:

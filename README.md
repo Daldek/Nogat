@@ -5,7 +5,7 @@
 Nogat ties the ecosystem's tools together. Its release set installs the released tools
 into one environment at versions verified to work together. It also holds the rules all
 projects share, the project registry with the map of their dependencies, the visual
-identity and GUI kit, and a doctor that checks a host's data directories. It is for people
+identity and API page, and a doctor that checks a host's data directories. It is for people
 installing the tools together and for those working on the ecosystem's projects.
 
 ## Installation

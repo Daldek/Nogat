@@ -21,220 +21,178 @@
       "remove_with": "6.72"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.catalog",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-DEPLOY",
+      "id": "admin_api_key",
+      "code": "credential_from_environment",
+      "remove_with": "4.91"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.exceptions",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-DEPLOY",
+      "id": "database_url",
+      "code": "credential_from_environment",
+      "remove_with": "4.91"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.morphometry",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-DEPLOY",
+      "id": "database_url_override",
+      "code": "credential_from_environment",
+      "remove_with": "4.91"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.morphometry.profile",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-DEPLOY",
+      "id": "port:server",
+      "code": "port_not_declared",
+      "remove_with": "4.91"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.nogat_formulas",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-DEPLOY",
+      "id": "postgres_password",
+      "code": "credential_from_environment",
+      "remove_with": "4.91"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.operations",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-HTTP",
+      "id": "/api/tiles",
+      "code": "tiles_outside_ogcapi",
+      "remove_with": "4.155"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.precipitation",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-HTTP",
+      "id": "/api/v1/admin",
+      "code": "gui_route_in_api",
+      "remove_with": "4.155"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.routing.document",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-HTTP",
+      "id": "/api/v1/feedback",
+      "code": "gui_route_in_api",
+      "remove_with": "4.155"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.runoff",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-HTTP",
+      "id": "/api/v1/terms",
+      "code": "gui_route_in_api",
+      "remove_with": "4.155"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.testing",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-HTTP",
+      "id": "client-key",
+      "code": "no_client_key",
+      "remove_with": "4.91"
     },
     {
-      "rule": "NC-LIB",
-      "id": "hydrolog.time",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "rule": "NC-HTTP",
+      "id": "security:DELETE /admin/feedback/{feedback_id}",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:DELETE /admin/sewer",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /admin/bootstrap/status",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /admin/bootstrap/stream",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /admin/cleanup/estimate",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /admin/feedback",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /admin/resources",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /admin/sewer/status",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /admin/stats",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:GET /admin/status",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:PATCH /admin/feedback/{feedback_id}",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /admin/bootstrap/cancel",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /admin/bootstrap/start",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /admin/bootstrap/upload-boundary",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /admin/cleanup",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:POST /admin/sewer/upload",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "security:PUT /admin/sewer/config",
+      "code": "undeclared_security",
+      "remove_with": "4.91"
     },
     {
       "rule": "NC-LIB",
       "id": "kartograf.providers.pl.skorowidz",
       "code": "private_module",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "kartograf.sources.edition",
-      "code": "private_module",
-      "remove_with": "proposed"
+      "remove_with": "Kartograf names it public, or the project stops importing it"
     },
     {
       "rule": "NC-LIB",
       "id": "kartograf.testing",
       "code": "private_module",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.analyze_watershed",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.backfill_flow_path_heads",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.backfill_outlet_flow_dist",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.bootstrap",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.check_stream_directions",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.clean",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.diagnose_catchment_exits",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.download_dem",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.download_landcover",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.export_catchment_parameters",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.generate_dem_overlay",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.generate_dem_tiles",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.generate_depressions",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.generate_errors",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.generate_interface",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.generate_streams_overlay",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.generate_tiles",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.import_landcover",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.prepare_area",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.preprocess_precipitation",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.process_dem",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-NAMES",
-      "id": "cli:command:scripts.write_instance_info",
-      "code": "wrong_casing",
-      "remove_with": "proposed"
+      "remove_with": "Kartograf names it public, or the project stops importing it"
     },
     {
       "rule": "NC-PINS",
@@ -244,141 +202,81 @@
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-basemaps.css",
+      "id": "copy:schemas/nogat/server-1.schema.json",
       "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-basemaps.js",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-kit.json",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-terms-operator.md",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-terms.html",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/nogat/nogat-terms.md",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/command-list-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/commands-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/handoff-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/result-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "4.14-p11"
     },
     {
       "rule": "NC-PINS",
       "id": "deps:affine",
       "code": "range_conflict",
-      "remove_with": "proposed"
+      "remove_with": "the projects' ranges of affine meet"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:latitude",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:longitude",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:max_area",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:max_volume",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:min_area",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:min_volume",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:probability",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:probability_percent",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "catalog:option:threshold_m2",
       "code": "unknown_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--min-exit-km2",
       "code": "undeclared_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
     {
       "rule": "NC-UNITS",
       "id": "cli:option:--threshold-m2",
       "code": "undeclared_unit",
-      "remove_with": "proposed"
+      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]
 }

@@ -16,9 +16,9 @@ project registry (`ecosystem.yaml`) and the tooling that reads it. Profile:
   `nogat-error/1` document, exit code from `error_registry.json` (HUB-4.8).
 - Never edit generated files or blocks: `docs/ECOSYSTEM_MAP.md` and `AGENTS.md`
   come from `ecosystem.yaml` (`uv run scripts/ecosystem.py map` and `agents`),
-  the tables in `standards/ERROR_REGISTRY.md` from `error_registry.json`, the
-  tables of AGI-3.4 and DEV-8.3 from `standards/vocabulary.json` and
-  `design/kit/nogat-terms.html` from `nogat-terms.md` (`standard --write`).
+  the tables in `standards/ERROR_REGISTRY.md` from `error_registry.json` and
+  the tables of AGI-3.4 and DEV-8.3 from `standards/vocabulary.json`
+  (`standard --write`).
 - `standards/legacy/`, `standards/templates/` and `standards/configs/` hold
   files of the shared standards of 2026-01-29 that preceded Nogat, kept
   verbatim until replaced (DOC-11.1); do not edit or copy them.
@@ -43,7 +43,8 @@ uv run scripts/ecosystem.py set readme [--check]     # release-sets/candidate-<N
 uv run scripts/ecosystem.py set verify --workdir DIR [--member P]   # suites of REL-6.5
 uv run scripts/ecosystem.py social [--project P]   # design/social/: og-image.png, github-social-preview.png
 uv run scripts/ecosystem.py conformance [--project P --ref R] [--report] [--candidate N [--tables]]   # NC-* rules (ECO-123)
-uv run scripts/ecosystem.py sync P [--std X.Y] [--no-computes] [--check]   # P's copies of Nogat from a std tag
+uv run scripts/ecosystem.py sync P [--std X.Y | --ref REF] [--no-computes] [--check]   # P's copies of Nogat
+uv run scripts/interface.py [--check]     # regenerate interface/, the hub's own snapshot (AGI-4.5)
 uv run scripts/doctor.py [--json]       # this host's directories against DEV-18.7 (`nogat doctor` later)
 ```
 
@@ -73,7 +74,6 @@ conformance/baseline/  known findings per project, each naming what removes it; 
 scripts/doctor.py      the directories of this host and their deviations from DEV-18.7; never writes
 scripts/guide.py       AGENTS.md: the routing table, from the registry's routes
 scripts/standard.py    checks of the standard: IDs, links, budgets, copies
-scripts/terms.py       the regulamin of the GUI kit: HTML from its Markdown, the reference filling
 scripts/social.py      the social preview images of design/social/, rendered in Playwright's Chromium
 scripts/gate.sh        quality gate (standards/ci/gate.sh plus hub steps)
 schemas/               JSON Schema of ecosystem.yaml
@@ -85,13 +85,13 @@ schemas/interface/     nogat-interface/1, the validation view of a project's com
 schemas/vocabulary/    nogat-vocabulary/1, the schema of standards/vocabulary.json (shared option names, function prefixes)
 standards/             the standard; ci/ holds the templates projects copy
 standards/reference/   modules projects copy: nogat_logging.py (server logs); nogat_formulas.py (formula specs and checks); nogat_interface.py (interface snapshot readers: CLI, library, catalog, OpenAPI, routes, MCP, config, calls)
-design/                visual identity of every GUI: tokens.css, marks/, guidelines, mockups (DEV-15.3)
-design/kit/            the GUI kit GUIs copy: app menu, sources strip, hand-off, base maps, charts, command builder, regulamin, admin panel; the API page every REST server serves
+design/                visual identity of every GUI: tokens.css, marks/, social/, guidelines (DEV-15.3)
+design/kit/            the kit, the API page every REST server copies (AGI-6.12), and its manifest
 tests/formula_toys.py  toy formulas, a right one and wrong ones, for the tests of nogat_formulas (CMP-8.2)
 tests/unit/            offline, single functions
 tests/integration/     throwaway workspaces and git repositories
 tests/contract/        the agent, hand-off, server, job, log and formula-card schemas, AGENTS.md, Nogat's own error documents, design/ and the kit
-tests/browser/         the kit's elements in Playwright
+tests/browser/         the API page and the social images in Playwright
 ```
 
 ## Documentation map
@@ -103,7 +103,7 @@ tests/browser/         the kit's elements in Playwright
 | Add or change a task of the routing table | `routes` of the project in `ecosystem.yaml` (HUB-2.9), then `uv run scripts/ecosystem.py agents`; the command must exist in the tool's `commands list` |
 | Change a CI template | `standards/ci/README.md` |
 | Plan cross-project work | `standards/ECOSYSTEM_HUB.md` §5, DEV-17.4 |
-| Change the visual identity or a GUI mockup | `design/README.md`, ECO-055 |
+| Change the visual identity or the API page | `design/README.md`, ECO-055 |
 
 ## Session workflow
 

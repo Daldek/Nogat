@@ -1,18 +1,21 @@
-"""The GUI kit's manifest, design/kit/nogat-kit.json (DEV-15.6).
+"""The kit's manifest, design/kit/nogat-kit.json (DEV-15.6, AGI-6.12).
 
-A GUI copies the kit byte for byte; the manifest's hashes are what a copy is
-compared with, so they must describe the files Nogat ships. The version
-moves only with the author's consent (REL-1.4, ECO-081).
+A REST server copies the kit byte for byte; the manifest's hashes are what a
+copy is compared with, so they must describe the files Nogat ships. The version
+moves only with the author's consent (REL-1.4, ECO-081). The GUI components and
+the regulamin are not Nogat's since 2.0.0 (ECO-120).
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import re
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[2] / "design" / "kit"
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+KIT = ROOT / "design" / "kit"
 MANIFEST = json.loads((KIT / "nogat-kit.json").read_text(encoding="utf-8"))
 
 
@@ -27,8 +30,22 @@ def test_manifest_lists_every_kit_file_with_its_hash() -> None:
     )
 
 
-def test_kit_files_carry_the_nogat_prefix_and_a_semver_version() -> None:
-    assert all(name.startswith("nogat-") for name in MANIFEST["files"])
-    assert re.fullmatch(
-        r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", MANIFEST["version"]
-    )
+def test_the_kit_is_the_api_page_alone() -> None:
+    assert MANIFEST["version"] == "2.0.0"
+    assert set(MANIFEST["files"]) == {
+        "nogat-api-docs.css",
+        "nogat-api-docs.html",
+        "nogat-api-docs.js",
+    }
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "scripts/terms.py",
+        "tests/unit/test_terms.py",
+        "tests/contract/test_terms_template.py",
+    ],
+)
+def test_the_regulamins_tooling_is_not_in_nogat(path: str) -> None:
+    assert not (ROOT / path).exists()

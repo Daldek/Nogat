@@ -10,8 +10,8 @@ Nogat holds:
   [`docs/ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md);
 - the routing table for agents, task to tool to entry command with a link to
   each tool's guide, generated from the registry: [`AGENTS.md`](../AGENTS.md);
-- the visual identity of every GUI (tokens, marks, guidelines) and the GUI
-  kit every GUI copies: [`design/`](../design/README.md);
+- the visual identity of every GUI (tokens, marks, guidelines) and the API
+  page every REST server copies: [`design/`](../design/README.md);
 - the reference module of server logs every Python server copies:
   [`standards/reference/`](../standards/reference/nogat_logging.py);
 - the reference module of formulas every project that computes copies, with
@@ -53,6 +53,8 @@ uv run scripts/ecosystem.py deps            # compare third-party dependencies a
 uv run scripts/ecosystem.py drift           # compare consumers' pins with producers' latest tags, and copies of Nogat's files
 uv run scripts/ecosystem.py standard        # check the standard's IDs, links, budgets, generated tables
 uv run scripts/ecosystem.py set check       # compare consumers' pins with the release set candidate (--ref BRANCH: at that branch where a consumer has it)
+uv run scripts/ecosystem.py sync PROJECT --check   # name PROJECT's copies of Nogat's files that are behind; without --check, refresh them
+uv run scripts/ecosystem.py conformance     # check the members' committed interface/ snapshots against the NC-* rules
 ```
 
 `deps` and `drift` read the projects' checkouts next to Nogat, or under

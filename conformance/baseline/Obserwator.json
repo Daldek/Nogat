@@ -4,9 +4,93 @@
   "entries": [
     {
       "rule": "NC-CALLS",
-      "id": "Hydrolog:pin",
-      "code": "unpinned_producer",
-      "remove_with": "proposed"
+      "id": "Hydrolog:meteo hydrothermal",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo precipitation",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo snow",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo spells",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo spi",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:meteo temperature",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats daily",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats duration-curve",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats flood-frequency",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats harmonics",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats homogeneity",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats mann-kendall",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats monthly",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats seasonality",
+      "code": "unknown_command",
+      "remove_with": "6.57"
+    },
+    {
+      "rule": "NC-CALLS",
+      "id": "Hydrolog:stats threshold-events",
+      "code": "unknown_command",
+      "remove_with": "6.57"
     },
     {
       "rule": "NC-COPIES",
@@ -27,28 +111,82 @@
       "remove_with": "6.72"
     },
     {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_ADMIN_API_KEY",
+      "code": "credential_from_environment",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_ADMIN_API_KEY_FILE",
+      "code": "no_fixed_key_file",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_GDANSKIE_WODY_API_KEY",
+      "code": "credential_from_environment",
+      "remove_with": "4.71"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_GDANSKIE_WODY_API_KEY_FILE",
+      "code": "no_fixed_key_file",
+      "remove_with": "4.71"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_STORE_WRITE_TOKEN",
+      "code": "credential_from_environment",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_STORE_WRITE_TOKEN_FILE",
+      "code": "no_fixed_key_file",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "port:gui",
+      "code": "port_not_declared",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "port:server",
+      "code": "port_differs",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "client-key",
+      "code": "no_client_key",
+      "remove_with": "4.73"
+    },
+    {
+      "rule": "NC-HTTP",
+      "id": "paths",
+      "code": "repeated_prefix",
+      "remove_with": "4.157-p1"
     },
     {
       "rule": "NC-PINS",
-      "id": "copy:src/obserwator/gui/web/nogat/nogat-kit.json",
-      "code": "stale_copy",
-      "remove_with": "6.96-p1"
+      "id": "backends",
+      "code": "unconstrained_backend",
+      "remove_with": "the repository fixes the candidate's build backends (DEV-6.3)"
+    },
+    {
+      "rule": "NC-PINS",
+      "id": "bare:Kartograf",
+      "code": "bare_sibling",
+      "remove_with": "Obserwator's release after 3.12.0"
     },
     {
       "rule": "NC-PINS",
       "id": "copy:src/obserwator/gui/web/nogat/tokens.css",
       "code": "stale_copy",
       "remove_with": "6.96-p1"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "pin:Hydrolog",
-      "code": "undeclared_pin",
-      "remove_with": "proposed"
     }
   ]
 }

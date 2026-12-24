@@ -278,6 +278,13 @@ def test_an_exception_is_one_app_record_of_its_request_and_a_500(
     ]
 
 
+def test_a_record_logged_with_exc_info_false_is_written(started: ServerLog) -> None:
+    logging.getLogger("hydrolog.gui").error("no data", exc_info=False)
+
+    (error,) = _records(started.directory, "app")
+    assert (error["message"], error["error"]) == ("no data", None)
+
+
 def test_standard_error_gets_only_lifecycle_and_reduced_errors(
     started: ServerLog, stderr: io.StringIO
 ) -> None:
@@ -420,3 +427,13 @@ def test_stop_restores_logging(log: ServerLog) -> None:
         "start",
         "stop",
     ]
+
+
+def test_a_front_names_the_gui_of_a_request(started: ServerLog) -> None:
+    sites = {"/a": "hydrolog", "/b": None}
+    front = AccessLog(_answer(), started, site=lambda scope: sites[scope["path"]])
+    _call(front, path="/a")
+    _call(front, path="/b")
+    named, own = _records(started.directory, "access")
+    assert named["site"] == "hydrolog"
+    assert "site" not in own

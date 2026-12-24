@@ -6,25 +6,25 @@
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/commands-1.schema.json",
       "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/error_registry.json",
       "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/result-1.schema.json",
       "code": "stale_copy",
-      "remove_with": "proposed"
+      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
       "rule": "NC-SCHEMA",
       "id": "interface",
       "code": "no_snapshot",
-      "remove_with": "proposed"
+      "remove_with": "the project commits its interface/ snapshot (AGI-4.5)"
     }
   ]
 }
