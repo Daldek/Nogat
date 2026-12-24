@@ -312,6 +312,7 @@ An option of a command keeps the name AGI-3.4 gives it.
 | `vertical_crs` | the system of the heights: a key of the table of DAT-5.2 | `datum`, `datum_name` | DAT-5.2 |
 | `vertical_epoch` | the epoch or the years that define the system of the heights | `datum_epoch` | DAT-5.2 |
 | `gauge_zero_vertical_crs` | the system of a gauge's zero, beside `gauge_zero_m` | `gauge_zero_datum` | DAT-5.2 |
+| `series_vertical_crs` | the system of the levels a program was given, where its result has another | `series_datum` | DAT-5.2 |
 | `area_method` | `ellipsoidal`, where an area is not planar | – | DAT-5.3 |
 | `provenance` | where a result comes from: `producer`, `computation`, `inputs` | – | DAT-7.1 |
 | `computed_with` | the tool, its version and the command's version of a stored result | `hydrolog_version` | DAT-7.3 |

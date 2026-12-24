@@ -263,14 +263,17 @@ month and a year convert into nothing.
 | `degC` | `_degc` | `Cel` | `degree_Celsius` |
 | `degF` | `_degf` | `[degF]` | `degF` |
 | `degC/m` | `_degc_per_m` | `K/m` | `K m-1` |
+| `degC/d` | `_degc_per_d` | `K/d` | `K day-1` |
 | `kg/m3` | `_kg_per_m3` | `kg/m3` | `kg m-3` |
 | `g/kg` | `_g_per_kg` | `g/kg` | `g kg-1` |
 | `dbar` | `_dbar` | `dbar` | `dbar` |
+| `W/m2` | `_w_per_m2` | `W/m2` | `W m-2` |
 | `ms` | `_ms` | `ms` | `ms` |
 | `s` | `_s` | `s` | `s` |
 | `min` | `_min` | `min` | `min` |
 | `h` | `_h` | `h` | `h` |
 | `d` | `_days` | `d` | `d` |
+| `1/h` | `_per_h` | `/h` | `h-1` |
 | `mo` | `_months` | `mo` | `month` |
 | `a` | `_years` | `a` | `year` |
 | `B` | `_bytes` | `By` | `byte` |

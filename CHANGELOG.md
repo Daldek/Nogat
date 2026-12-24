@@ -14,6 +14,10 @@ the standard are listed in [standards/README.md](standards/README.md).
   forms of CSV and JSON, provenance, copies of stores, the current version,
   deletion by the operator alone, downloads. A project that reads a provider's
   files declares its conventions with control cases (CMP-1.8).
+- `series_vertical_crs`, the system of the levels a program was given (DAT-10.1), and the
+  units `W/m2`, `degC/d` and `1/h`, with the four fields of Meteorolog and Oceanolog that
+  take their suffixes. `bottom_salinity_threshold` of Oceanolog keeps its name: a
+  practical salinity has no unit.
 - `nogat_http.py`, a reference module without a connection of its own: the
   `User-Agent` of a program, which failures are tried again and after how long, and
   the one second try of a scheduled download (DAT-9.3, DEV-13.2). `drift` and `sync`
