@@ -579,7 +579,7 @@ projects:
     interfaces: {cli: hydraulik, mcp: null, rest: null, python: hydraulik}
     routes:
       - task: Check which engines (SFINCS, SWMM, D-Flow FM) this machine can run
-        command: hydraulik engines check
+        command: hydraulik engines list
       - task: Fetch terrain, land cover and soil groups of a model area through Kartograf
         command: hydraulik terrain download
       - task: Write a design rain table from a Hydrolog shape and a rain depth you give

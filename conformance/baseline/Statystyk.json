@@ -25,30 +25,6 @@
       "id": "cli:option:--last-year",
       "code": "deprecated_name",
       "remove_with": "the option takes the shared name, the old one an alias (AGI-3.20)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:directions",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:exceedance_percents",
-      "code": "missing_suffix",
-      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--directions",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--exceedance-percents",
-      "code": "missing_suffix",
-      "remove_with": "the option's name ends in its unit's suffix, the old name an alias (DEV-8.2)"
     }
   ]
 }
