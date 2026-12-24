@@ -178,6 +178,7 @@ COMPLETE = {
     "schemas/nogat/result-1.schema.json": "{}",
     "schemas/nogat/error-1.schema.json": "{}",
     "schemas/nogat/error_registry.json": "{}",
+    "scripts/nogat_cli.py": "",
 }
 
 
@@ -832,7 +833,8 @@ def _gamma(
     directory.mkdir(parents=True)
     _git(directory, "init", "-q", "-b", "develop")
     files = {f"interface/{k}": json.dumps(v) for k, v in members.items()}
-    _commit(directory, {**files, "interface/README.md": readme}, "snapshot")
+    files |= {"interface/README.md": readme, "scripts/nogat_cli.py": ""}
+    _commit(directory, files, "snapshot")
     return conformance.Tree(directory, "HEAD")
 
 

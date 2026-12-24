@@ -167,6 +167,7 @@ row here and its full text below, or at its own place.
 | AGI-3.18 | Progress and logs go to stderr | `[3/120] 2024/codz_2024_03.zip` |
 | AGI-3.19 | What runs the program is not in the catalog | `meteorolog server --port 8072` |
 | AGI-3.20 | An old name works for a time and says so | `kartograf store entries` runs, with `deprecated`: use `store list` |
+| AGI-3.21 | A project's tests run its own program | `tests/contract/test_cli_convention.py` with `nogat_cli.py` |
 | AGI-2.4 | The catalog: a list, then one command | `kartograf commands schema --command "sheet parse" --json` |
 | AGI-9.2 | People read Polish, programs English | `Błąd: nieznane polecenie` in the terminal, `"message":"Unknown command"` in the document |
 | DEV-8.2 | A physical name ends in its unit | `--discharge-m3-per-s 12.5`, `--max-gap-days 3` |
@@ -359,6 +360,12 @@ form of output waits as long. A name that takes a new meaning first loses the
 old one, for the same time. A name no release carried changes without an alias.
 *Why:* scripts, stored calls and other tools use the names; a warning that only
 a successful run shows is not seen (ECO-134).
+
+**AGI-3.21** A project with a command line copies `nogat_cli.py` (DEV-15.6) and
+runs its checks on its own program in its contract tests; a tool on Szkarpawa
+takes the module through it. A check the program does not pass yet is named
+there with the reason.
+*Why:* a snapshot shows the names of a command line, not what it does.
 
 ---
 

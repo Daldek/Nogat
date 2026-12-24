@@ -25,6 +25,7 @@ SCHEMAS = [
     "error_registry.json",
     "result-1.schema.json",
 ]
+COPIES = [*(f"schemas/nogat/{name}" for name in SCHEMAS), "scripts/nogat_cli.py"]
 
 
 def _git(directory: Path, *args: str) -> str:
@@ -59,12 +60,12 @@ def _missing(entry: dict[str, Any], files: dict[str, str], tmp_path: Path) -> li
 
 
 def test_complete_tool_has_no_finding(tmp_path: Path) -> None:
-    files = {f"schemas/nogat/{name}": "{}" for name in SCHEMAS}
+    files = dict.fromkeys(COPIES, "{}")
     assert _missing(TOOL, files, tmp_path) == []
 
 
 def test_untracked_required_copy_is_missing(tmp_path: Path) -> None:
-    files = {f"schemas/nogat/{name}": "{}" for name in SCHEMAS[1:]}
+    files = dict.fromkeys(COPIES[1:], "{}")
     directory = tmp_path / "p"
     assert _missing(TOOL, files, tmp_path) == ["command-list-1.schema.json"]
     # The case drift misses: a file that is not in git does not count.
@@ -76,13 +77,13 @@ def test_untracked_required_copy_is_missing(tmp_path: Path) -> None:
 
 
 def test_copies_under_tests_do_not_count(tmp_path: Path) -> None:
-    files = {f"schemas/nogat/{name}": "{}" for name in SCHEMAS[1:]}
+    files = dict.fromkeys(COPIES[1:], "{}")
     files["tests/data/command-list-1.schema.json"] = "{}"
     assert _missing(TOOL, files, tmp_path) == ["command-list-1.schema.json"]
 
 
 def test_computes_only_files_are_required_only_with_computes(tmp_path: Path) -> None:
-    files = {f"schemas/nogat/{name}": "{}" for name in SCHEMAS}
+    files = dict.fromkeys(COPIES, "{}")
     computing = {**TOOL, "computes": True}
     assert _missing(computing, files, tmp_path) == [
         "FORMULAS.md",
@@ -116,6 +117,11 @@ def test_a_library_needs_no_agent_schemas(tmp_path: Path) -> None:
     assert _missing(entry, {"README.md": "x"}, tmp_path) == []
 
 
+def test_a_project_with_a_command_line_holds_its_checks(tmp_path: Path) -> None:
+    files = dict.fromkeys(COPIES[:-1], "{}")
+    assert _missing(TOOL, files, tmp_path) == ["nogat_cli.py"]
+
+
 def test_gui_requires_tokens(tmp_path: Path) -> None:
     app = {"name": "Beta", "profiles": ["app"], "computes": False}
     assert _missing(app, {"README.md": "x"}, tmp_path) == ["tokens.css"]
@@ -131,6 +137,7 @@ NOGAT_FILES = {
     "standards/error_registry.json": '{"codes": []}\n',
     "schemas/formula/card-1.schema.json": '{"card": 1}\n',
     "standards/reference/nogat_formulas.py": "UNITS = {}\n",
+    "standards/reference/nogat_cli.py": "CHECKS = {}\n",
     "design/tokens.css": "/* Nogat's own header */\n:root { --x: 1; }\n",
 }
 
@@ -192,6 +199,7 @@ def test_sync_writes_tag_bytes_readme_and_is_idempotent(
         ("schemas/nogat/error_registry.json", "standards/error_registry.json"),
         ("schemas/nogat/card-1.schema.json", "schemas/formula/card-1.schema.json"),
         ("src/alpha/nogat_formulas.py", "standards/reference/nogat_formulas.py"),
+        ("scripts/nogat_cli.py", "standards/reference/nogat_cli.py"),
     ):
         assert (project / name).read_text() == NOGAT_FILES[source]
     tokens = (project / "src/alpha/gui/web/nogat/tokens.css").read_text()
