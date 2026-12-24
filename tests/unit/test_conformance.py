@@ -1824,6 +1824,9 @@ def test_nc_cli_passes_a_catalog_that_keeps_the_convention(tmp_path: Path) -> No
     assert _catalog_codes(tmp_path / "a", operation) == set()
     # A computation needs no --check.
     assert _catalog_codes(tmp_path / "b", _operation()) == set()
+    # A command that only reads a store names its root like one that writes it.
+    root = _operation({"name": "root", "path_role": "input"})
+    assert _catalog_codes(tmp_path / "c", root) == set()
 
 
 @pytest.mark.parametrize(

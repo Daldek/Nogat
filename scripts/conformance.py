@@ -1078,7 +1078,7 @@ class CommandLine:
             add("no_format", name, command, "AGI-3.13", "declares no format")
         if (
             option.get("path_role") == "input"
-            and name not in ("geometry", "plan")
+            and name not in ("geometry", "plan", "root")
             and not name.endswith(("_file", "_dir", "_path", "_root"))
         ):
             why = "names a file and ends in none of _file, _dir, _path"
