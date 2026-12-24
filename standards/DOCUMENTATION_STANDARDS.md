@@ -45,12 +45,19 @@ docs/
 ```
 
 Nogat also has `docs/user/` (DOC §12) and, in the repository root,
-`release-sets/` (REL §6). Working documents, the progress note (DOC §6),
+`release-sets/` (REL §6). Hydrolog also has `docs/podrecznik/`, the ecosystem's
+handbook of applied hydrology: in Polish and under CC BY 4.0, the one exception
+to DEV-2.1 and DEV-16.1 for documentation. It teaches the formulas of Hydrolog,
+Statystyk and Meteorolog, each in a frame generated from the specs of the tool
+that computes it (CMP-2.7), and its examples name that tool's command. A formula
+that moves to another tool keeps its chapter. Working documents, the progress note (DOC §6),
 plans (DEV-17.4), specifications, research notes, reports, runbooks and
 history notes, are kept outside the repository, in the maintainer's private
 notes; no committed file names their location (ECO-116).
 *Why:* fixed names let an agent find a document; a repository holds what the
-users and contributors of the released project need (ECO-116).
+users and contributors of the released project need (ECO-116). A reader of the
+handbook learns a subject, not a repository; when the formulas moved in Hydrolog
+0.14.0, 12,900 words of explanation were left only at an old tag (ECO-132).
 
 **DOC-1.4** Links between the files of a repository are relative, but
 `README.md`, `llms.txt` and `AGENTS.md`, which PyPI and external agents read,

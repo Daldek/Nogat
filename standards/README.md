@@ -123,6 +123,9 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     it works with, gets no `request` issue from a round, and has a day by which
     it returns or is archived: Retman, 2027-12-31 (HUB-2.1, HUB-2.9 and DOC-12.1
     amended, ECO-131).
+  - Hydrolog keeps the ecosystem's handbook of applied hydrology, in Polish and
+    under CC BY 4.0, with the formulas of Hydrolog, Statystyk and Meteorolog
+    (DOC-1.2 amended, ECO-132).
   - CAMELS-PL's licence covers what its depositors may license: a paid service
     or work uses what it took from IMGW-PIB only with IMGW-PIB's written answer
     (DEV-20.12 amended, ECO-088).

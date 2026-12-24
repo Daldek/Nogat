@@ -141,6 +141,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-129](#eco-129-one-day-per-project-for-what-its-next-major-removes) | One day per project for what its next major removes | accepted | 2026-12-23 |
 | [ECO-130](#eco-130-the-pmaxtp-atlas-one-source-its-edition-named-answers-kept-no-substitute) | The PMAXTP atlas: one source, its edition named, answers kept, no substitute | accepted | 2026-12-23 |
 | [ECO-131](#eco-131-a-paused-project-says-so-has-no-routes-and-names-its-last-day-retman) | A paused project says so, has no routes and names its last day: Retman | accepted | 2026-12-24 |
+| [ECO-132](#eco-132-one-polish-handbook-of-applied-hydrology-kept-in-hydrolog) | One Polish handbook of applied hydrology, kept in Hydrolog | accepted | 2026-12-24 |
 
 ---
 
@@ -5000,3 +5001,28 @@ its Obserwator reads the superseded atlas (ECO-130), and refuses Obserwator 3.1
 and later. It stays in `outside_consumers`. It returns when the names of the
 tools' commands and result fields have settled, or earlier when someone needs
 it.
+
+## ECO-132 One Polish handbook of applied hydrology, kept in Hydrolog
+
+**Decision.** `docs/podrecznik/` of Hydrolog is the handbook of the whole
+ecosystem: Polish, under CC BY 4.0, with the formulas of Hydrolog, Statystyk
+and Meteorolog in frames generated from the specs of the tool that computes them
+(DOC-1.2). A formula that moves to another tool keeps its chapter. Meteorolog is
+a development dependency of Hydrolog for it; no user installs it.
+
+**Why.** When the statistics moved to Statystyk and Meteorolog (ECO-105) their
+explanation did not: three chapters stayed only at Hydrolog's tag `v0.13.0`,
+where nothing compared them with what the tools compute. The chapters lean on
+each other: a design flow needs the frequency of floods, and both need the tests
+of homogeneity.
+
+**Rejected.** A part of the handbook in each tool: three generators, licences and
+glossaries, and chapters that contradict each other. The handbook in Nogat: the
+standard would depend on three tools that depend on it. A repository of its own:
+one more member in every round for one folder; it is right when a second author
+joins or a printed edition is wanted.
+
+**Consequence.** Standard 1.12 amends DOC-1.2. A changed text of a formula stops
+Hydrolog's gate when Hydrolog moves its pin of Statystyk or Meteorolog, until
+the translation is reviewed; Hydrolog comes after both in a release round. The
+READMEs of the three tools link the handbook.
