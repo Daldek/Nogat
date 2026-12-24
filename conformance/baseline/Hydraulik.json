@@ -15,24 +15,6 @@
       "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     },
     {
-      "rule": "NC-PINS",
-      "id": "copy:scripts/nogat_interface.py",
-      "code": "stale_copy",
-      "remove_with": "4.84-p1"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:latitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:longitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
       "rule": "NC-UNITS",
       "id": "catalog:option:manning",
       "code": "unknown_unit",
