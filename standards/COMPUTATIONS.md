@@ -229,7 +229,8 @@ there before a name uses it. The suffix is the text in lower case with `/` read
 as `_per_`; `percent`, `days`, `months`, `years` and `bytes` are words. Every
 conversion is an entry of the table, an exact rational or published constant
 with its source; no formula module contains a conversion literal. A calendar
-month and a year convert into nothing.
+month and a year convert into nothing, nor do an okta (an estimated class), a
+practical salinity (`PSU`) and a flag (`0/1`): these texts say what a value is.
 
 <!-- generated: units from standards/reference/nogat_formulas.py by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Unit | Suffix of a name | UCUM | CF |
@@ -254,6 +255,7 @@ month and a year convert into nothing.
 | `mm/h` | `_mm_per_h` | `mm/h` | `mm h-1` |
 | `m/m` | `_m_per_m` | `m/m` | `1` |
 | `m/km` | `_m_per_km` | `m/km` | `m km-1` |
+| `mm/cm` | `_mm_per_cm` | `mm/cm` | `mm cm-1` |
 | `%` | `_percent` | `%` | `percent` |
 | `1/m` | `_per_m` | `/m` | `m-1` |
 | `1/m2` | `_per_m2` | `/m2` | `m-2` |
@@ -266,8 +268,11 @@ month and a year convert into nothing.
 | `degC/d` | `_degc_per_d` | `K/d` | `K day-1` |
 | `kg/m3` | `_kg_per_m3` | `kg/m3` | `kg m-3` |
 | `g/kg` | `_g_per_kg` | `g/kg` | `g kg-1` |
+| `PSU` | – | – | `1` |
 | `dbar` | `_dbar` | `dbar` | `dbar` |
+| `hPa` | `_hpa` | `hPa` | `hPa` |
 | `W/m2` | `_w_per_m2` | `W/m2` | `W m-2` |
+| `J/cm2` | `_j_per_cm2` | `J/cm2` | `J cm-2` |
 | `ms` | `_ms` | `ms` | `ms` |
 | `s` | `_s` | `s` | `s` |
 | `min` | `_min` | `min` | `min` |
@@ -276,6 +281,8 @@ month and a year convert into nothing.
 | `1/h` | `_per_h` | `/h` | `h-1` |
 | `mo` | `_months` | `mo` | `month` |
 | `a` | `_years` | `a` | `year` |
+| `okta` | `_okta` | – | – |
+| `0/1` | – | – | – |
 | `B` | `_bytes` | `By` | `byte` |
 | `s/m^(1/3)` | – | – | – |
 <!-- end generated -->
