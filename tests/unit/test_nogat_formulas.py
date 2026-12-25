@@ -801,6 +801,7 @@ def test_the_units_table_holds_the_exact_constants_it_cites() -> None:
         "per_h": Fraction(1, 3600),
         "degF": Fraction(5, 9),
         "degC_per_d": Fraction(1, 86400),
+        "degC_d": Fraction(86400),
     }
     offsets = {
         "degC": Fraction("273.15"),
