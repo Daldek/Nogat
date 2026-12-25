@@ -2,8 +2,8 @@
 
 `uv run scripts/ecosystem.py standard` runs every check and exits 1 on a
 problem; `--write` first regenerates the blocks this module owns (the error
-registry tables in standards/ERROR_REGISTRY.md, and AGI-3.4's and DEV-8.3's
-tables from standards/vocabulary.json).
+registry tables in standards/ERROR_REGISTRY.md, the tables of AGI-3.4, AGI-3.9,
+DEV-8.2 and DEV-8.3 from standards/vocabulary.json, and CMP-4.3's from `UNITS`).
 """
 
 from __future__ import annotations
@@ -285,22 +285,35 @@ def error_tables(registry: dict[str, Any]) -> dict[str, str]:
 
 
 def vocabulary_tables(vocabulary: dict[str, Any]) -> dict[str, str]:
-    """Return AGI-3.4's and DEV-8.3's tables from vocabulary.json, by block name."""
+    """Return the tables of vocabulary.json by block.
+
+    They are those of AGI-3.4, AGI-3.9, DEV-8.2 and DEV-8.3.
+    """
     options = ["| Option | Meaning |", "|---|---|"]
     options += [f"| {o['label']} | {o['meaning']} |" for o in vocabulary["options"]]
     verbs = ["| Prefix | Meaning |", "|---|---|"]
     verbs += [f"| {v['label']} | {v['meaning']} |" for v in vocabulary["verbs"]]
+    unsuffixed = ["| Name | Its unit | What it is |", "|---|---|---|"]
+    for entry in vocabulary["unsuffixed"]:
+        declared = ", ".join(f"`{unit}`" for unit in entry["units"]) or "none declared"
+        unsuffixed.append(f"| `{entry['name']}` | {declared} | {entry['meaning']} |")
+    commands = ["| Verb | What it does |", "|---|---|"]
+    commands += [
+        f"| `{c['verb']}` | {c['meaning']} |" for c in vocabulary["command_verbs"]
+    ]
     return {
         "shared-options": "\n".join(options) + "\n",
+        "command-verbs": "\n".join(commands) + "\n",
+        "names-without-suffix": "\n".join(unsuffixed) + "\n",
         "function-prefixes": "\n".join(verbs) + "\n",
     }
 
 
-def unit_suffixes(root: Path) -> dict[str, str]:
-    """Return the unit suffix map: `_<unit>` to its quantity, from `UNITS`.
+def load_units(root: Path) -> dict[str, Any]:
+    """Return `UNITS` of standards/reference/nogat_formulas.py by key (CMP-4.3).
 
-    The only unit table is `UNITS` of standards/reference/nogat_formulas.py
-    (CMP-4.3); this map is derived from it, never kept by hand.
+    It is the only unit table: the table of CMP-4.3 and the checks of names are
+    derived from it, never kept by hand.
     """
     path = root / "standards" / "reference" / "nogat_formulas.py"
     spec = importlib.util.spec_from_file_location("_nogat_formulas_units", path)
@@ -312,17 +325,28 @@ def unit_suffixes(root: Path) -> dict[str, str]:
         spec.loader.exec_module(module)
     finally:
         del sys.modules[spec.name]
-    return {f"_{name}": unit.quantity for name, unit in module.UNITS.items()}
+    return dict(module.UNITS)
+
+
+def units_table(units: dict[str, Any]) -> str:
+    """Return the table of CMP-4.3: each unit's text, suffix, UCUM code, CF name."""
+    rows = ["| Unit | Suffix of a name | UCUM | CF |", "|---|---|---|---|"]
+    for unit in units.values():
+        cells = (unit.text, unit.suffix and f"_{unit.suffix}", unit.ucum, unit.cf)
+        rows.append(
+            "| " + " | ".join(f"`{cell}`" if cell else "–" for cell in cells) + " |"
+        )
+    return "\n".join(rows) + "\n"
 
 
 def vocabulary_problems(
-    vocabulary: Any, schema: dict[str, Any], suffixes: dict[str, str]
+    vocabulary: Any, schema: dict[str, Any], units: dict[str, Any]
 ) -> list[str]:
     """Check vocabulary.json: its schema, unique names, rules and units.
 
     An entry without a rule fails the schema; a name used twice, across the
-    options or across the prefixes, and a unit that is not in `UNITS` are
-    problems of their own.
+    options, across the prefixes or across the names without a suffix, and a unit
+    that is not a text of `UNITS` are problems of their own.
     """
     shown = "standards/vocabulary.json"
     errors = sorted(
@@ -342,12 +366,25 @@ def vocabulary_problems(
             for name, count in sorted(names.items())
             if count > 1
         ]
-    units = {suffix[1:] for suffix in suffixes}
+    counts = Counter(entry["name"] for entry in vocabulary["unsuffixed"])
+    problems += [
+        f"{shown}: unsuffixed: {name!r} is defined {count} times"
+        for name, count in sorted(counts.items())
+        if count > 1
+    ]
+    texts = {unit.text for unit in units.values()}
+    problems += [
+        f"{shown}: {entry['name']!r} has unit {unit!r}, not in UNITS of "
+        "nogat_formulas.py"
+        for entry in vocabulary["unsuffixed"]
+        for unit in entry["units"]
+        if unit not in texts
+    ]
     for entry in vocabulary["options"]:
         for name, unit in sorted(entry.get("unit", {}).items()):
             if name not in entry["names"]:
                 problems.append(f"{shown}: unit of {name!r}, which the entry lacks")
-            if unit not in units:
+            if unit not in texts:
                 problems.append(
                     f"{shown}: {name!r} has unit {unit!r}, not in UNITS of "
                     "nogat_formulas.py"

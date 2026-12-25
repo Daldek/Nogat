@@ -19,60 +19,6 @@
       "id": "nogat_formulas.py",
       "code": "missing_copy",
       "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/tiles",
-      "code": "tiles_outside_ogcapi",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/admin",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/feedback",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/terms",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/css/tokens.css",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:latitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:longitude",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:max_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:min_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]
 }

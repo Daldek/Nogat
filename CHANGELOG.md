@@ -7,7 +7,41 @@ the standard are listed in [standards/README.md](standards/README.md).
 ## [Unreleased]
 
 ### Added
-
+- Standard 1.13 in preparation: one table of units (CMP-4.3, ECO-133). `UNITS`
+  of `nogat_formulas.py` gives each unit its text (`m3/s`), its suffix in names
+  (`_m3_per_s`), its UCUM code and its CF name, and has 41 units; `convert()`
+  takes a key or a text. `vocabulary.json` lists the names without a suffix
+  under `unsuffixed`. `NC-UNITS` reports `missing_suffix`, a declared unit whose
+  suffix the name lacks, and no longer `unit_conflict`, which a suffix rules
+  out. A project with a copy of `nogat_formulas.py` copies it again.
+- Standard 1.13 in preparation: the convention of the command line (AGI §3,
+  ECO-134), for every project that has one; `vocabulary.json` has the options it
+  shares, `--input-file`, `--sheet`, `--dataset`, `--product`, `--release`,
+  `--provider`, `--year-type`, a point's and the short flags among them, and
+  `--crs` alone for the CRS of `--bbox`.
+- `conformance` has the rule `NC-CLI`, the convention of the command line in the
+  committed snapshots: a value without a flag, a short flag, an on-or-off option
+  without its pair, a command without a group or named `check`, a command that is
+  in the catalog or the CLI alone, a box without its CRS, a date without `format`,
+  a file's option without `-file`, a write without `--check`. `NC-NAMES` reports
+  the names `vocabulary.json` lists under `deprecated` (`first_year`, `bbox_crs`,
+  `dry_run` …). The baselines hold what the tools rename in their own steps.
+- The group `jobs` is allowed to an `app` whose own jobs are its product
+  (AGI-6.1, ECO-134). `commands-1`, and with it the command an error, a result
+  and a command list name, takes `jobs …` and refuses the reserved group `docs`;
+  `NC-CLI` reports `reserved_group`: `server` or `docs` in any project, `jobs` in
+  a `tool`. A project with a copy of `commands-1.schema.json` copies it again.
+- A refusal is not a result: a changed error raises no `computation_version`
+  (CMP-2.9, ECO-134).
+- `nogat_cli.py`, a reference module: 17 checks that run a project's program
+  against AGI §3, its documents and exit codes, its flags in both places, help,
+  language and colour, a plan that changes nothing, a box without its CRS, and old
+  names, which warn and give the result of the new ones (AGI-3.21). `drift` and
+  `sync` know it, and `NC-COPIES` asks for it where the registry names a CLI.
+- `nogat_interface.py` writes an option's `short` and `negative`, marks old names
+  (`old_names` on the declaration, `old_commands` and `removed_in` of the reader;
+  `NC-CLI` reports an old name past its release, and one without it) and reads
+  `config show` with `settings` as a list. Projects copy it again.
 - Standard 1.12 in preparation: Hydrolog's `docs/podrecznik/` is the ecosystem's
   handbook of applied hydrology, the one documentation in Polish and under
   CC BY 4.0 (DOC-1.2, ECO-132). The registry has Hydrolog's development
@@ -71,6 +105,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- The registry follows the tools' next releases: Kartograf, Hydrolog and Hydrograf have no page,
+  theirs are Latarnik's, which is `active`; Obserwator's `gui serve` is deprecated until 4.0.0.
 - The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
   4.0 for its discharge, water levels and catchment boundaries (DEV-20.12).
 - `nogat-server/1`: the base of an API major on the document's own host is
@@ -104,6 +140,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   spelled as in `UNITS`, analyses by the tools that compute them. Four enter
   Archiwista's: the map tiles of its previews under `/api/`, a recorded deviation
   from AGI-6.1 (A-ADR-070).
+- Standard 1.12 in preparation: the units table of `nogat_formulas.py` has `m3`,
+  `deg` and `percent`, and an option's `unit` is spelled as in the table
+  (CMP-4.3), so `NC-UNITS` knows them. 13 known findings leave the baselines of
+  Hydraulik, Hydrograf, Hydrolog and Oceanolog. A project with a copy of
+  `nogat_formulas.py` copies it again.
 - 24 known findings leave Hydrograf's baseline: its front key, credentials from
   files, its port, the security of its operator routes, a stale copy.
 - Four known findings leave the baselines at candidate-30: the build backends of
@@ -128,6 +169,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   project keeps as its own code, Archiwista's `src/archiwista/web/nogat`, and
   `drift` lists it (HUB-2.1, HUB-4.1); the known findings on copies of the
   removed kit files leave the baselines.
+- The code between two releases carries the development version `0.12.0.dev0` (Nogat REL-1.1); it
+  called itself 0.11.0, a release it is not.
 
 ### Removed
 

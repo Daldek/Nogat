@@ -4,7 +4,7 @@
 
 Projects, dependencies and data exchanged between them. Source of truth:
 [`ecosystem.yaml`](../ecosystem.yaml) (standard
-1.12, [ECOSYSTEM_HUB](../standards/ECOSYSTEM_HUB.md)).
+1.13, [ECOSYSTEM_HUB](../standards/ECOSYSTEM_HUB.md)).
 
 ## Data flow
 
@@ -23,7 +23,7 @@ flowchart LR
   Retman["Retman<br/>paused"]
   Archiwista["Archiwista<br/>active"]
   Goniec["Goniec<br/>research"]
-  Latarnik["Latarnik<br/>research"]
+  Latarnik["Latarnik<br/>active"]
   Statystyk["Statystyk<br/>research"]
   Meteorolog["Meteorolog<br/>research"]
   Oceanolog["Oceanolog<br/>research"]
@@ -113,11 +113,11 @@ flowchart LR
   Tuga -- library --> Archiwista
   Obserwator -. planned: rest .-> Goniec
   Tuga -- library --> Latarnik
-  Obserwator -. planned: rest .-> Latarnik
-  Hydrolog -. planned: rest .-> Latarnik
-  Statystyk -. planned: rest .-> Latarnik
-  Hydrograf -. planned: rest .-> Latarnik
-  Kartograf -. planned: rest .-> Latarnik
+  Obserwator -- rest --> Latarnik
+  Hydrolog -- rest --> Latarnik
+  Statystyk -- rest --> Latarnik
+  Hydrograf -- rest --> Latarnik
+  Kartograf -- rest --> Latarnik
   Szkarpawa -- library --> Statystyk
   Szkarpawa -- library --> Meteorolog
   Statystyk -- library --> Meteorolog
@@ -137,13 +137,13 @@ flowchart LR
 | [Nogat](https://github.com/Daldek/Nogat) | hub | active | Ecosystem hub with standards, registry and map; future user package installing all tools. |
 | [Kartograf](https://github.com/Daldek/Kartograf) | tool | active | Downloads Polish and Czech geodata (DEM, imagery, land cover, soil) as plain files or a store. |
 | [Obserwator](https://github.com/Daldek/Obserwator) | tool, app | active | IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series. |
-| [Hydrolog](https://github.com/Daldek/Hydrolog) | tool | active | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI. |
+| [Hydrolog](https://github.com/Daldek/Hydrolog) | tool | active | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); Python, CLI, MCP, REST. |
 | [Hydrograf](https://github.com/Daldek/Hydrograf) | app | active | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
 | [Hydraulik](https://github.com/Daldek/Hydraulik) | tool | research | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and D-Flow FM. |
 | [Retman](https://github.com/Daldek/Retman) | tool | paused | Polish natural-language command layer over Kartograf, Obserwator and Hydrolog. |
 | [Archiwista](https://github.com/Daldek/Archiwista) | app | active | Web browser and manager of Kartograf and Obserwator stores and their download schedule. |
 | [Goniec](https://github.com/Daldek/Goniec) | plugin | research | QGIS plugin over the tools' servers; 0.1 shows Obserwator's stations, current data and series. |
-| [Latarnik](https://github.com/Daldek/Latarnik) | app | research | Required front of a public deployment: its GUIs and their users' data, over the tools' servers. |
+| [Latarnik](https://github.com/Daldek/Latarnik) | app | active | Required front of a public deployment: its GUIs and their users' data, over the tools' servers. |
 | [Statystyk](https://github.com/Daldek/Statystyk) | tool | research | General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST. |
 | [Meteorolog](https://github.com/Daldek/Meteorolog) | tool | research | Climatology of a station: precipitation and temperature indices, SPI, spells, snow; CLI, MCP, REST. |
 | [Oceanolog](https://github.com/Daldek/Oceanolog) | tool | research | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
@@ -188,11 +188,11 @@ flowchart LR
 | Archiwista | Tuga | dev | active | library | `tuga-testing` |
 | Goniec | Obserwator | runtime | planned | rest | `obserwator-ogcapi`, `obserwator-result/1`, `obserwator-series-csv`, `obserwator-hec` |
 | Latarnik | Tuga | runtime | active | library | `tuga` |
-| Latarnik | Obserwator | runtime | planned | rest | `obserwator-command-list/1`, `obserwator-result/1`, `obserwator-ogcapi` |
-| Latarnik | Hydrolog | runtime | planned | rest | `hydrolog-command-list/1`, `hydrolog-result/1`, `watershed-parameters` |
-| Latarnik | Statystyk | runtime | planned | rest | `statystyk-result/1` |
-| Latarnik | Hydrograf | runtime | planned | rest | `hydrograf-command-list/1`, `hydrograf-result/1` |
-| Latarnik | Kartograf | runtime | planned | rest | `kartograf-command-list/1`, `kartograf-result/1` |
+| Latarnik | Obserwator | runtime | active | rest | `obserwator-command-list/1`, `obserwator-result/1`, `obserwator-ogcapi` |
+| Latarnik | Hydrolog | runtime | active | rest | `hydrolog-command-list/1`, `hydrolog-result/1`, `watershed-parameters` |
+| Latarnik | Statystyk | runtime | active | rest | `statystyk-result/1` |
+| Latarnik | Hydrograf | runtime | active | rest | `hydrograf-command-list/1`, `hydrograf-result/1` |
+| Latarnik | Kartograf | runtime | active | rest | `kartograf-command-list/1`, `kartograf-result/1` |
 | Statystyk | Szkarpawa | runtime | active | library | `szkarpawa` |
 | Meteorolog | Szkarpawa | runtime | active | library | `szkarpawa` |
 | Meteorolog | Statystyk | runtime | active | library | `statystyk-python-api` |
@@ -221,7 +221,7 @@ flowchart LR
 - **Hydrolog → Statystyk**: Since Hydrolog 0.14.0 (ECO-105); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
 - **Hydrolog → Meteorolog**: From the release after 0.16.0 (ECO-132), in the development group alone; the generator of the handbook docs/podrecznik/ reads the specs of Meteorolog's formulas.
 - **Hydrograf → Kartograf**: uses `DownloadManager`, `GugikProvider`, `MetadataCache`, `download_landcover`, `calculate_hsg`, `hsg_statistics`, `iter_store`, `list_segments`, `SheetParser`, `find_sheets_for_bbox`, `find_sheets_for_geometry`, `store_root`
-- **Hydrograf → Hydrolog**: uses `WatershedParameters`, `SCSCN`, `HydrographGenerator`, `NashIUH`, `SCSUnitHydrograph`, `BetaHyetograph`, `BlockHyetograph`, `calculate_weighted_cn`; watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's GUI as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
+- **Hydrograf → Hydrolog**: uses `WatershedParameters`, `SCSCN`, `HydrographGenerator`, `NashIUH`, `SCSUnitHydrograph`, `BetaHyetograph`, `BlockHyetograph`, `calculate_weighted_cn`; watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's page as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
 - **Hydrograf → Obserwator**: No package dependency and no call of Obserwator (Hydrograf ADR-099); the panel's own rain series imports the CSV of a daily precipitation series that `obserwator series export` writes, with its providers' lines, as a file the user gives.
 - **Hydrograf → Archiwista**: No package dependency; the bootstrap's --set reads a closed set of an Archiwista project from its archiwista-project.json, the project's area and the pins of the set, and checks every pinned file (Hydrograf ADR-067), and the script that writes instance.json reads the area again. Since 0.8.1 it reads the area under areas/ or obszary/, as the project file records it (ECO-101). Since 0.8.4 (ADR-095, ECO-114) a store entry without root is this host's Kartograf store, HYDROGRAF_KARTOGRAF_ROOT or else the root kartograf.store_root() resolves (KARTOGRAF_ROOT, [kartograf] root of nogat.toml, <data_dir>/kartograf). It never writes a project, ignores the members it does not read and refuses a schema above 1.
 - **Hydrograf → Hydraulik**: Hydraulik as an external compute node fed with a catchment domain.
@@ -236,11 +236,11 @@ flowchart LR
 - **Archiwista → Tuga**: From the release after 0.10.0 (ECO-120), in the development group alone; its server's tests run Tuga's conformance suite.
 - **Goniec → Obserwator**: Planned for Goniec 0.1 (ECO-094, ECO-120); no package dependency. Connects by default to a front's own address, where it reads nogat-server/1 (AGI-6.7) and the one OGC API point over the tools' collections (AGI-6.9), any server's address still possible; adds the collections as QGIS's own OAPIF layers, reads stations, current data and series through /api/v1 of the host nogat-server/1 names and copies or saves the server's CSV, HEC tables and DSS files as served; computes nothing.
 - **Latarnik → Tuga**: ECO-120; Latarnik's own server stands behind Tuga's layer, and it reaches the tools' servers through tuga.client (extra client).
-- **Latarnik → Obserwator**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its collections at the one OGC API point of the front's own address (AGI-6.9).
-- **Latarnik → Hydrolog**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13).
-- **Latarnik → Statystyk**: Planned (ECO-120); no package dependency. The second computation of Hydrolog's GUI, served at /statystyk/api/v1/ of its host (AGI-6.7) over the front's key (AGI-6.13).
-- **Latarnik → Hydrograf**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its map tiles at the one OGC API point once Hydrograf serves them under /ogcapi/ (AGI-6.9).
-- **Latarnik → Kartograf**: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13), plans and scripts only.
+- **Latarnik → Obserwator**: ECO-120; no package dependency but for its tests. Serves its page's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its collections at the one OGC API point of the front's own address (AGI-6.9).
+- **Latarnik → Hydrolog**: ECO-120; no package dependency but for its tests. Serves its page's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13).
+- **Latarnik → Statystyk**: ECO-120; no package dependency but for its tests. The second computation of Hydrolog's page, served at /statystyk/api/v1/ of its host (AGI-6.7) over the front's key (AGI-6.13).
+- **Latarnik → Hydrograf**: ECO-120; no package dependency but for its tests. Serves its page's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its map tiles at the one OGC API point once Hydrograf serves them under /ogcapi/ (AGI-6.9).
+- **Latarnik → Kartograf**: ECO-120; no package dependency but for its tests. Serves its page's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13), plans and scripts only.
 - **Statystyk → Szkarpawa**: Since Statystyk 0.1.0 (ECO-106); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog.
 - **Meteorolog → Szkarpawa**: Since Meteorolog 0.1.0 (ECO-106); a git dependency pinned by tag (REL-5.1).
 - **Meteorolog → Statystyk**: Since Meteorolog 0.1.0 (ECO-105); dependencies go one way, so Meteorolog never depends on Hydrolog.
@@ -264,14 +264,13 @@ flowchart LR
 | `kartograf-download/1` | document | Hydraulik, Retman | Download report: files[] {path, size_bytes, sha256, status}, failed[], skipped[], notices, mode plain or store; also for land cover, soil, HSG and collections. Since v0.10.0 (ADR-064), attribution and terms_notice with GUGiK's, SoilGrids' and ČÚZK's lines G, SG and Z, and ATTRIBUTION.txt in every plain write (DEV-20.5). |
 | `kartograf-plan/1` | document | Hydraulik, Archiwista | Plan without effects (--check) per file; current, newer, missing or unverifiable in the store, write, replace or conflict in plain mode. Since v0.10.0 (ADR-063, ADR-064), each item's source and fetch {url, size_bytes, sha256} or fetch_reason, the plan's sources, attribution and terms_notice, and the detached plan of a request for another machine. |
 | `kartograf-availability/1` | document | — | Years, systems, resolutions and completeness of DEM coverage for an area. |
-| `kartograf-command-list/1` | catalog | Retman, Latarnik (planned) | Summary of every command (name, operation_id, effects, check twin; since v0.10.0 its server route rest {method, path, key} or null) from list_commands and kartograf commands list; the first step of discovery. |
+| `kartograf-command-list/1` | catalog | Retman, Latarnik | Summary of every command (name, operation_id, effects, check twin; since v0.10.0 its server route rest {method, path, key} or null) from list_commands and kartograf commands list; the first step of discovery. |
 | `kartograf-commands/1` | catalog | Hydraulik, Retman, Archiwista | One command with options, rules, errors and examples (command_schema, kartograf commands schema) behind CLI, MCP and, since v0.10.0, kartograf server, with validate_command, run_command, check_command, format_command; since v0.10.0 its rest, the rules as a form's fields and commands schema --form. |
-| `kartograf-result/1` | document | Hydraulik, Retman, Latarnik (planned), Koga (planned) | Result envelope of every command (status ok, partial or failed, domain result, items, notices); exit codes 0, 10 and 11. |
+| `kartograf-result/1` | document | Hydraulik, Retman, Latarnik, Koga (planned) | Result envelope of every command (status ok, partial or failed, domain result, items, notices); exit codes 0, 10 and 11. |
 | `kartograf-error/1` | document | Hydraulik, Retman | Error document with code, hint and exit code, the last line of stderr. |
 | `kartograf-testing` | library | — | kartograf.testing builds stores and sidecars with the real writers, offline, for the contract tests of consumers (DEV-10.6). |
 | `kartograf-camels-pl` | dataset | Obserwator | Since v0.9.0 (ECO-086), the catchment boundaries and the gauges of CAMELS-PL, a product of the group hydro (`hydro download --product camels`); the two GeoPackages of a release as published (EPSG:2180), read from its ZIP, a store version only when their bytes change, the sidecar naming every release with these bytes, the lines L, S and P and the terms line RD (DEV-20.12, ECO-088). |
 | `kartograf-server` | service | — | Since v0.10.0 (ECO-093, Kartograf ADR-063): kartograf server (extra server), 127.0.0.1:8065 by default, read only — the catalog, the queries without paths, the plans of the data commands (POST /api/v1/&lt;group&gt;/download?check=true, the detached plan) and script generate, each route its catalog entry's rest, a run or a path from a client refused as forbidden — with nogat-server/1 at GET /api/v1/server (capabilities catalog, plan and script), OpenAPI 3.1 at /api/v1/openapi.json, plans limited per client, the client's address from a trusted proxy's X-Forwarded-For, no key taken and no data byte passing through it; behind Latarnik its /api/v1/… is /kartograf/v1/…. |
-| `kartograf-gui` | service | — | Since v0.10.0 (ECO-093, ADR-063), the browser GUI of plans and scripts (extra gui), served with kartograf server's /api/v1 by kartograf gui serve, 127.0.0.1:8065 by default; a data command's form, an area on a map over shared base maps, its checked plan, then the line or a script to copy. |
 
 ### Obserwator
 
@@ -284,8 +283,8 @@ flowchart LR
 | `obserwator-observation/1` | document | Archiwista | History of published HTTP signals per archive file. |
 | `chmu-json/1` | document | Archiwista | Canonical JSON form of ČHMÚ files used for content-based pins. |
 | `pig-json/1` | document | — | Since v3.3.0 (ECO-092), the canonical JSON form of PIG-PIB's ArcGIS answers (rows sorted by their key, without OBJECTID and paging) used for content-based pins, as chmu-json/1. |
-| `obserwator-result/1` | document | Hydraulik, Retman, Goniec (planned), Latarnik (planned) | Result envelope of every command (status, result, errors, notices, exit code); a writing command lists files[] {path, size_bytes, sha256, status}. |
-| `obserwator-command-list/1` | catalog | Retman, Latarnik (planned) | Summary of every command (name, operation_id, group, effects, check twin, REST route) from list_commands and obserwator commands list. |
+| `obserwator-result/1` | document | Hydraulik, Retman, Goniec (planned), Latarnik | Result envelope of every command (status, result, errors, notices, exit code); a writing command lists files[] {path, size_bytes, sha256, status}. |
+| `obserwator-command-list/1` | catalog | Retman, Latarnik | Summary of every command (name, operation_id, group, effects, check twin, REST route) from list_commands and obserwator commands list. |
 | `obserwator-commands/1` | catalog | Retman, Archiwista | One command with options, x-obserwator metadata and errors (command_schema, obserwator commands schema) behind CLI, REST and MCP, with validate_command, run_command, check_command, format_command. |
 | `obserwator-archives` | dataset | Retman | IMGW-PIB and ČHMÚ archive files as published (ZIP, CSV, JSON), as plain files under their server path (datasets download --output-dir) or as store versions; since v3.3.0 (ECO-092), PIG-PIB's pages of its Monitoring Wód Podziemnych as published. |
 | `obserwator-series-csv` | dataset | Hydrolog, Hydrograf, Hydraulik, Retman, Goniec (planned) | CSV export of series with units and IMGW-PIB attribution (series export --output FILE). |
@@ -293,26 +292,25 @@ flowchart LR
 | `obserwator-testing` | library | Retman | obserwator.testing builds an offline store (archives, series, catalog) with the real writers and the marker, for the contract tests and probes of consumers (DEV-10.6). |
 | `obserwator-data/1` | store | Archiwista | Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root &lt;data_dir&gt;/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI. |
 | `obserwator-analyses/1` | dataset | — | Results of the station analyses computed by Hydrolog (ADR-016), one version per provider under analyses/versions/ of the data root, each result Hydrolog's answer with the series and Hydrolog versions it came from (analyses build, list, read, export). |
-| `obserwator-gui` | service | — | Browser GUI (extra gui), served by obserwator gui serve, 127.0.0.1:8060 by default. With obserwator server (/api/v1) it serves one instance described by [obserwator.instance] of nogat.toml: the providers served (visible, hidden or off, filtered on the server), a featured provider, an area (focus or clip), the start view, the operator's title, logo and regulamin and the PMAXTP switch; an invalid section stops the start (ECO-079). |
-| `obserwator-ogcapi` | service | Goniec (planned), Latarnik (planned) | Since v3.6.0 (ECO-094), OGC API – Features at /ogcapi/ of obserwator server, Part 1 Core in CRS84 — the collections stations-&lt;provider&gt; and latest-&lt;provider&gt;-&lt;kind&gt; of the providers the instance serves, each collection's description with its providers' lines and its terms linked, each items answer with attribution and terms_notice; flat properties and stable ids, ready for WFS. |
+| `obserwator-gui` | service | — | Browser GUI (extra gui), served by obserwator gui serve, 127.0.0.1:8060 by default; deprecated since 3.14.0 and gone in 4.0.0, its page is Latarnik's. With obserwator server (/api/v1) it serves one instance described by [obserwator.instance] of nogat.toml: the providers served (visible, hidden or off, filtered on the server), a featured provider, an area (focus or clip), the start view, the operator's title, logo and regulamin and the PMAXTP switch; an invalid section stops the start (ECO-079). |
+| `obserwator-ogcapi` | service | Goniec (planned), Latarnik | Since v3.6.0 (ECO-094), OGC API – Features at /ogcapi/ of obserwator server, Part 1 Core in CRS84 — the collections stations-&lt;provider&gt; and latest-&lt;provider&gt;-&lt;kind&gt; of the providers the instance serves, each collection's description with its providers' lines and its terms linked, each items answer with attribution and terms_notice; flat properties and stable ids, ready for WFS. |
 | `obserwator-hec` | document | Goniec (planned) | Since v3.6.0 (ECO-094), series hec — a station's series in a form HEC-RAS or HEC-HMS takes, a tab-separated table with its envelope (start, interval, units, HEC type, tiers, stage form, time zone) or one DSS 7 file in a ZIP with ATTRIBUTION.txt (extra hec); every daily series PER-AVER 1DAY at 2400. |
 
 ### Hydrolog
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `watershed-parameters` | document | Hydrograf, Latarnik (planned) | WatershedParameters JSON (area, perimeter, length, elevations, CN, slopes) as calculation input. |
+| `watershed-parameters` | document | Hydrograf, Latarnik | WatershedParameters JSON (area, perimeter, length, elevations, CN, slopes) as calculation input. |
 | `hydrolog-hsg` | dataset | — | HSG raster (uint8 GeoTIFF, groups A–D) and HSG statistics from clay, sand and silt rasters. |
 | `hydrolog-hydrograph-csv` | dataset | Hydraulik | Hydrograph table, a CSV with time_min and discharge_m3s at a regular step; every route command reads it and writes it with --output, route network writes one &lt;id&gt;.csv per node with --output-dir; the hand-off to hydraulic models. |
 | `hydrolog-network/1` | document | Hydrograf | River-network document of route network (nodes subcatchment, reach, reservoir, junction and outlet, with the options of their method), with its JSON Schema shipped in the package. |
-| `hydrolog-result/1` | document | Obserwator, Hydraulik, Retman, Latarnik (planned) | Result envelope (command, inputs, result, files with SHA-256, notices). |
+| `hydrolog-result/1` | document | Obserwator, Hydraulik, Retman, Latarnik | Result envelope (command, inputs, result, files with SHA-256, notices). |
 | `hydrolog-error/1` | document | — | Error envelope with registry code, details and hint. |
-| `hydrolog-command-list/1` | catalog | Retman, Latarnik (planned) | Summary of every command from list_commands and hydrolog commands list (paged), since 0.11.0 with each one's check twin and server route rest {method, path, key}; the first step of discovery. |
+| `hydrolog-command-list/1` | catalog | Retman, Latarnik | Summary of every command from list_commands and hydrolog commands list (paged), since 0.11.0 with each one's check twin and server route rest {method, path, key}; the first step of discovery. |
 | `hydrolog-commands/1` | catalog | Retman | One command with options, effects, errors and examples (command_schema, hydrolog commands schema) behind CLI, MCP, hydrolog.operations and, since 0.11.0, hydrolog server, with validate_command, check_command, run_command; since 0.11.0 its rest and long. |
 | `hydrolog-python-api` | library | Hydrograf, Hydraulik | Calculation classes (ConcentrationTime, HydrographGenerator, NashIUH, the four hyetographs) and routing (Hydrograph, the reach classes, RoutingNetwork). |
 | `hydrolog-server` | service | — | Since 0.11.0 (Hydrolog ADR-0075, ECO-095): hydrolog server (extra server), 127.0.0.1:8070 by default — each catalog command with a route at its rest, /api/v1/&lt;group&gt;/&lt;verb&gt;, answering hydrolog-result/1 or a problem document, no file path taken (403 forbidden); nogat-server/1 at GET /api/v1/server, OpenAPI 3.1 at /api/v1/openapi.json; commands batch and route network also as nogat-job/1 jobs at POST /api/v1/jobs; X-API-Key for commands batch and config show; the client's address from a trusted proxy's X-Forwarded-For. |
-| `hydrolog-gui` | service | — | Browser GUI over the catalog (extra gui), served by hydrolog gui serve, 127.0.0.1:8070 by default; since 0.11.0 a client of hydrolog server's /api/v1 in the same process, keeping no session, cookie or upload on the server. |
-| `hydrolog-series/1` | document | Obserwator, Archiwista | A station's series for the statistics (daily values with dates, or an annual extreme of each year), the payload of a nogat-handoff/1 that the GUI's Statystyka przepływów opens (Hydrolog ADR-0020). |
+| `hydrolog-series/1` | document | Obserwator, Archiwista | A station's series for the statistics (daily values with dates, or an annual extreme of each year), the payload of a nogat-handoff/1 that Hydrolog's page opens in Statystyka przepływów (Hydrolog ADR-0020). |
 | `hydrolog-testing` | library | Hydraulik | hydrolog.testing builds network documents, the tables route network writes and the precip hyetograph envelope with the real code, offline, for the contract tests of consumers (DEV-10.6, Hydrolog ADR-0011). |
 | `hydrolog-cover-cn` | dataset | — | From the release after 0.16.0 (Hydrolog ADR-0086), the shared table (CMP-2.5) of BDOT10k's land cover classes with the TR-55 cover, condition and curve numbers of each, read as hydrolog.cover_cn (COVER_ROWS, cover_curve_number); its version is COVER_CN.formula_version. |
 | `hydrolog-texture-hsg` | dataset | — | From the release after 0.16.0 (Hydrolog ADR-0086), the shared table (CMP-2.5) of the hydrologic soil group of each USDA texture class, read as hydrolog.texture (TEXTURE_TO_HSG); its version is TEXTURE_HSG.formula_version. |
@@ -321,10 +319,10 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `hydrograf-rest` | service | Retman (planned) | REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t) of a design depth or a rain series the user gives, and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; MVT tiles at /api/tiles/. |
-| `hydrograf-command-list/1` | catalog | Latarnik (planned) | Since 0.7.0 (ADR-091), the summary of its commands with each one's rest (method, path, key) at GET /api/v1/commands/list; the first step of discovery. |
+| `hydrograf-rest` | service | Retman (planned) | REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t) of a design depth or a rain series the user gives, and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; its map tiles at /ogcapi/ alone. Its page is Latarnik's; the operator's page stays at /admin/ of its own network. |
+| `hydrograf-command-list/1` | catalog | Latarnik | Since 0.7.0 (ADR-091), the summary of its commands with each one's rest (method, path, key) at GET /api/v1/commands/list; the first step of discovery. |
 | `hydrograf-commands/1` | catalog | — | Since 0.7.0 (ADR-091), one command with options, rules, errors and examples at GET /api/v1/commands/schema; hydrograph generate and network delineate carry long and run as jobs. |
-| `hydrograf-result/1` | document | Latarnik (planned) | Since 0.7.0 (ADR-091), the result envelope of every command (status, result with its schema, notices), also a job's result. |
+| `hydrograf-result/1` | document | Latarnik | Since 0.7.0 (ADR-091), the result envelope of every command (status, result with its schema, notices), also a job's result. |
 
 ### Hydraulik
 
@@ -344,11 +342,17 @@ flowchart LR
 | `archiwista-project/1` | manifest | Hydrograf | archiwista-project.json in a project directory; the area, the stores and groups of pins (producer, store version, SHA-256, content_sha256) with their origin, a producer's call or a local selection (ECO-054). Since Archiwista 0.5.1 a project's folders are areas/, exports/ and the default data/ with .versions/ and snapshot.json, marked by the member layout set to "en"; a project without layout keeps the names of 0.5.0 (obszary/, eksport/, dane/, .wersje/, migawka.json), which 0.5.1 still reads and archiwista project-migrate moves. The schema stays 1 (ECO-101); Archiwista 0.5.0 or older and Hydrograf 0.8.0 or older cannot read a project in the new names. Since Archiwista 0.8.0 (A-ADR-066, ECO-114) an entry of stores without root is this computer's store of the producer, resolved from nogat.toml, and Archiwista writes no root for its default store; Archiwista 0.7.3 or older and Hydrograf before 0.8.4 refuse such a project. |
 | `archiwista-raw-root` | dataset | Obserwator | Raw root (ECO-059, ECO-113) of IMGW-PIB and ČHMÚ data, and PIG-PIB's from Obserwator v3.3.0 (ECO-092), an obserwator-store/1 with its marker (archives with sidecars, station metadata, PMAXTP cells) at &lt;data_dir&gt;/obserwator-raw (DEV-18.2, DEV-18.7), written only by Archiwista's download jobs on the host of the data, each a call of an Obserwator command through its library, started by a person or, since Archiwista 0.8.0 with Obserwator v3.10.0, by Archiwista's schedule; the captures of current data stay in the computing host's spool, copied daily to &lt;data_dir&gt;/backup/obserwator-spool, pending a decision on them. Obserwator's data root has one copy at &lt;data_dir&gt;/obserwator, pushed by the computing host after its builds, both its backup and Archiwista's obserwator_data. |
 
+### Latarnik
+
+| Id | Kind | Consumers | Description |
+|---|---|---|---|
+| `latarnik-pages` | service | — | The pages of Kartograf, Obserwator, Hydrolog and Hydrograf (ECO-120), each on a host of its own and a client of its tool's server through Latarnik; for a private deployment only. |
+
 ### Statystyk
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `statystyk-result/1` | document | Obserwator, Latarnik (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
+| `statystyk-result/1` | document | Obserwator, Latarnik | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
 | `statystyk-python-api` | library | Hydrolog, Meteorolog, Oceanolog | Since 0.1.0 (ECO-105), the general statistics cut from Hydrolog 0.12.0's statistics package with their git history — extreme-value fits and their intervals, trends, homogeneity, stationarity, harmonics, seasonality, events over a threshold, duration curves, daily and monthly aggregates. |
 
 ### Meteorolog

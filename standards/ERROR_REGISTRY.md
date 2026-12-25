@@ -1,6 +1,6 @@
 # Shared error registry
 
-Part of standard 1.12 · IDs `ERR-…`
+Part of standard 1.13 · IDs `ERR-…`
 
 [error_registry.json](error_registry.json) is the source of truth; this page
 explains it.
@@ -62,8 +62,8 @@ records the collisions this resolves.
 **ERR-1** Every raised error carries exactly one registry `code`. Projects MUST
 NOT invent codes. Finer distinctions go to `details.reason` as snake_case
 English (`no_coverage`, `invalid_sheet_code`, `year_out_of_range`); the
-reasons that every tool or GUI shares are defined with their rule (DEV §19,
-AGI-6.10, AGI-6.13) or in the registry's meaning of their code.
+reasons that every tool or GUI shares are defined with their rule (AGI-3.3,
+DEV §19, AGI-6.10, AGI-6.13) or in the registry's meaning of their code.
 *Why:* consumers branch on `code`; `reason` keeps project precision without
 fragmenting the registry.
 

@@ -4,7 +4,7 @@
 # Validate and regenerate docs/ECOSYSTEM_MAP.md: `uv run scripts/ecosystem.py map`.
 
 schema: nogat-ecosystem/1
-standard_version: "1.12"
+standard_version: "1.13"
 
 outside_consumers: [Hydraulik, Retman]
 
@@ -147,7 +147,6 @@ projects:
       mcp: kartograf-mcp
       rest: kartograf server (/api/v1)
       python: kartograf
-      gui: kartograf gui serve
       ports: {server: 8065}
     routes:
       - task: Download elevation models (NMT, NMPT), LAZ point clouds or contours of an area
@@ -164,8 +163,6 @@ projects:
         command: kartograf commands list
       - task: Read what a Kartograf store already holds
         command: kartograf store overview
-      - task: Plan a download of an area on a map in the browser, then copy its command or a script
-        command: kartograf gui serve
       - task: Write a bash or PowerShell script that downloads an area's data on another machine
         command: kartograf script generate
     data_sources: [gugik, cuzk, clms, soilgrids, camels-pl, mml, maru, rc-lt, vzd, gku, emodnet]
@@ -209,9 +206,6 @@ projects:
       - id: kartograf-server
         kind: service
         summary: "Since v0.10.0 (ECO-093, Kartograf ADR-063): kartograf server (extra server), 127.0.0.1:8065 by default, read only — the catalog, the queries without paths, the plans of the data commands (POST /api/v1/<group>/download?check=true, the detached plan) and script generate, each route its catalog entry's rest, a run or a path from a client refused as forbidden — with nogat-server/1 at GET /api/v1/server (capabilities catalog, plan and script), OpenAPI 3.1 at /api/v1/openapi.json, plans limited per client, the client's address from a trusted proxy's X-Forwarded-For, no key taken and no data byte passing through it; behind Latarnik its /api/v1/… is /kartograf/v1/…."
-      - id: kartograf-gui
-        kind: service
-        summary: Since v0.10.0 (ECO-093, ADR-063), the browser GUI of plans and scripts (extra gui), served with kartograf server's /api/v1 by kartograf gui serve, 127.0.0.1:8065 by default; a data command's form, an area on a map over shared base maps, its checked plan, then the line or a script to copy.
     depends_on:
       - project: Tuga
         kind: runtime
@@ -317,7 +311,7 @@ projects:
         summary: Results of the station analyses computed by Hydrolog (ADR-016), one version per provider under analyses/versions/ of the data root, each result Hydrolog's answer with the series and Hydrolog versions it came from (analyses build, list, read, export).
       - id: obserwator-gui
         kind: service
-        summary: "Browser GUI (extra gui), served by obserwator gui serve, 127.0.0.1:8060 by default. With obserwator server (/api/v1) it serves one instance described by [obserwator.instance] of nogat.toml: the providers served (visible, hidden or off, filtered on the server), a featured provider, an area (focus or clip), the start view, the operator's title, logo and regulamin and the PMAXTP switch; an invalid section stops the start (ECO-079)."
+        summary: "Browser GUI (extra gui), served by obserwator gui serve, 127.0.0.1:8060 by default; deprecated since 3.14.0 and gone in 4.0.0, its page is Latarnik's. With obserwator server (/api/v1) it serves one instance described by [obserwator.instance] of nogat.toml: the providers served (visible, hidden or off, filtered on the server), a featured provider, an area (focus or clip), the start view, the operator's title, logo and regulamin and the PMAXTP switch; an invalid section stops the start (ECO-079)."
       - id: obserwator-ogcapi
         kind: service
         summary: Since v3.6.0 (ECO-094), OGC API – Features at /ogcapi/ of obserwator server, Part 1 Core in CRS84 — the collections stations-<provider> and latest-<provider>-<kind> of the providers the instance serves, each collection's description with its providers' lines and its terms linked, each items answer with attribution and terms_notice; flat properties and stable ids, ready for WFS.
@@ -375,7 +369,7 @@ projects:
         note: Planned (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 
   - name: Hydrolog
-    summary: Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); library, CLI, MCP, GUI.
+    summary: Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); Python, CLI, MCP, REST.
     profiles: [tool]
     status: active
     computes: true
@@ -388,7 +382,6 @@ projects:
       mcp: hydrolog mcp
       rest: hydrolog server (/api/v1)
       python: hydrolog
-      gui: hydrolog gui serve
       ports: {server: 8070}
     routes:
       - task: Compute the time of concentration of a watershed
@@ -405,8 +398,6 @@ projects:
         command: hydrolog morphometry watershed
       - task: Classify hydrologic soil groups (HSG) from clay, sand and silt rasters you already have
         command: hydrolog soil hsg
-      - task: Open Hydrolog's GUI in the browser
-        command: hydrolog gui serve
     data_sources: []
     provides:
       - id: watershed-parameters
@@ -439,12 +430,9 @@ projects:
       - id: hydrolog-server
         kind: service
         summary: "Since 0.11.0 (Hydrolog ADR-0075, ECO-095): hydrolog server (extra server), 127.0.0.1:8070 by default — each catalog command with a route at its rest, /api/v1/<group>/<verb>, answering hydrolog-result/1 or a problem document, no file path taken (403 forbidden); nogat-server/1 at GET /api/v1/server, OpenAPI 3.1 at /api/v1/openapi.json; commands batch and route network also as nogat-job/1 jobs at POST /api/v1/jobs; X-API-Key for commands batch and config show; the client's address from a trusted proxy's X-Forwarded-For."
-      - id: hydrolog-gui
-        kind: service
-        summary: Browser GUI over the catalog (extra gui), served by hydrolog gui serve, 127.0.0.1:8070 by default; since 0.11.0 a client of hydrolog server's /api/v1 in the same process, keeping no session, cookie or upload on the server.
       - id: hydrolog-series/1
         kind: document
-        summary: A station's series for the statistics (daily values with dates, or an annual extreme of each year), the payload of a nogat-handoff/1 that the GUI's Statystyka przepływów opens (Hydrolog ADR-0020).
+        summary: A station's series for the statistics (daily values with dates, or an annual extreme of each year), the payload of a nogat-handoff/1 that Hydrolog's page opens in Statystyka przepływów (Hydrolog ADR-0020).
       - id: hydrolog-testing
         kind: library
         summary: hydrolog.testing builds network documents, the tables route network writes and the precip hyetograph envelope with the real code, offline, for the contract tests of consumers (DEV-10.6, Hydrolog ADR-0011).
@@ -493,6 +481,7 @@ projects:
     computes: true
     repo: https://github.com/Daldek/Hydrograf
     python_manifests: [backend/pyproject.toml]
+    own_components: backend/api/admin_page
     visibility: public
     distribution: {pypi: null, import_name: null}
     interfaces:
@@ -523,7 +512,7 @@ projects:
     provides:
       - id: hydrograf-rest
         kind: service
-        summary: "REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t) of a design depth or a rain series the user gives, and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; MVT tiles at /api/tiles/."
+        summary: "REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t) of a design depth or a rain series the user gives, and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; its map tiles at /ogcapi/ alone. Its page is Latarnik's; the operator's page stays at /admin/ of its own network."
       - id: hydrograf-command-list/1
         kind: catalog
         summary: Since 0.7.0 (ADR-091), the summary of its commands with each one's rest (method, path, key) at GET /api/v1/commands/list; the first step of discovery.
@@ -546,7 +535,7 @@ projects:
         via: [library, file]
         exchange: [watershed-parameters, hydrolog-python-api, hydrolog-network/1]
         uses: [WatershedParameters, SCSCN, HydrographGenerator, NashIUH, SCSUnitHydrograph, BetaHyetograph, BlockHyetograph, calculate_weighted_cn]
-        note: watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's GUI as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
+        note: watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's page as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
       - project: Obserwator
         kind: data
         status: active
@@ -579,7 +568,7 @@ projects:
     interfaces: {cli: hydraulik, mcp: null, rest: null, python: hydraulik}
     routes:
       - task: Check which engines (SFINCS, SWMM, D-Flow FM) this machine can run
-        command: hydraulik engines check
+        command: hydraulik engines list
       - task: Fetch terrain, land cover and soil groups of a model area through Kartograf
         command: hydraulik terrain download
       - task: Write a design rain table from a Hydrolog shape and a rain depth you give
@@ -751,7 +740,7 @@ projects:
   - name: Latarnik
     summary: "Required front of a public deployment: its GUIs and their users' data, over the tools' servers."
     profiles: [app]
-    status: research
+    status: active
     repo: https://github.com/Daldek/Latarnik
     python_manifests: [pyproject.toml]
     own_components: src/latarnik/web/nogat
@@ -759,7 +748,10 @@ projects:
     distribution: {pypi: null, import_name: null}
     interfaces: {cli: latarnik, mcp: null, rest: /api/v1, python: null, ports: {front: 8100, home: 8101}}
     data_sources: []
-    provides: []
+    provides:
+      - id: latarnik-pages
+        kind: service
+        summary: The pages of Kartograf, Obserwator, Hydrolog and Hydrograf (ECO-120), each on a host of its own and a client of its tool's server through Latarnik; for a private deployment only.
     depends_on:
       - project: Tuga
         kind: runtime
@@ -769,34 +761,34 @@ projects:
         note: ECO-120; Latarnik's own server stands behind Tuga's layer, and it reaches the tools' servers through tuga.client (extra client).
       - project: Obserwator
         kind: runtime
-        status: planned
+        status: active
         via: [rest]
         exchange: [obserwator-command-list/1, obserwator-result/1, obserwator-ogcapi]
-        note: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its collections at the one OGC API point of the front's own address (AGI-6.9).
+        note: ECO-120; no package dependency but for its tests. Serves its page's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its collections at the one OGC API point of the front's own address (AGI-6.9).
       - project: Hydrolog
         kind: runtime
-        status: planned
+        status: active
         via: [rest]
         exchange: [hydrolog-command-list/1, hydrolog-result/1, watershed-parameters]
-        note: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13).
+        note: ECO-120; no package dependency but for its tests. Serves its page's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13).
       - project: Statystyk
         kind: runtime
-        status: planned
+        status: active
         via: [rest]
         exchange: [statystyk-result/1]
-        note: Planned (ECO-120); no package dependency. The second computation of Hydrolog's GUI, served at /statystyk/api/v1/ of its host (AGI-6.7) over the front's key (AGI-6.13).
+        note: ECO-120; no package dependency but for its tests. The second computation of Hydrolog's page, served at /statystyk/api/v1/ of its host (AGI-6.7) over the front's key (AGI-6.13).
       - project: Hydrograf
         kind: runtime
-        status: planned
+        status: active
         via: [rest]
         exchange: [hydrograf-command-list/1, hydrograf-result/1]
-        note: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its map tiles at the one OGC API point once Hydrograf serves them under /ogcapi/ (AGI-6.9).
+        note: ECO-120; no package dependency but for its tests. Serves its page's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13); serves its map tiles at the one OGC API point once Hydrograf serves them under /ogcapi/ (AGI-6.9).
       - project: Kartograf
         kind: runtime
-        status: planned
+        status: active
         via: [rest]
         exchange: [kartograf-command-list/1, kartograf-result/1]
-        note: Planned (ECO-120); no package dependency. Serves its GUI's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13), plans and scripts only.
+        note: ECO-120; no package dependency but for its tests. Serves its page's host and passes the host's /api/v1/ whole to it over the front's key (AGI-6.13), plans and scripts only.
 
   - name: Statystyk
     summary: "General statistics of a series: frequencies, trends, homogeneity, seasonality; CLI, MCP, REST."
