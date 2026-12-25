@@ -46,8 +46,9 @@ exchanges data. Requirements follow the reading rules of
 
 **DAT-1.1** A renamed field reaches its users in this order: first every reader
 takes both names, then every consumer of the readers, then the writers write the
-new one. AGI-4.1 says when the number of a document changes, and DAT §10 lists the
-names.
+new one. The new name counts where both stand; one that holds `null` counts as absent,
+and a reader may refuse two that say different things. AGI-4.1 says when the number of a
+document changes, and DAT §10 lists the names.
 
 **DAT-1.2** A stored version is never rewritten for a new name, key or form: a
 reader takes the old one for good. A rule that changes a *value* binds data
@@ -149,7 +150,9 @@ AGI-3.14, with `crs`.
 
 **DAT-5.2** A height, or a water level that is a height, has `vertical_crs` beside
 it, a key of the table below: an EPSG code, or a name where EPSG has no height. A
-system defined by years or by an epoch has `vertical_epoch` too. A raster of heights
+system defined by years or by an epoch has `vertical_epoch` too: a decimal year is a
+number (`2000.0`, `2023`), and only a span of years is a text (`"1986-2005"`), since no
+one year stands for it. A raster of heights
 has both systems in the file, as one compound CRS (`EPSG:2180+9651`). Heights are compared or joined
 only when their keys, and their epochs, are equal; others are converted first or
 refused. Another EPSG code of a height is as good; a new name is added here first.
