@@ -273,6 +273,7 @@ practical salinity (`PSU`) and a flag (`0/1`): these texts say what a value is.
 | `degF` | `_degf` | `[degF]` | `degF` |
 | `degC/m` | `_degc_per_m` | `K/m` | `K m-1` |
 | `degC/d` | `_degc_per_d` | `K/d` | `K day-1` |
+| `degC d` | `_degc_days` | `K.d` | `K day` |
 | `kg/m3` | `_kg_per_m3` | `kg/m3` | `kg m-3` |
 | `g/kg` | `_g_per_kg` | `g/kg` | `g kg-1` |
 | `PSU` | – | – | `1` |
