@@ -19,12 +19,6 @@
       "id": "nogat_formulas.py",
       "code": "missing_copy",
       "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:scripts/nogat_interface.py",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     }
   ]
 }
