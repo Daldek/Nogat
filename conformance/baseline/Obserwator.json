@@ -67,12 +67,6 @@
       "id": "port:server",
       "code": "port_differs",
       "remove_with": "6.96-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "paths",
-      "code": "repeated_prefix",
-      "remove_with": "4.157-p1"
     }
   ]
 }

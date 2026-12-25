@@ -19,30 +19,6 @@
       "id": "nogat_formulas.py",
       "code": "missing_copy",
       "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/tiles",
-      "code": "tiles_outside_ogcapi",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/admin",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/feedback",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/terms",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
     }
   ]
 }
