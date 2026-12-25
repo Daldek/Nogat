@@ -1,12 +1,5 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Koga",
-  "entries": [
-    {
-      "rule": "NC-COPIES",
-      "id": "FORMULAS.md",
-      "code": "missing_copy",
-      "remove_with": "6.72"
-    }
-  ]
+  "entries": []
 }
