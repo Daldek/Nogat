@@ -4,7 +4,7 @@ Standard 1.13 · in preparation on `develop`; the published version is 1.11, tag
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
-Szkarpawa, Tuga, Koga, Koga and Nogat. AI agents are their primary operators, so the tools
+Szkarpawa, Tuga, Koga and Nogat. AI agents are their primary operators, so the tools
 must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat
@@ -52,7 +52,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
     obserwator, hydrolog, retman, archiwista, hydraulik, latarnik,
-    statystyk, meteorolog, oceanolog; `<TOOL>` is its upper case;
+    statystyk, meteorolog, oceanolog, koga; `<TOOL>` is its upper case;
   - `<package>`: the Python import name (`distribution.import_name`);
   - `<folder>`: a plugin's folder in QGIS (`distribution.qgis`).
 
