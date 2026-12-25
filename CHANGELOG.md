@@ -14,6 +14,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   forms of CSV and JSON, provenance, copies of stores, the current version,
   deletion by the operator alone, downloads. A project that reads a provider's
   files declares its conventions with control cases (CMP-1.8).
+- `interval` has `periods` where the meaning of a daily value changed, each with `from`
+  and `to`, beside `known: false` for a reader that does not know them; a reading of one
+  moment has the length `PT0H` (DAT-3.3).
 - `series_vertical_crs`, the system of the levels a program was given (DAT-10.1), and the
   units `W/m2`, `degC/d` and `1/h`, with the four fields of Meteorolog and Oceanolog that
   take their suffixes. `bottom_salinity_threshold` of Oceanolog keeps its name: a

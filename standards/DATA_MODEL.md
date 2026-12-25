@@ -107,11 +107,15 @@ as the provider's text.
 **DAT-3.3** A daily value keeps the date the provider gave it. Its variable
 declares `interval`: the hour the day begins (`start`, in `zone`), how long it is
 (`length`), and whether the date is the one it begins or ends on (`label`: `start`
-or `end`); `{"known": false}` where the provider does not say. A program that
-needs one moment takes the middle of the interval, and noon UTC when it is not
-known.
+or `end`); `{"known": false}` where the provider does not say. A reading of one
+moment has the length `PT0H`. Where the meaning of a variable changed, `interval` is
+`{"known": false, "periods": […]}`: each period is an interval of its own with `from`
+and `to`, its first and last date, absent at an open end. A program that needs one
+moment takes the middle of the interval, that of the date's period where it reads
+periods, and noon UTC when it is not known.
 *Why:* one provider's day begins at 06 UTC, the next one's at 18 the day before;
-taken for the same, two series stand half a day apart.
+taken for the same, two series stand half a day apart. A program that does not know
+`periods` reads `known` `false` and errs by half a day at most, never by a wrong rule.
 
 **DAT-3.4** Hydrological year N runs from 1 November N−1 to 31 October N. Its
 winter half is November to April, its summer half May to October. The same year
@@ -301,7 +305,7 @@ An option of a command keeps the name AGI-3.4 gives it.
 | `dataset_key` | the present key of `dataset`, where that one was renamed | – | DAT-2.2 |
 | `release` | the provider's edition of the data | – | DAT-2.4 |
 | `version` | the version in a store, a directory below its root | – | DAT-2.4 |
-| `interval` | the day of a daily value: `zone`, `start`, `length`, `label`, or `known: false` | – | DAT-3.3 |
+| `interval` | the day of a daily value: `zone`, `start`, `length`, `label`, or `known: false`, with `periods` where it changed | – | DAT-3.3 |
 | `year_type` | `hydrological` or `calendar` | – | DAT-3.4 |
 | `hydro_year` | the hydrological year | – | DAT-3.4 |
 | `calendar_year` | the calendar year | – | DAT-3.4 |
