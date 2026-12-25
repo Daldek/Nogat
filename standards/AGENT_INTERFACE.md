@@ -105,13 +105,14 @@ description says), `required`, `default`, `enum` with a one-line meaning per val
 (`one_of`, at most one of a group given), and whether it is a path
 (`path_role`: `input`, `output`, `root`; the write targets of DEV-19.1 have
 `output` and `root`). An option MAY declare what a form of the command
-reads: `items`, the type of an array's items or their JSON
+reads: `label`, its name for a person in a few words, shown in place of
+`name`; `items`, the type of an array's items or their JSON
 Schema; `exclusive_minimum`, `exclusive_maximum`; `format` (`date`,
 `date-time`); `section`, the English title of its group in a form and in
 the help; the options a call that gives it also gives (`requires`) or does
 not give (`excludes`); where it applies (`applies_to`) and where it is
 required (`required_when`), each `{option: true | [values]}`, `true` for an
-option given; and `i18n.pl` with its `description`, `section` and the
+option given; and `i18n.pl` with its `label`, `description`, `section` and the
 meaning of each `enum` value by the value. A command MAY declare `one_of`,
 alternatives, each a list of option names, of which exactly one is given
 in full.

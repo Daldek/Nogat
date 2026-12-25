@@ -113,6 +113,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     deployment turns it on: the lines LC, LCP and EL and the short form LCK (DEV §20,
     DEV-20.17 new; DEV-20.5 and DEV-20.7 amended). ECO-136 makes the split of a CAMELS
     data set between Kartograf and Obserwator a rule for all of them.
+  - An option of the catalog MAY have a `label`, its name for a person, in English and
+    in `i18n.pl`; a form shows it (AGI-2.3 amended).
 - 1.13 (in preparation, unpublished):
   - The units table gives each unit its text in documents, its suffix in names,
     its UCUM code and its CF name, and has 20 more units; a name ends in the

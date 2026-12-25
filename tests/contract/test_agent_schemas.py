@@ -252,8 +252,15 @@ FORM = _command(
             "required": False,
             "description": "sheet code",
             "one_of": "area",
+            "label": "Sheet",
             "section": "Product and area",
-            "i18n": {"pl": {"description": "Godło", "section": "Produkt i obszar"}},
+            "i18n": {
+                "pl": {
+                    "label": "Arkusz",
+                    "description": "Godło",
+                    "section": "Produkt i obszar",
+                }
+            },
         },
         {
             "name": "bbox",
@@ -318,6 +325,8 @@ def test_catalog_with_the_fields_of_a_form_valid() -> None:
         _option(applies_to={"cutout": False}),
         _option(required_when={"product": []}),
         _option(exclusive_minimum="0"),
+        _option(label=""),
+        _option(i18n={"pl": {"label": ""}}),
         _option(section=""),
         _option(format=""),
         _option(i18n={"pl": {"enum": {"1": 1}}}),

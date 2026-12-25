@@ -33,6 +33,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 - CAMELS-CZ of ČHMÚ is a data source (`camels-cz-chmu`, the provider `camelschmu`), under CC
   BY-NC 4.0, with the lines LC, LCP and EL in DEV §20 and the rule DEV-20.17. One rule holds for
   every data set of the CAMELS family: geometry by Kartograf, the rest by Obserwator (ECO-136).
+- `commands-1` knows the optional `label` of an option, its name for a person, and its
+  Polish one in `i18n.pl` (AGI-2.3). A project with a copy of the schema copies it again.
 - The units table has `km/h` and `kn` (the knot, 1852 m in an hour), in which many wind
   files are written (CMP-4.3).
 - The units table has `dam3` and `hm3`, the volumes of a storage table (CMP-4.3).
