@@ -105,8 +105,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
-- The registry follows the tools' next releases: Kartograf and Hydrolog have no GUI, their
-  pages are Latarnik's, which is `active`; Obserwator's `gui serve` is deprecated until 4.0.0.
+- The registry follows the tools' next releases: Kartograf, Hydrolog and Hydrograf have no page,
+  theirs are Latarnik's, which is `active`; Obserwator's `gui serve` is deprecated until 4.0.0.
 - The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
   4.0 for its discharge, water levels and catchment boundaries (DEV-20.12).
 - `nogat-server/1`: the base of an API major on the document's own host is

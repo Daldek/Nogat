@@ -319,7 +319,7 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `hydrograf-rest` | service | Retman (planned) | REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t) of a design depth or a rain series the user gives, and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; MVT tiles at /api/tiles/. |
+| `hydrograf-rest` | service | Retman (planned) | REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t) of a design depth or a rain series the user gives, and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; its map tiles at /ogcapi/ alone. Its page is Latarnik's; the operator's page stays at /admin/ of its own network. |
 | `hydrograf-command-list/1` | catalog | Latarnik | Since 0.7.0 (ADR-091), the summary of its commands with each one's rest (method, path, key) at GET /api/v1/commands/list; the first step of discovery. |
 | `hydrograf-commands/1` | catalog | — | Since 0.7.0 (ADR-091), one command with options, rules, errors and examples at GET /api/v1/commands/schema; hydrograph generate and network delineate carry long and run as jobs. |
 | `hydrograf-result/1` | document | Latarnik | Since 0.7.0 (ADR-091), the result envelope of every command (status, result with its schema, notices), also a job's result. |
