@@ -3,6 +3,7 @@
 import sys
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 from nogat_cli import CHECKS, OldName, Program, problems
@@ -73,7 +74,8 @@ def test_a_program_names_a_flag_of_its_call_and_known_checks() -> None:
     [("write", "plan"), ("missing_file", "missing_file"), ("box", "box")],
 )
 def test_a_call_left_out_is_a_problem_of_its_check(member: str, check: str) -> None:
-    program = replace(PROGRAM, **{member: None})
+    left_out: dict[str, Any] = {member: None}
+    program = replace(PROGRAM, **left_out)
     (problem,) = problems(program, check)
     assert "waits" in problem
 
