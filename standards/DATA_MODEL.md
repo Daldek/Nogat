@@ -158,7 +158,7 @@ refused. Another EPSG code of a height is as good; a new name is added here firs
 | Key | System of heights | Replaces |
 |---|---|---|
 | `EPSG:9651` | PL-EVRF2007-NH, Poland's system in force | `PL-EVRF2007-NH`, `EVRF2007` |
-| `EPSG:9650` | PL-KRON86-NH, Poland's former system | `PL-KRON86-NH`, `KRON86` |
+| `EPSG:9650` | PL-KRON86-NH, Poland's former system | `PL-KRON86-NH`, `KRON86`, `Kronsztad86` |
 | `EPSG:8357` | Baltic 1957 (Bpv), Czechia and Slovakia | `Bpv` |
 | `EPSG:5621` | EVRF2007, the European frame | – |
 | `EPSG:7837` | DHHN2016, Germany | `DHHN2016` |
@@ -169,7 +169,7 @@ refused. Another EPSG code of a height is as good; a new name is added here firs
 | `EPSG:7700` | LV 2000, Latvia | – |
 | `EPSG:9666` | LAS07, Lithuania | `LAS07` |
 | `EPSG:5799` | DVR90, Denmark | `DVR90` |
-| `BSCD2000` | height above the chart datum of the Baltic Sea; EPSG has it only as a depth | `BSCD2000(DHHN2016)`, `BSCD2000(PL-EVRF2007-NH)` |
+| `BSCD2000` | height above the chart datum of the Baltic Sea; EPSG has it only as a depth | `BSCD2000(DHHN2016)`, `BSCD2000(DVR90)`, `BSCD2000(EH2000)`, `BSCD2000(N2000)`, `BSCD2000(PL-EVRF2007-NH)`, `BSCD2000(RH2000)` |
 | `LAT` | height above the lowest astronomical tide; EPSG has it only as a depth | – |
 | `MSL` | height above the mean sea level of the years in `vertical_epoch` | – |
 <!-- end generated -->

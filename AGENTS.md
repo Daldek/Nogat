@@ -54,8 +54,8 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Couple a SFINCS model with an EPA SWMM sewer network | [Hydraulik][hydraulik] (research) | `hydraulik model couple` |
 | Run a SWMM sewer network alone with an inflow hydrograph | [Hydraulik][hydraulik] (research) | `hydraulik swmm run` |
 | Browse a Kartograf store on a map in the browser | [Archiwista][archiwista] | `archiwista serve` |
-| Search the file catalog of a Kartograf store from a script | [Archiwista][archiwista] | `archiwista search` |
-| Export the input data of a project's set (one year, one purpose) as flat category folders or a ZIP | [Archiwista][archiwista] | `archiwista project-export` |
+| Search the file catalog of a Kartograf store from a script | [Archiwista][archiwista] | `archiwista slot find` |
+| Export the input data of a project's set (one year, one purpose) as flat category folders or a ZIP | [Archiwista][archiwista] | `archiwista project export` |
 | List the download schedule of Archiwista's host with each entry's next and last run | [Archiwista][archiwista] | `archiwista schedule list` |
 | Compute flood quantiles from annual maxima, for example of an Obserwator export | [Statystyk][statystyk] (research) | `statystyk series frequency` |
 | Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations | [Statystyk][statystyk] (research) | `statystyk commands list` |
