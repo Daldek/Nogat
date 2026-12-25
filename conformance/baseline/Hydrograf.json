@@ -43,12 +43,6 @@
       "id": "/api/v1/terms",
       "code": "gui_route_in_api",
       "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/css/tokens.css",
-      "code": "stale_copy",
-      "remove_with": "4.154"
     }
   ]
 }
