@@ -258,6 +258,8 @@ practical salinity (`PSU`) and a flag (`0/1`): these texts say what a value is.
 | `m3/s/mm` | `_m3_per_s_per_mm` | `m3/s/mm` | `m3 s-1 mm-1` |
 | `m/s` | `_m_per_s` | `m/s` | `m s-1` |
 | `mm/h` | `_mm_per_h` | `mm/h` | `mm h-1` |
+| `km/h` | `_km_per_h` | `km/h` | `km h-1` |
+| `kn` | `_kn` | `[kn_i]` | `knot` |
 | `m/m` | `_m_per_m` | `m/m` | `1` |
 | `m/km` | `_m_per_km` | `m/km` | `m km-1` |
 | `mm/cm` | `_mm_per_cm` | `mm/cm` | `mm cm-1` |
