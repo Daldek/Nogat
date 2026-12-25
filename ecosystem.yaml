@@ -590,7 +590,7 @@ projects:
         - hydrograf-terrain
       ports: {server: 8080}
     routes:
-      - task: Delineate the watershed of a point in Poland and read its parameters
+      - task: Delineate a point's watershed in Poland, read its parameters (no server? `scripts.delineate_dem`)
         command: GET /api/v1/watershed/delineate
       - task: Generate a design hydrograph for a point in Poland from a rain depth you give
         command: 'POST /api/v1/jobs {"command": "hydrograph generate", "options": …}'
@@ -668,6 +668,8 @@ projects:
       - task: Write a sea level, tide or river discharge series as a model's boundary file
         command: hydraulik boundary build
       - task: Build a SFINCS flood model directory from terrain and rain
+        command: hydraulik model build
+      - task: Compute the mean curve number (CN) of a catchment outline from BDOT10k and a soil group raster
         command: hydraulik model build
       - task: Run a SFINCS flood model and read its maxima and water balance
         command: hydraulik model run

@@ -7,6 +7,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 ## [Unreleased]
 
 ### Added
+- The routing table tells how to get the outline of a catchment without Hydrograf's
+  server, and its CN: both stood in no route.
 - Standard 1.14 in preparation: the data model (`standards/DATA_MODEL.md`, rules
   `DAT-…`, ECO-135), one table of rules with an example each: stations as
   provider and code, dataset keys by the area of the data, moments in UTC, the
