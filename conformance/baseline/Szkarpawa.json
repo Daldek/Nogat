@@ -1,18 +1,5 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Szkarpawa",
-  "entries": [
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/schemas/nogat/handoff-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/schemas/nogat/job-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
-    }
-  ]
+  "entries": []
 }

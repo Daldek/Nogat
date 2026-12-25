@@ -24,6 +24,9 @@ the standard are listed in [standards/README.md](standards/README.md).
 - `vertical_epoch` is a number where it is a decimal year (`2000.0`) and a text only for a
   span of years (`"1986-2005"`, DAT-5.2). A new field name that holds `null` counts as
   absent beside the old one (DAT-1.1).
+- The registry names Obserwator's documents by the ids they carry: `obserwator-series-csv/1`,
+  `obserwator-hec/1`, `obserwator-pmaxtp-result/1`, and new `obserwator-series-export/1` and
+  `obserwator-profile/1`. Oceanolog's reading of its series and profiles has an edge.
 - The units table has `hPa`, `J/cm2` and `mm/cm`, and three texts that convert into
   nothing: `okta`, `PSU` (practical salinity) and `0/1` (a flag). Obserwator's variables
   declare them (CMP-4.3).

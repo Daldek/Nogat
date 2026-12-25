@@ -3,36 +3,6 @@
   "project": "Archiwista",
   "entries": [
     {
-      "rule": "NC-DATA",
-      "id": "no_schema:archiwista-project/1",
-      "code": "no_schema",
-      "remove_with": "the package publishes the schema (AGI-4.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "no_vertical_crs:elevation_m",
-      "code": "no_vertical_crs",
-      "remove_with": "the document names the system of its heights (DAT-5.2)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "no_vertical_crs:gauge_zero_m",
-      "code": "no_vertical_crs",
-      "remove_with": "the document names the system of its heights (DAT-5.2)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:lat",
-      "code": "old_name",
-      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:lon",
-      "code": "old_name",
-      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
-    },
-    {
       "rule": "NC-HTTP",
       "id": "/api/local-layers/tiles",
       "code": "tiles_outside_ogcapi",
@@ -55,12 +25,6 @@
       "id": "/api/stores/{store}/versions/{version:path}/tiles",
       "code": "tiles_outside_ogcapi",
       "remove_with": "never: a recorded deviation, Archiwista's A-ADR-070"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/handoff-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     }
   ]
 }
