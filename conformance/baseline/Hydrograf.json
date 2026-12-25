@@ -189,36 +189,6 @@
       "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
     },
     {
-      "rule": "NC-HTTP",
-      "id": "/api/tiles",
-      "code": "tiles_outside_ogcapi",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/admin",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/feedback",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "/api/v1/terms",
-      "code": "gui_route_in_api",
-      "remove_with": "4.155"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:frontend/css/tokens.css",
-      "code": "stale_copy",
-      "remove_with": "4.154"
-    },
-    {
       "rule": "NC-PINS",
       "id": "copy:schemas/nogat/handoff-1.schema.json",
       "code": "stale_copy",

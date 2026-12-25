@@ -294,14 +294,14 @@ def test_a_fresh_sync_leaves_every_kind_of_copy_current(
         "schemas/log/record-1.schema.json": "record-1.schema.json",
         "standards/reference/nogat_logging.py": "nogat_logging.py",
         "standards/reference/nogat_interface.py": "nogat_interface.py",
-        "design/marks/kartograf.svg": "web/kartograf.svg",
+        "design/marks/obserwator.svg": "web/obserwator.svg",
         "design/kit/nogat-api-docs.html": "api/nogat-api-docs.html",
-        "design/social/kartograf/og-image.png": "web/og-image.png",
+        "design/social/obserwator/og-image.png": "web/og-image.png",
     }
     sources = {**NOGAT_FILES, **dict.fromkeys(held, "/* its own */\n1\n")}
     root = _repo(tmp_path / "Nogat", sources)
     project = _repo(
-        tmp_path / "ws" / "Kartograf",
+        tmp_path / "ws" / "Obserwator",
         {**{path: sources[s] for s, path in held.items()}, "tokens.css": "old\n"},
     )
     for source in sources:
@@ -310,10 +310,10 @@ def test_a_fresh_sync_leaves_every_kind_of_copy_current(
     _git(root, "-c", "user.name=t", "-c", "user.email=t@e.org", "commit", "-qam", "2")
     monkeypatch.setenv("NOGAT_WORKSPACE", str(tmp_path / "ws"))
     monkeypatch.setattr(ecosystem, "ROOT", root)
-    assert ecosystem.main(["sync", "Kartograf", "--ref", "develop"]) == 0
+    assert ecosystem.main(["sync", "Obserwator", "--ref", "develop"]) == 0
     capsys.readouterr()
     _git(project, "add", "-A")
-    entry = ecosystem._project(ecosystem.load(), "Kartograf")
+    entry = ecosystem._project(ecosystem.load(), "Obserwator")
     rows = ecosystem.copy_rows({"projects": [entry]}, root)
     assert {source for _, _, source, _ in rows} == set(sources)
     assert {state for *_, state in rows} == {"current"}

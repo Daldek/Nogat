@@ -1,12 +1,5 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Hydrolog",
-  "entries": [
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/hydrolog/gui/web/nogat/tokens.css",
-      "code": "stale_copy",
-      "remove_with": "4.67"
-    }
-  ]
+  "entries": []
 }

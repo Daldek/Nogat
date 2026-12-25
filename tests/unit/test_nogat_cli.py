@@ -1,9 +1,12 @@
 """The behaviour checks of nogat_cli.py on a program that keeps them, and breaks one."""
 
+import json
 import sys
 from dataclasses import replace
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from typing import Any
 
+import nogat_cli
 import pytest
 from nogat_cli import CHECKS, OldName, Program, problems
 
@@ -73,7 +76,8 @@ def test_a_program_names_a_flag_of_its_call_and_known_checks() -> None:
     [("write", "plan"), ("missing_file", "missing_file"), ("box", "box")],
 )
 def test_a_call_left_out_is_a_problem_of_its_check(member: str, check: str) -> None:
-    program = replace(PROGRAM, **{member: None})
+    left_out: dict[str, Any] = {member: None}
+    program = replace(PROGRAM, **left_out)
     (problem,) = problems(program, check)
     assert "waits" in problem
 
@@ -85,3 +89,17 @@ def test_the_call_by_the_new_name_follows_or_is_given() -> None:
     assert given.by_new_name == ("--years",)
     with pytest.raises(ValueError, match="name the current one"):
         OldName(("a",), "--b", "--c").by_new_name  # noqa: B018
+
+
+def test_two_runs_compare_whichever_separator_their_paths_have() -> None:
+    class Place(PureWindowsPath):
+        def resolve(self) -> PureWindowsPath:
+            return self
+
+    def shown(place: Place) -> str:
+        escaped = json.dumps(str(place))
+        text = f"{place} {place.as_posix()}/a.csv {escaped}"
+        return nogat_cli._placeless(text, place)  # type: ignore[arg-type]
+
+    texts = {shown(Place(rf"C:\Temp\nogat-cli-{n}")) for n in (1, 2)}
+    assert texts == {'<scratch> <scratch>/a.csv "<scratch>"'}

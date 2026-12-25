@@ -171,6 +171,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- The registry follows the tools' next releases: Kartograf, Hydrolog and Hydrograf have no page,
+  theirs are Latarnik's, which is `active`; Obserwator's `gui serve` is deprecated until 4.0.0.
 - The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
   4.0 for its discharge, water levels and catchment boundaries (DEV-20.12).
 - `nogat-server/1`: the base of an API major on the document's own host is
@@ -233,6 +235,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   project keeps as its own code, Archiwista's `src/archiwista/web/nogat`, and
   `drift` lists it (HUB-2.1, HUB-4.1); the known findings on copies of the
   removed kit files leave the baselines.
+- The code between two releases carries the development version `0.12.0.dev0` (Nogat REL-1.1); it
+  called itself 0.11.0, a release it is not.
 
 ### Removed
 

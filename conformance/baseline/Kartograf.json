@@ -133,12 +133,6 @@
       "id": "no_schema:kartograf-store/1",
       "code": "no_schema",
       "remove_with": "the package publishes the schema (AGI-4.1)"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:scripts/nogat_interface.py",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     }
   ]
 }
