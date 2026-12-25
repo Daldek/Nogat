@@ -24,9 +24,9 @@ supported-markers = [
 [manifest]
 overrides = [
     { name = "kartograf", extras = ["mcp", "server"], git = "https://github.com/Daldek/Kartograf?rev=094d1119377d8fb1773976ef01f776647cf4b28f" },
-    { name = "meteorolog", extras = ["all"], git = "https://github.com/Daldek/Meteorolog?rev=14e26137b3cafaac4d5c41fcdc446a8a83c3b927" },
+    { name = "meteorolog", extras = ["all"], git = "https://github.com/Daldek/Meteorolog?rev=22543e0f160152e72c87ba8e8c3832e8a3a0bd49" },
     { name = "obserwator", extras = ["full"], git = "https://github.com/Daldek/Obserwator?rev=045aa23cd7a8b45123e4cb2123d70dddb99d267c" },
-    { name = "statystyk", extras = ["all"], git = "https://github.com/Daldek/Statystyk?rev=f82613a4b4023d3938a07a717adca8f0e96e244a" },
+    { name = "statystyk", extras = ["all"], git = "https://github.com/Daldek/Statystyk?rev=ad1e7af83fd34bb855e90607a6bddeca3b67bb20" },
     { name = "szkarpawa", extras = ["all"], git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
     { name = "tuga", extras = ["client", "testing"], git = "https://github.com/Daldek/Tuga?rev=4700b11f5179b33f2e338448f2077a20f72fc1aa" },
 ]
@@ -1064,7 +1064,7 @@ wheels = [
 [[package]]
 name = "hydrolog"
 version = "0.18.0.dev0"
-source = { git = "https://github.com/Daldek/Hydrolog?rev=8b06f1bd7c73e7545b0a25dc342dd29a35cba6f4#8b06f1bd7c73e7545b0a25dc342dd29a35cba6f4" }
+source = { git = "https://github.com/Daldek/Hydrolog?rev=2eeb9f2f3debce0848c4f78a380b12cc78e15372#2eeb9f2f3debce0848c4f78a380b12cc78e15372" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
@@ -1770,7 +1770,7 @@ wheels = [
 [[package]]
 name = "meteorolog"
 version = "0.4.0.dev0"
-source = { git = "https://github.com/Daldek/Meteorolog?rev=14e26137b3cafaac4d5c41fcdc446a8a83c3b927#14e26137b3cafaac4d5c41fcdc446a8a83c3b927" }
+source = { git = "https://github.com/Daldek/Meteorolog?rev=22543e0f160152e72c87ba8e8c3832e8a3a0bd49#22543e0f160152e72c87ba8e8c3832e8a3a0bd49" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },
@@ -1954,11 +1954,11 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "archiwista", extras = ["obserwator"], git = "https://github.com/Daldek/Archiwista?rev=4d30d2d7f62789eb5ddd624f9bb8a64b861d0aa4" },
-    { name = "hydrolog", extras = ["all"], git = "https://github.com/Daldek/Hydrolog?rev=8b06f1bd7c73e7545b0a25dc342dd29a35cba6f4" },
+    { name = "hydrolog", extras = ["all"], git = "https://github.com/Daldek/Hydrolog?rev=2eeb9f2f3debce0848c4f78a380b12cc78e15372" },
     { name = "kartograf", extras = ["mcp", "server"], git = "https://github.com/Daldek/Kartograf?rev=094d1119377d8fb1773976ef01f776647cf4b28f" },
-    { name = "meteorolog", extras = ["all"], git = "https://github.com/Daldek/Meteorolog?rev=14e26137b3cafaac4d5c41fcdc446a8a83c3b927" },
+    { name = "meteorolog", extras = ["all"], git = "https://github.com/Daldek/Meteorolog?rev=22543e0f160152e72c87ba8e8c3832e8a3a0bd49" },
     { name = "obserwator", extras = ["full"], git = "https://github.com/Daldek/Obserwator?rev=045aa23cd7a8b45123e4cb2123d70dddb99d267c" },
-    { name = "statystyk", extras = ["all"], git = "https://github.com/Daldek/Statystyk?rev=f82613a4b4023d3938a07a717adca8f0e96e244a" },
+    { name = "statystyk", extras = ["all"], git = "https://github.com/Daldek/Statystyk?rev=ad1e7af83fd34bb855e90607a6bddeca3b67bb20" },
     { name = "szkarpawa", extras = ["all"], git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
     { name = "tuga", extras = ["client", "testing"], git = "https://github.com/Daldek/Tuga?rev=4700b11f5179b33f2e338448f2077a20f72fc1aa" },
 ]
@@ -3772,7 +3772,7 @@ wheels = [
 [[package]]
 name = "statystyk"
 version = "0.5.0.dev0"
-source = { git = "https://github.com/Daldek/Statystyk?rev=f82613a4b4023d3938a07a717adca8f0e96e244a#f82613a4b4023d3938a07a717adca8f0e96e244a" }
+source = { git = "https://github.com/Daldek/Statystyk?rev=ad1e7af83fd34bb855e90607a6bddeca3b67bb20#ad1e7af83fd34bb855e90607a6bddeca3b67bb20" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },
