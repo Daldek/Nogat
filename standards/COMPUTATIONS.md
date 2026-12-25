@@ -250,6 +250,8 @@ practical salinity (`PSU`) and a flag (`0/1`): these texts say what a value is.
 | `ft` | `_ft` | `[ft_i]` | `ft` |
 | `mi` | `_mi` | `[mi_i]` | `mi` |
 | `m3` | `_m3` | `m3` | `m3` |
+| `dam3` | `_dam3` | `dam3` | `dam3` |
+| `hm3` | `_hm3` | `hm3` | `hm3` |
 | `m3/s` | `_m3_per_s` | `m3/s` | `m3 s-1` |
 | `l/s` | `_l_per_s` | `l/s` | `l s-1` |
 | `ft3/s` | `_ft3_per_s` | `[ft_i]3/s` | `ft3 s-1` |
