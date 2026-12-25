@@ -91,6 +91,29 @@ the standard are listed in [standards/README.md](standards/README.md).
   Obserwator, neither as a package nor for PMAXTP, and only reads the series
   files a user exports from it (kind `data`); a design rainfall takes a depth
   you give. Latarnik's entry names its `python_manifests` (HUB-2.8).
+- The registry names Obserwator as the only project that fetches PMAXTP, after
+  Hydrograf's ADR-099 and Hydraulik's ADR-0024: both take a rain depth you give,
+  their routes say so, and Hydrograf's route of a catchment's design depth is
+  gone. What they still read of Obserwator is a file the user exports (kind
+  `data`). Seven known findings leave their baselines.
+- The registry names Statystyk and Meteorolog as programs that Obserwator runs
+  (its ADR-064): `status: active` in place of `planned`, so `NC-CALLS` checks the
+  stored calls of both against their catalogs.
+- 48 known findings leave the baselines of Kartograf, Obserwator, Archiwista and
+  Hydrograf: keys and ports in their fixed places, canonical OpenAPI paths, units
+  spelled as in `UNITS`, analyses by the tools that compute them. Four enter
+  Archiwista's: the map tiles of its previews under `/api/`, a recorded deviation
+  from AGI-6.1 (A-ADR-070).
+- 24 known findings leave Hydrograf's baseline: its front key, credentials from
+  files, its port, the security of its operator routes, a stale copy.
+- Four known findings leave the baselines at candidate-30: the build backends of
+  Kartograf, Obserwator and Archiwista, and Hydrograf's import of
+  `kartograf.testing`, which is public now.
+- The registry has the ids of Hydrograf's six collections under `/ogcapi/`
+  (AGI-6.9): the streams from 1 ha, 10 ha, 1 km² and 10 km², the land cover and
+  the terrain.
+- Standard 1.12 in preparation: a front composes `/ogcapi/tileMatrixSets` too
+  (AGI-6.9), and `[nogat.operator]` has `logo` (DEV-18.1).
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
   options removed with `precip pmaxtp`.
@@ -139,8 +162,16 @@ the standard are listed in [standards/README.md](standards/README.md).
   the file's own first comment, so `drift` read each synced copy as `modified`.
 - `NC-SCHEMA` asks a project without an interface in the registry, such as the
   QGIS plugin Goniec, for no `interface/` snapshot (AGI-4.5).
+- `NC-DEPLOY` takes `<project>-admin.key` for the fixed file of
+  `<PREFIX>ADMIN_API_KEY_FILE`, the name ECO-067 gives it.
+- `NC-HTTP` and `NC-PARITY` ask a front, which passes on its computations'
+  `/api/v1/openapi.json`, for no OpenAPI document of its own (ECO-120).
 - `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
   its other rules do, not in the checkout's working tree.
+- The `audit` job of `standards/ci/ci.yml` leaves out the ecosystem's own
+  distributions by their source in the lock, not by a list of names: a project
+  the copied list did not know, Tuga, stopped the audit of six projects.
+  `standard` compares no list of it with the registry any more.
 
 ## [0.11.0] - 2026-12-24
 

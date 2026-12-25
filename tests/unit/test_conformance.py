@@ -1457,6 +1457,27 @@ def test_a_route_that_lists_no_methods_answers_any(tmp_path: Path) -> None:
     assert _served_hits(tmp_path, members) == {}
 
 
+def test_a_front_passes_on_the_document_of_its_computations(tmp_path: Path) -> None:
+    routes = [_http("/health", "GET", "HEAD"), _http("/api/v1/server")]
+    passing = _http("/api/v1/{path:path}")
+
+    def hit(case: str, ports: dict[str, int], *paths: dict[str, Any]) -> Any:
+        interfaces = {**CLEAN_ENTRY["interfaces"], "rest": "/api/v1", "ports": ports}
+        app = {"name": "site", "routes": [*routes, *paths]}
+        document = {"schema": "gamma-routes/1", "apps": [app]}
+        members = {**CLEAN_MEMBERS, "routes.json": document}
+        entry = {**CLEAN_ENTRY, "interfaces": interfaces}
+        return _rules_hit(_gamma(tmp_path / case, members), entry)
+
+    assert hit("front", {"front": 8100}, passing) == {}
+    assert hit("alone", {"front": 8100}) == {"NC-HTTP": {"no_openapi_route"}}
+    # A tool's catch-all answers 404 and passes nothing on.
+    assert hit("tool", {"server": 8101}, passing) == {
+        "NC-HTTP": {"no_openapi_route"},
+        "NC-PARITY": {"interface_missing"},
+    }
+
+
 def test_a_deprecated_alias_stands_in_the_document(tmp_path: Path) -> None:
     members = _served()
     _add(members["routes.json"]["apps"][0], "/api/v1/data/former")
@@ -1479,6 +1500,7 @@ def test_a_deprecated_alias_stands_in_the_document(tmp_path: Path) -> None:
         ("ATLAS_LOGIN", ["keys/gamma-atlas-login.key", "ATLAS_LOGIN_FILE"]),
         # A setting's name, whose variable is <TOOL>_<KEY>.
         ("admin_api_key", ["keys/gamma-admin-api.key", "GAMMA_ADMIN_API_KEY_FILE"]),
+        ("admin_api_key", ["keys/gamma-admin.key", "GAMMA_ADMIN_API_KEY_FILE"]),
     ],
 )
 def test_a_credential_names_its_own_two_files(
@@ -1529,6 +1551,13 @@ def test_a_credential_names_its_own_two_files(
             "no_fixed_key_file",
             lambda k: k["GAMMA_API_KEY"].update(
                 files=["keys/gamma-api-key.key", "GAMMA_API_KEY_FILE"]
+            ),
+        ),
+        # The admin key's short name is no other credential's.
+        (
+            "no_fixed_key_file",
+            lambda k: k["GAMMA_API_KEY"].update(
+                files=["keys/gamma-admin.key", "GAMMA_API_KEY_FILE"]
             ),
         ),
         (

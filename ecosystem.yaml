@@ -305,7 +305,7 @@ projects:
         summary: CSV export of series with units and IMGW-PIB attribution (series export --output FILE).
       - id: obserwator-pmaxtp
         kind: document
-        summary: PMAXTP design precipitation quantiles per grid cell (fetch_pmaxtp, PMaXTPResult).
+        summary: PMAXTP design precipitation quantiles per grid cell (fetch_pmaxtp, PMaXTPResult). No other project fetches PMAXTP; a depth reaches one by the user's hand, typed in, or in hydraulik rainfall build as the document that obserwator pmaxtp fetch --json prints, read offline (Hydraulik ADR-0024).
       - id: obserwator-testing
         kind: library
         summary: obserwator.testing builds an offline store (archives, series, catalog) with the real writers and the marker, for the contract tests and probes of consumers (DEV-10.6).
@@ -357,16 +357,16 @@ projects:
         note: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
       - project: Statystyk
         kind: optional
-        status: planned
+        status: active
         via: [cli, file]
         exchange: [statystyk-result/1]
-        note: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
+        note: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions, and carries a stored result while the command's computation_version holds.
       - project: Meteorolog
         kind: optional
-        status: planned
+        status: active
         via: [cli, file]
         exchange: [meteorolog-result/1]
-        note: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
+        note: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions of climate, and carries a stored result while the command's computation_version holds.
       - project: Oceanolog
         kind: optional
         status: planned
@@ -495,11 +495,23 @@ projects:
     python_manifests: [backend/pyproject.toml]
     visibility: public
     distribution: {pypi: null, import_name: null}
-    interfaces: {cli: null, mcp: null, rest: "/api/v1", python: null, ports: {server: 8080}}
+    interfaces:
+      cli: null
+      mcp: null
+      rest: "/api/v1"
+      python: null
+      ogcapi:
+        - hydrograf-streams-10000
+        - hydrograf-streams-100000
+        - hydrograf-streams-1000000
+        - hydrograf-streams-10000000
+        - hydrograf-land-cover
+        - hydrograf-terrain
+      ports: {server: 8080}
     routes:
       - task: Delineate the watershed of a point in Poland and read its parameters
         command: GET /api/v1/watershed/delineate
-      - task: Generate a design hydrograph for a point in Poland from PMAXTP rainfall
+      - task: Generate a design hydrograph for a point in Poland from a rain depth you give
         command: 'POST /api/v1/jobs {"command": "hydrograph generate", "options": …}'
       - task: Delineate a network of subcatchments at control points (closing section, tributaries, gauges)
         command: 'POST /api/v1/jobs {"command": "network delineate", "options": …}'
@@ -507,16 +519,14 @@ projects:
         command: POST /api/v1/network/preview
       - task: Cut a terrain profile along a line
         command: POST /api/v1/terrain/profile
-      - task: Compute the PMAXTP design depth of a catchment for a duration and a probability
-        command: POST /api/v1/precipitation/depth
     data_sources: [gugik, osm]
     provides:
       - id: hydrograf-rest
         kind: service
-        summary: "REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t), the catchment's design depth and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; MVT tiles at /api/tiles/."
+        summary: "REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t) of a design depth or a rain series the user gives, and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; MVT tiles at /api/tiles/."
       - id: hydrograf-command-list/1
         kind: catalog
-        summary: Since 0.7.0 (ADR-091), the summary of its 14 commands with each one's rest (method, path, key) at GET /api/v1/commands/list; the first step of discovery.
+        summary: Since 0.7.0 (ADR-091), the summary of its commands with each one's rest (method, path, key) at GET /api/v1/commands/list; the first step of discovery.
       - id: hydrograf-commands/1
         kind: catalog
         summary: Since 0.7.0 (ADR-091), one command with options, rules, errors and examples at GET /api/v1/commands/schema; hydrograph generate and network delineate carry long and run as jobs.
@@ -535,14 +545,14 @@ projects:
         status: active
         via: [library, file]
         exchange: [watershed-parameters, hydrolog-python-api, hydrolog-network/1]
-        uses: [WatershedParameters, SCSCN, HydrographGenerator, NashIUH, SCSUnitHydrograph, BetaHyetograph, BlockHyetograph, EulerIIHyetograph, calculate_weighted_cn, thiessen_polygons, inverse_distance_weighting]
+        uses: [WatershedParameters, SCSCN, HydrographGenerator, NashIUH, SCSUnitHydrograph, BetaHyetograph, BlockHyetograph, calculate_weighted_cn]
         note: watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's GUI as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
       - project: Obserwator
-        kind: runtime
+        kind: data
         status: active
-        via: [library]
-        exchange: [obserwator-pmaxtp]
-        uses: [fetch_pmaxtp]
+        via: [file]
+        exchange: [obserwator-series-csv]
+        note: No package dependency and no call of Obserwator (Hydrograf ADR-099); the panel's own rain series imports the CSV of a daily precipitation series that `obserwator series export` writes, with its providers' lines, as a file the user gives.
       - project: Archiwista
         kind: data
         status: active
@@ -572,7 +582,7 @@ projects:
         command: hydraulik engines check
       - task: Fetch terrain, land cover and soil groups of a model area through Kartograf
         command: hydraulik terrain download
-      - task: Write a design rain table from a Hydrolog shape and a PMAXTP depth
+      - task: Write a design rain table from a Hydrolog shape and a rain depth you give
         command: hydraulik rainfall build
       - task: Write a sea level, tide or river discharge series as a model's boundary file
         command: hydraulik boundary build
@@ -607,12 +617,11 @@ projects:
         uses: [elevation download, landcover download, soil hsg, commands schema]
         note: Starts the kartograf program and never imports it. terrain download plans every product with --check, then fetches into one sub-directory of --output-dir per product (DEV-19.5, DEV-19.6), namely the elevation, the BDOT10k GeoPackage of the area's counties (landcover download --product bdot10k; land cover and roads, which model build paints into the grid) and the soil groups; the options come from commands schema, and a Kartograf whose output_dir is not path_role output is refused. A model built from the user's own rasters needs none of it.
       - project: Obserwator
-        kind: optional
+        kind: data
         status: active
-        via: [library, file]
-        exchange: [obserwator-pmaxtp, obserwator-result/1, obserwator-series-csv]
-        uses: [fetch_pmaxtp]
-        note: rainfall build takes the PMAXTP depth from fetch_pmaxtp (extra rainfall) or from the document that obserwator pmaxtp fetch --json prints. Since v0.1.0 (ECO-111), boundary build reads a sea-level or discharge series of Obserwator (CSV or JSON), with the datum the export names or the caller gives, into hydraulik-boundary/1.
+        via: [file]
+        exchange: [obserwator-result/1, obserwator-series-csv]
+        note: No package dependency and no call of Obserwator (Hydraulik ADR-0024). Since v0.1.0 (ECO-111), boundary build reads a sea-level or discharge series of Obserwator (CSV or JSON), with the datum the export names or the caller gives, into hydraulik-boundary/1.
       - project: Hydrolog
         kind: optional
         status: active

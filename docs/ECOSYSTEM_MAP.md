@@ -86,8 +86,8 @@ flowchart LR
   Kartograf -- library/store --> Obserwator
   Archiwista -. store, no package .-> Obserwator
   Hydrolog -- cli/file --> Obserwator
-  Statystyk -. planned: cli/file .-> Obserwator
-  Meteorolog -. planned: cli/file .-> Obserwator
+  Statystyk -- cli/file --> Obserwator
+  Meteorolog -- cli/file --> Obserwator
   Oceanolog -. planned: cli/file .-> Obserwator
   Obserwator -. file, no package .-> Hydrolog
   Kartograf -. file, no package .-> Hydrolog
@@ -96,11 +96,11 @@ flowchart LR
   Meteorolog -- library --> Hydrolog
   Kartograf -- library --> Hydrograf
   Hydrolog -- library/file --> Hydrograf
-  Obserwator -- library --> Hydrograf
+  Obserwator -. file, no package .-> Hydrograf
   Archiwista -. file, no package .-> Hydrograf
   Hydraulik -. planned: service .-> Hydrograf
   Kartograf -- cli --> Hydraulik
-  Obserwator -- library/file --> Hydraulik
+  Obserwator -. file, no package .-> Hydraulik
   Hydrolog -- library/file --> Hydraulik
   Oceanolog -. file, no package .-> Hydraulik
   Kartograf -- library --> Retman
@@ -161,8 +161,8 @@ flowchart LR
 | Obserwator | Kartograf | optional | active | library, store | `kartograf-camels-pl`, `kartograf-store/1`, `kartograf-meta/1` |
 | Obserwator | Archiwista | data | active | store | `archiwista-raw-root` |
 | Obserwator | Hydrolog | optional | active | cli, file | `hydrolog-result/1`, `hydrolog-series/1` |
-| Obserwator | Statystyk | optional | planned | cli, file | `statystyk-result/1` |
-| Obserwator | Meteorolog | optional | planned | cli, file | `meteorolog-result/1` |
+| Obserwator | Statystyk | optional | active | cli, file | `statystyk-result/1` |
+| Obserwator | Meteorolog | optional | active | cli, file | `meteorolog-result/1` |
 | Obserwator | Oceanolog | optional | planned | cli, file | `oceanolog-result/1` |
 | Hydrolog | Obserwator | data | active | file | `obserwator-series-csv` |
 | Hydrolog | Kartograf | data | active | file | `kartograf-files` |
@@ -171,11 +171,11 @@ flowchart LR
 | Hydrolog | Meteorolog | dev | active | library | `meteorolog-python-api` |
 | Hydrograf | Kartograf | runtime | active | library | `kartograf-files`, `kartograf-meta/1` |
 | Hydrograf | Hydrolog | runtime | active | library, file | `watershed-parameters`, `hydrolog-python-api`, `hydrolog-network/1` |
-| Hydrograf | Obserwator | runtime | active | library | `obserwator-pmaxtp` |
+| Hydrograf | Obserwator | data | active | file | `obserwator-series-csv` |
 | Hydrograf | Archiwista | data | active | file | `archiwista-project/1` |
 | Hydrograf | Hydraulik | runtime | planned | service | `hydraulik-job` |
 | Hydraulik | Kartograf | optional | active | cli | `kartograf-files`, `kartograf-commands/1`, `kartograf-result/1`, `kartograf-download/1`, `kartograf-plan/1`, `kartograf-error/1` |
-| Hydraulik | Obserwator | optional | active | library, file | `obserwator-pmaxtp`, `obserwator-result/1`, `obserwator-series-csv` |
+| Hydraulik | Obserwator | data | active | file | `obserwator-result/1`, `obserwator-series-csv` |
 | Hydraulik | Hydrolog | optional | active | library, file | `hydrolog-python-api`, `hydrolog-result/1`, `hydrolog-hydrograph-csv`, `hydrolog-testing` |
 | Hydraulik | Oceanolog | data | active | file | `oceanolog-result/1` |
 | Retman | Kartograf | optional | active | library | `kartograf-command-list/1`, `kartograf-commands/1`, `kartograf-result/1`, `kartograf-download/1`, `kartograf-error/1`, `kartograf-meta/1` |
@@ -212,8 +212,8 @@ flowchart LR
 - **Obserwator → Kartograf**: Since v3.4.0 (ECO-086, Obserwator ADR-037), an optional dependency (extra catchments); catchments build reads the catchments and gauges of CAMELS-PL from Kartograf's store and builds each gauge's catchment, its area and the gauges upstream of it in the data root.
 - **Obserwator → Archiwista**: No import (ECO-059); series build, store catalog and analyses build, on the computing host, read the raw root read-only over the share and write only the data root on that host's disk, at fixed times after each download window, then push its one copy to <data_dir>/obserwator (ECO-113, DEV-18.7). In a deployment Obserwator writes no raw root; every download into it is Archiwista's job, and the captures of current data stay in the computing host's spool pending a decision on them. Since v3.10.0 (ADR-056) every scheduled download is one store sync call that Archiwista's schedule runs (--pace-minutes, --dns-wait-minutes, --last-years), and deploy/obserwator-jobs.sh keeps only the builds (build) and current.
 - **Obserwator → Hydrolog**: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
-- **Obserwator → Statystyk**: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions that call hydrolog stats today, and carries a stored result while the command's computation_version holds.
-- **Obserwator → Meteorolog**: Planned (ECO-105, ECO-107); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions that call hydrolog meteo today.
+- **Obserwator → Statystyk**: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions, and carries a stored result while the command's computation_version holds.
+- **Obserwator → Meteorolog**: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions of climate, and carries a stored result while the command's computation_version holds.
 - **Obserwator → Oceanolog**: Planned (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 - **Hydrolog → Obserwator**: No package dependency in any extra and no call of Obserwator (Hydrolog ADR-0083); the stats and hydrometrics commands read the series CSV that `obserwator series export --output FILE` writes, with its units and providers' lines, as a file the user gives.
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
@@ -221,12 +221,12 @@ flowchart LR
 - **Hydrolog → Statystyk**: Since Hydrolog 0.14.0 (ECO-105); the GUI's statistics views on Statystyk's library, and the moved stats commands deprecated aliases that dispatch to Statystyk through 0.14.x (ECO-108).
 - **Hydrolog → Meteorolog**: From the release after 0.16.0 (ECO-132), in the development group alone; the generator of the handbook docs/podrecznik/ reads the specs of Meteorolog's formulas.
 - **Hydrograf → Kartograf**: uses `DownloadManager`, `GugikProvider`, `MetadataCache`, `download_landcover`, `calculate_hsg`, `hsg_statistics`, `iter_store`, `list_segments`, `SheetParser`, `find_sheets_for_bbox`, `find_sheets_for_geometry`, `store_root`
-- **Hydrograf → Hydrolog**: uses `WatershedParameters`, `SCSCN`, `HydrographGenerator`, `NashIUH`, `SCSUnitHydrograph`, `BetaHyetograph`, `BlockHyetograph`, `EulerIIHyetograph`, `calculate_weighted_cn`, `thiessen_polygons`, `inverse_distance_weighting`; watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's GUI as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
-- **Hydrograf → Obserwator**: uses `fetch_pmaxtp`
+- **Hydrograf → Hydrolog**: uses `WatershedParameters`, `SCSCN`, `HydrographGenerator`, `NashIUH`, `SCSUnitHydrograph`, `BetaHyetograph`, `BlockHyetograph`, `calculate_weighted_cn`; watershed delineate and hydrograph generate hand a watershed (ADR-068), network delineate a network (ADR-080), to Hydrolog's GUI as nogat-handoff/1 around hydrolog-network/1, at /api/v1 since 0.7.0 (ADR-091); the network's carries the origin of each node in node_provenance.
+- **Hydrograf → Obserwator**: No package dependency and no call of Obserwator (Hydrograf ADR-099); the panel's own rain series imports the CSV of a daily precipitation series that `obserwator series export` writes, with its providers' lines, as a file the user gives.
 - **Hydrograf → Archiwista**: No package dependency; the bootstrap's --set reads a closed set of an Archiwista project from its archiwista-project.json, the project's area and the pins of the set, and checks every pinned file (Hydrograf ADR-067), and the script that writes instance.json reads the area again. Since 0.8.1 it reads the area under areas/ or obszary/, as the project file records it (ECO-101). Since 0.8.4 (ADR-095, ECO-114) a store entry without root is this host's Kartograf store, HYDROGRAF_KARTOGRAF_ROOT or else the root kartograf.store_root() resolves (KARTOGRAF_ROOT, [kartograf] root of nogat.toml, <data_dir>/kartograf). It never writes a project, ignores the members it does not read and refuses a schema above 1.
 - **Hydrograf → Hydraulik**: Hydraulik as an external compute node fed with a catchment domain.
 - **Hydraulik → Kartograf**: uses `elevation download`, `landcover download`, `soil hsg`, `commands schema`; Starts the kartograf program and never imports it. terrain download plans every product with --check, then fetches into one sub-directory of --output-dir per product (DEV-19.5, DEV-19.6), namely the elevation, the BDOT10k GeoPackage of the area's counties (landcover download --product bdot10k; land cover and roads, which model build paints into the grid) and the soil groups; the options come from commands schema, and a Kartograf whose output_dir is not path_role output is refused. A model built from the user's own rasters needs none of it.
-- **Hydraulik → Obserwator**: uses `fetch_pmaxtp`; rainfall build takes the PMAXTP depth from fetch_pmaxtp (extra rainfall) or from the document that obserwator pmaxtp fetch --json prints. Since v0.1.0 (ECO-111), boundary build reads a sea-level or discharge series of Obserwator (CSV or JSON), with the datum the export names or the caller gives, into hydraulik-boundary/1.
+- **Hydraulik → Obserwator**: No package dependency and no call of Obserwator (Hydraulik ADR-0024). Since v0.1.0 (ECO-111), boundary build reads a sea-level or discharge series of Obserwator (CSV or JSON), with the datum the export names or the caller gives, into hydraulik-boundary/1.
 - **Hydraulik → Hydrolog**: uses `BlockHyetograph`, `TriangularHyetograph`, `BetaHyetograph`, `EulerIIHyetograph`; rainfall build takes the hyetograph shape from the classes (extra rainfall) or from the document that hydrolog precip hyetograph --json prints; swmm run --inflow and model couple --inflow read the tables <id>.csv of hydrolog route network --output-dir as the inflow of one node (ADR-0009); the contract tests read both formats as hydrolog.testing builds them (ADR-0010). Since v0.1.0 (ECO-111), boundary build reads hydrolog-hydrograph-csv into hydraulik-boundary/1 as a discharge boundary.
 - **Hydraulik → Oceanolog**: Since v0.1.0 (ECO-111), boundary build reads the documents of oceanolog tide harmonics (water level as harmonic constituents) and oceanolog sealevel datum (a datum shift) into hydraulik-boundary/1; no package dependency.
 - **Retman → Hydrograf**: Retman PRD roadmap; Hydrograf's /api/v1 and its catalog, released in 0.7.0 (ADR-091, ECO-095).
@@ -288,8 +288,8 @@ flowchart LR
 | `obserwator-command-list/1` | catalog | Retman, Latarnik (planned) | Summary of every command (name, operation_id, group, effects, check twin, REST route) from list_commands and obserwator commands list. |
 | `obserwator-commands/1` | catalog | Retman, Archiwista | One command with options, x-obserwator metadata and errors (command_schema, obserwator commands schema) behind CLI, REST and MCP, with validate_command, run_command, check_command, format_command. |
 | `obserwator-archives` | dataset | Retman | IMGW-PIB and ČHMÚ archive files as published (ZIP, CSV, JSON), as plain files under their server path (datasets download --output-dir) or as store versions; since v3.3.0 (ECO-092), PIG-PIB's pages of its Monitoring Wód Podziemnych as published. |
-| `obserwator-series-csv` | dataset | Hydrolog, Hydraulik, Retman, Goniec (planned) | CSV export of series with units and IMGW-PIB attribution (series export --output FILE). |
-| `obserwator-pmaxtp` | document | Hydrograf, Hydraulik | PMAXTP design precipitation quantiles per grid cell (fetch_pmaxtp, PMaXTPResult). |
+| `obserwator-series-csv` | dataset | Hydrolog, Hydrograf, Hydraulik, Retman, Goniec (planned) | CSV export of series with units and IMGW-PIB attribution (series export --output FILE). |
+| `obserwator-pmaxtp` | document | — | PMAXTP design precipitation quantiles per grid cell (fetch_pmaxtp, PMaXTPResult). No other project fetches PMAXTP; a depth reaches one by the user's hand, typed in, or in hydraulik rainfall build as the document that obserwator pmaxtp fetch --json prints, read offline (Hydraulik ADR-0024). |
 | `obserwator-testing` | library | Retman | obserwator.testing builds an offline store (archives, series, catalog) with the real writers and the marker, for the contract tests and probes of consumers (DEV-10.6). |
 | `obserwator-data/1` | store | Archiwista | Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root &lt;data_dir&gt;/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI. |
 | `obserwator-analyses/1` | dataset | — | Results of the station analyses computed by Hydrolog (ADR-016), one version per provider under analyses/versions/ of the data root, each result Hydrolog's answer with the series and Hydrolog versions it came from (analyses build, list, read, export). |
@@ -321,8 +321,8 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `hydrograf-rest` | service | Retman (planned) | REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t), the catchment's design depth and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; MVT tiles at /api/tiles/. |
-| `hydrograf-command-list/1` | catalog | Latarnik (planned) | Since 0.7.0 (ADR-091), the summary of its 14 commands with each one's rest (method, path, key) at GET /api/v1/commands/list; the first step of discovery. |
+| `hydrograf-rest` | service | Retman (planned) | REST API at /api/v1 from its catalog since 0.7.0 (Hydrograf ADR-091; 0.6.1 served /api): watershed boundary GeoJSON, morphometry JSON, hydrograph Q(t) of a design depth or a rain series the user gives, and CSV exports; the hydrograph and the network as nogat-job/1 jobs; nogat-server/1 at GET /api/v1/server; client address from X-Forwarded-For through its nginx; MVT tiles at /api/tiles/. |
+| `hydrograf-command-list/1` | catalog | Latarnik (planned) | Since 0.7.0 (ADR-091), the summary of its commands with each one's rest (method, path, key) at GET /api/v1/commands/list; the first step of discovery. |
 | `hydrograf-commands/1` | catalog | — | Since 0.7.0 (ADR-091), one command with options, rules, errors and examples at GET /api/v1/commands/schema; hydrograph generate and network delineate carry long and run as jobs. |
 | `hydrograf-result/1` | document | Latarnik (planned) | Since 0.7.0 (ADR-091), the result envelope of every command (status, result with its schema, notices), also a job's result. |
 
@@ -348,14 +348,14 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `statystyk-result/1` | document | Obserwator (planned), Latarnik (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
+| `statystyk-result/1` | document | Obserwator, Latarnik (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9); the commands are named neutrally (frequency, trend, homogeneity, harmonics, seasonality, threshold-events, duration-curve, aggregate daily and monthly) and carry no alias. |
 | `statystyk-python-api` | library | Hydrolog, Meteorolog, Oceanolog | Since 0.1.0 (ECO-105), the general statistics cut from Hydrolog 0.12.0's statistics package with their git history — extreme-value fits and their intervals, trends, homogeneity, stationarity, harmonics, seasonality, events over a threshold, duration curves, daily and monthly aggregates. |
 
 ### Meteorolog
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `meteorolog-result/1` | document | Obserwator (planned) | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9). |
+| `meteorolog-result/1` | document | Obserwator | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9). |
 | `meteorolog-python-api` | library | Hydrolog | Since 0.1.0 (ECO-105), the climatology of a station cut from Hydrolog's statistics package (precipitation and temperature indices, SPI, spells, the hydrothermal coefficient, snow); design precipitation stays in Hydrolog. |
 
 ### Oceanolog

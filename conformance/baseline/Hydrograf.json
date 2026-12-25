@@ -21,36 +21,6 @@
       "remove_with": "6.72"
     },
     {
-      "rule": "NC-DEPLOY",
-      "id": "admin_api_key",
-      "code": "credential_from_environment",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "database_url",
-      "code": "credential_from_environment",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "database_url_override",
-      "code": "credential_from_environment",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "port:server",
-      "code": "port_not_declared",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-DEPLOY",
-      "id": "postgres_password",
-      "code": "credential_from_environment",
-      "remove_with": "4.91"
-    },
-    {
       "rule": "NC-HTTP",
       "id": "/api/tiles",
       "code": "tiles_outside_ogcapi",
@@ -75,142 +45,10 @@
       "remove_with": "4.155"
     },
     {
-      "rule": "NC-HTTP",
-      "id": "client-key",
-      "code": "no_client_key",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:DELETE /admin/feedback/{feedback_id}",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:DELETE /admin/sewer",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/bootstrap/status",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/bootstrap/stream",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/cleanup/estimate",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/feedback",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/resources",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/sewer/status",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/stats",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:GET /admin/status",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:PATCH /admin/feedback/{feedback_id}",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/bootstrap/cancel",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/bootstrap/start",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/bootstrap/upload-boundary",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/cleanup",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:POST /admin/sewer/upload",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "security:PUT /admin/sewer/config",
-      "code": "undeclared_security",
-      "remove_with": "4.91"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "kartograf.providers.pl.skorowidz",
-      "code": "private_module",
-      "remove_with": "Kartograf names it public, or the project stops importing it"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "kartograf.testing",
-      "code": "private_module",
-      "remove_with": "Kartograf names it public, or the project stops importing it"
-    },
-    {
       "rule": "NC-PINS",
       "id": "copy:frontend/css/tokens.css",
       "code": "stale_copy",
       "remove_with": "4.154"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/server-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "4.14-p11"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "deps:affine",
-      "code": "range_conflict",
-      "remove_with": "the projects' ranges of affine meet"
     },
     {
       "rule": "NC-UNITS",
@@ -226,19 +64,7 @@
     },
     {
       "rule": "NC-UNITS",
-      "id": "catalog:option:max_area",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
       "id": "catalog:option:max_volume",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:min_area",
       "code": "unknown_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     },
@@ -246,36 +72,6 @@
       "rule": "NC-UNITS",
       "id": "catalog:option:min_volume",
       "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:probability",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:probability_percent",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:threshold_m2",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--min-exit-km2",
-      "code": "undeclared_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--threshold-m2",
-      "code": "undeclared_unit",
       "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]
