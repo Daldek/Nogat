@@ -4,7 +4,7 @@ Standard 1.13 · in preparation on `develop`; the published version is 1.11, tag
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
-Szkarpawa, Tuga, Koga and Nogat. AI agents are their primary operators, so the tools
+Szkarpawa, Tuga, Koga, Koga and Nogat. AI agents are their primary operators, so the tools
 must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat

@@ -15,7 +15,7 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120) | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Tuga (the servers' shared HTTP layer, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, its interfaces not released yet) |
+| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120) | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Tuga (the servers' shared HTTP layer, a library), Koga (the domain and the forcing of a sea model, the Baltic first; the model itself, on Hydraulik's engines, comes later) |
 | `app` | Deployed service: a server with a deployment of its own, an app with accounts, or the front of a public deployment | Obserwator (until its `4.0.0` removes its GUI), Hydrograf (a server with its database; its operator interface under `/api/admin/`, on its local network only, until a Latarnik there has an admin panel able to take Hydrograf's operator sections: resources, cleanup, data preparation and the sewer network, ECO-120), Archiwista (a GUI with accounts), Latarnik (the front; its repository private) |
 | `hub` | Registry, standard and user package | Nogat |
 | `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |

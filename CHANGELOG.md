@@ -105,6 +105,12 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- Koga 0.1.0 is in the registry with its interfaces: `koga`, `koga mcp`, `koga server` and the package,
+  and two tasks of the routing table. What it plans to build on Hydraulik, Obserwator and Kartograf
+  stays `planned`.
+- A tool's release without its GUI no longer waits for seven days of its page on Latarnik; only the
+  deletion of the old GUI's data does (ECO-120 amended).
+- The routing table names Archiwista's present commands, `slot find` and `project export`.
 - The registry follows the tools' next releases: Kartograf, Hydrolog and Hydrograf have no page,
   theirs are Latarnik's, which is `active`; Obserwator's `gui serve` is deprecated until 4.0.0.
 - The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
