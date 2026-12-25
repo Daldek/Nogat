@@ -201,6 +201,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 - The registry names Statystyk and Meteorolog as programs that Obserwator runs
   (its ADR-064): `status: active` in place of `planned`, so `NC-CALLS` checks the
   stored calls of both against their catalogs.
+- 44 known findings leave the baselines of Hydrograf, Obserwator, Kartograf and
+  Tuga, whose round of readers met them.
 - 48 known findings leave the baselines of Kartograf, Obserwator, Archiwista and
   Hydrograf: keys and ports in their fixed places, canonical OpenAPI paths, units
   spelled as in `UNITS`, analyses by the tools that compute them. Four enter

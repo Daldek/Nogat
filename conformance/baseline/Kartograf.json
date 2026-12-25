@@ -3,24 +3,6 @@
   "project": "Kartograf",
   "entries": [
     {
-      "rule": "NC-COPIES",
-      "id": "FORMULAS.md",
-      "code": "missing_copy",
-      "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-COPIES",
-      "id": "card-1.schema.json",
-      "code": "missing_copy",
-      "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-COPIES",
-      "id": "nogat_formulas.py",
-      "code": "missing_copy",
-      "remove_with": "6.72"
-    },
-    {
       "rule": "NC-DATA",
       "id": "no_schema:kartograf-availability/1",
       "code": "no_schema",
@@ -47,12 +29,6 @@
     {
       "rule": "NC-DATA",
       "id": "no_schema:kartograf-download/1",
-      "code": "no_schema",
-      "remove_with": "the package publishes the schema (AGI-4.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "no_schema:kartograf-gui/1",
       "code": "no_schema",
       "remove_with": "the package publishes the schema (AGI-4.1)"
     },

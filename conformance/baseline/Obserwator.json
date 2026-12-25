@@ -15,24 +15,6 @@
       "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
     },
     {
-      "rule": "NC-COPIES",
-      "id": "FORMULAS.md",
-      "code": "missing_copy",
-      "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-COPIES",
-      "id": "card-1.schema.json",
-      "code": "missing_copy",
-      "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-COPIES",
-      "id": "nogat_formulas.py",
-      "code": "missing_copy",
-      "remove_with": "6.72"
-    },
-    {
       "rule": "NC-DATA",
       "id": "dataset_key:xx.cmems",
       "code": "dataset_key",
@@ -70,6 +52,12 @@
     },
     {
       "rule": "NC-DATA",
+      "id": "no_schema:obserwator-series-csv/1",
+      "code": "no_schema",
+      "remove_with": "6.65-p1"
+    },
+    {
+      "rule": "NC-DATA",
       "id": "no_schema:obserwator-series/1",
       "code": "no_schema",
       "remove_with": "the package publishes the schema (AGI-4.1)"
@@ -79,54 +67,6 @@
       "id": "no_schema:obserwator-store/1",
       "code": "no_schema",
       "remove_with": "the package publishes the schema (AGI-4.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:air_temp_c",
-      "code": "old_name",
-      "remove_with": "the present name stands beside the old one (DAT-1.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:flow_m3s",
-      "code": "old_name",
-      "remove_with": "the present name stands beside the old one (DAT-1.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:gauge_zero_datum",
-      "code": "old_name",
-      "remove_with": "the present name stands beside the old one (DAT-1.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:hydrolog_version",
-      "code": "old_name",
-      "remove_with": "the present name stands beside the old one (DAT-1.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:station",
-      "code": "old_name",
-      "remove_with": "the present name stands beside the old one (DAT-1.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:temperature_c",
-      "code": "old_name",
-      "remove_with": "the present name stands beside the old one (DAT-1.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:water_temp_c",
-      "code": "old_name",
-      "remove_with": "the present name stands beside the old one (DAT-1.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:wind_speed_ms",
-      "code": "old_name",
-      "remove_with": "the present name stands beside the old one (DAT-1.1)"
     },
     {
       "rule": "NC-DEPLOY",
@@ -163,12 +103,6 @@
       "id": "port:server",
       "code": "port_differs",
       "remove_with": "6.96-p1"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/handoff-1.schema.json",
-      "code": "stale_copy",
-      "remove_with": "the project copies the file again from Nogat (DEV-15.6)"
     }
   ]
 }
