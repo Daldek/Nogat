@@ -18,6 +18,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   units `W/m2`, `degC/d` and `1/h`, with the four fields of Meteorolog and Oceanolog that
   take their suffixes. `bottom_salinity_threshold` of Oceanolog keeps its name: a
   practical salinity has no unit.
+- The height systems of the vocabulary know the names the providers' files have:
+  `Kronsztad86` of IMGW-PIB's station pages (`EPSG:9650`) and the four further forms of
+  `BSCD2000(…)` in Copernicus Marine's sea levels (DAT-5.2).
 - The units table has `hPa`, `J/cm2` and `mm/cm`, and three texts that convert into
   nothing: `okta`, `PSU` (practical salinity) and `0/1` (a flag). Obserwator's variables
   declare them (CMP-4.3).
