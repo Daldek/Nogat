@@ -30,6 +30,8 @@ the standard are listed in [standards/README.md](standards/README.md).
 - The registry names Obserwator's documents by the ids they carry: `obserwator-series-csv/1`,
   `obserwator-hec/1`, `obserwator-pmaxtp-result/1`, and new `obserwator-series-export/1` and
   `obserwator-profile/1`. Oceanolog's reading of its series and profiles has an edge.
+- The units table has `km/h` and `kn` (the knot, 1852 m in an hour), in which many wind
+  files are written (CMP-4.3).
 - The units table has `dam3` and `hm3`, the volumes of a storage table (CMP-4.3).
 - The units table has `hPa`, `J/cm2` and `mm/cm`, and three texts that convert into
   nothing: `okta`, `PSU` (practical salinity) and `0/1` (a flag). Obserwator's variables
