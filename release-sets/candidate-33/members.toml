@@ -4,19 +4,19 @@
 # of verify-candidate at these commits (REL-6.5); a bump drops them.
 
 [Kartograf]
-commit = "8c431cfa6531c44e5a743b164dc14a6f98954eb4"
+commit = "094d1119377d8fb1773976ef01f776647cf4b28f"
 
 [Obserwator]
-commit = "c85f8f786882cf7dc14eee8337a099498b3c71c4"
+commit = "045aa23cd7a8b45123e4cb2123d70dddb99d267c"
 
 [Hydrolog]
-commit = "a4b4253e5dd0481c3a867dfd6325b929ed1d533b"
+commit = "8b06f1bd7c73e7545b0a25dc342dd29a35cba6f4"
 
 [Hydrograf]
-commit = "a18b610da1762322047ae9535ddde460bc35608f"
+commit = "e9bddaa142fbfe8fda3fd3cdb46cb8a1ed34cfe8"
 
 [Archiwista]
-commit = "2d52c528939da8354f0c66c90202f8955d479c26"
+commit = "4d30d2d7f62789eb5ddd624f9bb8a64b861d0aa4"
 
 [Statystyk]
 commit = "f82613a4b4023d3938a07a717adca8f0e96e244a"
