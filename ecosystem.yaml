@@ -17,6 +17,7 @@ providers:
   - {id: imgw, name: IMGW-PIB, country: PL}
   - {id: chmu, name: ČHMÚ, country: CZ}
   - {id: camels, name: CAMELS-PL, country: PL}
+  - {id: camelschmu, name: CAMELS-CZ (ČHMÚ), country: CZ}
   - {id: pig, name: PIG-PIB, country: PL}
   - {id: gdanskiewody, name: Gdańskie Wody, country: PL}
   - {id: cmems, name: Copernicus Marine Service, country: EU}
@@ -87,6 +88,12 @@ data_sources:
     country: PL
     url: https://doi.org/10.5281/zenodo.20133182
     licence: CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education); its discharge, water levels and catchment boundaries come from IMGW-PIB, whose terms apply beside it
+  - id: camels-cz-chmu
+    provider: camelschmu
+    name: CAMELS-CZ of ČHMÚ (catchments, attributes and daily forcing of 249 ČHMÚ gauges; Zenodo)
+    country: CZ
+    url: https://doi.org/10.5281/zenodo.17338510
+    licence: CC BY-NC 4.0, the stricter of the two its publisher names, until its authors say otherwise (ECO-136); its forcing derived from ERA5-Land takes the credit EL
   - id: pig
     provider: pig
     name: "PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)"
@@ -232,7 +239,7 @@ projects:
         command: kartograf gui serve
       - task: Write a bash or PowerShell script that downloads an area's data on another machine
         command: kartograf script generate
-    data_sources: [gugik, pgw, cuzk, clms, dlr, soilgrids, camels-pl, mml, maru, rc-lt, vzd, gku, emodnet]
+    data_sources: [gugik, pgw, cuzk, clms, dlr, soilgrids, camels-pl, camels-cz-chmu, mml, maru, rc-lt, vzd, gku, emodnet]
     provides:
       - id: kartograf-files
         kind: dataset
@@ -270,6 +277,9 @@ projects:
       - id: kartograf-camels-pl
         kind: dataset
         summary: Since v0.9.0 (ECO-086), the catchment boundaries and the gauges of CAMELS-PL, a product of the group hydro (`hydro download --product camels`); the two GeoPackages of a release as published (EPSG:2180), read from its ZIP, a store version only when their bytes change, the sidecar naming every release with these bytes, the lines L, S and P and the terms line RD (DEV-20.12, ECO-088).
+      - id: kartograf-camels-cz
+        kind: dataset
+        summary: From the release after 0.17 (ECO-136, Kartograf ADR-076), the catchment boundaries of ČHMÚ's CAMELS-CZ (`hydro download --product camels --country cz`), the shapefile of the release as published (EPSG:4326), five files that are one store version, the other four named in the sidecar of the .shp (extra.companions); CC BY-NC 4.0, the lines C, CP and LC (DEV-20.17).
       - id: kartograf-server
         kind: service
         summary: "Since v0.10.0 (ECO-093, Kartograf ADR-063): kartograf server (extra server), 127.0.0.1:8065 by default, read only — the catalog, the queries without paths, the plans of the data commands (POST /api/v1/<group>/download?check=true, the detached plan) and script generate, each route its catalog entry's rest, a run or a path from a client refused as forbidden — with nogat-server/1 at GET /api/v1/server (capabilities catalog, plan and script), OpenAPI 3.1 at /api/v1/openapi.json, plans limited per client, the client's address from a trusted proxy's X-Forwarded-For, no key taken and no data byte passing through it; behind Latarnik its /api/v1/… is /kartograf/v1/…."
@@ -305,6 +315,7 @@ projects:
         - stations-gdanskiewody
         - stations-pig
         - stations-camels
+        - stations-camelschmu
         - stations-cmems
         - stations-smhi
         - stations-syke
@@ -329,7 +340,7 @@ projects:
         command: obserwator current hydro
       - task: Get PMAXTP design precipitation of a point in Poland
         command: obserwator pmaxtp fetch
-    data_sources: [imgw, chmu, camels-pl, pig, gdanskiewody, cmems, smhi, syke, fmi]
+    data_sources: [imgw, chmu, camels-pl, camels-cz-chmu, pig, gdanskiewody, cmems, smhi, syke, fmi]
     provides:
       - id: obserwator-store/1
         kind: store
@@ -381,7 +392,7 @@ projects:
         summary: obserwator.testing builds an offline store (archives, series, catalog) with the real writers and the marker, for the contract tests and probes of consumers (DEV-10.6).
       - id: obserwator-data/1
         kind: store
-        summary: Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root <data_dir>/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI.
+        summary: Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root <data_dir>/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. From its next minor (ECO-136, ADR-073), the provider CAMELSCHMU — the cz.camelschmu.* datasets of ČHMÚ's CAMELS-CZ (its ERA5-Land and ČHMÚ forcing and attributes), which no server gives out until the instance turns them on. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI.
       - id: obserwator-analyses/1
         kind: dataset
         summary: Results of the station analyses computed by Hydrolog (ADR-016), one version per provider under analyses/versions/ of the data root, each result Hydrolog's answer with the series and Hydrolog versions it came from (analyses build, list, read, export).

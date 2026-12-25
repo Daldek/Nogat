@@ -109,6 +109,10 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     each tool's own tests (DAT-1.3).
   - The registry keeps providers, one id per organisation, apart from their data
     sources (HUB-2.7 amended, ECO-135).
+  - CAMELS-CZ of ČHMÚ is a source under CC BY-NC 4.0, off on every server until its
+    deployment turns it on: the lines LC, LCP and EL and the short form LCK (DEV §20,
+    DEV-20.17 new; DEV-20.5 and DEV-20.7 amended). ECO-136 makes the split of a CAMELS
+    data set between Kartograf and Obserwator a rule for all of them.
 - 1.13 (in preparation, unpublished):
   - The units table gives each unit its text in documents, its suffix in names,
     its UCUM code and its CF name, and has 20 more units; a name ends in the

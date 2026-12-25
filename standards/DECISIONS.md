@@ -69,7 +69,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-057](#eco-057-imgwtools-becomes-obserwator) | IMGWTools becomes Obserwator | accepted | 2026-11-03 |
 | [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095, ECO-120 | 2026-11-12 |
 | [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095, ECO-113 | 2026-11-13 |
-| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100, ECO-104 | 2026-11-13 |
+| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100, ECO-104, ECO-136 | 2026-11-13 |
 | [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079, ECO-101 | 2026-11-13 |
 | [ECO-062](#eco-062-public-guis-no-sign-in-no-stored-ip-addresses-regulamin-10) | Public GUIs: no sign-in, no stored IP addresses, regulamin 1.0 | amended by ECO-063, ECO-066, ECO-070, ECO-079 | 2026-11-13 |
 | [ECO-063](#eco-063-regulamin-10-after-its-review-no-ip-address-in-any-log) | Regulamin 1.0 after its review: no IP address in any log | amended by ECO-066 | 2026-11-13 |
@@ -95,7 +95,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-083](#eco-083-one-pattern-for-the-files-a-tool-names-for-a-user) | One pattern for the files a tool names for a user | accepted | 2026-11-21 |
 | [ECO-084](#eco-084-operational-data-are-kept-as-captures-of-an-unverified-tier-serving-them-is-the-operators-decision) | Operational data are kept as captures of an unverified tier; serving them is the operator's decision | amended by ECO-092, ECO-113, ECO-120 | 2026-11-23 |
 | [ECO-085](#eco-085-additions-within-version-1-of-a-released-document) | Additions within version 1 of a released document | amended by ECO-101 | 2026-11-23 |
-| [ECO-086](#eco-086-camels-pl-as-a-source-geometry-by-kartograf-the-rest-by-obserwator) | CAMELS-PL as a source: geometry by Kartograf, the rest by Obserwator | amended by ECO-088, ECO-100 | 2026-11-23 |
+| [ECO-086](#eco-086-camels-pl-as-a-source-geometry-by-kartograf-the-rest-by-obserwator) | CAMELS-PL as a source: geometry by Kartograf, the rest by Obserwator | amended by ECO-088, ECO-100, ECO-136 | 2026-11-23 |
 | [ECO-087](#eco-087-provider-lines-in-one-table-a-gui-declares-a-line-the-kit-does-not-know) | Provider lines in one table; a GUI declares a line the kit does not know | accepted | 2026-11-23 |
 | [ECO-088](#eco-088-camels-pls-data-from-imgw-pib-carry-rd-its-licence-is-its-zenodo-records) | CAMELS-PL's data from IMGW-PIB carry RD; its licence is its Zenodo record's | accepted | 2026-11-24 |
 | [ECO-089](#eco-089-one-set-of-base-maps-in-the-kit-shared-by-every-gui) | One set of base maps in the kit, shared by every GUI | accepted | 2026-11-24 |
@@ -144,6 +144,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-132](#eco-132-one-polish-handbook-of-applied-hydrology-kept-in-hydrolog) | One Polish handbook of applied hydrology, kept in Hydrolog | accepted | 2026-12-24 |
 | [ECO-133](#eco-133-one-table-of-units-a-text-a-suffix-a-ucum-code-and-a-cf-name) | One table of units: a text, a suffix, a UCUM code and a CF name | accepted | 2026-12-24 |
 | [ECO-134](#eco-134-one-convention-of-the-command-line-for-every-project-that-has-one) | One convention of the command line, for every project that has one | accepted | 2026-12-24 |
+| [ECO-136](#eco-136-the-camels-family-one-rule-for-its-data-sets-camels-cz-of-čhmú-under-the-stricter-licence) | The CAMELS family: one rule for its data sets; CAMELS-CZ of ČHMÚ under the stricter licence | accepted | 2026-12-25 |
 
 ---
 
@@ -1376,6 +1377,10 @@ Baltic in situ data carry CM, the credit of its licence's 2.4(a), shown in
 full on a GUI's strip, and a deployment serving them keeps records of their
 use (DEV-20.14).
 
+**Amended by ECO-136 (2026-12-25):** products with data of ČHMÚ's CAMELS-CZ
+carry LC and LCP, with C and CP for what came from ČHMÚ and EL for what is
+derived from ERA5-Land (DEV-20.17).
+
 **Decision.** Every product made with data of IMGW-PIB or ČHMÚ carries the
 lines their terms prescribe, verbatim, on every surface (DEV §20): S and P
 for data of danepubliczne.imgw.pl and hydro.imgw.pl, with H naming the
@@ -2450,6 +2455,9 @@ CC BY-NC 4.0 is disregarded.
 **Amended by ECO-100 (2026-11-30):** L is the citation the data description
 of the release asks for, not „Brzezińska i in.”, in full wherever a product
 carries its lines, and short as LK on the strip only.
+
+**Amended by ECO-136 (2026-12-25):** the split between Kartograf and Obserwator
+and the pinned releases are the rule of every data set of the CAMELS family.
 
 **Decision.** CAMELS-PL (Brzezińska, Marcinkowski, Dolich, Maharjan, Perz,
 Piniewski, Kardel, Loritz, Wrzesiński; release 2.1.0, Zenodo record
@@ -5192,3 +5200,65 @@ what is renamed. Data built before keep their values: areas measured on the
 ellipsoid, times of extremes without a zone and results computed with the old
 position of a daily value change only when their data are built again for another
 reason.
+
+## ECO-136 The CAMELS family: one rule for its data sets; CAMELS-CZ of ČHMÚ under the stricter licence
+
+**Decision.** What ECO-086 decided for CAMELS-PL holds for every data set of the
+CAMELS kind (a release of catchments, attributes, forcing and discharge for the
+gauges of a country) that the ecosystem takes:
+
+1. The geometry is Kartograf's, a product of its group `hydro`, as published. The
+   rest is Obserwator's, under a provider of the data set, joined to the national
+   provider whose gauges these are. Obserwator reads the catchments from
+   Kartograf's store.
+2. Observed discharge that Obserwator already holds from the national provider is
+   not built a second time.
+3. Each tool pins the releases it reads by the record, the size and sum of the ZIP
+   and of each member. A release without a version is named by the id of its record.
+   The concept record only tells that a newer one exists.
+4. A data set enters only under a licence that allows this use. Where the publisher
+   names two licences for the same data, the stricter one binds and is recorded.
+5. The id of the provider names the publisher too where another may publish a data
+   set of the same name.
+
+CAMELS-CZ of ČHMÚ (Krejčí, Nearing; Zenodo record 17769325, 2025-11-30, DOI
+10.5281/zenodo.17769325, concept DOI 10.5281/zenodo.17338510) is a source of the
+ecosystem by this rule: the provider `camelschmu`, the data source `camels-cz-chmu`,
+the keys `cz.camelschmu.*` in both tools, under CC BY-NC 4.0. DEV §20 gains the rows
+LC, LCP and EL at the orders 25 and 26, the short form LCK and DEV-20.17; DEV-20.7
+gives it no terms line.
+
+**Why.** The record says CC BY 4.0. The licence file inside its ZIP says that
+CC BY-NC 4.0 „applies to all data in this repository”, under the title of the other
+licence. A user who trusts the wider one takes the risk for everybody downstream; the
+author asked for the stricter one until the authors of the data answer his question
+(2026-12-07). An answer for CC BY changes the text of LC and LCK, and DEV-20.17, by an
+erratum here.
+
+ECO-088 reads the same facts otherwise for CAMELS-PL, and stays: its description
+lists both licences without saying of what, and the record names the one part it
+excludes, so nothing there says that the rest is under the stricter one. Here a file
+says it of all the data.
+
+ČHMÚ's boundaries, precipitation and temperatures in CAMELS-CZ keep C and CP: they are
+its data, as IMGW-PIB's boundaries in CAMELS-PL keep S and P. The discharge equals that
+of ČHMÚ's open data within its rounding (nine gauges, 112,239 days). A terms line like RE
+would only repeat the link that LC has.
+
+**Rejected.** The licence of the record, as for CAMELS-PL (the file in the ZIP is
+plain). To leave the data set out until the answer (the catchments and the forcing are in
+no other source, and the default keeps them off every server). The provider `chmu` for it
+(its own data are under another licence) and `camels` (that is CAMELS-PL; Charles
+University prepares a CAMELS-CZ of its own). The new rows beside L and E (the orders of
+all later lines would move in every project's copy, ECO-112). CS and CD for ERA5-Land
+(they need the year and the day of a download that CAMELS-CZ does not tell).
+Caravan-DE, CAMELS-DE, GRDC-Caravan, EStreams, LamaH-CE and Caravan now: no gauge of
+theirs lies in Poland or Czechia that the national providers lack, or their licence
+forbids changes.
+
+**Consequence.** Standard 1.14: DEV §20 has two rows and DEV-20.17 more; DEV-20.5 and
+DEV-20.7 are amended, ECO-060 and ECO-086 too. The registry has the provider, the source,
+Kartograf's product `kartograf-camels-cz` and Obserwator's datasets. The regulamin of a
+deployment that turns the data on names CC BY-NC 4.0 and ERA5-Land; its template is
+Latarnik's (ECO-120). Order: Nogat, Kartograf, Obserwator, and Archiwista before either of
+them writes the data into a shared store (ECO-085).

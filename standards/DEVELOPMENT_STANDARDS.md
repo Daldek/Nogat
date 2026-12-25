@@ -1187,6 +1187,8 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | CS | Contains modified Copernicus Climate Change Service information `<year>`. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains | — | 22 |
 | CD | Źródło danych: `<citation>` (Accessed on `<accessed>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | — | 23 |
 | EH, EP | Źródło danych: `<citation>`, Sveriges meteorologiska och hydrologiska institut (SMHI), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane E-HYPE zostały przetworzone | 24 |
+| LC, LCP | Źródło danych: Krejči, J. & Nearing, G. (2025). CAMELS-CZ: A catchment attributes and meteorology dataset for large-sample studies in Czechia [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.17769325, licencja CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) | Dane CAMELS-CZ zostały przetworzone | 25 |
+| EL | Generated using or contains modified Copernicus Climate Change Service information 2019. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. Muñoz Sabater, J. (2019): ERA5-Land hourly data from 1950 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). DOI: 10.24381/cds.e2161bac, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | — | 26 |
 
 In G, Z, MM, RC, VZ and GU, `<products>` names the products used, joined by
 „, ” (e.g. „NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK, „INSPIRE
@@ -1279,11 +1281,21 @@ nutrient, sediment flows and water temperature at Europe's coastal outlets
 (4.3.2). Zenodo, DOI: 10.5281/zenodo.21874531”, each one line, each break
 here a space. None of them has a short form.
 
+LC is the citation that the Zenodo record of ČHMÚ's CAMELS-CZ asks for, with
+the DOI of the record the data come from, 10.5281/zenodo.17769325; the
+record's own text names an older one. It names no version, since the record
+has none, and CC BY-NC 4.0, the stricter of the two licences the publisher
+gives. EL credits ERA5-Land in what CAMELS-CZ derived from it, with the
+sentence and the citation of its catalogue entry; CS and CD serve data a
+project downloads from the Climate Data Store itself, whose year and day it
+knows, and CAMELS-CZ tells neither.
+
 The short forms are for the strip of a GUI view only (DEV-20.5) and are
 never written into a product: CK with „ČHMÚ” linked to
 https://opendata.chmi.cz and „CC BY 4.0” to the licence, LK with
 „CAMELS-PL `<version>`” linked to https://doi.org/`<doi>` and „CC BY 4.0” to
-the licence, `<version>` and `<doi>` those of its L, WK with „PIG-PIB”
+the licence, `<version>` and `<doi>` those of its L, LCK with „CAMELS-CZ (ČHMÚ)” linked to
+the DOI of LC and „CC BY-NC 4.0” to the licence, WK with „PIG-PIB”
 linked to https://www.pgi.gov.pl/psh and „CC BY 4.0” to the licence, SK and
 ZK with „CC BY 4.0” linked to the licence, and one GK naming the products
 of every G of the view, each once.
@@ -1292,6 +1304,7 @@ of every G of the view, each once.
 |---|---|---|
 | CK | Źródło: ČHMÚ, CC BY 4.0 | C |
 | LK | Źródło: CAMELS-PL `<version>`, CC BY 4.0 | L |
+| LCK | Źródło: CAMELS-CZ (ČHMÚ), CC BY-NC 4.0 | LC |
 | WK | Źródło: PIG-PIB, CC BY 4.0 | W |
 | GK | Źródło: GUGiK (`<products>`) | G |
 | SK | Źródło: ISRIC SoilGrids, CC BY 4.0 | SG |
@@ -1387,7 +1400,7 @@ lines start on it, cut with an ellipsis, and „więcej” unfolds them in place
 those the view's data need, each once in the order of DEV-20.4, a short form in
 the place of its full line; then the lines the GUI declares for it, each once
 in the order declared: another line of the view's data in full or in its short
-form of the table (L as LK, CM and OM in full), or the line of a provider the
+form of the table (L as LK, LC as LCK, CM and OM in full), or the line of a provider the
 table does not hold that the deployment declares (an operator's own network),
 in full or in the short form the deployment gives it. It ends with „Źródła i
 warunki”, which opens a dialog with every line of the view's data and the terms
@@ -1424,9 +1437,9 @@ dialog behind its strip; a JSON document, result or hand-off has them in
 `terms_notice`, an array of strings carried on like `attribution`. No
 product restates, summarises or paraphrases a provider's terms: it carries
 the lines of the table and links the rest. ČHMÚ, G2DC-PL+, ISRIC, ČÚZK,
-SMHI, Syke, FMI, the border registers', the Climate Data Store's and
-E-HYPE's data take no terms line, since C, D, SG, Z, H, Y, F, MM, MR, RC,
-VZ, GU, CD and EH name the licence or terms
+SMHI, Syke, FMI, the border registers', the Climate Data Store's,
+E-HYPE's and CAMELS-CZ's data take no terms line, since C, D, SG, Z, H, Y, F,
+MM, MR, RC, VZ, GU, CD, EH, LC and EL name the licence or terms
 with their link, nor does the rest of CAMELS-PL's data, whose licence L
 names (what it
 took from IMGW-PIB carries RD and what is derived from E-OBS RE,
@@ -1557,3 +1570,15 @@ creator, the licence with its link and an indication of changes: EH names
 SMHI with the record's citation and the licence, EP the changes. E-HYPE is
 taken from them only, never from HypeWeb, whose CC BY-SA 4.0 would bind
 every product adapted from it to share alike (ECO-112).
+
+**DEV-20.17** A product with data of ČHMÚ's CAMELS-CZ carries LC, and LCP once
+they were processed (DEV-20.1). What CAMELS-CZ took from ČHMÚ (discharge,
+precipitation and temperatures, what is computed from them, the catchment
+boundaries) and what is derived from it carry C and CP as well; what it derived
+from ERA5-Land (its forcing, the climate indices) carries EL. The data are under
+CC BY-NC 4.0 until their authors say otherwise in writing: a GUI, a REST API or an
+MCP server gives them out only where its deployment turns them on, and nothing made
+for payment uses them.
+*Why:* the licence file in the release says CC BY-NC 4.0 of all its data and the
+record CC BY 4.0; the stricter binds (ECO-136). ČHMÚ's own open data, which hold the
+same discharge, are under CC BY 4.0 and take C alone (DEV-20.3).
