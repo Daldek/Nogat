@@ -167,6 +167,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   project keeps as its own code, Archiwista's `src/archiwista/web/nogat`, and
   `drift` lists it (HUB-2.1, HUB-4.1); the known findings on copies of the
   removed kit files leave the baselines.
+- The code between two releases carries the development version `0.12.0.dev0` (Nogat REL-1.1); it
+  called itself 0.11.0, a release it is not.
 
 ### Removed
 
