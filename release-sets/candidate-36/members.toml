@@ -4,28 +4,28 @@
 # of verify-candidate at these commits (REL-6.5); a bump drops them.
 
 [Kartograf]
-commit = "84f850d96b6e759dd19ced7af3b115b84a2504c2"
+commit = "ae4bc707268e7862ac70f5577101b991c9a02367"
 
 [Obserwator]
-commit = "371527d9464e2ffff184901cff9e31a56cdcade5"
+commit = "7c44fca56e074766081d04ceac73a15fc0729a1b"
 
 [Hydrolog]
-commit = "e4fc77cc8c211c066b6aafb702a08da9471860f0"
+commit = "8da12d9b27df25d1fc46ecb6b78aa7a1a39445bc"
 
 [Hydrograf]
-commit = "4a631ca7c31ad15f860ad8c5c9bc39009e5fbdb1"
+commit = "14cb747b94a6f7b57e8acc5c976d8a3e75212d67"
 
 [Archiwista]
-commit = "eb1d37b774ab8da3d88c9ee989a200e005fd4064"
+commit = "569cde12cd4d33873551341f528d13768886dcb8"
 
 [Statystyk]
-commit = "0c07dcbe6783be5d1eabec8dfe28e23f2035f19d"
+commit = "8ae95fc46ae883aa16eea352344699c5bd6200e3"
 
 [Meteorolog]
-commit = "16c80818d266556aea6b88ce7553edc36d94605e"
+commit = "819cd894b3c534e8da522c787283c34d969aef87"
 
 [Szkarpawa]
-commit = "a337ce103c8f8646e68803cb2b5cca0c9ce4eb56"
+commit = "f51760df81902b0b04323cb828467aa0f0a1c38a"
 
 [Tuga]
 commit = "f8d81baa920f53b2eea13e48db4d48c263012cc9"
