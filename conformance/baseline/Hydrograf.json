@@ -1,42 +1,5 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Hydrograf",
-  "entries": [
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:divide_slope",
-      "code": "old_name",
-      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:forest_pct",
-      "code": "old_name",
-      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:hsg_assumed_pct",
-      "code": "old_name",
-      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:percentage",
-      "code": "old_name",
-      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:relief_ratio",
-      "code": "old_name",
-      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "old_name:urban_pct",
-      "code": "old_name",
-      "remove_with": "the present name is written, and the old one still read (DAT-1.2)"
-    }
-  ]
+  "entries": []
 }

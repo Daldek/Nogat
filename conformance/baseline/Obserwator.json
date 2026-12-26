@@ -15,10 +15,10 @@
       "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
     },
     {
-      "rule": "NC-DATA",
-      "id": "dataset_key:xx.cmems",
-      "code": "dataset_key",
-      "remove_with": "the key begins with the area of its data, the old one an alias (DAT-2.2)"
+      "rule": "NC-CLI",
+      "id": "not_in_catalog:store prune",
+      "code": "not_in_catalog",
+      "remove_with": "AGI-3.19 exempts a command that deletes, or the command is in the catalog (Obserwator ADR-072 D1)"
     },
     {
       "rule": "NC-DATA",
@@ -49,12 +49,6 @@
       "id": "no_schema:obserwator-plan/1",
       "code": "no_schema",
       "remove_with": "the package publishes the schema (AGI-4.1)"
-    },
-    {
-      "rule": "NC-DATA",
-      "id": "no_schema:obserwator-series-csv/1",
-      "code": "no_schema",
-      "remove_with": "6.65-p1"
     },
     {
       "rule": "NC-DATA",

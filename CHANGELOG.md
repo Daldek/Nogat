@@ -81,6 +81,11 @@ the standard are listed in [standards/README.md](standards/README.md).
   its social image; they named IMGW-PIB and ČHMÚ alone.
 - 44 known findings leave the baselines of Hydrograf, Obserwator, Kartograf and
   Tuga, whose round of readers met them.
+- 30 more leave the baselines of Kartograf (18), Hydrograf (6), Statystyk (4) and
+  Obserwator (2), whose documents are written under the present names. One enters: `store
+  prune` of Obserwator, which deletes versions, is kept out of its catalog.
+- Oceanolog is a program Obserwator runs for the analyses of the Copernicus Marine
+  platforms, no longer a planned one.
 
 ## [0.12.0] - 2026-12-26
 
