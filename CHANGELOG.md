@@ -7,6 +7,7 @@ the standard are listed in [standards/README.md](standards/README.md).
 ## [Unreleased]
 
 ### Added
+
 - The routing table tells how to get the outline of a catchment without Hydrograf's
   server, and its CN: both stood in no route.
 - Standard 1.14 in preparation: the data model (`standards/DATA_MODEL.md`, rules
@@ -73,14 +74,39 @@ the standard are listed in [standards/README.md](standards/README.md).
   `sha256`, `computation_version` and `formula_versions`;
   a field may be renamed so in this one wave (AGI-4.1). Projects copy the schema
   before they write a new name.
-- Standard 1.13 in preparation: one table of units (CMP-4.3, ECO-133). `UNITS`
+### Changed
+
+- Obserwator is described by what it covers, hydrological, meteorological, hydrogeological
+  and oceanographic stations of several countries, in the registry, the map, `AGENTS.md` and
+  its social image; they named IMGW-PIB and ČHMÚ alone.
+- 44 known findings leave the baselines of Hydrograf, Obserwator, Kartograf and
+  Tuga, whose round of readers met them.
+
+## [0.12.0] - 2026-12-26
+
+- Release set `v0.12.0` (`release-sets/v0.12.0/`, REL-6.6, HUB-7.2): candidate-34, verified by the
+  workflow `verify-candidate` (run 51896901357; its result in the set's README), with every member at a
+  release tag: Kartograf `v0.16.0`, Obserwator `v3.14.0`, Hydrolog `v0.18.0`, Archiwista `v0.12.0`, Statystyk `v0.5.0`, Meteorolog `v0.4.0`, Szkarpawa `v0.8.0`,
+  Hydrograf `v0.13.0` (an app on its own lock, not installed by the set) and, new in the set, Tuga
+  `v0.1.0`. The set's README says what to do before an upgrade and names the six
+  patch releases of 2026-12-26 that the set does not hold. As before, the set is installed as
+  an environment, not with `uv tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- The set also publishes the round of 2026-12-25, which released its members without `nogat`
+  (REL-6.6): candidate-30, verified by run 51704970524, then Kartograf `v0.15.0`, Obserwator `v3.13.0`,
+  Hydrograf `v0.12.0` and Archiwista `v0.11.0` with their patches of that day.
+- Standard 1.13 is published: it reaches `main` with this release, and the merge commit is tagged
+  `std-1.13` (HUB-6.1). It holds 1.12, which was never published on its own. Their changes are listed
+  in `standards/README.md`.
+
+### Added
+- Standard 1.13: one table of units (CMP-4.3, ECO-133). `UNITS`
   of `nogat_formulas.py` gives each unit its text (`m3/s`), its suffix in names
   (`_m3_per_s`), its UCUM code and its CF name, and has 41 units; `convert()`
   takes a key or a text. `vocabulary.json` lists the names without a suffix
   under `unsuffixed`. `NC-UNITS` reports `missing_suffix`, a declared unit whose
   suffix the name lacks, and no longer `unit_conflict`, which a suffix rules
   out. A project with a copy of `nogat_formulas.py` copies it again.
-- Standard 1.13 in preparation: the convention of the command line (AGI §3,
+- Standard 1.13: the convention of the command line (AGI §3,
   ECO-134), for every project that has one; `vocabulary.json` has the options it
   shares, `--input-file`, `--sheet`, `--dataset`, `--product`, `--release`,
   `--provider`, `--year-type`, a point's and the short flags among them, and
@@ -108,16 +134,16 @@ the standard are listed in [standards/README.md](standards/README.md).
   (`old_names` on the declaration, `old_commands` and `removed_in` of the reader;
   `NC-CLI` reports an old name past its release, and one without it) and reads
   `config show` with `settings` as a list. Projects copy it again.
-- Standard 1.12 in preparation: Hydrolog's `docs/podrecznik/` is the ecosystem's
+- Standard 1.12: Hydrolog's `docs/podrecznik/` is the ecosystem's
   handbook of applied hydrology, the one documentation in Polish and under
   CC BY 4.0 (DOC-1.2, ECO-132). The registry has Hydrolog's development
   dependency on Meteorolog, whose formulas it shows.
-- Standard 1.12 in preparation: a published table that several projects use has
+- Standard 1.12: a published table that several projects use has
   one home, and a stored product records the table's version (CMP-2.5). The
   registry names Hydrolog as the home of two: the curve numbers of BDOT10k's
   land cover (`hydrolog-cover-cn`) and the soil groups of the texture classes
   (`hydrolog-texture-hsg`).
-- Standard 1.12 in preparation: a locked install fixes its build backends
+- Standard 1.12: a locked install fixes its build backends
   (DEV-6.3) and no package names another project without its address (REL-5.1).
   `NC-PINS` reports `unconstrained_backend`, `other_backend` and
   `bare_sibling`; `set check` fails while the candidate names no version of a
@@ -132,7 +158,7 @@ the standard are listed in [standards/README.md](standards/README.md).
   exchanges `tuga` and `tuga-testing`, and Szkarpawa's dependency on it
   (ECO-120), with its mark and accent in `design/`; Koga provides
   `koga-store/1`, and `own_components` names Latarnik's.
-- Standard 1.12 in preparation: what a page of another site can send a server
+- Standard 1.12: what a page of another site can send a server
   (AGI-6.9, ECO-127), how long a server keeps a provider's answer (AGI-6.8,
   ECO-128), one `Sunset` day per project (REL-1.5, ECO-129), the edition of the
   PMAXTP atlas (DEV-20.2, ECO-130).
@@ -143,14 +169,14 @@ the standard are listed in [standards/README.md](standards/README.md).
   only the required ones, from a tag or `--ref`, leaves a file that is no
   version of its source, and lists each copy with its SHA-256 beside the
   project's error registry (HUB-4.1).
-- Standard 1.12 in preparation, ECO-126: `library.json` takes the `modules` a
+- Standard 1.12, ECO-126: `library.json` takes the `modules` a
   project names public, `nogat_interface.read_library` writes them and `NC-LIB`
   accepts an import from them (AGI-7.1).
 - `conformance` rules `NC-HTTP` (served routes, their methods and OpenAPI
   against AGI §6) and `NC-DEPLOY` (registered ports, each credential from the
   two files of its own name, addresses in the shared table); `config.json` of a
   snapshot takes a credential's `files`.
-- Standard 1.12 in preparation, ECO-125, the deployment rules: an account per
+- Standard 1.12, ECO-125, the deployment rules: an account per
   service with encrypted credentials (DEV-18.8), the modes of directories
   (DEV-18.9), job logs in the journal (DEV-12.10), the table of addresses
   `[nogat.services]` (DEV-18.1), no credential from a variable's value
@@ -158,7 +184,7 @@ the standard are listed in [standards/README.md](standards/README.md).
 - The registry's `interfaces.ports`: a default port for every server;
   `validate` refuses a port two servers hold and a server without one
   (HUB-2.10).
-- Standard 1.12 in preparation, ECO-120: Latarnik is the required front of a
+- Standard 1.12, ECO-120: Latarnik is the required front of a
   public deployment, in a private repository, and the tools serve computation
   only; AGI-6.13 (a client's key), DEV-15.22 (a GUI's own routes) and the
   changes listed in [standards/README.md](standards/README.md#changelog);
@@ -171,9 +197,6 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
-- Obserwator is described by what it covers, hydrological, meteorological, hydrogeological
-  and oceanographic stations of several countries, in the registry, the map, `AGENTS.md` and
-  its social image; they named IMGW-PIB and ČHMÚ alone.
 - Koga 0.1.0 is in the registry with its interfaces: `koga`, `koga mcp`, `koga server` and the package,
   and two tasks of the routing table. What it plans to build on Hydraulik, Obserwator and Kartograf
   stays `planned`.
@@ -210,14 +233,12 @@ the standard are listed in [standards/README.md](standards/README.md).
 - The registry names Statystyk and Meteorolog as programs that Obserwator runs
   (its ADR-064): `status: active` in place of `planned`, so `NC-CALLS` checks the
   stored calls of both against their catalogs.
-- 44 known findings leave the baselines of Hydrograf, Obserwator, Kartograf and
-  Tuga, whose round of readers met them.
 - 48 known findings leave the baselines of Kartograf, Obserwator, Archiwista and
   Hydrograf: keys and ports in their fixed places, canonical OpenAPI paths, units
   spelled as in `UNITS`, analyses by the tools that compute them. Four enter
   Archiwista's: the map tiles of its previews under `/api/`, a recorded deviation
   from AGI-6.1 (A-ADR-070).
-- Standard 1.12 in preparation: the units table of `nogat_formulas.py` has `m3`,
+- Standard 1.12: the units table of `nogat_formulas.py` has `m3`,
   `deg` and `percent`, and an option's `unit` is spelled as in the table
   (CMP-4.3), so `NC-UNITS` knows them. 13 known findings leave the baselines of
   Hydraulik, Hydrograf, Hydrolog and Oceanolog. A project with a copy of
@@ -230,7 +251,7 @@ the standard are listed in [standards/README.md](standards/README.md).
 - The registry has the ids of Hydrograf's six collections under `/ogcapi/`
   (AGI-6.9): the streams from 1 ha, 10 ha, 1 km² and 10 km², the land cover and
   the terrain.
-- Standard 1.12 in preparation: a front composes `/ogcapi/tileMatrixSets` too
+- Standard 1.12: a front composes `/ogcapi/tileMatrixSets` too
   (AGI-6.9), and `[nogat.operator]` has `logo` (DEV-18.1).
 - 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
   Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
@@ -264,7 +285,7 @@ the standard are listed in [standards/README.md](standards/README.md).
   plan, and its routes name Meteorolog's wind and Oceanolog's waves.
 - The registry has the dependencies of Kartograf, Obserwator and Archiwista on
   Tuga and Koga's on Szkarpawa; USAGE names `sync` and `conformance`.
-- Standard 1.12 in preparation: corrections of fact, listed in
+- Standard 1.12: corrections of fact, listed in
   [standards/README.md](standards/README.md).
 - `conformance`: a program run as a Python module and a positional argument
   keep their Python names, and a re-export of `szkarpawa.nogat_formulas` is no
@@ -2341,7 +2362,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/Daldek/Nogat/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Daldek/Nogat/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Daldek/Nogat/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Daldek/Nogat/compare/v0.8.0...v0.9.0
