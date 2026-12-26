@@ -13,7 +13,7 @@ commit = "7c44fca56e074766081d04ceac73a15fc0729a1b"
 commit = "8da12d9b27df25d1fc46ecb6b78aa7a1a39445bc"
 
 [Hydrograf]
-commit = "14cb747b94a6f7b57e8acc5c976d8a3e75212d67"
+commit = "52fe4b169459243267d4316e12edd49547bb4cdf"
 
 [Archiwista]
 commit = "569cde12cd4d33873551341f528d13768886dcb8"
