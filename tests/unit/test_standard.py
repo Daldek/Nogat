@@ -304,6 +304,23 @@ def test_vocabulary_refuses_a_name_without_suffix_twice_or_in_an_unknown_unit() 
     ]
 
 
+def test_vocabulary_refuses_an_old_name_of_two_fields_and_a_rename_without_unit() -> (
+    None
+):
+    vocabulary = _vocabulary()
+    fields = {f["name"]: f for f in vocabulary["data_fields"]}
+    fields["crs"]["old"].append("datum")
+    vocabulary["renamed_fields"] = [
+        {"project": "Hydrolog", "fields": {"peak_m3s": "peak_m3s"}}
+    ]
+    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, UNITS)
+    assert problems == [
+        "standards/vocabulary.json: data_fields: 'datum' is defined 2 times",
+        "standards/vocabulary.json: renamed_fields: Hydrolog: 'peak_m3s' ends in no "
+        "unit",
+    ]
+
+
 @pytest.mark.parametrize(
     ("document", "block"),
     [
@@ -311,6 +328,8 @@ def test_vocabulary_refuses_a_name_without_suffix_twice_or_in_an_unknown_unit() 
         ("standards/AGENT_INTERFACE.md", "command-verbs"),
         ("standards/DEVELOPMENT_STANDARDS.md", "names-without-suffix"),
         ("standards/DEVELOPMENT_STANDARDS.md", "function-prefixes"),
+        ("standards/DATA_MODEL.md", "data-fields"),
+        ("standards/DATA_MODEL.md", "height-systems"),
     ],
 )
 def test_generated_tables_are_fresh_and_regenerate_from_vocabulary(
@@ -326,6 +345,8 @@ def test_generated_tables_are_fresh_and_regenerate_from_vocabulary(
         "command-verbs": "command_verbs",
         "names-without-suffix": "unsuffixed",
         "function-prefixes": "verbs",
+        "data-fields": "data_fields",
+        "height-systems": "height_systems",
     }[block]
     vocabulary[kind][0]["meaning"] = "changed meaning"
     changed = standard.vocabulary_tables(vocabulary)[block]

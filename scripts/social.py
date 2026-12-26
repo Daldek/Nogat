@@ -35,7 +35,7 @@ FONTS = DESIGN / "fonts"
 TAGLINES: dict[str, str] = {
     "Nogat": "Shared standards, registry and map of the hydrology tools",
     "Kartograf": "Polish and Czech geodata: DEM, imagery, land cover, soil",
-    "Obserwator": "Hydro-meteo data of IMGW-PIB and ČHMÚ, with PMAXTP",
+    "Obserwator": "River, weather, groundwater and sea stations, with PMAXTP",
     "Hydrolog": "Hydrologic calculations: tc, SCS-CN, hydrographs, routing",
     "Hydrograf": "Watershed delineation and design hydrographs on the web",
     "Archiwista": "Browse and manage Kartograf and Obserwator data stores",
