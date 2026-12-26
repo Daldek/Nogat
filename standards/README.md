@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.13 · in preparation on `develop`; the published version is 1.11, tagged `std-1.11` (HUB-6.1)
+Standard 1.13 · published with Nogat `v0.12.0`, tagged `std-1.13` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -89,7 +89,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.13 (in preparation, unpublished):
+- 1.13 (published with Nogat `v0.12.0` on 2026-12-26, tag `std-1.13`):
   - The units table gives each unit its text in documents, its suffix in names,
     its UCUM code and its CF name, and has 20 more units; a name ends in the
     suffix of its unit, the names without one are a closed list, and an option's
@@ -110,7 +110,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     refuses all three reserved groups to a `tool` (AGI-6.1 amended, ECO-134).
   - The checker's rule `NC-CLI` holds the committed snapshots to AGI §3, and
     `cli.json` marks an old name in its time (AGI-4.6 amended).
-- 1.12 (on `develop`, unpublished):
+- 1.12 (never published on its own: it reached `main` within 1.13, and no tag names it):
   - Latarnik is the required front of a public deployment, in a private
     repository, and a tool serves no GUI: DEV §1 gives `private` a meaning and
     the profiles their new texts, a private project has no routes, no row or

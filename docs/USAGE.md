@@ -2,7 +2,7 @@
 
 Nogat holds:
 
-- the shared standard for all projects, 1.11 (tag `std-1.11`):
+- the shared standard for all projects, 1.13 (tag `std-1.13`):
   [`standards/`](../standards/README.md);
 - the project registry: [`ecosystem.yaml`](../ecosystem.yaml), validated by
   [`schemas/ecosystem.schema.json`](../schemas/ecosystem.schema.json);
@@ -19,19 +19,17 @@ Nogat holds:
   [`standards/reference/nogat_formulas.py`](../standards/reference/nogat_formulas.py),
   [`schemas/formula/`](../schemas/formula/card-1.schema.json).
 
-The ecosystem's current release, `v0.11.0`, is the release set
-[`release-sets/v0.11.0/`](../release-sets/v0.11.0/README.md): Kartograf 0.14.0,
-Obserwator 3.12.0, Hydrolog 0.16.0, Archiwista 0.10.0, Statystyk 0.3.0,
-Meteorolog 0.2.0 and Szkarpawa 0.6.0 at their release tags and every
-third-party package at one verified version; Hydrograf 0.10.0, an app, is
-released by its own tag at the same producers. It publishes standard 1.11.
+The ecosystem's current release, `v0.12.0`, is the release set
+[`release-sets/v0.12.0/`](../release-sets/v0.12.0/README.md): Kartograf 0.16.0,
+Obserwator 3.14.0, Hydrolog 0.18.0, Archiwista 0.12.0, Statystyk 0.5.0,
+Meteorolog 0.4.0, Szkarpawa 0.8.0 and Tuga 0.1.0 at their release tags and every
+third-party package at one verified version; Hydrograf 0.13.0, an app, is
+released by its own tag at the same producers. It publishes standard 1.13.
 [Install the set as an environment](../README.md#installation)
 (it needs Python 3.12 or newer, which `uv sync --python 3.12` fetches when the
 host lacks it); the installed members' commands are in
-`release-sets/v0.11.0/.venv/bin/`. Obserwator 3.12.0's analyses need Hydrolog
-0.12.0 in an environment of its own, not the set's 0.16.0; [the set's
-README](../release-sets/v0.11.0/README.md#a-pair-that-does-not-work-together)
-gives the commands.
+`release-sets/v0.12.0/.venv/bin/`. [The set's
+README](../release-sets/v0.12.0/README.md#before-you-upgrade) says what to do before an upgrade.
 
 Nogat will also be the `nogat` package that installs every tool with one
 command ([HUB §7](../standards/ECOSYSTEM_HUB.md)); it does not exist yet.
