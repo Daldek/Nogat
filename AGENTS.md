@@ -24,7 +24,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Download boundaries, cadastre, 3D models, names, maps or geodetic data (find the group first) | [Kartograf][kartograf] | `kartograf commands list` |
 | Read what a Kartograf store already holds | [Kartograf][kartograf] | `kartograf store overview` |
 | Write a bash or PowerShell script that downloads an area's data on another machine | [Kartograf][kartograf] | `kartograf script generate` |
-| Find IMGW-PIB or ČHMÚ stations by name, river or code | [Obserwator][obserwator] | `obserwator stations find` |
+| Find measuring stations by name, river or code | [Obserwator][obserwator] | `obserwator stations find` |
 | Download archive data of stations into a versioned store | [Obserwator][obserwator] | `obserwator store sync` |
 | Download archive files as published, as plain files | [Obserwator][obserwator] | `obserwator datasets download` |
 | Read the series of a station from the store | [Obserwator][obserwator] | `obserwator series read` |
@@ -76,7 +76,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Tool | Status | Interfaces | What it is |
 |---|---|---|---|
 | Kartograf | active | CLI `kartograf`, MCP `kartograf-mcp`, REST `kartograf server (/api/v1)`, Python `kartograf` | Downloads Polish and Czech geodata (DEM, imagery, land cover, soil) as plain files or a store. |
-| Obserwator | active | CLI `obserwator`, MCP `obserwator mcp`, REST `obserwator server (/api/v1)`, Python `obserwator`, GUI `obserwator gui serve` | IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series. |
+| Obserwator | active | CLI `obserwator`, MCP `obserwator mcp`, REST `obserwator server (/api/v1)`, Python `obserwator`, GUI `obserwator gui serve` | River, weather, groundwater and sea station data of several countries, PMAXTP; files or a store. |
 | Hydrolog | active | CLI `hydrolog`, MCP `hydrolog mcp`, REST `hydrolog server (/api/v1)`, Python `hydrolog` | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); Python, CLI, MCP, REST. |
 | Hydrograf | active | REST `/api/v1` | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
 | Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and D-Flow FM. |

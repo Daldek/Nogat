@@ -289,7 +289,7 @@ projects:
         note: From the release after 0.14.0 (ECO-120); kartograf server stands behind Tuga's layer, which also reads its key files, and its tests run Tuga's conformance suite.
 
   - name: Obserwator
-    summary: IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series.
+    summary: River, weather, groundwater and sea station data of several countries, PMAXTP; files or a store.
     profiles: [tool, app]
     status: active
     computes: true
@@ -320,7 +320,7 @@ projects:
         - latest-pig-groundwater
       ports: {server: 8001, gui: 8060}  # obserwator server: 8000 by default until 4.0.0
     routes:
-      - task: Find IMGW-PIB or ČHMÚ stations by name, river or code
+      - task: Find measuring stations by name, river or code
         command: obserwator stations find
       - task: Download archive data of stations into a versioned store
         command: obserwator store sync
