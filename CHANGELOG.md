@@ -171,6 +171,9 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ### Changed
 
+- Obserwator is described by what it covers, hydrological, meteorological, hydrogeological
+  and oceanographic stations of several countries, in the registry, the map, `AGENTS.md` and
+  its social image; they named IMGW-PIB and ČHMÚ alone.
 - The registry follows the tools' next releases: Kartograf, Hydrolog and Hydrograf have no page,
   theirs are Latarnik's, which is `active`; Obserwator's `gui serve` is deprecated until 4.0.0.
 - The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
