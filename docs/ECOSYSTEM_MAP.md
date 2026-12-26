@@ -159,7 +159,7 @@ flowchart LR
 | [Oceanolog](https://github.com/Daldek/Oceanolog) | tool | research | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
 | [Szkarpawa](https://github.com/Daldek/Szkarpawa) | tool | research | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
 | [Tuga](https://github.com/Daldek/Tuga) | tool | active | Server layer of the tools: clients' keys, limits, trusted proxy, /health, provider cache, client. |
-| [Koga](https://github.com/Daldek/Koga) | tool | research | Model of a sea on Hydraulik's engines, the Baltic first; boundaries for coastal models. |
+| [Koga](https://github.com/Daldek/Koga) | tool | research | Domain and forcing fields of a model of the Baltic Sea (ERA5, GTSM, E-HYPE and others). |
 
 ## Dependencies and exchanged data
 
@@ -259,10 +259,10 @@ flowchart LR
 - **Oceanolog → Statystyk**: Since Oceanolog 0.1.0 (ECO-105), after Statystyk's tag.
 - **Oceanolog → Obserwator**: No package dependency and no call of Obserwator; the commands read the hourly series and the profiles that Obserwator exports, as files the user gives.
 - **Szkarpawa → Tuga**: ECO-120; Szkarpawa's server takes Tuga's layer with the clients' keys and its cache of providers' answers, so that every tool on it has them, and runs Tuga's conformance suite in its tests.
-- **Koga → Hydraulik**: Planned for Koga 0.1.0 (ECO-111), pinned by tag (REL-5.1); Koga describes its domain, forcing and outputs independently of the engine and runs them on Hydraulik's engines (SFINCS first in the pilot, then D-Flow FM 2D), and writes its exports natively in hydraulik-boundary/1, which Hydraulik's child models read; dependencies go one way, so Hydraulik never depends on Koga.
-- **Koga → Szkarpawa**: Since Koga's development version 0.1.0.dev0, not released yet (ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs started as user units (DEV-17.6).
-- **Koga → Obserwator**: Planned for Koga 0.1.0, pinned by tag (REL-5.1); tide-gauge sea level with its datum (in part since Obserwator v3.9.4), IMGW-PIB's coastal and lagoon telemetry, wind and river discharge from a store synced for each run, never the GUI's /api/; validation uses Obserwator's series, never GESLA directly.
-- **Koga → Kartograf**: Planned for Koga 0.1.0 (ECO-111); EMODnet's bathymetry (its DTM with its vertical reference, no national depth data) and coastline, which Kartograf gained in v0.12.0 (the group sea, its ADR-067); the drainage-basin outline was dropped.
+- **Koga → Hydraulik**: Planned for a release after 0.1.0 (ECO-111), pinned by tag (REL-5.1); Koga describes its domain, forcing and outputs independently of the engine and runs them on Hydraulik's engines (SFINCS first in the pilot, then D-Flow FM 2D), and writes its exports natively in hydraulik-boundary/1, which Hydraulik's child models read; dependencies go one way, so Hydraulik never depends on Koga.
+- **Koga → Szkarpawa**: Since Koga 0.1.0 (ECO-106, ECO-111); a git dependency pinned by tag (REL-5.1) that generates the interfaces of its catalog; long runs are nogat-job/1 jobs started as user units (DEV-17.6).
+- **Koga → Obserwator**: Planned for a release after 0.1.0, pinned by tag (REL-5.1); tide-gauge sea level with its datum (in part since Obserwator v3.9.4), IMGW-PIB's coastal and lagoon telemetry, wind and river discharge from a store synced for each run, never the GUI's /api/; validation uses Obserwator's series, never GESLA directly.
+- **Koga → Kartograf**: Planned for a release after 0.1.0 (ECO-111); EMODnet's bathymetry (its DTM with its vertical reference, no national depth data) and coastline, which Kartograf gained in v0.12.0 (the group sea, its ADR-067); the drainage-basin outline was dropped.
 
 ## What each project provides
 
@@ -400,8 +400,8 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `koga-meta/1` | sidecar | — | Planned for 0.1.0 (ECO-111), the sidecar of every file of Koga's store and exports — the configuration, the code, Hydraulik's and the engine's versions, the domain, the forcing variant, the datum with its epoch, waves with or without setup, UTC and the providers' lines (DEV §20). YAML holds a model's configuration, never paths; no DVC. The interfaces, the CLI koga and the package koga on Szkarpawa, come with 0.1.0. |
-| `koga-store/1` | store | — | Planned for 0.1.0 (ECO-111), the store of Koga (DEV §19) with root marker koga-store.json (DEV-19.12), default root &lt;data_dir&gt;/koga (KOGA_ROOT, [koga] root), never on a NAS, koga store init; it holds fields/&lt;source&gt;/ with each download's sidecar (ERA5, CERRA, GTSM-ERA5, Copernicus Marine's Baltic models, E-HYPE), domains/&lt;id&gt;/, models/&lt;config&gt;/, runs/&lt;run-id&gt;/ and exports/ in hydraulik-boundary/1. |
+| `koga-meta/1` | sidecar | — | Since 0.1.0 (ECO-111), the sidecar of every file of Koga's store — the configuration, the code, Hydraulik's and the engine's versions, the domain, the forcing variant, the datum with its epoch, waves with or without setup, UTC and the providers' lines (DEV §20). YAML holds a model's configuration, never paths; no DVC. |
+| `koga-store/1` | store | — | Since 0.1.0 (ECO-111), the store of Koga (DEV §19) with root marker koga-store.json (DEV-19.12), default root &lt;data_dir&gt;/koga (KOGA_ROOT, [koga] root), never on a NAS, koga store init; it holds fields/&lt;source&gt;/ with each download's sidecar (ERA5, CERRA, GTSM-ERA5, Copernicus Marine's Baltic models, E-HYPE). The directories domains, models, runs and exports are for later releases, the exports in hydraulik-boundary/1. |
 
 ## External data sources
 

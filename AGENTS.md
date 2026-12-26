@@ -60,6 +60,8 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Find a general statistic of a series: frequency, trend, homogeneity, seasonality, durations | [Statystyk][statystyk] (research) | `statystyk commands list` |
 | Find a climate index of a station: precipitation, temperature, SPI, spells, snow, wind | [Meteorolog][meteorolog] (research) | `meteorolog commands list` |
 | Find a sea analysis: TEOS-10, stratification, currents, waves, Baltic inflows, sea level, tides | [Oceanolog][oceanolog] (research) | `oceanolog commands list` |
+| Download the fields that force a model of the Baltic Sea (ERA5, CERRA, GTSM, CMEMS, E-HYPE) | [Koga][koga] (research) | `koga fields download` |
+| Check the domain configuration of a sea model | [Koga][koga] (research) | `koga domain validate` |
 
 [kartograf]: https://raw.githubusercontent.com/Daldek/Kartograf/main/AGENTS.md
 [obserwator]: https://raw.githubusercontent.com/Daldek/Obserwator/main/AGENTS.md
@@ -70,6 +72,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 [statystyk]: https://raw.githubusercontent.com/Daldek/Statystyk/main/AGENTS.md
 [meteorolog]: https://raw.githubusercontent.com/Daldek/Meteorolog/main/AGENTS.md
 [oceanolog]: https://raw.githubusercontent.com/Daldek/Oceanolog/main/AGENTS.md
+[koga]: https://raw.githubusercontent.com/Daldek/Koga/main/AGENTS.md
 
 ## Tools
 
@@ -88,7 +91,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Oceanolog | research | CLI `oceanolog`, MCP `oceanolog mcp`, REST `oceanolog server (/api/v1)`, Python `oceanolog` | The sea: TEOS-10, stratification, currents, Baltic inflows, sea level, tides; CLI, MCP, REST. |
 | Szkarpawa | research | Python `szkarpawa` | Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP. |
 | Tuga | active | Python `tuga` | Server layer of the tools: clients' keys, limits, trusted proxy, /health, provider cache, client. |
-| Koga | research | none | Model of a sea on Hydraulik's engines, the Baltic first; boundaries for coastal models. |
+| Koga | research | CLI `koga`, MCP `koga mcp`, REST `koga server (/api/v1)`, Python `koga` | Domain and forcing fields of a model of the Baltic Sea (ERA5, GTSM, E-HYPE and others). |
 
 ## Calling a tool
 

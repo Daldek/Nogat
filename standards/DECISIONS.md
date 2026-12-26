@@ -4495,6 +4495,16 @@ from its backend, its proxy passing the whole of `/api/v1/docs/` on.
 description of a tile set passes unchanged and links its tile matrix set at the
 front's address, so without it the link leads nowhere (AGI-6.9).
 
+**Amended (2026-12-25):** a tool's release without its GUI no longer waits for
+seven days of its page on Latarnik; the condition stands twice below, in the
+Decision and in the Consequence. It protected the users of a deployment, and a
+release changes no deployment: the installed version serves the old page until
+the deployment has Latarnik and takes the release. The seven days without a
+rollback now come before one thing only, the deletion of the data the old GUI
+kept. A tool's CHANGELOG says that a deployment installs Latarnik first or stays
+at the last release with the page. A tool past `1.0` still removes its GUI in a
+major (REL-1.1).
+
 **Decision.** A public deployment runs Latarnik, profile `app`, in front of
 every GUI it opens to others, and Latarnik's repository is private. Latarnik is
 the one place of the users' data and of the duties toward them: the pages and
