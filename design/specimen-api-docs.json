@@ -95,7 +95,7 @@
                             "additionalProperties": {
                               "type": "string"
                             },
-                            "description": "The base of each API major, relative to the server."
+                            "description": "The base of each API major, relative to this document."
                           },
                           "capabilities": {
                             "type": "array",
@@ -115,7 +115,7 @@
                       "tool": "specimen",
                       "version": "1.4.0",
                       "api": {
-                        "v1": "/api/v1"
+                        "1": "../v1"
                       },
                       "capabilities": [
                         "catalog",

@@ -74,11 +74,10 @@ block a merge or a release; Linux is the priority platform (ECO-097). Raise
 the newest version when a new Python is released.
 
 The `audit` job exports the locked dependencies with hashes, leaves out the
-ecosystem's own distributions (`kartograf`, `obserwator`, `hydrolog`, `retman`,
-`archiwista`, `hydraulik`, `hydrograf`, `latarnik`, `statystyk`, `meteorolog`,
-`oceanolog`, `szkarpawa`, `koga` and their `nogat-<project>` names: they come
-from git tags until they are on PyPI and carry no hashes) and runs `pip-audit` on
-push, on pull requests and weekly.
+ecosystem's own distributions and runs `pip-audit` on push, on pull requests and
+weekly. It knows them by their source in the lock, a Git repository of the
+ecosystem, where they come from until they are on PyPI and carry no hashes; the
+log names each. A new project needs no change of the job.
 It informs and is not a required check. An accepted finding gets
 `--ignore-vuln <ID>` and a comment.
 

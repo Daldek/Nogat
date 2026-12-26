@@ -14,6 +14,13 @@ test connects), the output of ``config show --json`` (``read_config``) and a
 hook the project names that returns its stored calls of other tools
 (``read_calls``). None of them imports a web or MCP framework.
 
+A name kept for a time after a renaming (AGI-3.20) is in ``cli.json`` with
+``deprecated`` and ``replaced_by``. The declaration of an option says which of its
+flags are old by an attribute ``old_names`` on the argparse action or on Typer's
+``OptionInfo``, ``{"--bbox-crs": "--crs"}``; old commands are the argument
+``old_commands``, ``{"store entries": "store list"}``. The argument ``removed_in`` is
+the release that removes them all, which Nogat's checker compares with the version.
+
 ``write_interface`` accepts the nine member names, split between the documents
 available and the absent members' nonempty reasons. Nogat validates the
 assembled files against its schema; the copied module has no dependency on
@@ -112,6 +119,47 @@ def _option_type(annotation: Any) -> str:
     return "string"
 
 
+def _old_options(
+    old_names: Mapping[str, str], flags: Sequence[str], option: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """Return an entry for each flag of a declaration that ``old_names`` holds."""
+    return [
+        {
+            "name": flag,
+            "type": option["type"],
+            "required": False,
+            "deprecated": True,
+            "replaced_by": old_names[flag],
+        }
+        for flag in flags
+        if flag in old_names
+    ]
+
+
+def _spelling(
+    flags: Sequence[str], old_names: Mapping[str, str], *, boolean: bool
+) -> dict[str, Any]:
+    """Return ``name``, ``short`` and, of a boolean, ``negative`` of current flags.
+
+    ``negative`` is the ``--no-x`` beside ``--x``, or ``None``. A declaration whose
+    flags are all old has no name.
+    """
+    gone = {*old_names, *(f"--no-{flag[2:]}" for flag in old_names)}
+    current = [flag for flag in flags if flag not in gone]
+    if not current:
+        return {}
+    long = [flag for flag in current if flag.startswith("--")]
+    name = long[0] if long else current[0]
+    spelling: dict[str, Any] = {"name": name}
+    short = next((flag for flag in current if not flag.startswith("--")), None)
+    if long and short:
+        spelling["short"] = short
+    if boolean and long:
+        negative = f"--no-{name[2:]}"
+        spelling["negative"] = negative if negative in long else None
+    return spelling
+
+
 def _argparse_options(parser: argparse.ArgumentParser) -> list[dict[str, Any]]:
     """Options on this parser, not on its child subparsers."""
     options = []
@@ -122,27 +170,22 @@ def _argparse_options(parser: argparse.ArgumentParser) -> list[dict[str, Any]]:
         ):
             continue
         flags = action.option_strings
-        name = next((flag for flag in flags if flag.startswith("--")), None)
-        name = name or (flags[0] if flags else action.dest)
+        old_names = getattr(action, "old_names", {})
         kind = (
             "boolean"
-            if isinstance(
-                action,
-                (
-                    argparse._StoreTrueAction,
-                    argparse._StoreFalseAction,
-                    argparse.BooleanOptionalAction,
-                ),
-            )
+            if action.nargs == 0  # it takes no value, whatever its class
             else "array"
             if action.nargs in ("*", "+") or isinstance(action, argparse._AppendAction)
             else _option_type(action.type)
         )
         option: dict[str, Any] = {
-            "name": name,
+            **_spelling(flags or [action.dest], old_names, boolean=kind == "boolean"),
             "type": kind,
             "required": bool(action.required),
         }
+        options += _old_options(old_names, flags, option)
+        if "name" not in option:
+            continue
         if action.default is not argparse.SUPPRESS and not action.required:
             option["default"] = _json_default(action.default)
         if action.choices is not None:
@@ -156,13 +199,51 @@ def _argparse_options(parser: argparse.ArgumentParser) -> list[dict[str, Any]]:
     return options
 
 
+def _tree(
+    project: str,
+    program: str,
+    commands: list[dict[str, Any]],
+    old_commands: Mapping[str, str] | None,
+    removed_in: str | None,
+) -> dict[str, Any]:
+    """Return one program's ``cli.json``, its old commands marked.
+
+    An old command that the tree lacks, one taken before the parser, has an entry
+    without options. Each old name has ``removed_in``, where it is given.
+    """
+    old_commands = old_commands or {}
+    names = {command["name"] for command in commands}
+    commands += [{"name": n, "options": []} for n in old_commands if n not in names]
+    for command in commands:
+        if command["name"] in old_commands:
+            command["deprecated"] = True
+            command["replaced_by"] = old_commands[command["name"]]
+        if removed_in is not None:
+            for entry in (command, *command["options"]):
+                if entry.get("deprecated"):
+                    entry["removed_in"] = removed_in
+    commands.sort(key=lambda x: x["name"])
+    return {
+        "schema": f"{project}-cli/1",
+        "programs": [{"name": program, "commands": commands}],
+    }
+
+
 def read_argparse(
-    parser: argparse.ArgumentParser, project: str, *, program: str | None = None
+    parser: argparse.ArgumentParser,
+    project: str,
+    *,
+    program: str | None = None,
+    old_commands: Mapping[str, str] | None = None,
+    removed_in: str | None = None,
 ) -> dict[str, Any]:
     """Read every argparse parser node, including root, admin and lifecycle.
 
     ``program`` overrides ``parser.prog`` when the latter has an unstable path.
-    Parent options are included on every executable descendant. Aliases in a
+    ``old_commands`` maps each command kept under an old name to the new one;
+    ``removed_in`` is the release that removes the old names.
+    Parent options are included on every executable descendant, once where a
+    descendant defines one again (its definition holds). Aliases in a
     subparser's choices are each included as an invocable command name.
     """
     executable = program or parser.prog
@@ -173,7 +254,9 @@ def read_argparse(
         parts: tuple[str, ...],
         inherited: list[dict[str, Any]],
     ) -> None:
-        options = inherited + _argparse_options(current)
+        own = _argparse_options(current)
+        defined = {option["name"] for option in own}
+        options = [o for o in inherited if o["name"] not in defined] + own
         commands.append(
             {
                 "name": " ".join(parts) if parts else executable,
@@ -186,12 +269,7 @@ def read_argparse(
                     visit(child, (*parts, name), options)
 
     visit(parser, (), [])
-    return {
-        "schema": f"{project}-cli/1",
-        "programs": [
-            {"name": executable, "commands": sorted(commands, key=lambda x: x["name"])}
-        ],
-    }
+    return _tree(project, executable, commands, old_commands, removed_in)
 
 
 def _typer_options(callback: Callable[..., Any] | None) -> list[dict[str, Any]]:
@@ -235,22 +313,30 @@ def _typer_options(callback: Callable[..., Any] | None) -> list[dict[str, Any]]:
         if default is info or default is parameter.empty:
             default = getattr(info, "default", parameter.empty)
         required = default is parameter.empty or default is Ellipsis
+        kind = _option_type(annotation)
+        old_names = getattr(info, "old_names", {})
+        words = parameter.name.replace("_", "-")
         if is_argument or (info is None and required):
-            name = parameter.name.replace("_", "-")
+            flags = [words]
         else:
-            declarations = getattr(info, "param_decls", ()) or ()
-            long_flag = next(
-                (decl for decl in declarations if decl.startswith("--")), None
-            )
-            name = long_flag or f"--{parameter.name.replace('_', '-')}"
-            if name == "--version" and getattr(info, "is_eager", False):
-                # Like argparse's version action: prints and exits, not an option.
-                continue
+            # A toggle is declared as `--series/--no-series`.
+            declared = getattr(info, "param_decls", ()) or ()
+            flags = [f.strip() for d in declared if d[:1] == "-" for f in d.split("/")]
+            if not any(flag.startswith("--") for flag in flags):
+                flags.append(f"--{words}")
+                if kind == "boolean":  # Typer adds the pair itself
+                    flags.append(f"--no-{words}")
         option: dict[str, Any] = {
-            "name": name,
-            "type": _option_type(annotation),
+            **_spelling(flags, old_names, boolean=kind == "boolean"),
+            "type": kind,
             "required": required,
         }
+        if option.get("name") == "--version" and getattr(info, "is_eager", False):
+            # Like argparse's version action: prints and exits, not an option.
+            continue
+        options += _old_options(old_names, flags, option)
+        if "name" not in option:
+            continue
         if not required:
             option["default"] = _json_default(default)
         unit = getattr(info, "unit", None)
@@ -260,12 +346,20 @@ def _typer_options(callback: Callable[..., Any] | None) -> list[dict[str, Any]]:
     return options
 
 
-def read_typer(app: Any, project: str, *, program: str) -> dict[str, Any]:
+def read_typer(
+    app: Any,
+    project: str,
+    *,
+    program: str,
+    old_commands: Mapping[str, str] | None = None,
+    removed_in: str | None = None,
+) -> dict[str, Any]:
     """Read a Typer tree including callbacks, nested groups and all commands.
 
     A single Typer command without a callback is the bare executable. Typer's
     registration objects provide the callbacks/metadata; no help output is
     parsed, so the reader does not depend on console width or locale.
+    ``old_commands`` and ``removed_in`` are ``read_argparse``'s.
     """
     commands: list[dict[str, Any]] = []
     single = (
@@ -304,12 +398,7 @@ def read_typer(app: Any, project: str, *, program: str) -> dict[str, Any]:
             visit(group.typer_instance, (*parts, group.name), options)
 
     visit(app, (), [])
-    return {
-        "schema": f"{project}-cli/1",
-        "programs": [
-            {"name": program, "commands": sorted(commands, key=lambda x: x["name"])}
-        ],
-    }
+    return _tree(project, program, commands, old_commands, removed_in)
 
 
 def read_cli(
@@ -317,18 +406,37 @@ def read_cli(
     *,
     argparse_programs: Mapping[str, argparse.ArgumentParser] | None = None,
     typer_programs: Mapping[str, Any] | None = None,
+    old_commands: Mapping[str, Mapping[str, str]] | None = None,
+    removed_in: str | None = None,
 ) -> dict[str, Any]:
-    """Collect separate executable trees into one project's own ``cli.json``."""
+    """Collect separate executable trees into one project's own ``cli.json``.
+
+    ``old_commands`` holds ``read_argparse``'s argument by the program's name;
+    ``removed_in`` is one for the project.
+    """
+    old_commands = old_commands or {}
     argparse_programs = argparse_programs or {}
     typer_programs = typer_programs or {}
     overlap = argparse_programs.keys() & typer_programs.keys()
     if overlap:
         raise ValueError(f"CLI program registered twice: {sorted(overlap)}")
     programs = [
-        read_argparse(parser, project, program=name)["programs"][0]
+        read_argparse(
+            parser,
+            project,
+            program=name,
+            old_commands=old_commands.get(name),
+            removed_in=removed_in,
+        )["programs"][0]
         for name, parser in argparse_programs.items()
     ] + [
-        read_typer(app, project, program=name)["programs"][0]
+        read_typer(
+            app,
+            project,
+            program=name,
+            old_commands=old_commands.get(name),
+            removed_in=removed_in,
+        )["programs"][0]
         for name, app in typer_programs.items()
     ]
     return {
@@ -350,7 +458,7 @@ class _StableDefault:
         if isinstance(value, enum.Enum):
             return f"{type(value).__module__}.{type(value).__qualname__}.{value.name}"
         if isinstance(value, type):
-            return f"{value.__module__}.{value.__qualname__}"
+            return f"{_module(value)}.{value.__qualname__}"
         if isinstance(value, dict):
             entries = sorted(
                 (repr(_StableDefault(key)), repr(_StableDefault(item)))
@@ -370,7 +478,15 @@ class _StableDefault:
                 elements += ","
             return opening + elements + closing
         kind = type(value)
-        return f"<{kind.__module__}.{kind.__qualname__}>"
+        return f"<{_module(kind)}.{kind.__qualname__}>"
+
+
+def _module(kind: type) -> str:
+    """Return a class's module, the same on every Python version.
+
+    Python 3.13 alone keeps the classes of ``pathlib`` in ``pathlib._local``.
+    """
+    return "pathlib" if kind.__module__ == "pathlib._local" else kind.__module__
 
 
 def _annotation(value: Any) -> str:
@@ -408,7 +524,7 @@ def _annotation(value: Any) -> str:
         )
         return f"{name}[{', '.join(_annotation(item) for item in args)}]"
     if isinstance(value, type) and origin is None:
-        module = value.__module__
+        module = _module(value)
         prefix = "" if module in ("builtins", "typing") else f"{module}."
         return prefix + value.__qualname__
     return repr(value).removeprefix("typing.")
@@ -452,19 +568,41 @@ def _signature(value: Any) -> str:
     return f"class {rendered}" if inspect.isclass(value) else rendered
 
 
-def read_library(package: Any, project: str) -> dict[str, Any]:
-    """Snapshot exactly a top-level package's ``__all__`` and its signatures.
+def read_library(
+    package: Any, project: str, *, modules: Sequence[Any] = ()
+) -> dict[str, Any]:
+    """Snapshot a package's public API: its ``__all__`` and its public modules'.
+
+    ``modules`` are the imported submodules the project names public (AGI-7.1);
+    each has an ``__all__`` of its own.
 
     Classes have ``class (constructor signature)``; non-callable constants have
     ``constant: module.Type``. This avoids reading possibly secret constant
     values and distinguishes both from a function's callable signature.
     """
-    names = list(package.__all__)
+    library: dict[str, Any] = {
+        "schema": f"{project}-library/1",
+        "exports": _exports(package),
+    }
+    if modules:
+        named = sorted(modules, key=lambda module: str(module.__name__))
+        prefix = f"{package.__name__}."
+        if not all(module.__name__.startswith(prefix) for module in named):
+            raise ValueError(f"A public module is no submodule of {package.__name__}")
+        library["modules"] = [
+            {"name": module.__name__, "exports": _exports(module)} for module in named
+        ]
+    return library
+
+
+def _exports(module: Any) -> list[dict[str, str]]:
+    """Each name of a module's ``__all__`` with its signature, sorted."""
+    names = list(module.__all__)
     if len(names) != len(set(names)):
         raise ValueError("Duplicate public name in __all__")
     exports = []
     for name in sorted(names):
-        value = getattr(package, name)
+        value = getattr(module, name)
         if get_origin(value) in (Union, types.UnionType):
             signature = "constant: typing.Union"  # one class since Python 3.14
         elif callable(value):
@@ -473,7 +611,7 @@ def read_library(package: Any, project: str) -> dict[str, Any]:
             kind = type(value)
             signature = f"constant: {kind.__module__}.{kind.__qualname__}"
         exports.append({"name": name, "signature": signature})
-    return {"schema": f"{project}-library/1", "exports": exports}
+    return exports
 
 
 COMMAND_TIMEOUT = 60.0
@@ -514,10 +652,11 @@ def read_catalog(
     """Assemble complete ``catalog.json`` from a tool's public JSON commands.
 
     Discover operation names through ``commands list`` first. Try the full
-    schema only if the tool supports it; when its stdout exceeds DOC-1.7,
-    fetch each operation with ``--command '<group> <verb>'`` instead. Preserve
-    every original operation field (including extensions), and reject missing
-    or mismatched operations rather than committing a partial catalog.
+    schema only if the tool supports it; when its stdout exceeds DOC-1.7 or
+    it is one page of more (``page.truncated``), fetch each operation with
+    ``--command '<group> <verb>'`` instead. Preserve every
+    original operation field (including extensions), and reject missing or
+    mismatched operations rather than committing a partial catalog.
     ``executable`` may contain interpreter/module arguments (e.g. ``python -m
     package``). ``run`` is injectable for offline tests; the default uses
     ``subprocess.run`` and propagates command failures.
@@ -532,11 +671,14 @@ def read_catalog(
         stdout = run([*prefix, "commands", "schema", "--json"])
         if len(stdout) <= max_result_chars:
             catalog = _catalog_document(stdout)
+            if (catalog.pop("page", None) or {}).get("truncated"):
+                catalog = None
     if catalog is None:
         for name in names:
             response = _catalog_document(
                 run([*prefix, "commands", "schema", "--command", name, "--json"])
             )
+            response.pop("page", None)
             operations = response["commands"]
             if len(operations) != 1 or operations[0].get("name") != name:
                 raise ValueError(f"Expected exactly the requested operation: {name}")
@@ -663,9 +805,14 @@ def read_config(
 ) -> dict[str, Any]:
     """Read configuration keys from ``config show --json`` (DEV-18.6), no secret.
 
+    ``settings`` and ``credentials`` are lists there; ``keys`` and ``credentials`` as
+    mappings by name, the form before standard 1.13, are read too.
+
     Run the tool with an empty, isolated configuration so every key is at its
     default; a key from any other source is refused. Each key keeps its default;
-    each credential is ``{"secret": true}`` with no value, whatever its state.
+    each credential is ``{"secret": true}`` with no value, whatever its state, and
+    with the ``files`` it names, the fixed key file and the variable of another one
+    (DEV-13.1).
     ``placeholders`` names the machine's directories
     (``{"<data_dir>": "/tmp/x/data"}``) that string defaults are written with, the
     longest directory first and ``/`` between the parts, so the snapshot is the
@@ -678,8 +825,12 @@ def read_config(
         data.get("result"), Mapping
     ):
         data = dict(data["result"])
-    if not isinstance(data.get("keys"), Mapping):
-        raise ValueError("Expected a config show document with keys")
+    if isinstance(data.get("settings"), list):
+        entries = {entry["key"]: entry for entry in data["settings"]}
+    elif isinstance(data.get("keys"), Mapping):
+        entries = dict(data["keys"])
+    else:
+        raise ValueError("Expected a config show document with settings")
     directories = sorted(
         (
             (text, str(path).rstrip("/\\"))
@@ -706,7 +857,7 @@ def read_config(
         return text + rest.replace("\\", "/")
 
     keys: dict[str, Any] = {}
-    for name, entry in data["keys"].items():
+    for name, entry in entries.items():
         source = entry.get("source") if isinstance(entry, Mapping) else None
         if source != "default":
             raise ValueError(f"Key {name} comes from {source!r}, not its default")
@@ -714,8 +865,16 @@ def read_config(
             "secret": False,
             "default": _plain(portable(entry.get("value"), name)),
         }
-    for name in data.get("credentials") or {}:
+    credentials = data.get("credentials") or {}
+    if isinstance(credentials, list) and all(
+        isinstance(c, Mapping) for c in credentials
+    ):
+        credentials = {entry["name"]: entry for entry in credentials}
+    for name in credentials:
         keys[name] = {"secret": True}
+        entry = credentials[name] if isinstance(credentials, Mapping) else None
+        if isinstance(entry, Mapping) and entry.get("files"):
+            keys[name]["files"] = [str(file) for file in entry["files"]]
     return {"schema": f"{project}-config/1", "keys": dict(sorted(keys.items()))}
 
 

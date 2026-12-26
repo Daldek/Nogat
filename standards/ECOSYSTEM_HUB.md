@@ -1,6 +1,6 @@
 # Ecosystem hub (Nogat)
 
-Part of standard 1.11 · IDs `HUB-…`
+Part of standard 1.13 · IDs `HUB-…`
 
 Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
 
@@ -13,10 +13,10 @@ Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
    documents (`schemas/agent/`, AGI-4.1) and of the documents exchanged
    between GUIs or between a server and its clients (`schemas/exchange/`:
    the hand-off `nogat-handoff/1`, the description of a server
-   `nogat-server/1`, a server's job `nogat-job/1`), and the visual identity
-   and GUI kit that GUIs copy (`design/`, DEV-15.3 to DEV-15.6); Nogat
-   itself runs no GUI (ECO-058), and Latarnik, optional, is a deployment's
-   access point to the GUIs and servers (ECO-095);
+   `nogat-server/1`, a server's job `nogat-job/1`), the visual identity
+   (`design/`, DEV-15.3) and the API page of the REST servers (`design/kit/`,
+   AGI-6.12); Nogat itself runs no GUI (ECO-058), and Latarnik, in a private
+   repository, is the required front of a public deployment (ECO-120);
 2. the project registry (`ecosystem.yaml`);
 3. tooling that reads the registry (drift report, workspace sync, MCP
    configuration, routing table for agents, checks of this standard);
@@ -34,47 +34,55 @@ history rewrites; the registry references repositories instead.
 fields are those of `schemas/ecosystem.schema.json`, shown below;
 `outside_consumers` (the consumers `set check` does not hold to the set,
 HUB-4.9), `python_manifests`, `branch` (the branch holding a project's code
-when it is not `develop`, HUB-4.9), `routes`, `interfaces.gui` (the command
-that serves the project's browser GUI on the user's computer, given only by a
-project that has one), `computes` (true for a project whose formulas fall
-under CMP §1; absent means false), `distribution.qgis` (a plugin's folder,
-DEV §1, DEV-5.1, given by a plugin only) and, in a dependency, `uses` and
-`note` are optional.
+when it is not `develop`, HUB-4.9), `own_components` (the directory of the GUI
+components a project keeps as its own code, DEV-15.6), `routes`,
+`interfaces.gui` (the command that serves the project's browser GUI on the
+user's computer, given only by a project that has one), `interfaces.ogcapi`
+(the ids of the collections its server serves under `/ogcapi/`, each unique in
+the registry, AGI-6.9; a collection served only by some instances is listed
+too), `interfaces.ports` (HUB-2.10), `computes` (true for a project whose
+formulas fall under CMP §1; absent means false), `distribution.qgis` (a
+plugin's folder, DEV §1, DEV-5.1, given by a plugin only) and, in a dependency,
+`uses` and `note` are optional. `visibility` is `private` for a project whose
+repository is closed (DEV §1); no public project depends on it. A project with
+`status: paused` has no `routes`, says so in the first lines of its README with
+the versions it works with, gets no `request` issue from a release round, and
+the decision that pauses it names the day by which it returns or is archived.
 
 ```yaml
 schema: nogat-ecosystem/1
 standard_version: "1.0"       # HUB-6.1
-outside_consumers: [Retman]   # HUB-4.9
+outside_consumers: [Hydraulik]   # HUB-4.9
 data_sources:                 # HUB-2.7
   - {id: gugik, name: GUGiK, country: PL, url: https://www.geoportal.gov.pl, licence: "…"}
 projects:
-  - name: Retman
-    summary: Polish natural-language command layer over the ecosystem tools.   # budget DOC-1.7
+  - name: Hydraulik
+    summary: Hydrodynamic toolkit over SFINCS, SWMM and D-Flow FM.   # budget DOC-1.7
     profiles: [tool]          # tool | app | hub | plugin
-    status: active            # active | research | paused | archived
-    repo: https://github.com/Daldek/Retman
+    status: research          # active | research | paused | archived
+    repo: https://github.com/Daldek/Hydraulik
     python_manifests: [pyproject.toml]   # HUB-2.8
     visibility: public        # public | private
     distribution:
       pypi: null              # null until published
-      import_name: retman
+      import_name: hydraulik
     interfaces:
-      cli: retman
+      cli: hydraulik
       mcp: null
       rest: null
-      python: retman
+      python: hydraulik
     routes:                   # HUB-2.9: a task and the command that starts it
-      - task: Plan a data task written in Polish, then run it once confirmed   # max 100 characters
-        command: retman plan run   # the CLI name first, or an HTTP method for a REST route
+      - task: Run a SFINCS flood model and read its maxima and water balance   # max 100 characters
+        command: hydraulik model run   # the CLI name first, or an HTTP method for a REST route
     data_sources: []          # ids from top-level data_sources accessed directly
     provides: []              # HUB-2.5: {id, kind, summary} offered to other projects
     depends_on:
       - project: Kartograf
         kind: optional        # runtime | optional | dev | data   (data = reads another project's files or store)
         status: active        # active | planned
-        via: [library]        # library | cli | mcp | rest | service | store | file
+        via: [cli]            # library | cli | mcp | rest | service | store | file
         exchange: [kartograf-commands/1, kartograf-download/1]   # ids from Kartograf provides
-        uses: [symbol]        # optional: public symbols used
+        uses: [soil hsg]      # optional: public symbols or commands used
         note: free text       # optional
 ```
 
@@ -93,11 +101,15 @@ Versioned document kinds keep their own id (`kartograf-meta/1`).
 
 **HUB-2.6** Each `depends_on` entry records `status`, `via` and `exchange`,
 the ids from the producer's `provides` that cross the boundary; entries MAY
-add `uses` (public symbols) and `note`. Exchanges without a package
-dependency (reading exported files or another project's store markers) use
-kind `data`.
+add `uses` (public symbols) and `note`. A dependency on a package has `library`
+in `via`, and the consumer's manifests pin it. A program the consumer runs or a
+server it calls (`cli`, `mcp`, `rest`, `service`) is `runtime` or `optional`
+without `library`, and no manifest names it. Reading exported files or another
+project's store markers alone is kind `data`. Two projects MAY depend on each
+other in these ways, never by packages (`validate` checks it).
 *Why:* the dependency graph alone does not tell which formats a producer
-must keep stable or which consumer breaks when a document kind changes.
+must keep stable or which consumer breaks when a document kind changes; a
+program runs in an environment of its own, so a pin of it would say nothing.
 
 **HUB-2.7** External data sources are defined once in top-level
 `data_sources` (`id`, `name`, `country`, `url`, `licence`); projects list the
@@ -108,8 +120,9 @@ in `python_manifests` (repository-relative, for example `pyproject.toml`,
 `backend/requirements.txt`); the drift and dependency reports read them
 (HUB-4.1, HUB-4.6).
 
-**HUB-2.9** Each project except the hub, a plugin and a library, which have
-no CLI or REST interface (DEV §1), lists its `routes`, the rows of the
+**HUB-2.9** Each project except the hub, a private or paused project, which has
+none, and a plugin and a library, which have no CLI or REST interface (DEV §1),
+lists its `routes`, the rows of the
 routing table (HUB-4.3): a `task` of at most 100 characters and the
 `command` that starts it, beginning with the project's CLI or, for a REST
 interface, with an HTTP method. A task is routed once in the whole registry,
@@ -119,6 +132,14 @@ checks these rules.
 to the wrong one, and a command of another tool cannot start the task (ECO-052);
 a plugin is reached through QGIS, not by a command (ECO-094), and a library
 through the tools built on it (ECO-106).
+
+**HUB-2.10** Each project with a server registers the default port of each in
+`interfaces.ports`, the server's name and its port (`server`, `gui`), and
+serves on it unless a setting names another. A port belongs to one server of
+the registry; a project that runs as two instances on one host registers one
+for each. `validate` checks both.
+*Why:* six servers shared one default port, so two tools could not run side by
+side as installed (ECO-125).
 
 ## 3. Local workspace
 
@@ -144,8 +165,13 @@ active runtime or optional dependency, the consumer's pin from its
 `python_manifests` against the producer's latest `v*` tag, and states whether
 it is current, behind, a commit or branch pin, or a range that excludes the
 latest tag. It also reports each project's copies of Nogat's schemas, error
-registry, reference module (DEV-12.9), tokens, marks and kit as current,
-behind (the Nogat commit named) or modified (DEV-15.6).
+registry, reference modules (DEV-12.9), tokens, marks, social image and the
+kit's API page as current, behind (the Nogat commit named) or modified
+(DEV-15.6), and names the directory of a project's own components.
+`sync <project>` refreshes every such copy in the project's checkout from a tag
+of the standard, or from `--ref` while a version is in preparation, adds the ones
+the project must hold and lists them in the README beside its error registry;
+`--check` writes nothing and names each copy that is behind.
 
 **HUB-4.2** `nogat mcp config --client claude|cursor|codex|vscode` prints a
 configuration with every ecosystem MCP server, from registry data.
@@ -154,7 +180,8 @@ configuration with every ecosystem MCP server, from registry data.
 (`uv run scripts/ecosystem.py agents`): a routing table (task → tool → entry
 command) built from the `routes` of HUB-2.9, with a link to each tool's
 AGENTS.md, or to the USAGE of an `app`, which has none (DOC-1.1, DOC-9.4), as
-raw Markdown on `main` (DOC-1.4, DOC-5.2). The tools' blocks (AGI-8.2) are not
+raw Markdown on `main` (DOC-1.4, DOC-5.2); a private project has no row and no
+link (DEV §1). The tools' blocks (AGI-8.2) are not
 inlined, and the budget of DOC-1.7 applies. `agents --check` fails with
 `conflict` when the file is stale; the gate runs it.
 *Why:* an agent working from Nogat needs to know which tool covers a task
@@ -206,9 +233,11 @@ that checkout makes the consumer `unreadable`, never `ok`. The registry's
 at their own pace, each a project with `python_manifests` (`validate`
 checks it): `set check` lists such a consumer's pins that differ from the
 set as `outside` and does not fail on them, and every other consumer must
-hold the set's commits. Its table, outside rows included, stays with the
-working documents outside the repository (ECO-116), never in
-`release-sets/`, so a private consumer's pins stay out of the public record.
+hold the set's commits. It fails while the candidate names no exact version of
+a build backend a consumer declares (REL-6.4). Its table, outside rows
+included, stays with the working documents outside the repository (ECO-116),
+never in `release-sets/`, so a private consumer's pins stay out of the public
+record.
 `set apply --project <P> [--path <dir>]` rewrites P's pins, the `rev`
 of `[tool.uv.sources]` and the ref of a `git+` URL, to the full commits, and
 a `tag` source whose tag, peeled in the producer's fetched checkout, names
@@ -220,8 +249,9 @@ resolves to in P's fetched checkout (default `origin/<branch>`) in
 `pyproject.toml`, drops the recorded runs and regenerates the README; then
 `uv lock --project <candidate>`. `set readme
 --check`, in the gate, fails when the README is stale or the `pyproject.toml`
-installs other commits than `members.toml` or an app. `set verify --workdir
-<dir> [--member <P>]` runs the suites of REL-6.5 on the machine it runs on.
+installs other commits than `members.toml` or an app, or names a build backend
+at another version than Nogat's own `pyproject.toml` (DEV-6.3). `set verify
+--workdir <dir> [--member <P>]` runs the suites of REL-6.5 on the machine it runs on.
 *Why:* consumers that pin one producer at different commits cannot be
 installed together (REL-6.1); an outside consumer moves its pins in its own
 sessions, and the record of a set is public (ECO-122).
@@ -258,7 +288,9 @@ release set:
 uv tool install nogat
 ```
 
-Until every member is on PyPI, a `nogat` release is a git tag, installed with
+The package does not exist yet: a release set is installed as an environment,
+as its README says. Once it exists and until every member is on PyPI, a `nogat`
+release is a git tag, installed with
 `uv tool install git+https://github.com/Daldek/Nogat@vX.Y.Z`; `nogat` goes to
 PyPI once all members are there. uv is the only documented installer. System
 components are not installed but checked by `nogat doctor`: Docker, the

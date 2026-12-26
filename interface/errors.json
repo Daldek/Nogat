@@ -1,0 +1,40 @@
+{
+  "errors": [
+    {
+      "code": "conflict",
+      "exit_code": 4,
+      "http_status": 409
+    },
+    {
+      "code": "data_error",
+      "exit_code": 7,
+      "http_status": 500
+    },
+    {
+      "code": "internal_error",
+      "exit_code": 1,
+      "http_status": 500
+    },
+    {
+      "code": "missing_dependency",
+      "exit_code": 6,
+      "http_status": 503
+    },
+    {
+      "code": "not_found",
+      "exit_code": 3,
+      "http_status": 404
+    },
+    {
+      "code": "source_unavailable",
+      "exit_code": 5,
+      "http_status": 502
+    },
+    {
+      "code": "validation_error",
+      "exit_code": 2,
+      "http_status": 400
+    }
+  ],
+  "schema": "nogat-errors/1"
+}

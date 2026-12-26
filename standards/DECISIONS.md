@@ -12,7 +12,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 |---|---|---|---|
 | [ECO-001](#eco-001-nogat-is-the-ecosystem-hub) | Nogat is the ecosystem hub | amended by ECO-036 | 2026-10-19 |
 | [ECO-002](#eco-002-machine-readable-registry-ecosystemyaml) | Machine-readable registry `ecosystem.yaml` | amended by ECO-034 | 2026-10-19 |
-| [ECO-003](#eco-003-scope-eight-projects-basichydraulic-excluded) | Scope: eight projects, BasicHydraulic excluded | amended by ECO-094, ECO-095, ECO-105, ECO-106, ECO-110 | 2026-10-19 |
+| [ECO-003](#eco-003-scope-eight-projects-basichydraulic-excluded) | Scope: eight projects, BasicHydraulic excluded | amended by ECO-094, ECO-095, ECO-105, ECO-106, ECO-110, ECO-120 | 2026-10-19 |
 | [ECO-004](#eco-004-standard-v20-is-rewritten-from-practice) | Standard v2.0 is rewritten from practice | amended by ECO-056 | 2026-10-19 |
 | [ECO-005](#eco-005-english-everywhere-polish-only-in-the-end-user-interface) | English everywhere, Polish only in the end-user interface | accepted | 2026-10-19 |
 | [ECO-006](#eco-006-single-author-identity-no-ai-attribution) | Single author identity, no AI attribution | amended by ECO-038 | 2026-10-19 |
@@ -61,13 +61,13 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-049](#eco-049-hotfix-commits-are-checked-on-entry-to-main) | Hotfix commits are checked on entry to main | accepted | 2026-10-21 |
 | [ECO-050](#eco-050-agent-documents-have-canonical-schemas-in-nogat) | Agent documents have canonical schemas in Nogat | amended by ECO-058, ECO-075, ECO-106 | 2026-10-21 |
 | [ECO-051](#eco-051-one-data-output-convention) | One data-output convention | accepted | 2026-10-24 |
-| [ECO-052](#eco-052-the-routing-table-is-registry-data) | The routing table is registry data | amended by ECO-094, ECO-106, ECO-115 | 2026-10-25 |
+| [ECO-052](#eco-052-the-routing-table-is-registry-data) | The routing table is registry data | amended by ECO-094, ECO-106, ECO-115, ECO-131 | 2026-10-25 |
 | [ECO-053](#eco-053-development-versions-of-a-pinned-producer-and-tests-in-a-wheel) | Development versions of a pinned producer, and tests in a wheel | accepted | 2026-10-25 |
 | [ECO-054](#eco-054-projects-belong-to-archiwista) | Projects belong to Archiwista | amended by ECO-059, ECO-074 | 2026-10-31 |
 | [ECO-055](#eco-055-one-visual-identity-for-every-gui) | One visual identity for every GUI | amended by ECO-079 | 2026-11-01 |
 | [ECO-056](#eco-056-numbers-count-from-main) | Numbers count from main | accepted | 2026-11-03 |
 | [ECO-057](#eco-057-imgwtools-becomes-obserwator) | IMGWTools becomes Obserwator | accepted | 2026-11-03 |
-| [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095 | 2026-11-12 |
+| [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095, ECO-120 | 2026-11-12 |
 | [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095, ECO-113 | 2026-11-13 |
 | [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079, ECO-101 | 2026-11-13 |
@@ -75,14 +75,14 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-063](#eco-063-regulamin-10-after-its-review-no-ip-address-in-any-log) | Regulamin 1.0 after its review: no IP address in any log | amended by ECO-066 | 2026-11-13 |
 | [ECO-064](#eco-064-one-compact-strip-of-provider-lines-per-gui-view) | One compact strip of provider lines per GUI view | amended by ECO-065, ECO-068, ECO-070, ECO-080, ECO-087, ECO-092, ECO-100, ECO-104 | 2026-11-13 |
 | [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | amended by ECO-104 | 2026-11-13 |
-| [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106 | 2026-11-13 |
+| [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106, ECO-125 | 2026-11-13 |
 | [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098, ECO-117, ECO-121 | 2026-11-13 |
 | [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
 | [ECO-069](#eco-069-info-texts-of-a-gui) | Info texts of a GUI | accepted | 2026-11-14 |
 | [ECO-070](#eco-070-the-regulamin-link-in-the-menu-the-rail-and-the-welcome-window) | The regulamin link in the menu, the rail and the welcome window | accepted | 2026-11-14 |
 | [ECO-071](#eco-071-processing-lines-never-name-the-processing) | Processing lines never name the processing | accepted | 2026-11-14 |
 | [ECO-072](#eco-072-everything-is-version-1-until-the-first-release) | Everything is version 1 until the first release | accepted | 2026-11-14 |
-| [ECO-073](#eco-073-long-jobs-run-outside-the-agents-session) | Long jobs run outside the agent's session | accepted | 2026-11-15 |
+| [ECO-073](#eco-073-long-jobs-run-outside-the-agents-session) | Long jobs run outside the agent's session | amended by ECO-125 | 2026-11-15 |
 | [ECO-074](#eco-074-the-author-names-the-members-of-a-release-set) | The author names the members of a release set | accepted | 2026-11-15 |
 | [ECO-075](#eco-075-the-catalog-summary-is-its-own-document) | The catalog summary is its own document | accepted | 2026-11-15 |
 | [ECO-076](#eco-076-nogat-starts-at-010) | Nogat starts at 0.1.0 | accepted | 2026-11-16 |
@@ -93,7 +93,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-081](#eco-081-the-kit-becomes-110-with-nogat-020) | The kit becomes 1.1.0 with Nogat 0.2.0 | accepted | 2026-11-21 |
 | [ECO-082](#eco-082-providers-named-by-their-national-acronyms-two-attribution-columns-in-a-csv) | Providers named by their national acronyms; two attribution columns in a CSV | accepted | 2026-11-21 |
 | [ECO-083](#eco-083-one-pattern-for-the-files-a-tool-names-for-a-user) | One pattern for the files a tool names for a user | accepted | 2026-11-21 |
-| [ECO-084](#eco-084-operational-data-are-kept-as-captures-of-an-unverified-tier-serving-them-is-the-operators-decision) | Operational data are kept as captures of an unverified tier; serving them is the operator's decision | amended by ECO-092, ECO-113 | 2026-11-23 |
+| [ECO-084](#eco-084-operational-data-are-kept-as-captures-of-an-unverified-tier-serving-them-is-the-operators-decision) | Operational data are kept as captures of an unverified tier; serving them is the operator's decision | amended by ECO-092, ECO-113, ECO-120 | 2026-11-23 |
 | [ECO-085](#eco-085-additions-within-version-1-of-a-released-document) | Additions within version 1 of a released document | amended by ECO-101 | 2026-11-23 |
 | [ECO-086](#eco-086-camels-pl-as-a-source-geometry-by-kartograf-the-rest-by-obserwator) | CAMELS-PL as a source: geometry by Kartograf, the rest by Obserwator | amended by ECO-088, ECO-100 | 2026-11-23 |
 | [ECO-087](#eco-087-provider-lines-in-one-table-a-gui-declares-a-line-the-kit-does-not-know) | Provider lines in one table; a GUI declares a line the kit does not know | accepted | 2026-11-23 |
@@ -103,8 +103,8 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-091](#eco-091-intervals-beside-point-estimates-computed-by-hydrolog-shown-by-obserwator) | Intervals beside point estimates: computed by Hydrolog, shown by Obserwator | accepted | 2026-11-25 |
 | [ECO-092](#eco-092-pig-pibs-groundwater-monitoring-as-a-source-cc-by-40-its-terms-linked) | PIG-PIB's groundwater monitoring as a source: CC BY 4.0, its terms linked | amended by ECO-096 | 2026-11-24 |
 | [ECO-093](#eco-093-one-command-builder-in-the-kit-generated-from-the-commands-1-entry) | One command builder in the kit, generated from the commands-1 entry | accepted | 2026-11-25 |
-| [ECO-094](#eco-094-goniec-a-qgis-plugin-over-the-tools-servers-gpl-20-or-later-the-profile-plugin) | Goniec, a QGIS plugin over the tools' servers: GPL-2.0-or-later, the profile `plugin` | accepted | 2026-11-25 |
-| [ECO-095](#eco-095-latarnik-the-access-point-and-gui-hub-every-tools-server-by-one-set-of-rules) | Latarnik, the access point and GUI hub; every tool's server by one set of rules | accepted | 2026-11-25 |
+| [ECO-094](#eco-094-goniec-a-qgis-plugin-over-the-tools-servers-gpl-20-or-later-the-profile-plugin) | Goniec, a QGIS plugin over the tools' servers: GPL-2.0-or-later, the profile `plugin` | amended by ECO-120 | 2026-11-25 |
+| [ECO-095](#eco-095-latarnik-the-access-point-and-gui-hub-every-tools-server-by-one-set-of-rules) | Latarnik, the access point and GUI hub; every tool's server by one set of rules | amended by ECO-120 | 2026-11-25 |
 | [ECO-096](#eco-096-the-source-classes-are-state-services-and-other-sources) | The source classes are state services and other sources | accepted | 2026-11-27 |
 | [ECO-097](#eco-097-windows-ci-jobs-are-reported-not-blocking-linux-is-the-priority-platform) | Windows CI jobs are reported, not blocking; Linux is the priority platform | accepted | 2026-11-28 |
 | [ECO-098](#eco-098-one-protected-pattern-for-the-admin-api-of-every-version) | One protected pattern for the admin API of every version | accepted | 2026-11-28 |
@@ -122,17 +122,28 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-110](#eco-110-koga-a-regional-model-of-the-baltic-sea-is-the-fifteenth-project-registered-before-its-plan-is-approved) | Koga, a regional model of the Baltic Sea, is the fifteenth project, registered before its plan is approved | amended by ECO-111 | 2026-12-09 |
 | [ECO-111](#eco-111-hydraulik-holds-the-engines-and-the-boundary-contract-koga-is-the-model-of-a-sea-on-them-with-its-sources) | Hydraulik holds the engines and the boundary contract, Koga is the model of a sea on them, with its sources | accepted | 2026-12-10 |
 | [ECO-112](#eco-112-the-lines-of-kogas-model-fields-copernicus-marines-baltic-models-the-climate-data-store-and-e-hype) | The lines of Koga's model fields: Copernicus Marine's Baltic models, the Climate Data Store and E-HYPE | accepted | 2026-12-11 |
-| [ECO-113](#eco-113-archiwistas-host-is-the-only-writer-of-the-raw-roots-the-scheduled-downloads-are-its-jobs) | Archiwista's host is the only writer of the raw roots; the scheduled downloads are its jobs | accepted | 2026-12-12 |
+| [ECO-113](#eco-113-archiwistas-host-is-the-only-writer-of-the-raw-roots-the-scheduled-downloads-are-its-jobs) | Archiwista's host is the only writer of the raw roots; the scheduled downloads are its jobs | amended by ECO-120 | 2026-12-12 |
 | [ECO-114](#eco-114-one-place-for-the-data-one-file-for-its-paths) | One place for the data, one file for its paths | accepted | 2026-12-12 |
 | [ECO-115](#eco-115-a-short-readme-for-its-reader-with-absolute-links-docs-is-an-obsidian-vault) | A short README for its reader with absolute links; `docs/` is an Obsidian vault | accepted | 2026-12-13 |
 | [ECO-116](#eco-116-neutral-repositories-working-documents-outside-git) | Neutral repositories: working documents outside git | accepted | 2026-12-14 |
 | [ECO-117](#eco-117-an-unknown-path-answers-404-an-unknown-admin-path-checks-the-key-first) | An unknown path answers 404; an unknown admin path checks the key first | accepted | 2026-12-14 |
 | [ECO-118](#eco-118-one-health-path-for-every-server-never-counted) | One health path for every server, never counted | accepted | 2026-12-15 |
 | [ECO-119](#eco-119-one-api-page-of-the-kit-for-every-rest-server) | One API page of the kit for every REST server | accepted | 2026-12-15 |
-| [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | accepted | 2026-12-16 |
+| [ECO-120](#eco-120-latarnik-the-required-front-of-a-public-deployment-the-tools-serve-computation) | Latarnik, the required front of a public deployment; the tools serve computation | accepted | 2026-12-23 |
+| [ECO-121](#eco-121-credentials-in-key-files-at-fixed-paths-never-on-a-command-line-in-a-unit-or-in-a-log) | Credentials in key files at fixed paths, never on a command line, in a unit or in a log | amended by ECO-125 | 2026-12-16 |
 | [ECO-122](#eco-122-plan-branches-and-light-checks-per-step-rounds-released-before-nogat-github-releases-by-hand-outside-consumers-and-tag-pins) | Plan branches and light checks per step, rounds released before `nogat`, GitHub Releases by hand, outside consumers and tag pins | accepted | 2026-12-16 |
 | [ECO-123](#eco-123-committed-interface-snapshots-and-a-checker-at-candidate-commits) | Committed interface snapshots and a checker at candidate commits | accepted | 2026-12-22 |
 | [ECO-124](#eco-124-candidate-api-and-cli-comparison-tables-from-committed-snapshots) | Candidate API and CLI comparison tables from committed snapshots | accepted | 2026-12-22 |
+| [ECO-125](#eco-125-deployments-an-account-per-service-encrypted-credentials-registered-ports-one-table-of-addresses) | Deployments: an account per service, encrypted credentials, registered ports, one table of addresses | accepted | 2026-12-23 |
+| [ECO-126](#eco-126-public-modules-a-project-names-beside-its-top-level) | Public modules a project names beside its top level | accepted | 2026-12-23 |
+| [ECO-127](#eco-127-what-a-web-page-can-make-a-browser-send-a-servers-hosts-writes-and-bodies) | What a web page can make a browser send: a server's hosts, writes and bodies | accepted | 2026-12-23 |
+| [ECO-128](#eco-128-how-long-a-server-keeps-a-providers-answer) | How long a server keeps a provider's answer | accepted | 2026-12-23 |
+| [ECO-129](#eco-129-one-day-per-project-for-what-its-next-major-removes) | One day per project for what its next major removes | accepted | 2026-12-23 |
+| [ECO-130](#eco-130-the-pmaxtp-atlas-one-source-its-edition-named-answers-kept-no-substitute) | The PMAXTP atlas: one source, its edition named, answers kept, no substitute | accepted | 2026-12-23 |
+| [ECO-131](#eco-131-a-paused-project-says-so-has-no-routes-and-names-its-last-day-retman) | A paused project says so, has no routes and names its last day: Retman | accepted | 2026-12-24 |
+| [ECO-132](#eco-132-one-polish-handbook-of-applied-hydrology-kept-in-hydrolog) | One Polish handbook of applied hydrology, kept in Hydrolog | accepted | 2026-12-24 |
+| [ECO-133](#eco-133-one-table-of-units-a-text-a-suffix-a-ucum-code-and-a-cf-name) | One table of units: a text, a suffix, a UCUM code and a CF name | accepted | 2026-12-24 |
+| [ECO-134](#eco-134-one-convention-of-the-command-line-for-every-project-that-has-one) | One convention of the command line, for every project that has one | accepted | 2026-12-24 |
 
 ---
 
@@ -186,6 +197,9 @@ computation tools, is the fourteenth project.
 
 **Amended by ECO-110 (2026-12-09):** Koga, a regional model of the Baltic
 Sea, is the fifteenth project.
+
+**Amended by ECO-120 (2026-12-23):** Tuga, the servers' shared HTTP layer, is
+the sixteenth project.
 
 **Decision.** The standard covers Kartograf, Hydrolog, IMGWTools, Hydrograf,
 Hydraulik, Retman, Archiwista and Nogat. BasicHydraulic is out of scope at
@@ -1026,6 +1040,8 @@ REST interface of its own, has no routes either (HUB-2.9).
 **Amended by ECO-115 (2026-12-13):** an `app` links its USAGE, where README's
 material for agents moved (HUB-4.3).
 
+**Amended by ECO-131 (2026-12-24):** a paused project has no routes (HUB-2.1).
+
 **Decision.** The rows of Nogat's AGENTS.md routing table (ECO-048) are the
 `routes` of `ecosystem.yaml`: for each project a `task` and the `command` that
 starts it (HUB-2.9). `uv run scripts/ecosystem.py agents` writes the file,
@@ -1220,6 +1236,10 @@ project of its own in front of the tools' servers, which it reaches over
 HTTP; nothing runs in its process, so hosting the GUIs as modules and the
 entry point group `nogat.gui` retire, and its levels 1 and 2 have no
 sign-in and no frames.
+
+**Amended by ECO-120 (2026-12-23):** stage 2 is Latarnik, the required front of
+a public deployment; the kit's GUI components and the regulamin are Latarnik's,
+and `design/kit/` keeps the API page.
 
 **Decision.** The GUI platform comes in two stages. Stage 1: every GUI of the
 ecosystem shows the kit's app menu, which leads to the other GUIs the
@@ -1656,6 +1676,10 @@ when next produced, never edited by hand.
 **Amended by ECO-106 (2026-12-06):** a tool on Szkarpawa's server takes
 `nogat_logging.py` through Szkarpawa (DEV-12.9).
 
+**Amended by ECO-125 (2026-12-23):** a deployment's job, which answers no HTTP,
+logs to the journal of its unit, kept 14 days by one setting of the host; a
+server's logs stay as decided here.
+
 **Decision.** Every server of the ecosystem, Hydrograf, Hydrolog's GUI,
 Obserwator's GUI and REST server and Archiwista, logs the same way (DEV-12.4
 to DEV-12.9): access, application and lifecycle records in one JSON Lines
@@ -1943,6 +1967,9 @@ not each kit version. Nogat's own schemas are already `/1`. Past entries of
 the CHANGELOG and the ECO records keep the kit versions they named.
 
 ## ECO-073 Long jobs run outside the agent's session
+
+**Amended by ECO-125 (2026-12-23):** the rule is for an agent's own jobs; a
+deployment's jobs are system units on accounts of their own.
 
 **Decision.** A job that may last more than about 10 minutes runs as a user
 systemd unit with its output in files, not as a background job of the
@@ -2310,6 +2337,12 @@ the computing host's spool, sealed nowhere and copied daily to
 `<data_dir>/backup/obserwator-spool`, until it is decided whether
 Archiwista archives them, they are kept as they are, or dropped.
 
+**Amended by ECO-120 (2026-12-23):** the captures a serving host other than the
+computing host makes on a front's demand stay on that host, are copied nowhere
+and may be dropped by its size cap; the computing host's spool keeps ECO-113's
+rule. The night's downloads restore most such answers; the rest, one provider's
+ten-minute meteorological values of the current day, is of no lasting value.
+
 **Decision.** Every answer a provider adapter of Obserwator receives —
 archive and file downloads, files an operator feeds, API answers, the GUI's
 live fetches, warnings and water-state classes included — is written to the
@@ -2532,6 +2565,11 @@ the line of its provider fed by files for `v3.3.0`; Gdańskie Wody gets its
 row once its terms give the wording.
 
 ## ECO-088 CAMELS-PL's data from IMGW-PIB carry RD; its licence is its Zenodo record's
+
+**Clarified (2026-12-23):** CC BY 4.0 covers what the depositors may license.
+Free, non-earning use is allowed on every reading; a paid service or work uses
+what CAMELS-PL took from IMGW-PIB only with IMGW-PIB's written answer
+(DEV-20.12).
 
 **Decision.** What CAMELS-PL took from IMGW-PIB (discharge, water levels,
 catchment boundaries) and what is derived from it carry, besides L (and
@@ -2905,6 +2943,11 @@ way to the element.
 
 ## ECO-094 Goniec, a QGIS plugin over the tools' servers: GPL-2.0-or-later, the profile `plugin`
 
+**Amended by ECO-120 (2026-12-23):** Goniec connects by default to the front's
+own address, its starting point and its one OGC API point; the public read-only
+API, its limits and its caching are the front's, and Obserwator keeps its
+caches of the providers when it serves a front (AGI-6.8).
+
 **Decision.** Goniec is a project of the ecosystem: a QGIS plugin,
 repository `Goniec`, QGIS folder `goniec`, a client of the tools' servers
 that computes nothing and downloads nothing for its own use; any server's
@@ -2975,6 +3018,13 @@ yet (ECO-089). Obserwator serves the API, its caching and `series hec` in
 `v3.6.0`, Goniec 0.1 follows, and its status becomes `active` then.
 
 ## ECO-095 Latarnik, the access point and GUI hub; every tool's server by one set of rules
+
+**Amended by ECO-120 (2026-12-23):** Latarnik is the required front of a public
+deployment, in a private repository; a tool serves no GUI; Latarnik serves each
+GUI's host and passes its `/api/v1/` and `/ogcapi/` to the tool's server over
+an authenticated link; its own address is a starting point and one OGC API
+point over the tools' collections, and the hub and `/<tool>/v1/…` there wait
+for its level 2; Archiwista's host is not Latarnik's.
 
 **Decision.** Latarnik is a project of the ecosystem, profile `app`,
 repository `Latarnik`, optional in every deployment: its main access point
@@ -3713,6 +3763,9 @@ moves onto it in `0.13.0`.
 
 ## ECO-107 A computation version per command; consumers carry results by it
 
+**Amended by ECO-134 (2026-12-24):** a refusal is not a result. A changed code,
+word or `details` of an error raises no version (CMP-2.9).
+
 **Decision.** Each command of a project that computes has
 `computation_version`, an integer from 1, raised whenever its result or
 error for the same input and options can change (a formula, a default,
@@ -4069,6 +4122,12 @@ adds the source, by a decision of its own.
 
 ## ECO-113 Archiwista's host is the only writer of the raw roots; the scheduled downloads are its jobs
 
+**Amended by ECO-120 (2026-12-23):** the captures a serving host other than the
+computing host makes on a front's demand stay on that host, are copied nowhere
+and may be dropped by its size cap; the computing host's spool keeps ECO-113's
+rule. The night's downloads restore most such answers; the rest, one provider's
+ten-minute meteorological values of the current day, is of no lasting value.
+
 **Decision.** In a deployment with Archiwista, Archiwista on the host of the
 data is the only writer of every raw root: Kartograf's store and
 Obserwator's raw root. Every download into them, scheduled or started by a
@@ -4415,7 +4474,157 @@ replaces its Swagger UI at `/api/docs`, and since the page sends no header of
 its own, its session's cookie alone reads the document; Hydrograf serves it
 from its backend, its proxy passing the whole of `/api/v1/docs/` on.
 
+## ECO-120 Latarnik, the required front of a public deployment; the tools serve computation
+
+**Amended (2026-12-24):** the front composes `tileMatrixSets` too: a tool's
+description of a tile set passes unchanged and links its tile matrix set at the
+front's address, so without it the link leads nowhere (AGI-6.9).
+
+**Amended (2026-12-25):** a tool's release without its GUI no longer waits for
+seven days of its page on Latarnik; the condition stands twice below, in the
+Decision and in the Consequence. It protected the users of a deployment, and a
+release changes no deployment: the installed version serves the old page until
+the deployment has Latarnik and takes the release. The seven days without a
+rollback now come before one thing only, the deletion of the data the old GUI
+kept. A tool's CHANGELOG says that a deployment installs Latarnik first or stays
+at the last release with the page. A tool past `1.0` still removes its GUI in a
+major (REL-1.1).
+
+**Decision.** A public deployment runs Latarnik, profile `app`, in front of
+every GUI it opens to others, and Latarnik's repository is private. Latarnik is
+the one place of the users' data and of the duties toward them: the pages and
+their files, the page-only routes, „Zgłoś uwagę”, the daily totals, the admin
+panel, the regulamin, the access logs and the limits per person. Each GUI keeps
+a host of its own, on which Latarnik serves the page, answers
+`GET /api/v1/server` with every service of the deployment and `/health` with
+the state of the computations the page needs, `503` while one is unreachable or
+unsupported, and passes the rest of `/api/v1/` and `/ogcapi/` to the GUI's
+computation at an address the deployment sets. Latarnik's own address is a
+starting point, with `GET /api/v1/server` and `/health`, and one OGC API point
+over every tool's collections: Latarnik composes its landing page,
+`conformance` and `collections` from the tools' own and passes each
+collection's paths unchanged to the tool that owns it, each collection's id
+unique in the ecosystem and registered. A tool serves computation only: CLI,
+library, MCP and a REST server with `/health`, the kit's API page and, where it
+serves map data, OGC API under `/ogcapi/` (Obserwator's features, Hydrograf's
+map tiles as OGC API – Tiles), through which it works alone on one computer
+(Zen 10). It serves no GUI: `<tool> gui serve`, its page-only routes, reports,
+totals, admin panel and regulamin go, with no shim, in its first release after
+its page has run on Latarnik for seven consecutive days without a rollback, a
+tool past `1.0` in its next major (REL-1.1). Hydrograf, an `app`, keeps the
+operator interface that runs its instance rather than serving its users until a
+Latarnik serving its local network has an admin panel able to take those
+operator sections (resources, cleanup, data preparation, the sewer network):
+its routes under `/api/admin/` (DEV-15.22), reachable on that local network
+only, over HTTPS behind the network's edge. The link from Latarnik to a tool's
+server, and from a tool to another it calls, is authenticated by a key per
+client, server and deployment, kept in a key file that names each client
+(AGI-6.13), over loopback, a private network the deployment controls, or TLS.
+The servers' common HTTP layer, the key's check, the limits per key, the
+trusted proxy and the client between tools included, is Tuga's, a public
+library on which Szkarpawa and Latarnik build, and whose layer the other
+servers take with their key before they move onto it at their next rework; the
+rules stay this standard's, and Tuga's conformance suite checks a server
+against them. A person's identity ends at Latarnik: a tool receives no client
+address and counts the front as one client, which runs no command that needs
+the tool's own key. Latarnik checks each tool's version, API major and commands
+against what a page needs, and answers the page of a computation that is
+unreachable or unsupported with `503` and `Retry-After`. Archiwista keeps its
+GUI, its accounts and its one process, and follows the same HTTP surface
+(DEV-15.22); serving local networks, it keeps no regulamin, and a public
+demonstration of it shows a short notice read from a file its deployment names.
+Goniec connects by default to Latarnik's own address and reads through it,
+read-only, cached and limited per person, every tool's collections at its OGC
+API point and each tool's `/api/v1` at the host `nogat-server/1` names; keys a
+front may later give its own clients change neither a tool nor Goniec. The
+kit's GUI components become Latarnik's, and so does the regulamin, the template
+for other operators included, whose versions are written only in Latarnik:
+`design/kit/` keeps the API page that the tools serve (AGI-6.12), `design/` the
+visual identity, and the rules that cite the components or a public GUI's
+duties, DEV-15.4, DEV-15.5 and DEV-15.7 to DEV-15.19, leave the standard. A
+project whose `visibility` is `private` has no routes in the routing table, no
+linked guide and no place in a release set, and no public project depends on
+it.
+
+**Why.** A deployment's computation is to move to other resources, and its
+GUIs, which serve its users and hold their data, may move first, to a provider
+under a data processing agreement. With one front the users' data, the
+regulamin and the limits stay in one place wherever the computation runs, and a
+computation that sees only the front holds no personal data and can run
+anywhere. Each public GUI repeated these duties in its own server and in its
+own form: five bootstrap documents, two prefixes and three key names for the
+admin API, three ways of reporting the totals; one page ran on a private API of
+26 routes beside its tool's REST server. A page and the API it calls are now
+released apart, so the front checks the computation before it serves the page.
+One OGC API point at the front's own address gives QGIS one connection to every
+tool's collections, while the front composes only the three documents that list
+them and changes no byte of a tool's answer. Every server repeated the same
+HTTP layer, so one library carries it, and its conformance suite checks each
+server against these rules.
+
+**Rejected.** Latarnik optional and each tool keeping its GUI (ECO-095): every
+tool would keep the duties. The pages kept in each tool and served by Latarnik
+from the tool's release: every computation's release would still carry a GUI.
+Mutual TLS, or signed short-lived assertions, on the link: certificates or
+signing keys in every tool to prove one claim, that a request is the front's,
+which a key per tool proves over an encrypted link; signed assertions stay the
+way to carry accounts. The client's address forwarded to the tools: they would
+hold personal data again. One host for every GUI with a path each: every
+published address would move, and the pages would share one origin. The GUI
+rules kept in the standard: they would cite components that are no longer
+public and bind no public project but Archiwista, which keeps its own copy. A
+reference module of the front key in Nogat, copied into each server: each would
+still build the limits, the trusted proxy and the client around it, which one
+library carries whole. A group `tiles` reserved in `/api/v1` for map tiles:
+QGIS reads no such path as a map source, while it opens OGC API – Tiles with
+their style. The front's own address as a starting point only: a connection per
+tool in QGIS; two tools' whole `/ogcapi/` trees passed through one address: two
+landing pages on one path, and answers the front would have to rewrite. The
+regulamin kept public: a template for operators whose deployment needs the
+private front anyway.
+
+**Consequence.** ECO-094 and ECO-095 are amended, ECO-113 and ECO-084 are
+amended for the captures a serving host other than the computing host makes on
+a front's demand, and ECO-058's stage 2 is the required front. ECO-062,
+ECO-067, ECO-098, ECO-117 and ECO-118 hold for the GUIs Latarnik and Archiwista
+serve; ECO-106 and ECO-119 hold for the API page. In standard 1.12: DEV §1 (the
+profiles and a private project), DEV §15 (DEV-15.4, DEV-15.5 and DEV-15.7 to
+DEV-15.19 retired, DEV-15.6 and DEV-15.21 reworded, DEV-15.22 new), DEV-12.4
+(`site`), DEV-18.1, AGI-6.1 (map tiles under `/ogcapi/`), AGI-6.2 (a relative
+`servers` that names `/api/v1`, a security scheme for every protected
+operation), AGI-6.7 to AGI-6.11 (AGI-6.10 also names the path parameter
+`job_id`), HUB-1.1, HUB-2.1, HUB-2.9, HUB-4.3 and REL-6.1 change, and AGI-6.13
+is new. Within version 1 (AGI-4.1), `nogat-log/1` gains `site` and the
+descriptions of `nogat-server/1` change; the meanings of `unauthorized` and
+`forbidden` name the reasons `front_key_missing`, `front_key_invalid` and
+`public_read_only`. The kit becomes `2.0.0`, the API page alone: the
+regulamin's files and `scripts/terms.py` with its tests leave Nogat with the
+components, their history staying. The registry marks Latarnik `private`, drops
+its dependency on Archiwista and adds one on Statystyk; Goniec's entry names
+the front's contract, no private project; each project with OGC API lists its
+collections' ids, which `validate` keeps unique; each tool's `interfaces.gui`
+and the routes naming `gui serve` go with its GUI, Obserwator's profile `app`
+with its `v4.0.0`, and the schema's `interfaces.gui` with the last of them;
+`validate`, `agents` and `set` leave private projects out. Each project changes
+on its own, producers first: Tuga, then Szkarpawa on it with the front key for
+its tools, and Kartograf's, Hydrograf's and Obserwator's front key through
+Tuga's layer; Hydrograf's page-only routes out of `/api/v1` and its map tiles
+under `/ogcapi/`; Obserwator's REST conformance and its page's commands in
+`3.x` minors; Archiwista's page-only routes under `/api/` and its copy of the
+regulamin removed. Then Latarnik takes the pages one at a time, and each tool
+removes its GUI in its first release after seven consecutive days of its page
+on Latarnik without a rollback; Obserwator deprecates its GUI in a `3.x` minor
+and removes it in `v4.0.0` (REL-1.1). Hydrograf's operator interface stays when
+its GUI goes, its routes moved under `/api/admin/`, reachable on its local
+network only, until a Latarnik serving that network has an admin panel able to
+take those operator sections (resources, cleanup, data preparation, the sewer
+network). Published code stays available under its licence.
+
 ## ECO-121 Credentials in key files at fixed paths, never on a command line, in a unit or in a log
+
+**Amended by ECO-125 (2026-12-23):** the variable `<NAME>` never holds a
+credential, a person's one-off command included; the fixed key file is read
+first and the file of `<NAME>_FILE` second.
 
 **Decision.** A credential a project reads (a key, a token, a provider's
 account) comes from its key file, `<config>/nogat/keys/<project>-<name>.key`,
@@ -4528,6 +4737,12 @@ first PyPI releases and MCP Registry entries follow it (6.2, 6.3).
 
 ## ECO-123 Committed interface snapshots and a checker at candidate commits
 
+**Amended (2026-12-24):** `NC-CALLS` also checks the calls of a producer that
+the registry declares as a program or a server (HUB-2.6), which no manifest
+pins: at its commit in the candidate, else its branch. An outside consumer's
+are checked against the producer's newest release, and what is found there is
+marked `outside`, since that consumer pins no version of it.
+
 **Decision.** Every project with an interface commits `interface/` in format
 `nogat-interface/1`, with `catalog.json`, `cli.json`, `mcp.json`,
 `openapi.json`, `routes.json`, `library.json`, `config.json`, `errors.json`
@@ -4612,3 +4827,304 @@ interfaces and change between runs.
 
 **Consequence.** Standard 1.11 records the comparison outputs; the checker's
 step adds their generator and its reproducibility tests.
+
+## ECO-125 Deployments: an account per service, encrypted credentials, registered ports, one table of addresses
+
+**Decision.** On a production host each service runs as a system unit on an
+account of its own, the host's services sharing one data group, one
+`nogat.toml` named by `NOGAT_CONFIG` and one rule for the modes of directories
+(DEV-18.8, DEV-18.9). A credential comes only from a file: the fixed key file
+first, then the one `<NAME>_FILE` names, which on a production host is the
+service manager's encrypted credential; a variable that holds the value is
+refused, for a one-off command too (DEV-13.1, DEV-18.4), and `config show`
+names the file each credential comes from (DEV-18.6). A caller finds a
+computation in one table of `nogat.toml` keyed by service (DEV-18.1). The
+registry gives every server a default port of its own (HUB-2.10). A
+deployment's jobs log to the journal, kept 14 days (DEV-12.10).
+
+**Why.** A value in the environment passes to every child process, and an
+exception for a person's command kept that path open in every reader. Services
+on one account read each other's secrets, and an encrypted credential leaves
+none in a copy of the disk or a backup. The fixed file is read first so that a
+tool on a person's computer needs no setting; a file forgotten there on a host
+would hide the unit's credential, which `config show` therefore shows. One
+table moves a computation by one line, and its keys are services because two
+versions of one tool may serve side by side. Six servers had the default port
+8070, and none was registered. Some jobs wrote to files that nothing deleted.
+
+**Rejected.** Containers for every service: an image pays only where native
+builds or a database need one. One production account: it protects from the
+agents but not one service from another. An environment variable that overrides
+an address: a second place to look for it. A front as the address registry of
+the tools: they would need the front to work. Job logs in files each job
+deletes: the deletion would be written in every job.
+
+**Consequence.** Standard 1.12: DEV-12.7, DEV-13.1, DEV-17.6, DEV-18.1,
+DEV-18.4, DEV-18.6, AGI-3.5 and HUB-2.1 change, and DEV-12.10, DEV-18.8,
+DEV-18.9 and HUB-2.10 are new; ECO-066, ECO-073 and ECO-121 are amended. Each
+server moves to its registered port and each reader to the order of files in
+its own repository; a tool past `1.0` keeps a deprecated name or port until its
+next major (REL-1.1). Each host moves to accounts and encrypted credentials
+after a trial of its own.
+
+## ECO-126 Public modules a project names beside its top level
+
+**Decision.** Beside `__all__` of its top-level package a project may name
+modules public, each with an `__all__` of its own. `library.json` lists each
+with its names and signatures, and the checker accepts an import from them and
+refuses every other submodule (AGI-7.1, `NC-LIB`).
+
+**Why.** Frameworks and producers serve consumers with narrow needs: the tests
+of a tool, the hooks of a server, a client with an extra of its own. Their
+consumers imported private modules, since the top level could offer these names
+only by loading them for every caller, against AGI-7.3.
+
+**Rejected.** Every name on the top level: heavy imports and one crowded
+namespace. Every module without a leading underscore public: a producer would
+promise modules it never meant to, and could move none. A list kept only in the
+documentation: the checker could not read it.
+
+**Consequence.** Standard 1.12 amends AGI-7.1; `nogat-interface/1` takes the
+optional `modules` in `library.json`, within the same version (AGI-4.1). Each
+producer decides which modules it names, and its consumers' findings leave the
+baselines as it does.
+
+## ECO-127 What a web page can make a browser send: a server's hosts, writes and bodies
+
+**Decision.** A server without a key file answers only for the hosts it knows
+and takes no write from a page of another site; every server takes only the
+body types it names and no path with a control character. An IPv6 client is
+counted by its /64 network, and `X-Forwarded-Prefix` is read only from a proxy
+that a setting says sets it (AGI-6.9). Tuga's layer does all of this, and its
+conformance suite has a case for the hosts, the writes, the bodies, the prefix
+and such a path.
+
+**Why.** A server on 127.0.0.1 is no private one: any page a person opens may
+post to it, and one that points a name of its own at this computer (DNS
+rebinding) reads its answers as those of its own site. An empty CORS stops
+neither the write nor the rebound read. One subscriber holds a whole /64 and
+could take a new address for each request. A proxy that does not know
+`X-Forwarded-Prefix` passes on the one its visitor sent, and the links of an
+OGC API would then lead where the visitor chose. A router whose pattern ends in
+`$` matches a path with a line feed at its end, so a check by the path missed a
+keyed run.
+
+**Rejected.** CORS alone: it hides an answer and lets the write happen. A token
+in each page: a tool's server has no page to give it. The same checks for a
+request with a client's key: no page holds the key, and a front names hosts the
+tool does not know. `415` for the body: the error registry has no code with it.
+Refusing `/health` under another name: a monitor calls it by an address or a
+container's name, and it tells the state and the version only.
+
+**Consequence.** Standard 1.12 amends AGI-6.9. A server reached by another
+name, a container's, a network address or the public name of a proxy that keeps
+`Host`, names it in its settings, or answers `403`; a server that takes files
+names their type; a deployment's proxy sets or clears the three headers.
+
+## ECO-128 How long a server keeps a provider's answer
+
+**Decision.** The tool declares for each source how long its server keeps an
+answer. The provider's terms decide where they speak; where they were read and
+are silent, current data are asked for again after 10 minutes and served for at
+most an hour, an answer read per station for 10 minutes, lists and capabilities
+for a day; a source whose terms nobody has read is not kept or served
+(AGI-6.8).
+
+**Why.** AGI-6.8 asks for a cache of bounded age and gave no bound, so each
+tool would have chosen its own, or none. What a tool receives of operational
+data is already kept as a capture (ECO-084), so a cache of minutes forbids
+nothing new, and serving stays the operator's switch. Of the terms read, none
+forbids a copy, and SMHI asks for a cache in time. Two numbers, not one: with
+the same limit for asking and for serving, a request waits at every expiry, and
+a provider's outage becomes an error at once.
+
+**Rejected.** No cache until a provider allows it in writing: one request to
+the provider per visitor, which providers object to. Obeying every
+`Cache-Control`: IMGW-PIB's API sends `no-store` on every answer, a default of
+its software and no condition of its terms. 10 minutes and nothing more: every
+outage would show at once.
+
+**Consequence.** Standard 1.12 amends AGI-6.8. Each tool with live sources
+keeps one table of its declarations, read again when a provider or its terms
+change. Tuga's `ProviderCache` keeps an answer no longer than its declaration,
+and nothing of a source without one.
+
+## ECO-129 One day per project for what its next major removes
+
+**Decision.** From `1.0.0` a release announces what the next major removes at
+least six months ahead, everywhere a client looks, with one day per project,
+which may move later and never earlier; `Deprecation` and `Sunset` stand on the
+answers of a route that goes away, not on a setting's (REL-1.5).
+
+**Why.** Only a major removes (REL-1.1), so several dates would promise what no
+release does. Six months cover a field season or a semester and lie between the
+month of a small weather service and the two years of a large platform. The
+headers speak of the resource asked for: on a server's mode they would announce
+the end of a route that stays, while the one who must act is the operator.
+
+**Rejected.** `Deprecation` without a date: a client learns that and not when.
+A day per removal: they differ, yet one major removes all. Twelve months: the
+maintainer carries every alias for longer, for clients nobody knows of.
+
+**Consequence.** Standard 1.12 gains REL-1.5. `0.y.z` stays free (REL-1.1), so
+today it binds Obserwator alone, for its `4.0.0`.
+
+## ECO-130 The PMAXTP atlas: one source, its edition named, answers kept, no substitute
+
+**Decision.** Obserwator asks IMGW-PIB's current atlas for the cells users ask
+for, keeps the answers with their edition and the day they were fetched, asks
+again after 30 days, and serves a kept one, saying so, when the source does not
+answer. No tool copies the whole atlas without IMGW-PIB's written consent, and
+none puts another model's depth in its place. A product names the edition
+(DEV-20.2).
+
+**Why.** The API changed its address with the new edition and the old one went
+on answering, so a tool served the superseded atlas without knowing it. The
+terms ask for the source and the note of processing and do not limit keeping.
+
+**Rejected.** A crawl of about 410 thousand cells: the terms are silent on a
+copy of the whole. A stored grid per area, until users need a catchment's mean.
+The formula of Bogdanowicz and Stachý as a fallback: it lies well below the
+atlas for long rains and does not hold in the mountains, and a wrong number is
+worse than an error that names the atlas.
+
+**Consequence.** Standard 1.12 amends DEV-20.2; the lines PS, PP, M and RK
+stay. Obserwator moves to the current atlas and names its edition in every
+answer, a stored cell of another edition is never read as current, and a reader
+of its document carries the edition on.
+
+## ECO-131 A paused project says so, has no routes and names its last day: Retman
+
+**Decision.** A project with `status: paused` has no `routes`, says so in the
+first lines of its README with the versions it works with, gets no `request`
+issue from a release round, and the decision that pauses it names its last day
+(HUB-2.1). Retman is paused from 2026-12-24. By 2027-12-31 it returns or its
+repository is archived.
+
+**Why.** Retman works with its tools' commits of November 2026, which lack
+later corrections of data and formulas, and the routing table still sent agents
+to it. The names of the tools' commands, and then of the fields in their
+results, are being settled: a move to the present tools now would be repeated
+after each of the two, and one after both does the work once. A pause without
+an end is an archive that does not say so, hence the day.
+
+**Rejected.** Retman at the pace of the members: one more repository in every
+round, for calls that change again. A `request` issue at every round while it
+is paused: a list nobody takes up. An archived repository now: it reads as
+abandoned and takes no correction, not even of its notice. No longer an outside
+consumer: `set check` would fail on its pins, which stay.
+
+**Consequence.** Standard 1.12 amends HUB-2.1, HUB-2.9 and DOC-12.1;
+`validate` refuses the routes of a paused project. Retman gives no PMAXTP, since
+its Obserwator reads the superseded atlas (ECO-130), and refuses Obserwator 3.1
+and later. It stays in `outside_consumers`. It returns when the names of the
+tools' commands and result fields have settled, or earlier when someone needs
+it.
+
+## ECO-132 One Polish handbook of applied hydrology, kept in Hydrolog
+
+**Decision.** `docs/podrecznik/` of Hydrolog is the handbook of the whole
+ecosystem: Polish, under CC BY 4.0, with the formulas of Hydrolog, Statystyk
+and Meteorolog in frames generated from the specs of the tool that computes them
+(DOC-1.2). A formula that moves to another tool keeps its chapter. Meteorolog is
+a development dependency of Hydrolog for it; no user installs it.
+
+**Why.** When the statistics moved to Statystyk and Meteorolog (ECO-105) their
+explanation did not: three chapters stayed only at Hydrolog's tag `v0.13.0`,
+where nothing compared them with what the tools compute. The chapters lean on
+each other: a design flow needs the frequency of floods, and both need the tests
+of homogeneity.
+
+**Rejected.** A part of the handbook in each tool: three generators, licences and
+glossaries, and chapters that contradict each other. The handbook in Nogat: the
+standard would depend on three tools that depend on it. A repository of its own:
+one more member in every round for one folder; it is right when a second author
+joins or a printed edition is wanted.
+
+**Consequence.** Standard 1.12 amends DOC-1.2. A changed text of a formula stops
+Hydrolog's gate when Hydrolog moves its pin of Statystyk or Meteorolog, until
+the translation is reviewed; Hydrolog comes after both in a release round. The
+READMEs of the three tools link the handbook.
+
+## ECO-133 One table of units: a text, a suffix, a UCUM code and a CF name
+
+**Decision.** `UNITS` of the formulas reference module gives each unit one row:
+its text in documents, forms and docstrings (`m3/s`), its suffix in names
+(`_m3_per_s`), its UCUM code and its CF name (CMP-4.3). The suffix follows from
+the text by one rule, `/` read as `_per_` in every compound unit, discharge
+included; `percent`, `days`, `months`, `years` and `bytes` are words. An
+option's `unit` is the text. The names without a suffix are one closed list in
+`vocabulary.json` (DEV-8.2).
+
+**Why.** Each tool spelled units in its own way: `°C`, `degC` and a bare `c`;
+`_m3s`, `_m3_per_s` and `_ms` for metres per second, which reads as
+milliseconds; `threshold` and `max_gap` with no unit at all. The text is what a
+person reads in every form and what stored series already hold. UCUM and UDUNITS
+contradict each other (`a` is a year in one and an area in the other, `degC` is
+unknown to UCUM and `deg` to UDUNITS), so neither can be the one spelling, and a
+row holds both.
+
+**Rejected.** The table's key as the value of `unit`: people would read
+`m3_per_s` in every form. UCUM codes everywhere: `Cel` and `har` say nothing to a
+hydrologist, NetCDF needs UDUNITS anyway, and Manning's coefficient has no code.
+`_m3s` as the one exception: an exception to explain in every tool. `_d` and `_a`
+for days and years: it would rename correct names in four tools for nothing.
+
+**Consequence.** Standard 1.13 amends CMP-4.3, DEV-8.2, DEV-9.2 and AGI-2.3, and
+`NC-UNITS` reports a name that lacks its unit's suffix. Options take their new
+names first, each with an alias; the fields of documents follow with the rules of
+the data model, so a result may still hold `discharge_m3s` until then. Szkarpawa
+and Hydraulik copy the module again.
+
+## ECO-134 One convention of the command line, for every project that has one
+
+**Decision.** AGI §3 is one chapter with one table of its rules. Eight choices stand
+behind it:
+
+1. The second word of a command is a verb for an action on data or a store, and
+   may be the method or the quantity of a computation (AGI-3.9). No command is
+   renamed for this rule.
+2. The rules bind every project with a command line, an `app` too; the rules of
+   the catalog bind a `tool` only.
+3. A renamed name stays accepted through one minor release in `0.y` and until
+   the next major from `1.0`, and warns in the result, in the help and in a failed
+   run (AGI-3.20). This one rule takes the place of an exception for each round,
+   as ECO-101 and ECO-108 were; principle 12 holds from the day the time ends.
+4. The rules are those the tools already follow best: one place for the shared
+   flags, one form of yes and no, of lists, dates, years and areas, one role for
+   each output, one plan that writes nothing, one form of errors and settings
+   (AGI-3.10 to AGI-3.18, DEV-18.6).
+5. The conventions are shared, not the code: a command line written by hand stays
+   where it is and meets the rules in its own code.
+6. `server`, `mcp` and `admin` run the program and are no operations of its
+   catalog; every other command of a tool is in both (AGI-3.19). A tool serves no
+   page, so `gui serve` is no name of the convention (ECO-120); Obserwator's works
+   as an old name until its `4.0.0`.
+7. `jobs` stays the word of a tool's server (AGI-6.10), but an `app` whose own
+   jobs are its product, as Archiwista's are, may have the group `jobs`
+   (AGI-6.1). The schemas cannot tell a project's profile, so they allow the
+   word and `NC-CLI` refuses it to a `tool`.
+8. The shared reasons of an error raise no `computation_version`: consumers carry
+   results by the version, and a refusal is none (CMP-2.9).
+
+**Why.** Eleven command lines came from seven parsers, and each differed wherever
+the standard was silent: three rules for the place of a flag, five forms of a
+list, one of which kept the last value without a word, three ways to name the
+CRS of a box, so that four numbers were metres in one tool and degrees in the
+next. A person or an agent who knew one tool guessed wrong in another.
+
+**Rejected.** A verb in every command: about ninety names changed, `hydrolog tc
+faa` among them, for no clearer meaning. The rules for `tool` alone: the two
+command lines an operator uses most would stay outside. Every command line on
+Szkarpawa: weeks of work to exchange parsers that can follow the same rules. No
+aliases in `0.y`: every script and stored call breaks on the day of a release.
+One shared module that builds the error document: the document has its schema,
+and a test of each program's behaviour finds a wrong one.
+
+**Consequence.** Standard 1.13: AGI-3.1 to AGI-3.8, AGI-2.2, AGI-2.4, AGI-9.2,
+DEV-12.2, DEV-18.6, DEV-19.1, DEV-19.10, DEV-19.17 and ERR-1 are amended;
+AGI-3.9 to AGI-3.21 are new; CMP-2.9 is amended. No code of the error registry changes; of
+`schemas/agent/`, `commands-1` allows the group `jobs` and refuses `docs`
+(AGI-6.1 amended). Each tool renames in one minor release, with aliases;
+Obserwator adds the new names in a `3.x` release and removes the old ones in its
+`4.0.0`.

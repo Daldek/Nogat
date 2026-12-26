@@ -2,8 +2,8 @@
 
 `uv run scripts/ecosystem.py standard` runs every check and exits 1 on a
 problem; `--write` first regenerates the blocks this module owns (the error
-registry tables in standards/ERROR_REGISTRY.md, and AGI-3.4's and DEV-8.3's
-tables from standards/vocabulary.json).
+registry tables in standards/ERROR_REGISTRY.md, the tables of AGI-3.4, AGI-3.9,
+DEV-8.2 and DEV-8.3 from standards/vocabulary.json, and CMP-4.3's from `UNITS`).
 """
 
 from __future__ import annotations
@@ -48,10 +48,14 @@ GENERATED = re.compile(
     r"(?P<close><!-- end generated -->)",
     re.DOTALL,
 )
+RETIRED = re.compile(r"<!-- retired -->\n(.*?)<!-- end retired -->\n", re.DOTALL)
 MARKERS = re.compile(r"The markers are (?P<names>[^;]+);")
 
 # Directories with legacy files kept verbatim until replaced (DOC-11.1).
 LEGACY = ("standards/legacy/", "standards/templates/", "standards/configs/")
+# History cites a requirement as it was when written; a retired ID may stand
+# here and nowhere else.
+CITES_RETIRED = ("CHANGELOG.md", "standards/DECISIONS.md", "release-sets/")
 CITING_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".json", ".toml"}
 
 
@@ -96,15 +100,21 @@ def id_problems(root: Path) -> list[str]:
     Definitions are `**PREFIX-n.m**` at the start of a line in the topic
     document whose header names the prefix; sections are `## n.` headings of
     that document; decisions are `## ECO-nnn` headings of DECISIONS.md. The
-    changelog of standards/README.md is history and is not checked.
+    changelog of standards/README.md is history and is not checked. An ID
+    listed between `<!-- retired -->` and `<!-- end retired -->` of a topic
+    document may be cited only in the files of CITES_RETIRED, and defined
+    nowhere again.
     """
     problems: list[str] = []
     standards = root / "standards"
     defined: Counter[str] = Counter()
+    retired: set[str] = set()
     sections: set[tuple[str, str]] = set()
     for path in sorted(standards.glob("*.md")):
         text = path.read_text(encoding="utf-8")
         header = DOC_PREFIX.search("\n".join(text.splitlines()[:5]))
+        for block in RETIRED.finditer(text):
+            retired |= {m["id"] for m in CITED_ID.finditer(block[1])}
         for m in DEFINITION.finditer(text):
             defined[m["id"]] += 1
             if header is None or not m["id"].startswith(header["prefix"] + "-"):
@@ -112,6 +122,9 @@ def id_problems(root: Path) -> list[str]:
         if header is not None:
             sections |= {(header["prefix"], m["n"]) for m in SECTION.finditer(text)}
     problems += [f"{i} defined {n} times" for i, n in sorted(defined.items()) if n > 1]
+    problems += [
+        f"{i} is retired and defined again" for i in sorted(retired & set(defined))
+    ]
     decisions = (standards / "DECISIONS.md").read_text(encoding="utf-8")
     ecos = Counter(m["id"] for m in ECO_HEADING.finditer(decisions))
     problems += [f"{i} defined {n} times" for i, n in sorted(ecos.items()) if n > 1]
@@ -121,9 +134,14 @@ def id_problems(root: Path) -> list[str]:
         if rel.startswith("tests/"):
             continue
         text = _without_changelog(path, path.read_text(encoding="utf-8"))
+        text = RETIRED.sub(lambda m: "\n" * m[0].count("\n"), text)
+        history = rel.startswith(CITES_RETIRED)
         for number, line in enumerate(text.splitlines(), 1):
             for m in CITED_ID.finditer(line):
-                if m["id"] not in defined:
+                if m["id"] in retired:
+                    if not history:
+                        problems.append(f"{rel}:{number}: {m['id']} is retired")
+                elif m["id"] not in defined:
                     problems.append(f"{rel}:{number}: {m['id']} is not defined")
             for m in CITED_SECTION.finditer(line):
                 if (m["prefix"], m["n"]) not in sections:
@@ -267,22 +285,35 @@ def error_tables(registry: dict[str, Any]) -> dict[str, str]:
 
 
 def vocabulary_tables(vocabulary: dict[str, Any]) -> dict[str, str]:
-    """Return AGI-3.4's and DEV-8.3's tables from vocabulary.json, by block name."""
+    """Return the tables of vocabulary.json by block.
+
+    They are those of AGI-3.4, AGI-3.9, DEV-8.2 and DEV-8.3.
+    """
     options = ["| Option | Meaning |", "|---|---|"]
     options += [f"| {o['label']} | {o['meaning']} |" for o in vocabulary["options"]]
     verbs = ["| Prefix | Meaning |", "|---|---|"]
     verbs += [f"| {v['label']} | {v['meaning']} |" for v in vocabulary["verbs"]]
+    unsuffixed = ["| Name | Its unit | What it is |", "|---|---|---|"]
+    for entry in vocabulary["unsuffixed"]:
+        declared = ", ".join(f"`{unit}`" for unit in entry["units"]) or "none declared"
+        unsuffixed.append(f"| `{entry['name']}` | {declared} | {entry['meaning']} |")
+    commands = ["| Verb | What it does |", "|---|---|"]
+    commands += [
+        f"| `{c['verb']}` | {c['meaning']} |" for c in vocabulary["command_verbs"]
+    ]
     return {
         "shared-options": "\n".join(options) + "\n",
+        "command-verbs": "\n".join(commands) + "\n",
+        "names-without-suffix": "\n".join(unsuffixed) + "\n",
         "function-prefixes": "\n".join(verbs) + "\n",
     }
 
 
-def unit_suffixes(root: Path) -> dict[str, str]:
-    """Return the unit suffix map: `_<unit>` to its quantity, from `UNITS`.
+def load_units(root: Path) -> dict[str, Any]:
+    """Return `UNITS` of standards/reference/nogat_formulas.py by key (CMP-4.3).
 
-    The only unit table is `UNITS` of standards/reference/nogat_formulas.py
-    (CMP-4.3); this map is derived from it, never kept by hand.
+    It is the only unit table: the table of CMP-4.3 and the checks of names are
+    derived from it, never kept by hand.
     """
     path = root / "standards" / "reference" / "nogat_formulas.py"
     spec = importlib.util.spec_from_file_location("_nogat_formulas_units", path)
@@ -294,17 +325,28 @@ def unit_suffixes(root: Path) -> dict[str, str]:
         spec.loader.exec_module(module)
     finally:
         del sys.modules[spec.name]
-    return {f"_{name}": unit.quantity for name, unit in module.UNITS.items()}
+    return dict(module.UNITS)
+
+
+def units_table(units: dict[str, Any]) -> str:
+    """Return the table of CMP-4.3: each unit's text, suffix, UCUM code, CF name."""
+    rows = ["| Unit | Suffix of a name | UCUM | CF |", "|---|---|---|---|"]
+    for unit in units.values():
+        cells = (unit.text, unit.suffix and f"_{unit.suffix}", unit.ucum, unit.cf)
+        rows.append(
+            "| " + " | ".join(f"`{cell}`" if cell else "–" for cell in cells) + " |"
+        )
+    return "\n".join(rows) + "\n"
 
 
 def vocabulary_problems(
-    vocabulary: Any, schema: dict[str, Any], suffixes: dict[str, str]
+    vocabulary: Any, schema: dict[str, Any], units: dict[str, Any]
 ) -> list[str]:
     """Check vocabulary.json: its schema, unique names, rules and units.
 
     An entry without a rule fails the schema; a name used twice, across the
-    options or across the prefixes, and a unit that is not in `UNITS` are
-    problems of their own.
+    options, across the prefixes or across the names without a suffix, and a unit
+    that is not a text of `UNITS` are problems of their own.
     """
     shown = "standards/vocabulary.json"
     errors = sorted(
@@ -324,12 +366,25 @@ def vocabulary_problems(
             for name, count in sorted(names.items())
             if count > 1
         ]
-    units = {suffix[1:] for suffix in suffixes}
+    counts = Counter(entry["name"] for entry in vocabulary["unsuffixed"])
+    problems += [
+        f"{shown}: unsuffixed: {name!r} is defined {count} times"
+        for name, count in sorted(counts.items())
+        if count > 1
+    ]
+    texts = {unit.text for unit in units.values()}
+    problems += [
+        f"{shown}: {entry['name']!r} has unit {unit!r}, not in UNITS of "
+        "nogat_formulas.py"
+        for entry in vocabulary["unsuffixed"]
+        for unit in entry["units"]
+        if unit not in texts
+    ]
     for entry in vocabulary["options"]:
         for name, unit in sorted(entry.get("unit", {}).items()):
             if name not in entry["names"]:
                 problems.append(f"{shown}: unit of {name!r}, which the entry lacks")
-            if unit not in units:
+            if unit not in texts:
                 problems.append(
                     f"{shown}: {name!r} has unit {unit!r}, not in UNITS of "
                     "nogat_formulas.py"
@@ -429,12 +484,6 @@ def project_list_problems(root: Path, registry: dict[str, Any]) -> list[str]:
     projects = registry["projects"]
     members = {p["name"] for p in projects if "hub" not in p["profiles"]}
     lower = {n.lower() for n in members}
-    # A plugin is no Python distribution: no lock or audit lists it (DEV §1).
-    packaged = {
-        p["name"].lower()
-        for p in projects
-        if "hub" not in p["profiles"] and p["profiles"] != ["plugin"]
-    }
     clis = {p["interfaces"]["cli"] for p in projects if p["interfaces"]["cli"]}
     checks: list[tuple[str, str, set[str]]] = [
         (
@@ -451,16 +500,6 @@ def project_list_problems(root: Path, registry: dict[str, Any]) -> list[str]:
             "standards/README.md",
             r"Shared rules for (?P<names>[^.]+?) and Nogat\.",
             members,
-        ),
-        (
-            "standards/ci/ci.yml",
-            r"for p in (?P<names>[a-z ]+); do",
-            packaged,
-        ),
-        (
-            "standards/ci/README.md",
-            r"distributions \((?P<names>[`a-z,\s]+?) and their",
-            packaged,
         ),
     ]
     problems = []
@@ -493,31 +532,24 @@ def project_list_problems(root: Path, registry: dict[str, Any]) -> list[str]:
 def marker_problems(root: Path, registry: dict[str, Any]) -> list[str]:
     """Check the store markers listed in DEV-19.12 against the registry.
 
-    Every project that provides a `store` has the marker `<tool>-store.json`,
-    `<tool>` being its CLI; the sentence "The markers are …;" must name exactly
-    those files.
+    A `store` a project provides is marked by the file named like its id
+    without the version: `obserwator-data/1` by `obserwator-data.json`. The
+    sentence "The markers are …;" must name exactly those files.
     """
-    problems: list[str] = []
-    expected: set[str] = set()
-    for project in registry["projects"]:
-        if not any(item["kind"] == "store" for item in project["provides"]):
-            continue
-        cli = project["interfaces"]["cli"]
-        if cli is None:
-            problems.append(
-                f"{project['name']}: provides a store but has no CLI, so no "
-                "marker name (DEV-19.12)"
-            )
-        else:
-            expected.add(f"{cli}-store.json")
+    expected = {
+        f"{item['id'].partition('/')[0]}.json"
+        for project in registry["projects"]
+        for item in project["provides"]
+        if item["kind"] == "store"
+    }
     rel = "standards/DEVELOPMENT_STANDARDS.md"
     m = MARKERS.search((root / rel).read_text(encoding="utf-8"))
     if m is None:
-        return [*problems, f"{rel}: marker list not found ({MARKERS.pattern})"]
+        return [f"{rel}: marker list not found ({MARKERS.pattern})"]
     found = _names(m["names"])
-    if found != expected:
-        problems.append(
-            f"{rel}: DEV-19.12 lists markers {sorted(found)}, the registry's "
-            f"stores have {sorted(expected)}"
-        )
-    return problems
+    if found == expected:
+        return []
+    return [
+        f"{rel}: DEV-19.12 lists markers {sorted(found)}, the registry's "
+        f"stores have {sorted(expected)}"
+    ]

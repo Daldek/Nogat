@@ -234,6 +234,20 @@ def test_route_problems_reports(
     assert any(problem in found for found in guide.route_problems(registry))
 
 
+def test_a_paused_project_has_no_routes_and_stays_in_the_list_of_tools() -> None:
+    registry = _registry()
+    alpha = registry["projects"][1]
+    alpha["status"] = "paused"
+    assert guide.route_problems(registry) == [
+        "Alpha: a paused project has no routes (HUB-2.1)"
+    ]
+    del alpha["routes"]
+    assert guide.route_problems(registry) == []
+    text = guide.render(registry)
+    assert "[Alpha][alpha]" not in text
+    assert "| Alpha | paused |" in text
+
+
 def _plugin() -> dict[str, Any]:
     plugin = _project(
         "Gamma",
@@ -270,3 +284,12 @@ def test_render_lists_a_plugin_by_its_folder_and_routes_none_of_it() -> None:
     tools = {row[0]: row for row in _table(text, "Tools")}
     assert tools["Gamma"][2] == "QGIS plugin `gamma`"
     assert all(row[1] != "[Gamma][gamma]" for row in _table(text, "Routing table"))
+
+
+def test_a_private_project_has_no_row_and_no_link() -> None:
+    registry = _registry()
+    registry["projects"].append(
+        _project("Gamma", profiles=["app"], visibility="private", routes=[])
+    )
+    assert guide.route_problems(registry) == []
+    assert "gamma" not in guide.render(registry).lower()

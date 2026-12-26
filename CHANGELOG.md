@@ -6,6 +6,238 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-26
+
+- Release set `v0.12.0` (`release-sets/v0.12.0/`, REL-6.6, HUB-7.2): candidate-34, verified by the
+  workflow `verify-candidate` (run 51896901357; its result in the set's README), with every member at a
+  release tag: Kartograf `v0.16.0`, Obserwator `v3.14.0`, Hydrolog `v0.18.0`, Archiwista `v0.12.0`, Statystyk `v0.5.0`, Meteorolog `v0.4.0`, Szkarpawa `v0.8.0`,
+  Hydrograf `v0.13.0` (an app on its own lock, not installed by the set) and, new in the set, Tuga
+  `v0.1.0`. The set's README says what to do before an upgrade and names the six
+  patch releases of 2026-12-26 that the set does not hold. As before, the set is installed as
+  an environment, not with `uv tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- The set also publishes the round of 2026-12-25, which released its members without `nogat`
+  (REL-6.6): candidate-30, verified by run 51704970524, then Kartograf `v0.15.0`, Obserwator `v3.13.0`,
+  Hydrograf `v0.12.0` and Archiwista `v0.11.0` with their patches of that day.
+- Standard 1.13 is published: it reaches `main` with this release, and the merge commit is tagged
+  `std-1.13` (HUB-6.1). It holds 1.12, which was never published on its own. Their changes are listed
+  in `standards/README.md`.
+
+### Added
+- Standard 1.13: one table of units (CMP-4.3, ECO-133). `UNITS`
+  of `nogat_formulas.py` gives each unit its text (`m3/s`), its suffix in names
+  (`_m3_per_s`), its UCUM code and its CF name, and has 41 units; `convert()`
+  takes a key or a text. `vocabulary.json` lists the names without a suffix
+  under `unsuffixed`. `NC-UNITS` reports `missing_suffix`, a declared unit whose
+  suffix the name lacks, and no longer `unit_conflict`, which a suffix rules
+  out. A project with a copy of `nogat_formulas.py` copies it again.
+- Standard 1.13: the convention of the command line (AGI §3,
+  ECO-134), for every project that has one; `vocabulary.json` has the options it
+  shares, `--input-file`, `--sheet`, `--dataset`, `--product`, `--release`,
+  `--provider`, `--year-type`, a point's and the short flags among them, and
+  `--crs` alone for the CRS of `--bbox`.
+- `conformance` has the rule `NC-CLI`, the convention of the command line in the
+  committed snapshots: a value without a flag, a short flag, an on-or-off option
+  without its pair, a command without a group or named `check`, a command that is
+  in the catalog or the CLI alone, a box without its CRS, a date without `format`,
+  a file's option without `-file`, a write without `--check`. `NC-NAMES` reports
+  the names `vocabulary.json` lists under `deprecated` (`first_year`, `bbox_crs`,
+  `dry_run` …). The baselines hold what the tools rename in their own steps.
+- The group `jobs` is allowed to an `app` whose own jobs are its product
+  (AGI-6.1, ECO-134). `commands-1`, and with it the command an error, a result
+  and a command list name, takes `jobs …` and refuses the reserved group `docs`;
+  `NC-CLI` reports `reserved_group`: `server` or `docs` in any project, `jobs` in
+  a `tool`. A project with a copy of `commands-1.schema.json` copies it again.
+- A refusal is not a result: a changed error raises no `computation_version`
+  (CMP-2.9, ECO-134).
+- `nogat_cli.py`, a reference module: 17 checks that run a project's program
+  against AGI §3, its documents and exit codes, its flags in both places, help,
+  language and colour, a plan that changes nothing, a box without its CRS, and old
+  names, which warn and give the result of the new ones (AGI-3.21). `drift` and
+  `sync` know it, and `NC-COPIES` asks for it where the registry names a CLI.
+- `nogat_interface.py` writes an option's `short` and `negative`, marks old names
+  (`old_names` on the declaration, `old_commands` and `removed_in` of the reader;
+  `NC-CLI` reports an old name past its release, and one without it) and reads
+  `config show` with `settings` as a list. Projects copy it again.
+- Standard 1.12: Hydrolog's `docs/podrecznik/` is the ecosystem's
+  handbook of applied hydrology, the one documentation in Polish and under
+  CC BY 4.0 (DOC-1.2, ECO-132). The registry has Hydrolog's development
+  dependency on Meteorolog, whose formulas it shows.
+- Standard 1.12: a published table that several projects use has
+  one home, and a stored product records the table's version (CMP-2.5). The
+  registry names Hydrolog as the home of two: the curve numbers of BDOT10k's
+  land cover (`hydrolog-cover-cn`) and the soil groups of the texture classes
+  (`hydrolog-texture-hsg`).
+- Standard 1.12: a locked install fixes its build backends
+  (DEV-6.3) and no package names another project without its address (REL-5.1).
+  `NC-PINS` reports `unconstrained_backend`, `other_backend` and
+  `bare_sibling`; `set check` fails while the candidate names no version of a
+  backend the consumers declare (REL-6.4, HUB-4.9), and `set readme --check`
+  when it names another one than Nogat's own `pyproject.toml`, which fixes
+  hatchling 1.33.0 and setuptools 84.2.1. The baselines hold the projects'
+  missing versions and the bare Kartograf of Obserwator 3.12.0.
+- Retman is `paused` in the registry until 2027-12-31 at the latest: the routing
+  table of AGENTS.md no longer sends a task to it, and `validate` refuses the
+  routes of a paused project (HUB-2.1, ECO-131).
+- The registry has Tuga, the servers' shared HTTP layer, a library with the
+  exchanges `tuga` and `tuga-testing`, and Szkarpawa's dependency on it
+  (ECO-120), with its mark and accent in `design/`; Koga provides
+  `koga-store/1`, and `own_components` names Latarnik's.
+- Standard 1.12: what a page of another site can send a server
+  (AGI-6.9, ECO-127), how long a server keeps a provider's answer (AGI-6.8,
+  ECO-128), one `Sunset` day per project (REL-1.5, ECO-129), the edition of the
+  PMAXTP atlas (DEV-20.2, ECO-130).
+- `interface/`, the snapshot of the hub's own command line `scripts/ecosystem.py` and
+  its error codes, written by `scripts/interface.py`; the gate fails while it is
+  stale (AGI-4.5).
+- `sync <project>` refreshes every copy of Nogat's files the project holds, not
+  only the required ones, from a tag or `--ref`, leaves a file that is no
+  version of its source, and lists each copy with its SHA-256 beside the
+  project's error registry (HUB-4.1).
+- Standard 1.12, ECO-126: `library.json` takes the `modules` a
+  project names public, `nogat_interface.read_library` writes them and `NC-LIB`
+  accepts an import from them (AGI-7.1).
+- `conformance` rules `NC-HTTP` (served routes, their methods and OpenAPI
+  against AGI §6) and `NC-DEPLOY` (registered ports, each credential from the
+  two files of its own name, addresses in the shared table); `config.json` of a
+  snapshot takes a credential's `files`.
+- Standard 1.12, ECO-125, the deployment rules: an account per
+  service with encrypted credentials (DEV-18.8), the modes of directories
+  (DEV-18.9), job logs in the journal (DEV-12.10), the table of addresses
+  `[nogat.services]` (DEV-18.1), no credential from a variable's value
+  (DEV-13.1).
+- The registry's `interfaces.ports`: a default port for every server;
+  `validate` refuses a port two servers hold and a server without one
+  (HUB-2.10).
+- Standard 1.12, ECO-120: Latarnik is the required front of a
+  public deployment, in a private repository, and the tools serve computation
+  only; AGI-6.13 (a client's key), DEV-15.22 (a GUI's own routes) and the
+  changes listed in [standards/README.md](standards/README.md#changelog);
+  DEV-15.4, DEV-15.5 and DEV-15.7 to DEV-15.19 are retired.
+- The registry's `interfaces.ogcapi` lists the OGC API collections a project
+  serves; `validate` refuses an id two projects list and a public project's
+  dependency on a private one, and `set` refuses a private member.
+- `nogat_logging.py`: `ServerLog.access` and `AccessLog` take `site`, the GUI a
+  front served the request for.
+
+### Changed
+
+- Koga 0.1.0 is in the registry with its interfaces: `koga`, `koga mcp`, `koga server` and the package,
+  and two tasks of the routing table. What it plans to build on Hydraulik, Obserwator and Kartograf
+  stays `planned`.
+- A tool's release without its GUI no longer waits for seven days of its page on Latarnik; only the
+  deletion of the old GUI's data does (ECO-120 amended).
+- The routing table names Archiwista's present commands, `slot find` and `project export`.
+- The registry follows the tools' next releases: Kartograf, Hydrolog and Hydrograf have no page,
+  theirs are Latarnik's, which is `active`; Obserwator's `gui serve` is deprecated until 4.0.0.
+- The licence of the registry's `camels-pl` names IMGW-PIB's terms beside CC BY
+  4.0 for its discharge, water levels and catchment boundaries (DEV-20.12).
+- `nogat-server/1`: the base of an API major on the document's own host is
+  relative to the document, `{"1": "../v1"}`, in the schema's description and
+  examples, and so are `ogcapi`, `gui` and `terms` in the examples (AGI-6.7).
+- `drift`, `set check` and `NC-PINS` ask for no pin of a dependency without
+  `library` in `via`, a program or a server; `NC-CALLS` checks its stored calls,
+  an outside consumer's against the producer's newest release; `validate`
+  refuses a circle of package dependencies (HUB-2.6, REL-6.6).
+- `NC-LIB` accepts `__all__` of a public module, which a re-export passes on.
+- The registry's `pypi` of Obserwator is `null`: no release of it is on PyPI
+  (HUB-2.1).
+- The registry: Tuga is `active`, and Szkarpawa and Latarnik depend on it;
+  Hydraulik reads Oceanolog's files, a dependency of kind `data`.
+- `standard` compares the markers of DEV-19.12 with the ids of the registry's
+  stores, Obserwator's data root and Koga's store included.
+- The registry follows Hydrolog's ADR-0083: Hydrolog no longer depends on
+  Obserwator, neither as a package nor for PMAXTP, and only reads the series
+  files a user exports from it (kind `data`); a design rainfall takes a depth
+  you give. Latarnik's entry names its `python_manifests` (HUB-2.8).
+- The registry names Obserwator as the only project that fetches PMAXTP, after
+  Hydrograf's ADR-099 and Hydraulik's ADR-0024: both take a rain depth you give,
+  their routes say so, and Hydrograf's route of a catchment's design depth is
+  gone. What they still read of Obserwator is a file the user exports (kind
+  `data`). Seven known findings leave their baselines.
+- The registry names Statystyk and Meteorolog as programs that Obserwator runs
+  (its ADR-064): `status: active` in place of `planned`, so `NC-CALLS` checks the
+  stored calls of both against their catalogs.
+- 48 known findings leave the baselines of Kartograf, Obserwator, Archiwista and
+  Hydrograf: keys and ports in their fixed places, canonical OpenAPI paths, units
+  spelled as in `UNITS`, analyses by the tools that compute them. Four enter
+  Archiwista's: the map tiles of its previews under `/api/`, a recorded deviation
+  from AGI-6.1 (A-ADR-070).
+- Standard 1.12: the units table of `nogat_formulas.py` has `m3`,
+  `deg` and `percent`, and an option's `unit` is spelled as in the table
+  (CMP-4.3), so `NC-UNITS` knows them. 13 known findings leave the baselines of
+  Hydraulik, Hydrograf, Hydrolog and Oceanolog. A project with a copy of
+  `nogat_formulas.py` copies it again.
+- 24 known findings leave Hydrograf's baseline: its front key, credentials from
+  files, its port, the security of its operator routes, a stale copy.
+- Four known findings leave the baselines at candidate-30: the build backends of
+  Kartograf, Obserwator and Archiwista, and Hydrograf's import of
+  `kartograf.testing`, which is public now.
+- The registry has the ids of Hydrograf's six collections under `/ogcapi/`
+  (AGI-6.9): the streams from 1 ha, 10 ha, 1 km² and 10 km², the land cover and
+  the terrain.
+- Standard 1.12: a front composes `/ogcapi/tileMatrixSets` too
+  (AGI-6.9), and `[nogat.operator]` has `logo` (DEV-18.1).
+- 51 known findings leave the baselines of Szkarpawa, Statystyk, Kartograf,
+  Obserwator, Archiwista and Hydrolog: copies refreshed, private imports gone,
+  options removed with `precip pmaxtp`.
+- 102 known findings leave the baselines of eleven projects at the pins of
+  candidate-29: private imports, build backends without a version, credentials
+  and ports without their fixed place, stale copies.
+- Kit `2.0.0`, breaking (ECO-120): `design/kit/` holds the API page of a REST
+  server alone, its three files unchanged since `1.6.0`. A project's copy of
+  the former GUI components is its own code: `drift` no longer compares it, nor
+  a copy of the manifest `nogat-kit.json`, and `sync` leaves both as they are.
+- The registry's `own_components` names the directory of the GUI components a
+  project keeps as its own code, Archiwista's `src/archiwista/web/nogat`, and
+  `drift` lists it (HUB-2.1, HUB-4.1); the known findings on copies of the
+  removed kit files leave the baselines.
+- The code between two releases carries the development version `0.12.0.dev0` (Nogat REL-1.1); it
+  called itself 0.11.0, a release it is not.
+
+### Removed
+
+- The kit's app menu, sources strip, hand-off module, base maps, map legend,
+  charts, command builder and admin panel, with their guidelines, specimens and
+  tests, and the mockups of Hydrograf and Hydrolog: Latarnik's own code from
+  now on (ECO-120).
+- The regulamin and its template for other operators, with `scripts/terms.py`:
+  their text is written in Latarnik alone (ECO-120).
+
+### Fixed
+
+- AGENTS.md says that a command whose catalog entry has `check: null` has no
+  plan, and its routes name Meteorolog's wind and Oceanolog's waves.
+- The registry has the dependencies of Kartograf, Obserwator and Archiwista on
+  Tuga and Koga's on Szkarpawa; USAGE names `sync` and `conformance`.
+- Standard 1.12: corrections of fact, listed in
+  [standards/README.md](standards/README.md).
+- `conformance`: a program run as a Python module and a positional argument
+  keep their Python names, and a re-export of `szkarpawa.nogat_formulas` is no
+  stale copy; 24 false entries leave the baselines.
+- `nogat_interface.py`: an option a child parser defines again is listed once,
+  a paged `commands schema` is read command by command, and Python 3.13 writes
+  `pathlib.Path` as the other versions do.
+- `nogat_logging.py` passes mypy 2.5 in strict mode, and a record logged with
+  `exc_info=False` is written; before, it was lost to the reduced error of the
+  log's own failure (DEV-12.4).
+- The registry names Latarnik's command line, `latarnik`.
+- `NC-COPIES` and `sync` ask a library, a tool with no CLI, MCP server or REST,
+  for no agent schemas (DEV §1).
+- `sync` writes `tokens.css` whole under the comment of DEV-15.3; it dropped
+  the file's own first comment, so `drift` read each synced copy as `modified`.
+- `NC-SCHEMA` asks a project without an interface in the registry, such as the
+  QGIS plugin Goniec, for no `interface/` snapshot (AGI-4.5).
+- `NC-DEPLOY` takes `<project>-admin.key` for the fixed file of
+  `<PREFIX>ADMIN_API_KEY_FILE`, the name ECO-067 gives it.
+- `NC-HTTP` and `NC-PARITY` ask a front, which passes on its computations'
+  `/api/v1/openapi.json`, for no OpenAPI document of its own (ECO-120).
+- `conformance` reads copies and pins for `NC-PINS` at the ref it checks, as
+  its other rules do, not in the checkout's working tree.
+- The `audit` job of `standards/ci/ci.yml` leaves out the ecosystem's own
+  distributions by their source in the lock, not by a list of names: a project
+  the copied list did not know, Tuga, stopped the audit of six projects.
+  `standard` compares no list of it with the registry any more.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added
@@ -2054,7 +2286,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/Daldek/Nogat/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Daldek/Nogat/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Daldek/Nogat/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Daldek/Nogat/compare/v0.8.0...v0.9.0

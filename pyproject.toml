@@ -1,6 +1,6 @@
 [project]
 name = "nogat"
-version = "0.11.0"
+version = "0.12.0"
 description = "Hub of the Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik, Retman and Archiwista ecosystem: shared standard, project registry and registry tooling."
 requires-python = ">=3.12"
 license = "MIT"
@@ -31,6 +31,11 @@ dev = [
 # The `nogat` package does not exist yet (HUB §7); scripts/ runs in the
 # project environment. Deviation DEV-5.1 in CLAUDE.md.
 package = false
+# The build backends' versions of the current release set candidate (DEV-6.3).
+build-constraint-dependencies = [
+    "hatchling==1.33.0",
+    "setuptools==84.2.1",
+]
 
 [tool.ruff]
 line-length = 88

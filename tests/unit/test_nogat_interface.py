@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import types
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -74,7 +75,13 @@ def test_argparse_reader_includes_lifecycle_admin_and_inherited_options(
             "required": False,
             "default": "local.toml",
         },
-        {"name": "--force", "type": "boolean", "required": False, "default": False},
+        {
+            "name": "--force",
+            "negative": None,
+            "type": "boolean",
+            "required": False,
+            "default": False,
+        },
     ]
     assert commands["admin users"]["options"][1]["type"] == "integer"
     assert all(
@@ -130,6 +137,72 @@ def _typer_app() -> SimpleNamespace:
     )
 
 
+def _options(cli: dict[str, Any], command: str) -> dict[str, dict[str, Any]]:
+    commands = {entry["name"]: entry for entry in cli["programs"][0]["commands"]}
+    return {option["name"]: option for option in commands[command]["options"]}
+
+
+def test_an_option_has_its_short_flag_its_pair_and_its_old_names() -> None:
+    root = argparse.ArgumentParser(prog="app")
+    download = root.add_subparsers().add_parser("data").add_subparsers()
+    command = download.add_parser("download")
+    command.add_argument("-o", "--output-dir")
+    command.add_argument("--hierarchy", action=argparse.BooleanOptionalAction)
+    old = command.add_argument("--bbox-crs", help=argparse.SUPPRESS)
+    old.old_names = {"--bbox-crs": "--crs"}  # type: ignore[attr-defined]
+    pair = command.add_argument("--tree", action=argparse.BooleanOptionalAction)
+    pair.old_names = {"--tree": "--hierarchy"}  # type: ignore[attr-defined]
+    both = command.add_argument("--resolution", "-r")
+    both.old_names = {"-r": "--resolution"}  # type: ignore[attr-defined]
+    cli = read_argparse(
+        root, "app", old_commands={"data get": "data download"}, removed_in="0.3.0"
+    )
+    VALIDATOR.validate({"schema": "nogat-interface/1", "members": _members(cli=cli)})
+
+    options = _options(cli, "data download")
+    assert options["--output-dir"]["short"] == "-o"
+    assert options["--hierarchy"]["negative"] == "--no-hierarchy"
+    replaced = {n: o["replaced_by"] for n, o in options.items() if o.get("deprecated")}
+    assert replaced == {
+        "--bbox-crs": "--crs",
+        "--tree": "--hierarchy",
+        "-r": "--resolution",
+    }
+    assert "short" not in options["--resolution"]
+    assert {
+        "name": "data get",
+        "options": [],
+        "deprecated": True,
+        "replaced_by": "data download",
+        "removed_in": "0.3.0",
+    } in cli["programs"][0]["commands"]
+    ends = {n for n, o in options.items() if o.get("removed_in") == "0.3.0"}
+    assert ends == set(replaced)
+
+
+def test_a_typer_toggle_is_a_pair_and_its_alias_an_old_name() -> None:
+    info: Any = OptionInfo(param_decls=("--latitude", "--lat"))
+    info.old_names = {"--lat": "--latitude"}
+
+    def find(
+        series: Annotated[bool, OptionInfo(param_decls=("--series/--no-series",))],
+        latitude: float = info,
+        main_only: Annotated[bool, OptionInfo(param_decls=("--main-only",))] = False,
+    ) -> None:
+        pass
+
+    app = SimpleNamespace(
+        registered_callback=None,
+        registered_commands=[SimpleNamespace(name="find", callback=find)],
+        registered_groups=[],
+    )
+    options = _options(read_typer(app, "app", program="app"), "app")
+    assert options["--series"]["negative"] == "--no-series"
+    assert options["--main-only"]["negative"] is None
+    assert options["--lat"]["replaced_by"] == "--latitude"
+    assert set(options) == {"--series", "--main-only", "--latitude", "--lat"}
+
+
 def test_typer_tree_keeps_group_callback_options_and_positionals() -> None:
     cli = read_typer(_typer_app(), "app", program="app")
     VALIDATOR.validate({"schema": "nogat-interface/1", "members": _members(cli=cli)})
@@ -141,10 +214,22 @@ def test_typer_tree_keeps_group_callback_options_and_positionals() -> None:
             "required": False,
             "default": 9000,
         },
-        {"name": "--verbose", "type": "boolean", "required": False, "default": False},
+        {
+            "name": "--verbose",
+            "negative": "--no-verbose",
+            "type": "boolean",
+            "required": False,
+            "default": False,
+        },
     ]
     assert commands["admin delete"]["options"] == [
-        {"name": "--verbose", "type": "boolean", "required": False, "default": False},
+        {
+            "name": "--verbose",
+            "negative": "--no-verbose",
+            "type": "boolean",
+            "required": False,
+            "default": False,
+        },
         {"name": "user", "type": "string", "required": True},
     ]
 
@@ -164,6 +249,7 @@ def test_typer_single_command_is_bare_program() -> None:
             "options": [
                 {
                     "name": "--quiet",
+                    "negative": "--no-quiet",
                     "type": "boolean",
                     "required": False,
                     "default": False,
@@ -220,6 +306,23 @@ type _Name = str
 type _Pairs[T] = dict[T, T]
 
 
+def test_library_lists_the_modules_named_public() -> None:
+    def call() -> None: ...
+
+    package = SimpleNamespace(__name__="app", __all__=["VERSION"], VERSION="1")
+    client = SimpleNamespace(__name__="app.client", __all__=["call"], call=call)
+    library = read_library(package, "app", modules=[client])
+    assert library["modules"] == [
+        {"name": "app.client", "exports": [{"name": "call", "signature": "() -> None"}]}
+    ]
+    members = {**_members(), "library.json": library}
+    VALIDATOR.validate({"schema": "nogat-interface/1", "members": members})
+    assert "modules" not in read_library(package, "app")
+    foreign = SimpleNamespace(__name__="other.client", __all__=[])
+    with pytest.raises(ValueError, match="no submodule of app"):
+        read_library(package, "app", modules=[foreign])
+
+
 def test_library_signatures_have_one_form_on_every_python() -> None:
     def fetch(
         mode: Optional[Literal["a", "b"]] = None,  # noqa: UP045
@@ -232,7 +335,7 @@ def test_library_signatures_have_one_form_on_every_python() -> None:
     ) -> Optional[list[Any]]:  # noqa: UP045
         raise NotImplementedError
 
-    path = f"{Path.__module__}.Path"
+    path = "pathlib.Path"
     library = read_library(SimpleNamespace(__all__=["fetch"], fetch=fetch), "app")
     assert library["exports"][0]["signature"] == (
         "(mode: Literal['a', 'b'] | None = None, rows: dict[str, Any | None] = {}, "
@@ -363,6 +466,55 @@ def test_catalog_requiring_command_never_calls_unavailable_full_endpoint() -> No
         ("app", "commands", "schema", "--command", "data read", "--json"),
         ("app", "commands", "schema", "--command", "store list", "--json"),
     ]
+
+
+def test_catalog_reads_each_operation_when_the_full_answer_is_one_page() -> None:
+    ops = [_operation("data read"), _operation("store list")]
+    run, calls = _catalog_runner("app", ops, full_allowed=True)
+
+    def paged(argv: list[str]) -> str:
+        document = json.loads(run(argv))
+        page: dict[str, Any] = {"total": 2, "truncated": False}
+        if argv[-3:] == ["commands", "schema", "--json"]:
+            body = document.get("result", document)
+            body["commands"] = body["commands"][:1]
+            page = {"total": 2, "truncated": True, "next_cursor": "MQ=="}
+        document.get("result", document)["page"] = page
+        return json.dumps(document)
+
+    assert read_catalog(["app"], run=paged) == _catalog("app", ops)
+    assert calls[-1] == (
+        *("app", "commands", "schema"),
+        *("--command", "store list", "--json"),
+    )
+
+
+def test_an_option_a_child_parser_defines_again_is_listed_once() -> None:
+    parser = argparse.ArgumentParser(prog="app")
+    parser.add_argument("--lang", default="en")
+    child = parser.add_subparsers().add_parser("read")
+    child.add_argument("--lang", default="pl")
+    child.add_argument("--year", type=int)
+    commands = read_argparse(parser, "app")["programs"][0]["commands"]
+    options = next(c["options"] for c in commands if c["name"] == "read")
+    assert [(o["name"], o["default"]) for o in options] == [
+        ("--lang", "pl"),
+        ("--year", None),
+    ]
+
+
+def test_a_path_is_written_alike_where_pathlib_is_a_package() -> None:
+    """Python 3.13 keeps the classes of pathlib in `pathlib._local`."""
+    local = type("Path", (), {"__module__": "pathlib._local"})
+
+    def read(path: Any, default: Any = local) -> None: ...
+
+    read.__annotations__ = {"path": local, "default": Any, "return": None}
+    package = types.SimpleNamespace(__all__=["read"], read=read)
+    (export,) = read_library(package, "app")["exports"]
+    assert export["signature"] == (
+        "(path: pathlib.Path, default: Any = pathlib.Path) -> None"
+    )
 
 
 def test_catalog_refuses_a_missing_operation_in_a_full_response() -> None:
@@ -663,6 +815,29 @@ def test_config_keeps_defaults_marks_credentials_and_never_their_value() -> None
         "timeout": {"secret": False, "default": 30},
     }
     assert "present" not in json.dumps(config)
+
+
+def test_config_reads_settings_and_credentials_as_lists() -> None:
+    files = ["keys/app-api.key", "APP_API_KEY_FILE"]
+    document = {
+        "schema": "app-config/1",
+        "settings": [{"key": "lang", "value": "pl", "source": "default", "name": None}],
+        "credentials": [{"name": "APP_API_KEY", "state": "missing", "files": files}],
+    }
+    assert read_config(document, "app")["keys"] == {
+        "APP_API_KEY": {"secret": True, "files": files},
+        "lang": {"secret": False, "default": "pl"},
+    }
+
+
+def test_config_keeps_the_files_of_a_credential_and_not_its_state() -> None:
+    files = ["keys/app-api.key", "APP_API_KEY_FILE"]
+    entry = {"state": "present", "files": files, "source": files[0], "hidden": False}
+    document = {"keys": {}, "credentials": {"APP_API_KEY": entry}}
+    config = read_config(document, "app")
+    assert config["keys"] == {"APP_API_KEY": {"secret": True, "files": files}}
+    members = {**_members(), "config.json": config}
+    VALIDATOR.validate({"schema": "nogat-interface/1", "members": members})
 
 
 def test_config_directories_that_are_one_path_keep_their_own_placeholders() -> None:

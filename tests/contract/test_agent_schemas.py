@@ -125,6 +125,7 @@ ERROR: dict[str, Any] = {
         ERROR,
         _with(ERROR, code="rate_limited", exit_code=None),
         _with(ERROR, code="cancelled", exit_code=130, details={}),
+        _with(ERROR, command="jobs start"),
     ],
 )
 def test_error_valid(document: dict[str, Any]) -> None:
@@ -241,7 +242,7 @@ def _option(**changes: Any) -> dict[str, Any]:
     return _command(options=[_with(COMMAND["options"][0], **changes)])
 
 
-# The optional fields a command builder reads (AGI-2.3, DEV-15.17, ECO-093).
+# The optional fields a command builder reads (AGI-2.3, ECO-093).
 FORM = _command(
     one_of=[["sheet"], ["bbox", "bbox_crs"]],
     options=[
@@ -336,6 +337,8 @@ ROUTE = {"method": "POST", "path": "/api/v1/dem/download", "key": True}
     [
         _command(rest=ROUTE, long=True),
         _command(rest=None),
+        # An app's own jobs (AGI-6.1); NC-CLI refuses the group to a tool.
+        _command(name="jobs list", rest={"method": "GET", "path": "/api/v1/jobs/list"}),
         # Obserwator's form before `key`: its options' roles, no key; the
         # key then follows `effects.read_only`.
         _command(
@@ -347,7 +350,7 @@ ROUTE = {"method": "POST", "path": "/api/v1/dem/download", "key": True}
             }
         ),
     ],
-    ids=["route-and-long", "not-served", "without-key"],
+    ids=["route-and-long", "not-served", "jobs-of-an-app", "without-key"],
 )
 def test_catalog_with_a_route_valid(document: dict[str, Any]) -> None:
     assert _errors("commands", document) == []
@@ -359,24 +362,24 @@ def test_catalog_with_a_route_valid(document: dict[str, Any]) -> None:
         _command(rest={**ROUTE, "method": "PUT"}),
         _command(rest={**ROUTE, "path": "/api/dem/download"}),
         _command(rest={**ROUTE, "path": "/api/v1/download"}),
-        _command(rest={**ROUTE, "path": "/api/v1/jobs/start"}),
+        _command(rest={**ROUTE, "path": "/api/v1/docs/show"}),
         _command(rest={**ROUTE, "path": "/api/v1/server/info"}),
         _command(rest={**ROUTE, "key": "yes"}),
         _command(rest={"method": "GET"}),
         _command(long="yes"),
-        _command(name="jobs list"),
+        _command(name="docs show"),
         _command(name="server info"),
     ],
     ids=[
         "method-not-get-or-post",
         "path-unversioned",
         "path-without-verb",
-        "path-in-reserved-jobs",
+        "path-in-reserved-docs",
         "path-in-reserved-server",
         "key-not-boolean",
         "route-without-path",
         "long-not-boolean",
-        "group-jobs-reserved",
+        "group-docs-reserved",
         "group-server-reserved",
     ],
 )

@@ -1,6 +1,6 @@
 # Shared error registry
 
-Part of standard 1.11 · IDs `ERR-…`
+Part of standard 1.13 · IDs `ERR-…`
 
 [error_registry.json](error_registry.json) is the source of truth; this page
 explains it.
@@ -40,13 +40,13 @@ an error.
 | <a id="data_error"></a>`data_error` | 7 | 500 | Data read by the tool (input file, archive, sidecar, stored series) is malformed or violates its format. |
 | <a id="store_unavailable"></a>`store_unavailable` | 8 | 503 | Data store or cache cannot be used: missing marker, locked, unreadable, network share disconnected. |
 | <a id="io_error"></a>`io_error` | 9 | 500 | Reading or writing files failed: permissions, no space, path missing. |
-| <a id="forbidden"></a>`forbidden` | 12 | 403 | Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials). |
+| <a id="forbidden"></a>`forbidden` | 12 | 403 | Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only). |
 | <a id="calculation_error"></a>`calculation_error` | 13 | 422 | Input is valid but no result can be computed: no convergence, series too short, numerical failure, transformation failed. |
 | <a id="no_data"></a>`no_data` | 14 | 404 | Request is valid but the source has no data for the area, period or product requested. |
 | <a id="unsupported"></a>`unsupported` | 15 | 422 | Request is valid but this combination is not supported: no safe CRS transformation, product not offered for the country, operation outside the tool's scope. |
 | <a id="cancelled"></a>`cancelled` | 130 | – | Cancelled by the user or by SIGINT. |
 | <a id="terminated"></a>`terminated` | 143 | – | Terminated by SIGTERM (container stop, timeout). |
-| <a id="unauthorized"></a>`unauthorized` | – | 401 | REST only: missing or invalid credentials. |
+| <a id="unauthorized"></a>`unauthorized` | – | 401 | REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid). |
 | <a id="method_not_allowed"></a>`method_not_allowed` | – | 405 | REST only: HTTP method not supported by the route. |
 | <a id="rate_limited"></a>`rate_limited` | – | 429 | REST only: client exceeded a rate limit; Retry-After is set. |
 <!-- end generated -->
@@ -62,8 +62,8 @@ records the collisions this resolves.
 **ERR-1** Every raised error carries exactly one registry `code`. Projects MUST
 NOT invent codes. Finer distinctions go to `details.reason` as snake_case
 English (`no_coverage`, `invalid_sheet_code`, `year_out_of_range`); the
-reasons that every tool or GUI shares are defined with their rule (DEV §19,
-DEV-15.13, AGI-6.10) or in the registry's meaning of their code.
+reasons that every tool or GUI shares are defined with their rule (AGI-3.3,
+DEV §19, AGI-6.10, AGI-6.13) or in the registry's meaning of their code.
 *Why:* consumers branch on `code`; `reason` keeps project precision without
 fragmenting the registry.
 

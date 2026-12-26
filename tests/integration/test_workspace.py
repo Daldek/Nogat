@@ -445,6 +445,27 @@ def test_set_check_compares_both_pin_forms_at_the_integration_ref(
     assert ecosystem.check_set(registry, directory) == 0
 
 
+def test_a_program_call_and_the_files_read_back_ask_for_no_pin(
+    workspace: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Data runs Compute, which reads Data's files (HUB-2.6): both are members,
+    # and neither manifest names the other.
+    call = {**_dep("Compute"), "kind": "optional", "via": ["cli", "file"]}
+    read = {**_dep("Data"), "kind": "data", "via": ["file"]}
+    for name in ("Data", "Compute"):
+        _published(workspace, name, _pyproject("numpy>=1.26"))
+    registry = {
+        "projects": [
+            _project("Data", python_manifests=["pyproject.toml"], depends_on=[call]),
+            _project("Compute", python_manifests=["pyproject.toml"], depends_on=[read]),
+        ]
+    }
+    directory = _set(workspace, {"Data": SET, "Compute": OLD})
+    assert ecosystem.check_set(registry, directory) == 0
+    assert _rows(capsys.readouterr().out) == set()
+    assert ecosystem.pin_rows(registry) == []
+
+
 def test_set_check_reports_a_consumer_it_cannot_read(
     workspace: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -650,6 +671,27 @@ def test_set_readme_check_fails_when_the_candidate_installs_other_commits(
     assert caught.value.details["reason"] == "stale_candidate"
 
 
+def test_the_candidate_and_nogat_fix_the_same_backend_versions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    registry = {"projects": [_project("Producer")]}
+    directory = _set(tmp_path, {"Producer": SET})
+    backends = "[tool.uv]\nbuild-constraint-dependencies = "
+    _write(
+        directory / "pyproject.toml",
+        _candidate_pyproject(SET) + backends + '["hatchling==1.33.0"]\n',
+    )
+    _write(directory / "uv.lock", "")
+    monkeypatch.setattr(ecosystem, "ROOT", tmp_path)
+
+    _write(tmp_path / "pyproject.toml", backends + '["hatchling==1.27.0"]\n')
+    (problem,) = ecosystem.candidate_problems(registry, directory, {"Producer": SET})
+    assert "hatchling 1.33.0, Nogat's own pyproject.toml 1.27.0" in problem
+
+    _write(tmp_path / "pyproject.toml", backends + '["hatchling==1.33.0"]\n')
+    assert ecosystem.candidate_problems(registry, directory, {"Producer": SET}) == []
+
+
 def test_set_verify_checks_out_each_member_and_reports_failed_suites(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -773,6 +815,27 @@ RECORD = "schemas/log/record-1.schema.json"
 CARD = "schemas/formula/card-1.schema.json"
 
 
+def test_a_reexport_of_szkarpawas_formulas_is_no_copy(workspace: Path) -> None:
+    nogat = workspace / "_nogat"
+    _repository(nogat, {"standards/reference/nogat_formulas.py": FORMULAS})
+    reexport = (
+        '"""The formulas under this name."""\n\n'
+        "from szkarpawa.nogat_formulas import *  # noqa: F403\n"
+        "from szkarpawa.nogat_formulas import __all__ as __all__\n"
+    )
+    _repository(workspace / "Alpha", {"src/alpha/nogat_formulas.py": reexport})
+    more = reexport + "\nTOLERANCE = 0.1\n"
+    _repository(workspace / "Beta", {"src/beta/nogat_formulas.py": more})
+    projects = [
+        _project("Nogat", profiles=["hub"]),
+        _project("Alpha"),
+        _project("Beta"),
+    ]
+    assert [
+        (row[0], row[3]) for row in ecosystem.copy_rows({"projects": projects}, nogat)
+    ] == [("Beta", "modified")]
+
+
 def test_copies_of_nogat_files_are_current_behind_or_modified(
     workspace: Path,
 ) -> None:
@@ -878,6 +941,39 @@ def test_copies_of_nogat_files_are_current_behind_or_modified(
         ("Beta", "tokens.css", "design/tokens.css", "modified"),
         ("Plain", "—", "—", "no checkout"),
         ("Absent", "—", "—", "no checkout"),
+    ]
+
+
+def test_a_projects_own_components_are_no_copies_and_its_api_page_is(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    nogat = workspace / "_nogat"
+    page = "design/kit/nogat-api-docs.html"
+    _repository(
+        nogat,
+        {
+            page: "page\n",
+            "design/kit/nogat-kit.json": "manifest 1\n",
+            "design/kit/nogat-chart.js": "chart\n",
+        },
+    )
+    _git(nogat, "rm", "-q", "design/kit/nogat-chart.js")
+    _repository(nogat, {"design/kit/nogat-kit.json": "manifest 2\n"})
+    _repository(
+        workspace / "Alpha",
+        {
+            "api/nogat-api-docs.html": "page\n",
+            "web/nogat/nogat-kit.json": "manifest 1\n",
+            "web/nogat/nogat-chart.js": "chart, edited\n",
+        },
+    )
+    registry = {"projects": [_project("Alpha", own_components="web/nogat")]}
+    monkeypatch.setattr(ecosystem, "ROOT", nogat)
+    assert ecosystem.report_drift(registry) == 0
+    copies = capsys.readouterr().out.split("\n\n")[1].splitlines()[1:]
+    assert [line.split() for line in copies] == [
+        ["Alpha", "api/nogat-api-docs.html", page, "current"],
+        ["Alpha", "web/nogat", "—", "own", "components"],
     ]
 
 

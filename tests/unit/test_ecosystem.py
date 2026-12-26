@@ -295,6 +295,86 @@ def test_validate_refuses_a_plugin_without_its_qgis_folder() -> None:
     ]
 
 
+def test_validate_refuses_a_collection_id_two_projects_list() -> None:
+    registry, hydrograf = _registry_with("Hydrograf")
+    hydrograf["interfaces"]["ogcapi"] = ["hydrograf-streams", "stations-imgw"]
+    assert ecosystem.validate(registry) == [
+        "Hydrograf: OGC API collection 'stations-imgw' already served by "
+        "Obserwator (AGI-6.9)"
+    ]
+
+
+def test_validate_refuses_two_servers_on_one_port() -> None:
+    registry, statystyk = _registry_with("Statystyk")
+    statystyk["interfaces"]["ports"] = {"server": 8070}
+    assert ecosystem.validate(registry) == [
+        "Statystyk (server): port 8070 is already registered by "
+        "Hydrolog (server) (HUB-2.10)"
+    ]
+    statystyk["interfaces"]["ports"] = {"server": 8071, "gui": 8071}
+    assert ecosystem.validate(registry) == [
+        "Statystyk (gui): port 8071 is already registered by "
+        "Statystyk (server) (HUB-2.10)"
+    ]
+
+
+def test_validate_asks_a_server_for_its_port() -> None:
+    registry, statystyk = _registry_with("Statystyk")
+    del statystyk["interfaces"]["ports"]
+    assert ecosystem.validate(registry) == [
+        "Statystyk: its server has no registered port (HUB-2.10)"
+    ]
+
+
+def test_validate_refuses_a_public_project_on_a_private_one() -> None:
+    registry, goniec = _registry_with("Goniec")
+    latarnik = next(p for p in registry["projects"] if p["name"] == "Latarnik")
+    latarnik["provides"] = [{"id": "front", "kind": "service", "summary": "A front."}]
+    goniec["depends_on"].append(
+        {
+            "project": "Latarnik",
+            "kind": "runtime",
+            "status": "planned",
+            "via": ["rest"],
+            "exchange": ["front"],
+        }
+    )
+    assert ecosystem.validate(registry) == [
+        "Goniec: a public project depends on the private Latarnik (DEV §1)"
+    ]
+
+
+def test_validate_refuses_a_circle_of_packages_only() -> None:
+    # Obserwator runs Hydrolog, which reads Obserwator's files: no circle.
+    registry, obserwator = _registry_with("Obserwator")
+    assert ecosystem.validate(registry) == []
+    hydrolog = next(p for p in registry["projects"] if p["name"] == "Hydrolog")
+    for project, producer in ((obserwator, "Hydrolog"), (hydrolog, "Obserwator")):
+        edge = next(d for d in project["depends_on"] if d["project"] == producer)
+        edge["via"] = ["library"]
+    (problem,) = ecosystem.validate(registry)
+    assert problem.startswith("package dependencies form a circle: ")
+
+
+def test_validate_refuses_routes_of_a_private_project() -> None:
+    registry, latarnik = _registry_with("Latarnik")
+    latarnik["routes"] = [{"task": "Ask the front", "command": "GET /api/v1/server"}]
+    assert ecosystem.validate(registry) == [
+        "Latarnik: a private project has no routes (HUB-2.9)"
+    ]
+
+
+def test_a_release_set_refuses_a_private_member(tmp_path: Path) -> None:
+    registry = ecosystem.load()
+    with pytest.raises(ecosystem.Failure, match="Latarnik is private"):
+        ecosystem.bump(registry, tmp_path, "Latarnik", None)
+    (tmp_path / "members.toml").write_text(
+        f'[Latarnik]\ncommit = "{"a" * 40}"\n', encoding="utf-8"
+    )
+    with pytest.raises(ecosystem.RegistryError, match="Latarnik: a private project"):
+        ecosystem.members(registry, tmp_path)
+
+
 @pytest.mark.parametrize(
     ("name", "problem"),
     [

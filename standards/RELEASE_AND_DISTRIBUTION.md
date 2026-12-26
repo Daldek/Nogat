@@ -1,6 +1,6 @@
 # Release and distribution
 
-Part of standard 1.11 · IDs `REL-…`
+Part of standard 1.13 · IDs `REL-…`
 
 ---
 
@@ -18,17 +18,30 @@ of an unreleased version.
 **REL-1.3** Document schemas (`<tool>-<kind>/<n>`) are versioned independently
 of the package (AGI-4.1).
 
-**REL-1.4** Until the first release with its tag on `main`, Nogat's first,
-then each project's, every schema, document type, file format, protocol,
-the GUI kit and the regulamin are version 1: schema ids `<name>/1` and
-`<name>-1.schema.json`, file and database format 1, protocol 1, kit `1.0.0`
-and regulamin 1.0. Only the author's consent changes a version, and only a
-release with its tag on `main` confirms one. An agent never raises on its
-own a repository's package version, a schema id, a file or database format
-number, a protocol number, the kit version or the regulamin version. Copies
-of the kit are compared by their hashes (DEV-15.6), not by its version.
+**REL-1.4** Until the first release with its tag on `main`, Nogat's first, then
+each project's, every schema, document type, file format, protocol and the kit
+are version 1: schema ids `<name>/1` and `<name>-1.schema.json`, file and
+database format 1, protocol 1 and kit `1.0.0`. Only the author's consent
+changes a version, and only a release with its tag on `main` confirms one. An
+agent never raises on its own a repository's package version, a schema id, a
+file or database format number, a protocol number or the kit version. Copies of
+the kit are compared by their hashes (DEV-15.6), not by its version.
 *Why:* ECO-072; nothing is released, so a raised number marks no version
 any user could have.
+
+**REL-1.5** From `1.0.0`, a release announces what the next major removes at
+least six months before that major: in the CHANGELOG („Deprecated”), in the
+CLI's output and help, as `deprecated: true` in OpenAPI and, on an HTTP route
+that goes away, in each of its answers as `Deprecation` (RFC 9745), the day it
+was deprecated, and `Sunset` (RFC 8594), the earliest day of that major. A
+project has one such day, one constant in its code, named in its CHANGELOG. A
+release may move it later, never earlier, and moves it when it announces
+something less than six months ahead. A setting, a default or a server's mode
+is announced to its operator, at start and in `config show`, not by these
+headers. An installed version keeps what it has. A security fix need not wait.
+*Why:* a client plans by one date, and only a major removes; the headers speak
+of the resource asked for, so on a setting they would announce the end of a
+route that stays; a date can be postponed but not brought forward (ECO-129).
 
 ## 2. Release procedure
 
@@ -107,7 +120,15 @@ PyPI upload (`mcp-publisher` with GitHub OIDC).
 ## 5. Dependencies between ecosystem projects
 
 **REL-5.1** Before a project is on PyPI, consumers pin its release tag:
-`nogat-<project> @ git+https://github.com/Daldek/<Project>@vX.Y.Z`.
+`<project> @ git+https://github.com/Daldek/<Project>@vX.Y.Z`, the name being the
+one the tag's `pyproject.toml` gives. A package
+MUST NOT name such a project without its address in `[project]` `dependencies`
+or an extra, even where `[tool.uv.sources]` gives the address; a bare name or a
+range is allowed in a dependency group and in a manifest that builds no package
+(an `app`, a release set), with the address in `[tool.uv.sources]`.
+*Why:* `[tool.uv.sources]` never reaches the package's metadata, so pip and
+every installer of the wheel take the name from PyPI, where another author may
+hold it.
 
 **REL-5.2** After it is on PyPI, a `tool` depends on a compatible range:
 `>=0.9,<0.10` while the producer is `0.y`, `>=1.2,<2` from `1.0`. An `app`
@@ -145,7 +166,7 @@ the commit it pins.
 
 **REL-6.1** A release set is what one `nogat` release installs: every member
 at one release and every third-party package at one exact version, verified
-together (REL-6.5). Members are the active projects, other than Nogat, that
+together (REL-6.5). Members are the active public projects, other than Nogat, that
 the author names for the set (ECO-074). A member whose registry entry sets
 no `distribution.import_name`, an app, is not installed by `nogat`: it is
 released by its own tag (REL-2.1) at the set's commits of its producers. The
@@ -168,8 +189,11 @@ from it, and its `pyproject.toml` and `uv.lock` (as in REL-6.1). The
 `pyproject.toml` installs each member with a package, with the extras its
 gate installs, from `[tool.uv.sources]` at the `rev` of `members.toml`, and
 its `dev` group is the union of the members' `dev` groups; an app is not
-installed. Members' development heads may be pinned by commit (REL-5.3);
-every consumer pins each of them at the commit of the current candidate, the
+installed. `build-constraint-dependencies` of its `[tool.uv]` names one exact
+version of every build backend the projects declare (`hatchling`,
+`setuptools`), the one place every repository takes them from (DEV-6.3).
+Members' development heads may be pinned by commit (REL-5.3); every consumer
+pins each of them at the commit of the current candidate, the
 highest `<N>`, kept by `uv run scripts/ecosystem.py set
 check|apply|bump|readme|verify` (HUB-4.9), except a consumer the registry
 lists in `outside_consumers`: not a member, it pins members at its own pace.
@@ -184,7 +208,7 @@ runs, from each member checked out at its recorded commit, the offline test
 suite and the contract tests with the member's own marker expression and
 coverage floor; the contract tests use the producers' public
 `<package>.testing` modules (`kartograf.testing`, `obserwator.testing`; the
-registry lists each in the producer's `exchange` as `<tool>-testing`;
+registry lists each in the producer's `provides` as `<tool>-testing`;
 DEV-10.6). The members are installed as wheels (REL-2.5). An app among the
 members runs its suite on its own lock, which pins its producers at the
 set's commits (`set check`), and a member whose profiles hold no `tool` runs
@@ -198,8 +222,9 @@ in the member and produces a new candidate.
 
 **REL-6.6** After verification each member is released by REL-2.1; its
 release pull request changes only what REL-2.1 lists, and any other change
-needs a new candidate. Members are released producers first, in the
-dependency order of the registry (`depends_on`, planned edges included).
+needs a new candidate. Members are released producers first, in the order of
+the registry's package dependencies (`library` in `via`, HUB-2.6, planned edges
+included); a program call or a file read sets no order.
 `nogat` is released last by the same procedure; its release pull request puts
 the candidate's set in place (`pyproject.toml` and `uv.lock`) with each
 member's commit replaced by its tag (HUB-7.2). A verified round MAY release

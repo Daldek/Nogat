@@ -5,7 +5,7 @@
 Nogat ties the ecosystem's tools together. Its release set installs the released tools
 into one environment at versions verified to work together. It also holds the rules all
 projects share, the project registry with the map of their dependencies, the visual
-identity and GUI kit, and a doctor that checks a host's data directories. It is for people
+identity and API page, and a doctor that checks a host's data directories. It is for people
 installing the tools together and for those working on the ecosystem's projects.
 
 ## Installation
@@ -13,8 +13,8 @@ installing the tools together and for those working on the ecosystem's projects.
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
-git clone --branch v0.11.0 https://github.com/Daldek/Nogat.git
-cd Nogat/release-sets/v0.11.0
+git clone --branch v0.12.0 https://github.com/Daldek/Nogat.git
+cd Nogat/release-sets/v0.12.0
 uv sync --locked --no-dev --python 3.12
 ./.venv/bin/kartograf --help
 ```
@@ -27,7 +27,7 @@ From the repository root (`cd ../..`):
 2. Validate the project registry: `uv run --locked --no-dev scripts/ecosystem.py validate`
 3. Check that the dependency map is current:
    `uv run --locked --no-dev scripts/ecosystem.py map --check`
-4. Run the installed tools from `release-sets/v0.11.0/.venv/bin/`.
+4. Run the installed tools from `release-sets/v0.12.0/.venv/bin/`.
 
 ## More
 

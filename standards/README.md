@@ -1,10 +1,10 @@
 # Ecosystem standard
 
-Standard 1.11 · published with Nogat `v0.11.0`, tagged `std-1.11` (HUB-6.1)
+Standard 1.13 · published with Nogat `v0.12.0`, tagged `std-1.13` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
-Szkarpawa, Koga and Nogat. AI agents are their primary operators, so the tools
+Szkarpawa, Tuga, Koga and Nogat. AI agents are their primary operators, so the tools
 must be easy to discover, judge and call correctly, and safe to develop.
 
 ## Zen of Nogat
@@ -48,11 +48,11 @@ must be easy to discover, judge and call correctly, and safe to develop.
 - Placeholders, defined here once:
   - `<project>`: the project name in lower case as in `nogat-<project>`:
     kartograf, obserwator, hydrolog, hydrograf, hydraulik, retman, archiwista,
-    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa, koga;
+    goniec, latarnik, statystyk, meteorolog, oceanolog, szkarpawa, tuga, koga;
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
-    obserwator, hydrolog, retman, archiwista, hydraulik, statystyk,
-    meteorolog, oceanolog; `<TOOL>` is its upper case;
+    obserwator, hydrolog, retman, archiwista, hydraulik, latarnik,
+    statystyk, meteorolog, oceanolog, koga; `<TOOL>` is its upper case;
   - `<package>`: the Python import name (`distribution.import_name`);
   - `<folder>`: a plugin's folder in QGIS (`distribution.qgis`).
 
@@ -61,7 +61,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 | Document | Covers |
 |---|---|
 | [DECISIONS.md](DECISIONS.md) | Decisions behind the standard, with reasons and rejected options (ECO-…) |
-| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, frontend (visual identity, GUI kit, regulamin, admin panel, info texts, base maps, charts), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
+| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Profiles, language, git, commits, layout, uv, quality gate, naming, docstrings, tests, errors, logging, security, files and encoding, GUIs (visual identity, copies of Nogat's files, the HTTP surface of a GUI's server), licence and contributions, agent workflow, user environment, data output, provider attribution (DEV-…) |
 | [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md) | File set, links, the vault of `docs/`, neutral text and size budgets, the short README, CLAUDE.md, AGENTS.md, llms.txt, the progress note, CHANGELOG, ADR, PRD, ARCHITECTURE, USAGE, templates, ecosystem user documentation (DOC-…) |
 | [AGENT_INTERFACE.md](AGENT_INTERFACE.md) | Command catalog, CLI, result and error documents, MCP, REST, Python library, generated guides, languages, discoverability (AGI-…) |
 | [COMPUTATIONS.md](COMPUTATIONS.md) | Formulas: tiers, ranges, preconditions, specs, errors and notices at the limits, input types and units, reference cases, oracles, generated range, type and property tests, the coverage of intervals, mutation testing, gross defects (CMP-…) |
@@ -72,6 +72,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 | [ci/](ci/README.md) | Templates for `scripts/gate.sh`, the commit-message check, GitHub Actions workflows and Dependabot (DEV-7.6, DEV-7.7, DEV-13.6) |
 | [reference/](reference/nogat_logging.py) | The reference module of server logs, `nogat_logging.py`, that every Python server copies byte for byte (DEV-12.9) |
 | [reference/nogat_formulas.py](reference/nogat_formulas.py) | The reference module of formula specs, checks and generated tests, copied byte for byte by every project that computes (CMP-8.1) |
+| [reference/nogat_cli.py](reference/nogat_cli.py) | The reference module that runs a project's program against the convention of the command line, copied byte for byte by every project that has one (AGI-3.21) |
 
 ## Open decisions
 
@@ -88,6 +89,138 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.13 (published with Nogat `v0.12.0` on 2026-12-26, tag `std-1.13`):
+  - The units table gives each unit its text in documents, its suffix in names,
+    its UCUM code and its CF name, and has 20 more units; a name ends in the
+    suffix of its unit, the names without one are a closed list, and an option's
+    `unit` is the table's text: `%`, not `percent` (CMP-4.3, DEV-8.2, DEV-9.2
+    and AGI-2.3 amended, ECO-133).
+  - AGI §3 is the convention of the command line, one table of rules with an
+    example each, and binds every project that has one: flags alone and in full,
+    a verb or a computation's method as the second word, six flags that work
+    everywhere, one form of yes and no, lists, dates, years, areas, inputs,
+    outputs and plans, progress on stderr, shared reasons of a wrong call, and
+    one time an old name stays accepted (AGI-3.1 to AGI-3.8, AGI-2.2, AGI-2.4,
+    AGI-9.2, DEV-12.2, DEV-19.1, DEV-19.10, DEV-19.17 and ERR-1 amended,
+    AGI-3.9 to AGI-3.21 new, ECO-134).
+  - `config show --json` has one form in every tool, `settings` and
+    `credentials` as lists (DEV-18.6 amended, ECO-134).
+  - An `app` whose own jobs are its product may have the group `jobs`;
+    `commands-1` allows it and refuses the reserved group `docs`, and `NC-CLI`
+    refuses all three reserved groups to a `tool` (AGI-6.1 amended, ECO-134).
+  - The checker's rule `NC-CLI` holds the committed snapshots to AGI §3, and
+    `cli.json` marks an old name in its time (AGI-4.6 amended).
+- 1.12 (never published on its own: it reached `main` within 1.13, and no tag names it):
+  - Latarnik is the required front of a public deployment, in a private
+    repository, and a tool serves no GUI: DEV §1 gives `private` a meaning and
+    the profiles their new texts, a private project has no routes, no row or
+    link in AGENTS.md and no place in a release set, and no public project
+    depends on it (HUB-1.1, HUB-2.1, HUB-2.9, HUB-4.3 and REL-6.1 amended,
+    ECO-120). ECO-058, ECO-084, ECO-094, ECO-095 and ECO-113 are amended.
+  - DEV §15 keeps the identity and the HTTP surface of a GUI's server:
+    DEV-15.4, DEV-15.5 and DEV-15.7 to DEV-15.19 are retired and become
+    Latarnik's own rules, the kit's GUI components and the regulamin with them;
+    DEV-15.22 is new: a GUI's own routes under `/api/`, its admin API under
+    `/api/admin/`, `/api/v1/` the tool's API alone (DEV-12.9, DEV-15.6,
+    DEV-15.20, DEV-15.21 and DEV-18.1 amended, ECO-120).
+  - The kit becomes `2.0.0`, the API page alone, with the author's consent: its
+    GUI components, their guidelines and the regulamin leave Nogat, a copy of
+    the components made before is its project's own, and the registry's
+    `own_components` names the directory of a project that keeps one
+    (DEV-15.6, DEV-20.5, HUB-2.1, HUB-4.1 and REL-1.4 amended, ECO-120).
+  - A server without a key file answers only for the hosts it knows and takes no
+    write from a page of another site (`invalid_host`, `cross_site`); every
+    server takes only the body types it names (`content_type`) and no path with
+    a control character; an IPv6 client is its /64 network, and
+    `X-Forwarded-Prefix` counts only from a proxy that a setting says sets it
+    (AGI-6.9 amended, ECO-127).
+  - A tool declares how long its server keeps each source's answers: the
+    provider's terms, or where they are silent 10 minutes, an hour while the
+    provider does not answer, a day for lists (AGI-6.8 amended, ECO-128).
+  - From `1.0.0` a release announces what the next major removes at least six
+    months ahead, with one `Sunset` day per project (REL-1.5, ECO-129).
+  - A product with PMAXTP data names the edition of the atlas and the day its
+    values were fetched (DEV-20.2 amended, ECO-130).
+  - A paused project has no routes, says so first in its README with the versions
+    it works with, gets no `request` issue from a round, and has a day by which
+    it returns or is archived: Retman, 2027-12-31 (HUB-2.1, HUB-2.9 and DOC-12.1
+    amended, ECO-131).
+  - Hydrolog keeps the ecosystem's handbook of applied hydrology, in Polish and
+    under CC BY 4.0, with the formulas of Hydrolog, Statystyk and Meteorolog
+    (DOC-1.2 amended, ECO-132).
+  - CAMELS-PL's licence covers what its depositors may license: a paid service
+    or work uses what it took from IMGW-PIB only with IMGW-PIB's written answer
+    (DEV-20.12 amended, ECO-088).
+  - `nogat-server/1` gives a base of its own host relative to the document,
+    `../v1`, right behind any prefix (AGI-6.7 amended).
+  - A program a project runs or a server it calls is a dependency without
+    `library` in `via`: no manifest pins it, it sets no release order, and
+    `NC-CALLS` checks its stored calls (HUB-2.6 and REL-6.6 amended, ECO-123).
+  - DEV-19.12 names the markers of all four stores, Koga's and Obserwator's data
+    root among them; the registry has Tuga, the servers' shared layer
+    (ECO-120).
+  - A server that serves a front, a calling tool or a network edge gives each a
+    key of its own, in a key file that names its clients, sent as
+    `Authorization: Bearer`; its reasons are `front_key_missing` and
+    `front_key_invalid`, and a run that needs the tool's key answers
+    `public_read_only` there (AGI-6.13, AGI-6.8 amended, ECO-120).
+  - An OGC API's links are built from `Host` and the trusted proxy's
+    `X-Forwarded-Prefix`; each collection's id is unique in the ecosystem and
+    registered in `interfaces.ogcapi`, which `validate` checks; map tiles are
+    OGC API – Tiles under `/ogcapi/` (AGI-6.1 and AGI-6.9 amended, ECO-120).
+  - A front of several OGC APIs composes `tileMatrixSets` beside `collections`
+    (AGI-6.9 amended, ECO-120), and `[nogat.operator]` has `logo`, the file of
+    the operator's logo (DEV-18.1 amended).
+  - `request_limit` and `request_window` limit each client or client key,
+    `job_limit` its active jobs (AGI-6.9 and AGI-6.10 amended, ECO-120).
+  - A front answers `nogat-server/1` on every host it serves and `/health` for
+    each GUI's host, `503` with `unreachable` or `unsupported` while a
+    computation its page needs is down (AGI-6.7 and AGI-6.11 amended, ECO-120).
+  - An OpenAPI document's relative `servers` URL resolves to `/api/v1` and its
+    paths never repeat it; each protected operation names its security scheme;
+    a job's path parameter is `job_id` (AGI-6.2 and AGI-6.10 amended, ECO-120).
+  - `nogat-log/1` admits `site` in an access record, the GUI a front served the
+    request for; the reference module takes it as an argument (DEV-12.4 and
+    DEV-12.9 amended, ECO-120).
+  - A credential comes from its fixed key file, then from the file
+    `<NAME>_FILE` names, and never from a variable that holds it, a one-off
+    command included (`credential_in_environment`); `config show` names the
+    file of each and one the fixed file hides (DEV-13.1, DEV-18.4, DEV-18.6 and
+    AGI-3.5 amended, ECO-125). ECO-121 is amended.
+  - A production host runs each service as a system unit on an account of its
+    own with encrypted credentials, one `nogat.toml` for all and one rule for
+    the modes of directories (DEV-18.8, DEV-18.9); its jobs log to the journal,
+    kept 14 days (DEV-12.10; DEV-12.7 and DEV-17.6 amended, ECO-125). ECO-066
+    and ECO-073 are amended.
+  - `[nogat.services.<service>]` of `nogat.toml` holds the address of each
+    computation a tool or a front calls (DEV-18.1 amended, ECO-125).
+  - Every server has a registered default port, `interfaces.ports`, each port
+    once in the registry, which `validate` checks (HUB-2.10, HUB-2.1 amended,
+    ECO-125).
+  - `config show` lists each credential with the files it is read from and
+    whether the fixed one hides another; the checker's rules `NC-HTTP` and
+    `NC-DEPLOY` hold the served routes, the OpenAPI document, ports,
+    credentials and addresses to AGI §6, DEV §13 and DEV §18 (DEV-18.6 amended,
+    AGI-4.7).
+  - A project may name public modules beside its top level, each with its
+    `__all__` and listed in `library.json`; every other submodule stays private
+    (AGI-7.1 amended, ECO-126).
+  - Every repository with a `uv.lock` fixes the exact version of each build
+    backend, the one the current candidate names (DEV-6.3, REL-6.4 and HUB-4.9
+    amended, ECO-012), and a package names no other project without its address
+    in its dependencies or extras (REL-5.1 amended, ECO-016); `NC-PINS` checks
+    both.
+  - A published table that several projects use has one home, named by the
+    registry's `provides` and read through its public API; a copy is compared
+    with it by a test, and every stored product records the table's version
+    (CMP-2.5 amended).
+  - Corrections of fact, no rule changed: a git pin names a distribution as its
+    `pyproject.toml` does (REL-5.1); the CRS of `--bbox` is `--bbox-crs` or
+    `--crs` (AGI-3.4); not every tool has a `<tool>-mcp` script (AGI-5.1); the
+    `nogat` package and `docs/user/` do not exist yet (HUB-7.1, DOC-1.2); a
+    `<tool>-testing` module is in the registry's `provides` (DEV-10.6, REL-6.5);
+    Kartograf and Hydrolog still have a GUI and Koga's interfaces are not
+    released (DEV §1).
 - 1.11 (published with Nogat `v0.11.0` on 2026-12-24, tag `std-1.11`):
   - An unknown path answers `404`, never a page: under `/api/` with the error
     document of `not_found`, elsewhere a plain `404` or the GUI's own
@@ -167,6 +300,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     that defines it; both tables are generated from it. Provider ids stay in
     the registry's `data_sources`, and the unit suffix map is derived from
     `UNITS` of the formulas reference module, never kept apart (CMP-4.3).
+  - The units table has `m3` (volume), `deg` (angle) and `percent` (fraction),
+    and an option's `unit` is spelled as in the table (CMP-4.3 amended).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and

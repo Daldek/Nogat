@@ -3,10 +3,16 @@
   "project": "Obserwator",
   "entries": [
     {
-      "rule": "NC-CALLS",
-      "id": "Hydrolog:pin",
-      "code": "unpinned_producer",
-      "remove_with": "proposed"
+      "rule": "NC-CLI",
+      "id": "not_in_catalog:config show",
+      "code": "not_in_catalog",
+      "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "not_in_catalog:gui serve",
+      "code": "not_in_catalog",
+      "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
     },
     {
       "rule": "NC-COPIES",
@@ -27,28 +33,40 @@
       "remove_with": "6.72"
     },
     {
-      "rule": "NC-PINS",
-      "id": "copy:schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/obserwator/gui/web/nogat/nogat-kit.json",
-      "code": "stale_copy",
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_ADMIN_API_KEY",
+      "code": "credential_from_environment",
       "remove_with": "6.96-p1"
     },
     {
-      "rule": "NC-PINS",
-      "id": "copy:src/obserwator/gui/web/nogat/tokens.css",
-      "code": "stale_copy",
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_ADMIN_API_KEY_FILE",
+      "code": "no_fixed_key_file",
       "remove_with": "6.96-p1"
     },
     {
-      "rule": "NC-PINS",
-      "id": "pin:Hydrolog",
-      "code": "undeclared_pin",
-      "remove_with": "proposed"
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_STORE_WRITE_TOKEN",
+      "code": "credential_from_environment",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "OBSERWATOR_STORE_WRITE_TOKEN_FILE",
+      "code": "no_fixed_key_file",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "port:gui",
+      "code": "port_not_declared",
+      "remove_with": "6.96-p1"
+    },
+    {
+      "rule": "NC-DEPLOY",
+      "id": "port:server",
+      "code": "port_differs",
+      "remove_with": "6.96-p1"
     }
   ]
 }

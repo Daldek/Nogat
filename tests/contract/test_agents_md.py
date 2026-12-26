@@ -50,8 +50,8 @@ def test_every_link_of_agents_md_is_an_absolute_url() -> None:
 
 def test_agents_md_links_the_guide_of_every_tool(registry: dict[str, Any]) -> None:
     text = AGENTS.read_text(encoding="utf-8")
-    # The hub, a plugin and a library have no routes (HUB-2.9): an agent reaches
-    # a plugin through QGIS and a library through the tools built on it.
+    # The hub, a plugin, a library and a paused project have no routes (HUB-2.9):
+    # an agent reaches a plugin through QGIS and a library through its tools.
     tools = [p for p in registry["projects"] if guide.needs_routes(p)]
     assert tools
     for project in tools:

@@ -189,23 +189,13 @@ def test_generated_problems_missing_block(tmp_path: Path) -> None:
     ]
 
 
-def _stores(*clis: str | None) -> dict[str, Any]:
-    """Registry with one project per CLI; each provides a store."""
+def _stores(*ids: str) -> dict[str, Any]:
+    """Registry with one project per id, the store it provides, and one other."""
+    provided = [(name, "store") for name in ids] + [("other-doc/1", "document")]
     return {
         "projects": [
-            {
-                "name": f"P{n}",
-                "interfaces": {"cli": cli},
-                "provides": [{"id": f"p{n}-store", "kind": "store", "summary": "s"}],
-            }
-            for n, cli in enumerate(clis)
-        ]
-        + [
-            {
-                "name": "Other",
-                "interfaces": {"cli": "other"},
-                "provides": [{"id": "other-doc", "kind": "document", "summary": "s"}],
-            }
+            {"name": f"P{n}", "provides": [{"id": name, "kind": kind, "summary": "s"}]}
+            for n, (name, kind) in enumerate(provided)
         ]
     }
 
@@ -217,26 +207,23 @@ def _marker_tree(root: Path, sentence: str) -> Path:
 
 def test_marker_problems_match_the_stores_of_the_registry(tmp_path: Path) -> None:
     root = _marker_tree(
-        tmp_path, "The markers are `a-store.json`\nand `b-store.json`; a tool looks."
+        tmp_path, "The markers are `a-store.json`\nand `a-data.json`; a tool looks."
     )
-    assert standard.marker_problems(root, _stores("a", "b")) == []
+    assert standard.marker_problems(root, _stores("a-store/1", "a-data/1")) == []
 
 
 def test_marker_problems_report_a_store_without_its_marker(tmp_path: Path) -> None:
     root = _marker_tree(tmp_path, "The markers are `a-store.json`; a tool looks.")
-    assert standard.marker_problems(root, _stores("a", "b")) == [
+    assert standard.marker_problems(root, _stores("a-store/1", "b-store/1")) == [
         "standards/DEVELOPMENT_STANDARDS.md: DEV-19.12 lists markers "
         "['a-store.json'], the registry's stores have "
         "['a-store.json', 'b-store.json']"
     ]
 
 
-def test_marker_problems_report_a_store_without_cli_and_a_missing_list(
-    tmp_path: Path,
-) -> None:
+def test_marker_problems_report_a_missing_list(tmp_path: Path) -> None:
     root = _marker_tree(tmp_path, "No list here.")
-    assert standard.marker_problems(root, _stores(None)) == [
-        "P0: provides a store but has no CLI, so no marker name (DEV-19.12)",
+    assert standard.marker_problems(root, _stores("a-store/1")) == [
         "standards/DEVELOPMENT_STANDARDS.md: marker list not found "
         "(The markers are (?P<names>[^;]+);)",
     ]
@@ -248,7 +235,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VOCABULARY_SCHEMA = json.loads(
     (ROOT / "schemas/vocabulary/vocabulary-1.schema.json").read_text(encoding="utf-8")
 )
-SUFFIXES = standard.unit_suffixes(ROOT)
+UNITS = standard.load_units(ROOT)
 
 
 def _vocabulary() -> dict[str, Any]:
@@ -257,22 +244,21 @@ def _vocabulary() -> dict[str, Any]:
     return vocabulary
 
 
-def test_unit_suffixes_come_from_units_table() -> None:
-    assert SUFFIXES["_km2"] == "area"
-    assert SUFFIXES["_m3_per_s"] == SUFFIXES["_l_per_s"]
-    assert "_furlong" not in SUFFIXES
+def test_the_table_of_units_shows_a_missing_spelling_as_a_dash() -> None:
+    rows = standard.units_table(UNITS).splitlines()
+    assert "| `m3/s` | `_m3_per_s` | `m3/s` | `m3 s-1` |" in rows
+    assert "| `in` | – | `[in_i]` | `in` |" in rows
 
 
 def test_committed_vocabulary_is_clean() -> None:
-    assert (
-        standard.vocabulary_problems(_vocabulary(), VOCABULARY_SCHEMA, SUFFIXES) == []
-    )
+    assert standard.vocabulary_problems(_vocabulary(), VOCABULARY_SCHEMA, UNITS) == []
 
 
 def test_vocabulary_refuses_a_duplicate_name() -> None:
     vocabulary = _vocabulary()
-    vocabulary["options"].append({**vocabulary["options"][0], "label": "again"})
-    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, SUFFIXES)
+    json_entry = next(e for e in vocabulary["options"] if e["names"] == ["--json"])
+    vocabulary["options"].append({**json_entry, "label": "again"})
+    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, UNITS)
     assert problems == [
         "standards/vocabulary.json: options: '--json' is defined 2 times"
     ]
@@ -281,7 +267,7 @@ def test_vocabulary_refuses_a_duplicate_name() -> None:
 def test_vocabulary_refuses_an_entry_without_a_rule() -> None:
     vocabulary = _vocabulary()
     del vocabulary["verbs"][0]["rule"]
-    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, SUFFIXES)
+    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, UNITS)
     assert len(problems) == 1 and "'rule' is a required property" in problems[0]
 
 
@@ -297,19 +283,33 @@ def test_vocabulary_refuses_a_unit_outside_units() -> None:
             "rule": "AGI-3.4",
         }
     )
-    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, SUFFIXES)
+    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, UNITS)
     assert problems == [
         "standards/vocabulary.json: '--area' has unit 'furlong2', not in UNITS of "
         "nogat_formulas.py"
     ]
     vocabulary["options"][-1]["unit"] = {"--area": "km2"}
-    assert standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, SUFFIXES) == []
+    assert standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, UNITS) == []
+
+
+def test_vocabulary_refuses_a_name_without_suffix_twice_or_in_an_unknown_unit() -> None:
+    vocabulary = _vocabulary()
+    latitude = vocabulary["unsuffixed"][0]
+    vocabulary["unsuffixed"].append({**latitude, "units": ["degree"]})
+    problems = standard.vocabulary_problems(vocabulary, VOCABULARY_SCHEMA, UNITS)
+    assert problems == [
+        "standards/vocabulary.json: unsuffixed: 'latitude' is defined 2 times",
+        "standards/vocabulary.json: 'latitude' has unit 'degree', not in UNITS of "
+        "nogat_formulas.py",
+    ]
 
 
 @pytest.mark.parametrize(
     ("document", "block"),
     [
         ("standards/AGENT_INTERFACE.md", "shared-options"),
+        ("standards/AGENT_INTERFACE.md", "command-verbs"),
+        ("standards/DEVELOPMENT_STANDARDS.md", "names-without-suffix"),
         ("standards/DEVELOPMENT_STANDARDS.md", "function-prefixes"),
     ],
 )
@@ -321,7 +321,12 @@ def test_generated_tables_are_fresh_and_regenerate_from_vocabulary(
     assert standard.generated_problems(path, {block: tables[block]}, document) == []
     copy = tmp_path / "doc.md"
     vocabulary = _vocabulary()
-    kind = "options" if block == "shared-options" else "verbs"
+    kind = {
+        "shared-options": "options",
+        "command-verbs": "command_verbs",
+        "names-without-suffix": "unsuffixed",
+        "function-prefixes": "verbs",
+    }[block]
     vocabulary[kind][0]["meaning"] = "changed meaning"
     changed = standard.vocabulary_tables(vocabulary)[block]
     copy.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
@@ -332,3 +337,20 @@ def test_generated_tables_are_fresh_and_regenerate_from_vocabulary(
     )
     assert "changed meaning" in copy.read_text(encoding="utf-8")
     assert standard.generated_problems(copy, {block: changed}, "doc") == []
+
+
+def test_a_retired_id_is_cited_only_in_history(tmp_path: Path) -> None:
+    dev = "standards/DEVELOPMENT_STANDARDS.md"
+    block = "\n<!-- retired -->\nRetired: DEV-1.7.\n<!-- end retired -->\n"
+    root = _tree(
+        tmp_path,
+        BASE
+        | {
+            dev: BASE[dev] + block,
+            "CHANGELOG.md": "Added DEV-1.7.\n",
+            "docs/plan.md": "Per DEV-1.7.\n",
+        },
+    )
+    assert standard.id_problems(root) == ["docs/plan.md:1: DEV-1.7 is retired"]
+    _tree(tmp_path, {dev: BASE[dev] + block + "\n**DEV-1.7** Again.\n"})
+    assert "DEV-1.7 is retired and defined again" in standard.id_problems(root)

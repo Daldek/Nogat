@@ -1,0 +1,267 @@
+{
+  "programs": [
+    {
+      "commands": [
+        {
+          "name": "agents",
+          "options": [
+            {
+              "default": false,
+              "name": "--check",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "conformance",
+          "options": [
+            {
+              "default": null,
+              "name": "--candidate",
+              "required": false,
+              "type": "integer"
+            },
+            {
+              "default": [],
+              "name": "--entry",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "default": null,
+              "name": "--project",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": null,
+              "name": "--ref",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": null,
+              "name": "--remove-with",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": false,
+              "name": "--report",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "default": null,
+              "name": "--rule",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": false,
+              "name": "--tables",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "default": false,
+              "name": "--write-baseline",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "deps",
+          "options": [
+            {
+              "default": false,
+              "name": "--installed",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "drift",
+          "options": []
+        },
+        {
+          "name": "ecosystem.py",
+          "options": []
+        },
+        {
+          "name": "map",
+          "options": [
+            {
+              "default": false,
+              "name": "--check",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "set",
+          "options": []
+        },
+        {
+          "name": "set apply",
+          "options": [
+            {
+              "default": null,
+              "name": "--path",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--project",
+              "required": true,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "set bump",
+          "options": [
+            {
+              "default": null,
+              "name": "--rev",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "project",
+              "required": true,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "set check",
+          "options": [
+            {
+              "default": null,
+              "name": "--ref",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "set readme",
+          "options": [
+            {
+              "default": false,
+              "name": "--check",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "set verify",
+          "options": [
+            {
+              "default": [],
+              "name": "--member",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "name": "--workdir",
+              "required": true,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "social",
+          "options": [
+            {
+              "default": false,
+              "name": "--no-review",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "default": "<root>/design/social",
+              "name": "--out",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": [],
+              "name": "--project",
+              "required": false,
+              "type": "array"
+            }
+          ]
+        },
+        {
+          "name": "standard",
+          "options": [
+            {
+              "default": false,
+              "name": "--write",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "sync",
+          "options": [
+            {
+              "default": false,
+              "name": "--check",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "default": false,
+              "name": "--no-computes",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "default": null,
+              "name": "--ref",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": null,
+              "name": "--std",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "project",
+              "required": true,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "validate",
+          "options": []
+        }
+      ],
+      "name": "ecosystem.py"
+    }
+  ],
+  "schema": "nogat-cli/1"
+}

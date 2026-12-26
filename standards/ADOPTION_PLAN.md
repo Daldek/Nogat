@@ -1,6 +1,6 @@
 # Adoption plan for standard 1.0
 
-Part of standard 1.11 · no requirement IDs
+Part of standard 1.13 · no requirement IDs
 
 Each item names the requirement it implements. Work happens in later
 sessions, one project per session, on a topic branch (DEV-3.1), with the
@@ -70,7 +70,7 @@ re-enabled afterwards, and the progress note records it (DEV-3.6).
 | Project | Items |
 |---|---|
 | all | `develop` carries `X.Y.Z.devN` of the next release and the CHANGELOG `[Unreleased]` section (REL-1.1); local git identity (DEV-4.2); `.editorconfig` and `.gitattributes` (DEV-14.1); `scripts/gate.sh` and `scripts/check-commits.sh` from `standards/ci/` (DEV-7.6, DEV-4.5); CI (DEV-7.7); Dependabot for Actions, Dependabot security updates and `pip-audit` (DEV-13.6); rulesets for `main`, `develop` and `v*` tags (DEV-3.6); `SECURITY.md` and private vulnerability reporting (DEV-13.7); contribution files (DEV-16.2, DEV-16.4); uv and `uv.lock` (DEV-6.2, DEV-6.3); markers `live`, `db`, `slow` and the `tests/` tree (DEV-10.1); coverage floor (DEV-7.5) |
-| tools (Kartograf, Obserwator, Hydrolog, Retman, Hydraulik) | shared settings, data and cache directories, variable names, credentials from a key file or the file `<NAME>_FILE` names, the variable itself only for a person's one-off command (DEV-13.1), `<tool> config show --json` and backup notes for versioned stores (DEV §18) |
+| tools (Kartograf, Obserwator, Hydrolog, Retman, Hydraulik) | shared settings, data and cache directories, variable names, credentials from a key file or the file `<NAME>_FILE` names, never from the variable itself (DEV-13.1), `<tool> config show --json` and backup notes for versioned stores (DEV §18) |
 | producers of stores and files (Kartograf, Obserwator) | public `<package>.testing` module; consumers' contract tests use it (DEV-10.6) |
 | Kartograf | `src/` layout (ECO-011); mypy per-module overrides listed in `CLAUDE.md` (DEV-7.3); `docs/DECISIONS.md` CRLF → LF (DEV-14.1) |
 | Hydrolog | Black and flake8 → ruff (ECO-009); `src/` layout; package data test for agent templates (DEV-5.4) |

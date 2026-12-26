@@ -1,12 +1,5 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Szkarpawa",
-  "entries": [
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/szkarpawa/schemas/nogat/error_registry.json",
-      "code": "stale_copy",
-      "remove_with": "proposed"
-    }
-  ]
+  "entries": []
 }

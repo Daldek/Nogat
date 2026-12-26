@@ -28,6 +28,9 @@ Checkouts are resolved as siblings of Nogat or under NOGAT_WORKSPACE (HUB §3).
 from __future__ import annotations
 
 import argparse
+import ast
+import functools
+import graphlib
 import hashlib
 import json
 import os
@@ -36,7 +39,8 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, NoReturn
 from urllib.parse import urlsplit
@@ -46,7 +50,6 @@ import guide
 import jsonschema
 import social
 import standard
-import terms
 import yaml
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.specifiers import SpecifierSet
@@ -75,8 +78,9 @@ VERSIONLESS = {"README.md", "DECISIONS.md"}
 INCLUDE = re.compile(r"^(-r|--requirement)(\s+|=)(?P<path>\S+)")
 OPTION = re.compile(r"\s+--?[A-Za-z]")
 # What projects copy of Nogat (DEV-15.6): files, and directories filtered by
-# `nogat_sources`. Of design/social/, each GUI copies only its own project's
-# og-image.png (DEV-15.18).
+# `nogat_sources`. Of design/kit/, each REST server copies the API page and not
+# the manifest (AGI-6.12); of design/social/, each GUI only its own project's
+# og-image.png (ECO-102).
 COPIED_PATHS = (
     "schemas/agent",
     "schemas/exchange",
@@ -86,12 +90,14 @@ COPIED_PATHS = (
     "standards/reference/nogat_formulas.py",
     "standards/reference/nogat_logging.py",
     "standards/reference/nogat_interface.py",
+    "standards/reference/nogat_cli.py",
     "design/tokens.css",
     "design/marks",
     "design/kit",
     "design/social",
 )
 COPIED_SCHEMAS = ("schemas/agent", "schemas/exchange", "schemas/formula", "schemas/log")
+KIT_MANIFEST = "design/kit/nogat-kit.json"
 SOCIAL_IMAGE = "og-image.png"
 COPY_HEADER = re.compile(rb"\A/\*.*?\*/(\r?\n)?", re.DOTALL)
 
@@ -236,6 +242,31 @@ def validate(registry: dict[str, Any]) -> list[str]:
                     f"already provided by {owner}"
                 )
 
+    collections: dict[str, str] = {}
+    for p in registry["projects"]:
+        for collection in p["interfaces"].get("ogcapi", []):
+            owner = collections.setdefault(collection, p["name"])
+            if owner != p["name"]:
+                problems.append(
+                    f"{p['name']}: OGC API collection {collection!r} "
+                    f"already served by {owner} (AGI-6.9)"
+                )
+
+    ports: dict[int, str] = {}
+    for p in registry["projects"]:
+        interfaces = p["interfaces"]
+        if (interfaces["rest"] or interfaces.get("gui")) and "ports" not in interfaces:
+            problems.append(
+                f"{p['name']}: its server has no registered port (HUB-2.10)"
+            )
+        for server, port in interfaces.get("ports", {}).items():
+            here = f"{p['name']} ({server})"
+            holder = ports.setdefault(port, here)
+            if holder != here:
+                problems.append(
+                    f"{here}: port {port} is already registered by {holder} (HUB-2.10)"
+                )
+
     for p in registry["projects"]:
         name = p["name"]
         for source in p["data_sources"]:
@@ -254,6 +285,11 @@ def validate(registry: dict[str, Any]) -> list[str]:
             if producer not in projects:
                 problems.append(f"{name}: depends on unknown project {producer!r}")
                 continue
+            if guide.is_private(projects[producer]) and not guide.is_private(p):
+                problems.append(
+                    f"{name}: a public project depends on the private {producer} "
+                    "(DEV §1)"
+                )
             own = {i["id"] for i in projects[producer]["provides"]}
             for fmt in dep["exchange"]:
                 if fmt not in own:
@@ -269,6 +305,10 @@ def validate(registry: dict[str, Any]) -> list[str]:
                 f"outside_consumers: {name} has no python_manifests (HUB-4.9)"
             )
 
+    if (cycle := _package_cycle(registry)) is not None:
+        problems.append(
+            f"package dependencies form a circle: {', '.join(cycle)} (REL-6.6)"
+        )
     problems.extend(guide.route_problems(registry))
 
     for s in _strings(registry):
@@ -431,6 +471,43 @@ def checkout(project: dict[str, Any]) -> Path:
     return workspace() / (path.rpartition("/")[2] or project["name"])
 
 
+# Projects' trees at a git ref, by name; a project without one is read on disk.
+Trees = Mapping[str, conformance.Tree]
+
+
+@dataclass(frozen=True)
+class Files:
+    """A project's files: its checkout's working tree, or `tree`, a git ref of it."""
+
+    directory: Path
+    tree: conformance.Tree | None = None
+
+    def tracked(self) -> list[str]:
+        """Return the paths git tracks in the working tree or holds at the ref."""
+        if self.tree is not None:
+            return self.tree.paths()
+        listed = _git(self.directory, "ls-files", "-z").split("\0")
+        return sorted(p for p in listed if p)
+
+    def data(self, path: str) -> bytes | None:
+        """Return the bytes of a tracked path, None when it cannot be read."""
+        if self.tree is not None:
+            return self.tree.read(path)
+        try:
+            return (self.directory / path).read_bytes()
+        except OSError:
+            return None
+
+    def manifest(self, path: str) -> tuple[Path, Callable[[Path], str]] | None:
+        """Return a manifest's path and its reader, None when it is absent."""
+        full = self.directory / path
+        if self.tree is not None:
+            if path not in self.tree.paths():
+                return None
+            return full, _reader_at(self.directory, self.tree.ref)
+        return (full, _read) if full.is_file() else None
+
+
 def _names_repo(req: Requirement, sources: list[dict[str, Any]], repo: str) -> bool:
     """Whether the requirement's URL or one of its uv sources is the repository."""
     urls = [req.url or "", *(str(s.get("git") or s.get("url") or "") for s in sources)]
@@ -506,9 +583,12 @@ def _requirement_lines(
 
 
 def declared(
-    registry: dict[str, Any],
+    registry: dict[str, Any], trees: Trees | None = None
 ) -> tuple[dict[str, dict[str, SpecifierSet]], list[str]]:
-    """Third-party requirements per package and project, plus notes on skips."""
+    """Third-party requirements per package and project, plus notes on skips.
+
+    The manifests are those of the checkouts' working trees, or of `trees`.
+    """
     ecosystem = {canonicalize_name(p["name"]) for p in registry["projects"]}
     ecosystem |= {
         canonicalize_name(n)
@@ -524,15 +604,17 @@ def declared(
         if manifests and not checkout_dir.is_dir():
             notes.append(f"{p['name']}: no checkout at {checkout_dir}")
             continue
+        files = Files(checkout_dir, (trees or {}).get(p["name"]))
         for manifest in manifests:
-            path = checkout_dir / manifest
-            if not path.is_file():
+            found = files.manifest(manifest)
+            if found is None:
                 notes.append(f"{p['name']}: {manifest} missing")
                 continue
+            path, read = found
             try:
-                lines = _requirement_lines(path)
-                sources = _uv_sources(path)
-            except RegistryError as e:
+                lines = _requirement_lines(path, read=read)
+                sources = _uv_sources(path, read)
+            except Failure as e:
                 notes.append(f"{p['name']}: {e}")
                 continue
             for line in lines:
@@ -709,18 +791,85 @@ def _matches(
     A match is the import name, the PyPI name, `nogat-<project>` or the
     producer's repository URL in the requirement or in its uv `sources`.
     """
-    names = {
-        canonicalize_name(n)
-        for n in (
-            producer["distribution"]["import_name"],
-            producer["distribution"]["pypi"],
-            f"nogat-{producer['name']}",
-        )
-        if n
-    }
-    if canonicalize_name(req.name) in names:
+    if canonicalize_name(req.name) in _package_names(producer):
         return True
     return _names_repo(req, sources, producer["repo"])
+
+
+def _package_names(project: Mapping[str, Any]) -> set[str]:
+    """Names a requirement may give a project's package, canonical."""
+    distribution = project["distribution"]
+    names = (
+        distribution["import_name"],
+        distribution["pypi"],
+        f"nogat-{project['name']}",
+    )
+    return {canonicalize_name(n) for n in names if n}
+
+
+def _requirements(lines: Iterable[str]) -> Iterator[Requirement]:
+    """Parse requirement strings; one that is no valid requirement is skipped."""
+    for line in lines:
+        try:
+            yield Requirement(line)
+        except InvalidRequirement:
+            continue
+
+
+def _bare_siblings(
+    registry: Mapping[str, Any], consumer: str, data: Mapping[str, Any]
+) -> dict[str, list[str]]:
+    """Other projects a package's metadata names without an address (REL-5.1).
+
+    Each with the places in `[project]` that name it: `dependencies` or an
+    extra. A manifest that builds no package, as uv decides it, publishes no
+    metadata; a project on PyPI may be named by its `distribution.pypi`
+    (REL-5.2).
+    """
+    if not data.get("tool", {}).get("uv", {}).get("package", "build-system" in data):
+        return {}
+    siblings: dict[str, str] = {}
+    for project in registry["projects"]:
+        if project["name"] != consumer:
+            names = _package_names(project) | {canonicalize_name(project["name"])}
+            names.discard(canonicalize_name(project["distribution"]["pypi"] or ""))
+            siblings.update(dict.fromkeys(names, project["name"]))
+    metadata = data.get("project", {})
+    places = {"dependencies": metadata.get("dependencies") or []}
+    for extra, lines in (metadata.get("optional-dependencies") or {}).items():
+        places[f"extra {extra}"] = lines
+    found: dict[str, list[str]] = {}
+    for place, lines in places.items():
+        for req in _requirements(lines):
+            sibling = siblings.get(canonicalize_name(req.name))
+            if sibling is not None and not req.url:
+                found.setdefault(sibling, []).append(place)
+    return found
+
+
+def _build_backends(data: Mapping[str, Any]) -> set[str]:
+    """Names of the packages a manifest's `[build-system]` requires."""
+    lines = data.get("build-system", {}).get("requires") or []
+    return {canonicalize_name(req.name) for req in _requirements(lines)}
+
+
+def _backend_versions(data: Mapping[str, Any]) -> dict[str, Version]:
+    """Exact versions of `[tool.uv] build-constraint-dependencies` by name (DEV-6.3).
+
+    A range, a wildcard and a constraint under a marker fix no version.
+    """
+    uv = data.get("tool", {}).get("uv", {})
+    versions: dict[str, Version] = {}
+    for req in _requirements(uv.get("build-constraint-dependencies") or []):
+        specifiers = list(req.specifier)
+        if (
+            len(specifiers) == 1
+            and specifiers[0].operator == "=="
+            and not specifiers[0].version.endswith(".*")
+            and req.marker is None
+        ):
+            versions[canonicalize_name(req.name)] = Version(specifiers[0].version)
+    return versions
 
 
 def _pin(req: Requirement) -> tuple[str, str]:
@@ -831,8 +980,8 @@ def nogat_sources(root: Path) -> list[str]:
 
     Agent, exchange, formula-card and log schemas, the error registry, the
     reference modules for logs, formulas and interface snapshots (DEV-15.6),
-    the tokens, the marks, every file of the kit and each project's social
-    `og-image.png` (DEV-15.18); paths relative to `root`, sorted.
+    the tokens, the marks, the kit's API page without its manifest and each
+    project's social `og-image.png` (ECO-102); paths relative to `root`, sorted.
     """
     listed = _git(
         root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *COPIED_PATHS
@@ -843,7 +992,7 @@ def nogat_sources(root: Path) -> list[str]:
         parent, suffix = pure.parent.as_posix(), pure.suffix
         if (
             path in COPIED_PATHS
-            or path.startswith("design/kit/")
+            or (parent == "design/kit" and path != KIT_MANIFEST)
             or (parent in COPIED_SCHEMAS and suffix == ".json")
             or (parent == "design/marks" and suffix == ".svg")
             or _social_owner(path) is not None
@@ -919,14 +1068,45 @@ def _sha256(path: Path) -> str | None:
         return None
 
 
-def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
+def _reexports_formulas(path: str, data: bytes) -> bool:
+    """Whether a `nogat_formulas.py` is Szkarpawa's module under another name.
+
+    Exactly a docstring and the star import with its `__all__`: a tool on
+    Szkarpawa keeps no copy (ECO-106), and such a file has nothing to go stale.
+    """
+    if PurePosixPath(path).name != "nogat_formulas.py":
+        return False
+    try:
+        body = ast.parse(data).body
+    except SyntaxError:
+        return False
+    if (
+        body
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+    ):
+        body = body[1:]
+    names = [
+        [(alias.name, alias.asname) for alias in node.names]
+        for node in body
+        if isinstance(node, ast.ImportFrom)
+        and node.module == "szkarpawa.nogat_formulas"
+        and node.level == 0
+    ]
+    return len(body) == 2 and names == [[("*", None)], [("__all__", "__all__")]]
+
+
+def copy_rows(
+    registry: dict[str, Any], root: Path, trees: Trees | None = None
+) -> list[tuple[str, ...]]:
     """(project, copy, source, state) of each project's copy of a Nogat file (HUB-4.1).
 
-    A copy is a file tracked in the project's checkout named like a source,
-    an `og-image.png` only like its own project's in design/social/;
-    its working-tree bytes, without a leading `Copied from Nogat` comment,
-    are `current` when they equal Nogat's working tree, `behind <commit>`
-    when they equal an older version on Nogat's HEAD, else `modified`.
+    A copy is a file tracked in the project's checkout named like a source, an
+    `og-image.png` only like its own project's in design/social/; its bytes in the
+    working tree, or in the project's tree of `trees`, without a leading `Copied
+    from Nogat` comment, are `current` when they equal Nogat's working tree, `behind
+    <commit>` when they equal an older version on Nogat's HEAD, else `modified`. A
+    re-export of Szkarpawa's `nogat_formulas` is no copy and has no row.
     """
     sources = nogat_sources(root)
     versions = source_versions(root, sources)
@@ -942,12 +1122,16 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
         if not (directory / ".git").exists():
             rows.append((project["name"], "—", "—", "no checkout"))
             continue
-        tracked = _git(directory, "ls-files", "-z").split("\0")
-        for path in sorted(p for p in tracked if PurePosixPath(p).name in by_name):
-            try:
-                data = without_copy_header((directory / path).read_bytes())
-            except OSError:
+        files = Files(directory, (trees or {}).get(project["name"]))
+        for path in files.tracked():
+            if PurePosixPath(path).name not in by_name:
+                continue
+            held = files.data(path)
+            if held is None:
                 continue  # tracked but deleted or unreadable in the working tree
+            data = without_copy_header(held)
+            if _reexports_formulas(path, data):
+                continue
             digest = hashlib.sha256(data).hexdigest()
             for source in by_name[PurePosixPath(path).name]:
                 owner = _social_owner(source)
@@ -963,8 +1147,36 @@ def copy_rows(registry: dict[str, Any], root: Path) -> list[tuple[str, ...]]:
     return rows
 
 
-def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
-    """(consumer, producer, pin, latest tag, state) of each active runtime pin."""
+def _names_package(dep: Mapping[str, Any]) -> bool:
+    """Whether a dependency is a package a manifest pins: `library` in `via` (HUB-2.6).
+
+    A program the consumer runs, a server it calls or a file it reads is none.
+    """
+    return "library" in dep["via"]
+
+
+def _package_cycle(registry: dict[str, Any]) -> list[str] | None:
+    """Return projects whose package dependencies form a circle, planned ones too."""
+    graph = {
+        p["name"]: [d["project"] for d in p["depends_on"] if _names_package(d)]
+        for p in registry["projects"]
+    }
+    try:
+        graphlib.TopologicalSorter(graph).prepare()
+    except graphlib.CycleError as e:
+        cycle: list[str] = e.args[1]
+        return cycle
+    return None
+
+
+def pin_rows(
+    registry: dict[str, Any], trees: Trees | None = None
+) -> list[tuple[str, str, str, str, str]]:
+    """(consumer, producer, pin, latest tag, state) of each active runtime pin.
+
+    The manifests are those of the checkouts' working trees, or of `trees`. A
+    dependency without a package (HUB-2.6) has a row only where they pin one.
+    """
     by_name = {p["name"]: p for p in registry["projects"]}
     rows: list[tuple[str, str, str, str, str]] = []
     for consumer in registry["projects"]:
@@ -986,14 +1198,16 @@ def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
                 rows.append((*who, "—", latest or "—", "no manifest"))
                 continue
             found = False
+            files = Files(consumer_dir, (trees or {}).get(consumer["name"]))
             for manifest in manifests:
-                path = consumer_dir / manifest
-                if not path.is_file():
+                present = files.manifest(manifest)
+                if present is None:
                     continue
+                path, read = present
                 try:
-                    lines = _requirement_lines(path)
-                    sources = _uv_sources(path)
-                except RegistryError as e:
+                    lines = _requirement_lines(path, read=read)
+                    sources = _uv_sources(path, read)
+                except Failure as e:
                     rows.append((*who, "—", latest or "—", f"unreadable: {e}"))
                     found = True
                     continue
@@ -1005,7 +1219,7 @@ def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
                     pin = f"{kind} {shown} ({where})" if value else f"{kind} ({where})"
                     state = _state(kind, value, latest)
                     rows.append((*who, pin, latest or "—", state))
-            if not found:
+            if not found and _names_package(dep):
                 rows.append((*who, "—", latest or "—", "not declared"))
     return rows
 
@@ -1013,14 +1227,20 @@ def pin_rows(registry: dict[str, Any]) -> list[tuple[str, str, str, str, str]]:
 def report_drift(registry: dict[str, Any]) -> int:
     """Print active runtime pins and each project's copies of Nogat's files.
 
-    The copy table also names reference modules with no consumer copy yet:
-    a newly published module remains visible before the projects adopt it.
+    The copy table also names the directory whose GUI components are a
+    project's own code (DEV-15.6), and reference modules with no consumer copy
+    yet: a newly published module remains visible before the projects adopt it.
     """
     rows = pin_rows(registry)
     _table(("consumer", "producer", "pin", "latest tag", "state"), rows)
     print()
     copies = copy_rows(registry, ROOT)
     copied_sources = {source for _, _, source, _ in copies}
+    copies.extend(
+        (project["name"], project["own_components"], "—", "own components")
+        for project in registry["projects"]
+        if "own_components" in project
+    )
     copies.extend(
         ("—", "—", source, "not copied")
         for source in nogat_sources(ROOT)
@@ -1066,10 +1286,13 @@ def members(registry: dict[str, Any], directory: Path) -> dict[str, str]:
     data = _toml(path)
     data.pop("runs", None)
     order = [p["name"] for p in registry["projects"]]
+    private = {p["name"] for p in registry["projects"] if guide.is_private(p)}
     problems = []
     for name, table in data.items():
         if name not in order:
             problems.append(f"{name}: not a project of ecosystem.yaml")
+        elif name in private:
+            problems.append(f"{name}: a private project is no member (REL-6.1)")
         elif (
             not isinstance(table, dict)
             or set(table) != {"commit"}
@@ -1160,7 +1383,9 @@ def candidate_problems(
 
     Each member with a package (`distribution.import_name`) is a dependency
     pinned at its commit by `[tool.uv.sources]`; an app is not installed
-    (REL-6.1). Lists a missing pyproject.toml or uv.lock (REL-6.4).
+    (REL-6.1). Lists a missing pyproject.toml or uv.lock (REL-6.4) and each
+    build backend the candidate names at another version than Nogat's own
+    pyproject.toml (DEV-6.3).
     """
     pyproject = directory / "pyproject.toml"
     problems = [
@@ -1186,6 +1411,14 @@ def candidate_problems(
                 f"{_shown(pyproject)}: {name} is pinned by {shown}, "
                 f"not by the rev {commits[name]} of [tool.uv.sources]"
             )
+    if backends := _backend_versions(_toml(pyproject)):
+        own = _backend_versions(_toml(ROOT / "pyproject.toml"))
+        problems += [
+            f"{_shown(pyproject)}: names {name} {version}, Nogat's own "
+            f"pyproject.toml {own.get(name) or 'no exact version'} (DEV-6.3)"
+            for name, version in sorted(backends.items())
+            if own.get(name) != version
+        ]
     return problems
 
 
@@ -1310,14 +1543,18 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
     consumer's branch `ref`, local or on origin, when it has one: the
     manifest column names the ref read), and nothing is written. A
     consumer is compared with every member and with the producers of its
-    active runtime and optional dependencies; such a dependency that the
-    manifests do not declare is listed as `not declared`. A tag pin of a
+    active runtime and optional dependencies; such a dependency on a package
+    (HUB-2.6) that the manifests do not declare is listed as `not declared`. A
+    tag pin of a
     member is compared as the commit the tag names in the producer's fetched
     checkout, an annotated tag peeled; a tag the checkout lacks makes the
     consumer unreadable (REL-5.3). The pins of a consumer in the registry's
-    `outside_consumers` that are not `ok` are `outside` and never fail.
+    `outside_consumers` that are not `ok` are `outside` and never fail. Below
+    the table, the version the candidate names of each build backend the
+    consumers declare (REL-6.4).
     Failure `conflict` when another pin differs from the set, is no commit or
-    names a producer outside it; `not_found` when a consumer cannot be read.
+    names a producer outside it, or when the candidate names no exact version
+    of a backend; `not_found` when a consumer cannot be read.
     """
     commits = members(registry, directory)
     outside = set(registry.get("outside_consumers") or [])
@@ -1326,23 +1563,26 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
         + ", ".join(f"{name} {commit[:7]}" for name, commit in commits.items())
     )
     rows: list[tuple[str, str, str, str, str, str]] = []
+    declared_backends: set[str] = set()
     fetched: dict[Path, Failure | None] = {}
     for consumer in registry["projects"]:
         manifests = consumer.get("python_manifests") or []
         if not manifests:
             continue
         name = consumer["name"]
-        edges = {
-            dep["project"]
+        active = [
+            dep
             for dep in consumer["depends_on"]
             if dep["status"] == "active" and dep["kind"] in ("runtime", "optional")
-        }
+        ]
+        edges = {dep["project"] for dep in active}
+        packages = {dep["project"] for dep in active if _names_package(dep)}
         repo = checkout(consumer)
         read_at = integration_ref(consumer)
         try:
             _fetch_once(repo, fetched)
             read_at = _consumer_ref(repo, consumer, ref)
-            read = _reader_at(repo, read_at)
+            read = functools.cache(_reader_at(repo, read_at))
             parsed = [
                 (
                     m,
@@ -1351,6 +1591,9 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
                 )
                 for m in manifests
             ]
+            for m in manifests:
+                if m.endswith(".toml"):
+                    declared_backends |= _build_backends(_toml(repo / m, read))
         except Failure as e:
             rows.append((name, "—", read_at, "—", "—", f"unreadable: {e.message}"))
             continue
@@ -1375,9 +1618,19 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
                     except Failure as e:
                         state = f"unreadable: {e.message}"
                     rows.append((*who, where, (commit or "—")[:7], pinned, state))
-            if not found and producer["name"] in edges:
+            if not found and producer["name"] in packages:
                 rows.append((*who, read_at, (commit or "—")[:7], "—", "not declared"))
     _table(("consumer", "producer", "manifest", "set", "pinned", "state"), rows)
+    pyproject = directory / "pyproject.toml"
+    named = _backend_versions(_toml(pyproject)) if pyproject.is_file() else {}
+    if declared_backends:
+        print(
+            "\nbuild backends: "
+            + ", ".join(
+                f"{name} {named.get(name) or 'not named'}"
+                for name in sorted(declared_backends)
+            )
+        )
     unreadable = sorted({r[0] for r in rows if r[5].startswith("unreadable")})
     passing = ("ok", "not declared", "outside")
     wrong = sorted({r[0] for r in rows if r[5] not in passing} - set(unreadable))
@@ -1396,6 +1649,16 @@ def check_set(registry: dict[str, Any], directory: Path, ref: str | None = None)
             hint="clone the missing checkouts (HUB §3), fetch their branches "
             "or correct a pinned tag",
             details={"reason": "unreadable_consumer", "consumers": unreadable},
+        )
+    if unnamed := sorted(declared_backends - named.keys()):
+        raise Failure(
+            "conflict",
+            f"{_shown(pyproject)} names no exact version of the build "
+            f"backend {', '.join(unnamed)} (REL-6.4)",
+            hint='add "<name>==<version>" to [tool.uv] '
+            f"build-constraint-dependencies, then uv lock --project "
+            f"{_shown(directory)}",
+            details={"reason": "unnamed_backend", "backends": unnamed},
         )
     return 0
 
@@ -1563,6 +1826,12 @@ def bump(registry: dict[str, Any], directory: Path, name: str, rev: str | None) 
     drops the verification runs, which name the old commits.
     """
     project = _project(registry, name)
+    if guide.is_private(project):
+        raise Failure(
+            "validation_error",
+            f"{name} is private, so it is no member of a release set (REL-6.1)",
+            details={"reason": "private_project"},
+        )
     repo = checkout(project)
     if not repo.is_dir():
         raise Failure(
@@ -1781,26 +2050,29 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
     """Run the checks of scripts/standard.py; Failure when any finds a problem.
 
     Generated outputs: the error tables of ERROR_REGISTRY.md and
-    schemas/agent/error-1.schema.json, both from error_registry.json; the
-    tables of AGI-3.4 and DEV-8.3 from vocabulary.json; and the kit's terms
-    page design/kit/nogat-terms.html from nogat-terms.md.
+    schemas/agent/error-1.schema.json, both from error_registry.json; the tables
+    of AGI-3.4, AGI-3.9, DEV-8.2 and DEV-8.3 from vocabulary.json; and the table of
+    CMP-4.3 from `UNITS` of nogat_formulas.py.
     """
     errors = _read_json(STANDARDS / "error_registry.json")
     vocabulary = _read_json(VOCABULARY)
+    units = standard.load_units(ROOT)
     vocabulary_problems = standard.vocabulary_problems(
-        vocabulary, _read_json(VOCABULARY_SCHEMA), standard.unit_suffixes(ROOT)
+        vocabulary, _read_json(VOCABULARY_SCHEMA), units
     )
-    documents = {STANDARDS / "ERROR_REGISTRY.md": standard.error_tables(errors)}
+    documents = {
+        STANDARDS / "ERROR_REGISTRY.md": standard.error_tables(errors),
+        STANDARDS / "COMPUTATIONS.md": {"units": standard.units_table(units)},
+    }
     if not vocabulary_problems:
         tables = standard.vocabulary_tables(vocabulary)
         documents[STANDARDS / "AGENT_INTERFACE.md"] = {
-            "shared-options": tables["shared-options"]
+            name: tables[name] for name in ("shared-options", "command-verbs")
         }
         documents[STANDARDS / "DEVELOPMENT_STANDARDS.md"] = {
-            "function-prefixes": tables["function-prefixes"]
+            name: tables[name] for name in ("names-without-suffix", "function-prefixes")
         }
     schema = standard.error_schema(errors)
-    page = terms.build(_read(terms.SOURCE))
     if write:
         for path, blocks in documents.items():
             text = _read(path)
@@ -1808,10 +2080,9 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
             if fresh != text:
                 path.write_text(fresh, encoding="utf-8")
                 print(f"wrote {_shown(path)}")
-        for target, content in ((ERROR_SCHEMA, schema), (terms.PAGE, page)):
-            if not target.is_file() or _read(target) != content:
-                target.write_text(content, encoding="utf-8")
-                print(f"wrote {_shown(target)}")
+        if not ERROR_SCHEMA.is_file() or _read(ERROR_SCHEMA) != schema:
+            ERROR_SCHEMA.write_text(schema, encoding="utf-8")
+            print(f"wrote {_shown(ERROR_SCHEMA)}")
     stale = [
         *(
             problem
@@ -1819,7 +2090,6 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
             for problem in standard.generated_problems(path, blocks, _shown(path))
         ),
         *standard.file_problems(ERROR_SCHEMA, schema, _shown(ERROR_SCHEMA)),
-        *standard.file_problems(terms.PAGE, page, _shown(terms.PAGE)),
     ]
     problems = [
         *standard.id_problems(ROOT),
@@ -1901,15 +2171,28 @@ def _tree_at(project: dict[str, Any], ref: str) -> conformance.Tree:
     return tree
 
 
-def _candidate_commits(number: int) -> dict[str, str]:
-    """Return the member commits of candidate-<N>, from the tree or its branch."""
-    relative = f"release-sets/candidate-{number}/members.toml"
+def _candidate_text(number: int, name: str) -> str:
+    """Return the text of a file of candidate-<N>, from the tree or its branch."""
+    relative = f"release-sets/candidate-{number}/{name}"
     path = ROOT / relative
     if path.is_file():
-        return conformance.candidate_members(_read(path))
+        return _read(path)
     _git(ROOT, "fetch", "--quiet", "origin", code="source_unavailable")
-    text = _git(ROOT, "show", f"origin/chore/candidate-{number}:{relative}")
-    return conformance.candidate_members(text)
+    return _git(ROOT, "show", f"origin/chore/candidate-{number}:{relative}")
+
+
+def _candidate_commits(number: int) -> dict[str, str]:
+    """Return the member commits of candidate-<N>, from the tree or its branch."""
+    return conformance.candidate_members(_candidate_text(number, "members.toml"))
+
+
+def _candidate_backends(number: int | None) -> dict[str, Version]:
+    """Return the build backends' versions candidate-<N> or the current one names."""
+    if number is None:
+        return _backend_versions(_toml(candidate() / "pyproject.toml"))
+    text = _candidate_text(number, "pyproject.toml")
+    path = RELEASE_SETS / f"candidate-{number}" / "pyproject.toml"
+    return _backend_versions(_toml(path, lambda _: text))
 
 
 def conformance_targets(
@@ -1931,7 +2214,7 @@ def conformance_targets(
     public = [
         p
         for p in registry["projects"]
-        if "hub" not in p["profiles"] and p.get("visibility", "public") == "public"
+        if "hub" not in p["profiles"] and not guide.is_private(p)
     ]
     chosen = [_project(registry, project)] if project is not None else public
     commits = _candidate_commits(candidate) if candidate is not None else {}
@@ -1946,7 +2229,7 @@ def conformance_targets(
         repo = checkout(entry)
         if (
             project is None
-            and not any((entry.get("interfaces") or {}).values())
+            and not conformance.has_interface(entry)
             and entry["name"] not in commits
             and not (repo / ".git").exists()
         ):
@@ -1959,15 +2242,44 @@ def conformance_targets(
     return targets
 
 
-def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
-    """NC-PINS: what `validate`, `deps` and `drift` report, as findings.
+def _manifest_tables(
+    project: Mapping[str, Any], tree: conformance.Tree
+) -> dict[str, dict[str, Any]]:
+    """Return a project's pyproject.toml manifests at a ref, parsed, by path.
 
-    Read from the registry and the checkouts' working trees, as those commands
-    read them: registry problems (Nogat's), ranges no version satisfies (each
-    declaring project), copies of Nogat behind or modified, and pins that are
-    local paths, unreadable, undeclared or behind the producer's latest tag;
-    an outside consumer's behind pin is marked `outside` (REL-5.3).
+    One that is no valid TOML is left out: `pin_rows` reports it.
     """
+    tables = {}
+    for manifest in project.get("python_manifests") or []:
+        if not manifest.endswith(".toml") or (raw := tree.read(manifest)) is None:
+            continue
+        try:
+            tables[manifest] = tomllib.loads(raw.decode("utf-8"))
+        except ValueError:
+            continue
+    return tables
+
+
+def pins_findings(
+    registry: dict[str, Any],
+    targets: Sequence[conformance.Target],
+    set_backends: Mapping[str, Version] | None = None,
+) -> list[conformance.Finding]:
+    """NC-PINS: what `validate`, `deps` and `drift` report, and what an install takes.
+
+    Registry problems (Nogat's), ranges no version satisfies (each declaring
+    project), copies of Nogat behind or modified, and pins that are local
+    paths, unreadable, undeclared or behind the producer's latest tag; an
+    outside consumer's behind pin is marked `outside` (REL-5.3). Another
+    project's bare name in a package's metadata (`bare_sibling`, REL-5.1).
+    Beside a `uv.lock`, a build backend of any project without an exact version
+    (`unconstrained_backend`) or at another one than `set_backends`, the
+    candidate's (`other_backend`, an outside consumer's marked `outside`,
+    DEV-6.3). Copies and manifests are read at each target's ref, another
+    project's manifests at its integration branch, never in a checkout's
+    working tree.
+    """
+    set_backends = set_backends or {}
 
     def finding(
         project: str,
@@ -1993,7 +2305,15 @@ def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
         )
         for problem in validate(registry)
     ]
-    specs, _ = declared(registry)
+    trees = {t.name: t.tree for t in targets}
+    for entry in registry["projects"]:
+        if (
+            entry["name"] not in trees
+            and entry.get("python_manifests")
+            and (checkout(entry) / ".git").exists()
+        ):
+            trees[entry["name"]] = _tree_at(entry, integration_ref(entry))
+    specs, _ = declared(registry, trees)
     for name, per_project in sorted(specs.items()):
         if len(per_project) > 1 and (why := range_conflicts(per_project)):
             found += [
@@ -2007,11 +2327,12 @@ def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
                 )
                 for project in per_project
             ]
-    for project, copy, source, state in copy_rows(registry, ROOT):
+    checked = {"projects": [dict(t.project) for t in targets]}
+    for name, copy, source, state in copy_rows(checked, ROOT, trees):
         if state == "modified" or state.startswith("behind"):
             found.append(
                 finding(
-                    project,
+                    name,
                     f"copy:{copy}",
                     "stale_copy",
                     copy,
@@ -2020,7 +2341,7 @@ def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
                 )
             )
     outside = set(registry.get("outside_consumers") or [])
-    for consumer, producer, pin, _latest, state in pin_rows(registry):
+    for consumer, producer, pin, _latest, state in pin_rows(registry, trees):
         code = {
             "path": "path_pin",
             "not declared": "undeclared_pin",
@@ -2038,6 +2359,60 @@ def pins_findings(registry: dict[str, Any]) -> list[conformance.Finding]:
                     outside=code == "behind_pin" and consumer in outside,
                 )
             )
+    tables = {
+        entry["name"]: _manifest_tables(entry, trees[entry["name"]])
+        for entry in registry["projects"]
+        if entry["name"] in trees
+    }
+    backends = {
+        name
+        for manifests in tables.values()
+        for data in manifests.values()
+        for name in _build_backends(data)
+    }
+    for target in targets:
+        for manifest, data in tables.get(target.name, {}).items():
+            for sibling, places in _bare_siblings(registry, target.name, data).items():
+                found.append(
+                    finding(
+                        target.name,
+                        f"bare:{sibling}",
+                        "bare_sibling",
+                        manifest,
+                        "REL-5.1",
+                        f"{', '.join(places)}: names {sibling} without its address",
+                    )
+                )
+            lock = PurePosixPath(manifest).with_name("uv.lock").as_posix()
+            if lock not in target.tree.paths():
+                continue
+            versions = _backend_versions(data)
+            if missing := sorted(backends - versions.keys()):
+                found.append(
+                    finding(
+                        target.name,
+                        "backends",
+                        "unconstrained_backend",
+                        manifest,
+                        "DEV-6.3",
+                        "[tool.uv] build-constraint-dependencies names no exact "
+                        f"version of {', '.join(missing)}",
+                    )
+                )
+            found += [
+                finding(
+                    target.name,
+                    f"backend:{name}",
+                    "other_backend",
+                    manifest,
+                    "DEV-6.3",
+                    f"builds with {name} {versions[name]}, the candidate names "
+                    f"{version}",
+                    outside=target.name in outside,
+                )
+                for name, version in sorted(set_backends.items())
+                if name in versions and versions[name] != version
+            ]
     return found
 
 
@@ -2080,6 +2455,47 @@ def pin_resolver(registry: dict[str, Any]) -> conformance.Resolver:
             at = integration_ref(producer)
         cache[key] = conformance.Pin(kind, value, _tree_at(producer, at))
         return cache[key]
+
+    return resolve
+
+
+def program_resolver(
+    registry: dict[str, Any], *, ref: str | None, candidate: int | None
+) -> conformance.Resolver:
+    """Return NC-CALLS' resolver of a producer the consumer uses without a pin.
+
+    None unless the registry gives the consumer an active dependency on it `via`
+    a program or a server (HUB-2.6). An outside consumer meets the producer's
+    newest release (None without one); any other the producer's commit in
+    `candidate`, else its branch `ref` where it has one, else its integration
+    branch.
+    """
+    outside = set(registry.get("outside_consumers") or [])
+    commits = _candidate_commits(candidate) if candidate is not None else {}
+
+    def resolve(
+        target: conformance.Target, entry: Mapping[str, Any]
+    ) -> conformance.Pin | None:
+        producer = dict(entry)
+        name = str(producer["name"])
+        if not any(
+            dep["project"] == name
+            and dep["status"] == "active"
+            and not {"cli", "mcp", "rest", "service"}.isdisjoint(dep["via"])
+            for dep in target.project["depends_on"]
+        ):
+            return None
+        repo = checkout(producer)
+        if target.name in outside:
+            tag = _latest_tag(repo)
+            if tag is None:
+                return None
+            return conformance.Pin("release", tag, _tree_at(producer, tag))
+        if name in commits:
+            commit = commits[name]
+            return conformance.Pin("commit", commit, _tree_at(producer, commit))
+        at = _consumer_ref(repo, producer, ref)
+        return conformance.Pin("branch", at, _tree_at(producer, at))
 
     return resolve
 
@@ -2127,9 +2543,16 @@ def run_conformance(registry: dict[str, Any], args: argparse.Namespace) -> int:
         resolver = pin_resolver(registry)
         rules = {
             **conformance.RULES,
-            "NC-PINS": conformance.Pins(lambda: pins_findings(registry)),
+            "NC-PINS": conformance.Pins(
+                lambda: pins_findings(
+                    registry, targets, _candidate_backends(args.candidate)
+                )
+            ),
             "NC-LIB": conformance.Library(resolver),
-            "NC-CALLS": conformance.Calls(resolver),
+            "NC-CALLS": conformance.Calls(
+                resolver,
+                program_resolver(registry, ref=args.ref, candidate=args.candidate),
+            ),
         }
         findings = conformance.check(targets, registry, rules=rules, only=args.rule)
         checked = [t.name for t in targets]
@@ -2204,7 +2627,12 @@ def _latest_standard_tag() -> str:
 
 
 def run_sync(registry: dict[str, Any], args: argparse.Namespace) -> int:
-    """Copy what NC-COPIES requires from a std-X.Y tag into a project's checkout."""
+    """Refresh a project's copies of Nogat in its checkout (DEV-15.6).
+
+    What NC-COPIES requires and every other copy the project holds, from a
+    std-X.Y tag or `--ref`. A file named like a source that equals no version
+    of it is no copy `sync` may overwrite: it is named and left.
+    """
     project = _project(registry, args.project)
     directory = checkout(project)
     if not (directory / ".git").exists():
@@ -2213,21 +2641,35 @@ def run_sync(registry: dict[str, Any], args: argparse.Namespace) -> int:
             f"{project['name']}: no checkout at {_shown(directory)}",
             details={"reason": "no_checkout"},
         )
-    tag = f"std-{args.std}" if args.std else _latest_standard_tag()
-    commit = _git(ROOT, "rev-parse", f"{tag}^{{commit}}").strip()
+    ref = args.ref or (f"std-{args.std}" if args.std else _latest_standard_tag())
+    commit = _git(ROOT, "rev-parse", f"{ref}^{{commit}}").strip()
+    available = set(
+        _git(ROOT, "ls-tree", "-r", "-z", "--name-only", commit).split("\0")
+    )
+    held, left = {}, {}
+    for _, path, source, state in copy_rows({"projects": [project]}, ROOT):
+        if state == "modified":
+            left[path] = f"no version of Nogat's {source}"
+        elif source not in available:
+            left[path] = f"{source} is not in {ref}"
+        else:
+            held[path] = source
     listed = _git(
         directory, "ls-files", "-z", "--cached", "--others", "--exclude-standard"
     )
     writes = conformance.plan_sync(
         project,
         sorted(p for p in listed.split("\0") if p),
-        lambda source: _git_bytes(ROOT, "show", f"{tag}:{source}"),
-        tag=tag,
+        lambda source: _git_bytes(ROOT, "show", f"{commit}:{source}"),
+        ref=ref,
         commit=commit,
         computes=not args.no_computes,
+        held=held,
     )
     for line in conformance.apply_sync(directory, writes, check=args.check):
         print(line)
+    for path in sorted(set(left) - {w.path for w in writes}):
+        print(f"left {path}: {left[path]}")
     return 0
 
 
@@ -2380,10 +2822,14 @@ def _parser() -> argparse.ArgumentParser:
         help="also write docs/API_COMPARISON.md and docs/CLI_COMPARISON.md",
     )
     sync_cmd = sub.add_parser(
-        "sync", help="copy the files NC-COPIES requires from a std-X.Y tag"
+        "sync", help="refresh a project's copies of Nogat from a std-X.Y tag"
     )
     sync_cmd.add_argument("project", help="project whose checkout gets the copies")
-    sync_cmd.add_argument("--std", help="standard version X.Y (default: the latest)")
+    sync_from = sync_cmd.add_mutually_exclusive_group()
+    sync_from.add_argument("--std", help="standard version X.Y (default: the latest)")
+    sync_from.add_argument(
+        "--ref", help="a ref of Nogat instead, for a version still in preparation"
+    )
     sync_cmd.add_argument(
         "--no-computes",
         action="store_true",

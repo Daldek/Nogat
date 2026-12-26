@@ -233,6 +233,53 @@ def test_a_tools_own_answer_wins_over_the_file(tmp_path: Path) -> None:
     assert _row(document, "obserwator-raw")["path"] == str(tmp_path / "data/raw")
 
 
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {
+            "settings": [
+                {
+                    "key": "root",
+                    "value": "/srv/koga",
+                    "source": "env",
+                    "name": "KOGA_ROOT",
+                }
+            ],
+            "credentials": [{"name": "KOGA_API_KEY", "state": "missing"}],
+            "store": {"root": "/srv/koga", "source": "env", "name": "KOGA_ROOT"},
+        },
+        {
+            "settings": [
+                {
+                    "key": "lang",
+                    "value": "pl",
+                    "source": "environment",
+                    "detail": "LANG",
+                }
+            ],
+            "credentials": [{"name": "KOGA_API_KEY", "present": False}],
+            "store": None,
+        },
+    ],
+    ids=["present-form", "form-before-standard-1.13"],
+)
+def test_both_forms_of_config_show_name_the_root_and_its_variable(
+    tmp_path: Path, answer: dict[str, Any]
+) -> None:
+    host = _host(
+        tmp_path,
+        _data_dir(tmp_path),
+        environ={"KOGA_ROOT": "/srv/koga"},
+        config_show=lambda tool: answer if tool == "koga" else None,
+    )
+    row = _row(doctor.report(host), "koga")
+    assert (row["path"], row["source"], row["name"]) == (
+        "/srv/koga",
+        "env",
+        "KOGA_ROOT",
+    )
+
+
 def test_a_failing_config_show_falls_back_with_a_notice(tmp_path: Path) -> None:
     def broken(tool: str) -> dict[str, Any] | None:
         raise doctor.ConfigShowError(f"{tool} config show --json exited 1 without JSON")

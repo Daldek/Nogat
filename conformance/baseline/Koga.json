@@ -7,36 +7,6 @@
       "id": "FORMULAS.md",
       "code": "missing_copy",
       "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "szkarpawa.cli",
-      "code": "private_module",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "szkarpawa.exceptions",
-      "code": "private_module",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-LIB",
-      "id": "szkarpawa.tool",
-      "code": "private_module",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:bbox",
-      "code": "unknown_unit",
-      "remove_with": "proposed"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "cli:option:--bbox",
-      "code": "unknown_unit",
-      "remove_with": "proposed"
     }
   ]
 }
