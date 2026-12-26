@@ -97,7 +97,7 @@ flowchart LR
   Hydrolog -- cli/file --> Obserwator
   Statystyk -- cli/file --> Obserwator
   Meteorolog -- cli/file --> Obserwator
-  Oceanolog -. planned: cli/file .-> Obserwator
+  Oceanolog -- cli/file --> Obserwator
   Obserwator -. file, no package .-> Hydrolog
   Kartograf -. file, no package .-> Hydrolog
   Szkarpawa -- library --> Hydrolog
@@ -173,7 +173,7 @@ flowchart LR
 | Obserwator | Hydrolog | optional | active | cli, file | `hydrolog-result/1`, `hydrolog-series/1` |
 | Obserwator | Statystyk | optional | active | cli, file | `statystyk-result/1` |
 | Obserwator | Meteorolog | optional | active | cli, file | `meteorolog-result/1` |
-| Obserwator | Oceanolog | optional | planned | cli, file | `oceanolog-result/1` |
+| Obserwator | Oceanolog | optional | active | cli, file | `oceanolog-result/1` |
 | Hydrolog | Obserwator | data | active | file | `obserwator-series-csv/1` |
 | Hydrolog | Kartograf | data | active | file | `kartograf-files` |
 | Hydrolog | Szkarpawa | runtime | active | library | `szkarpawa` |
@@ -225,7 +225,7 @@ flowchart LR
 - **Obserwator → Hydrolog**: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
 - **Obserwator → Statystyk**: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions, and carries a stored result while the command's computation_version holds.
 - **Obserwator → Meteorolog**: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions of climate, and carries a stored result while the command's computation_version holds.
-- **Obserwator → Oceanolog**: Planned (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
+- **Obserwator → Oceanolog**: From the release after 3.15.0 (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 - **Hydrolog → Obserwator**: No package dependency in any extra and no call of Obserwator (Hydrolog ADR-0083); the stats and hydrometrics commands read the series CSV that `obserwator series export --output FILE` writes, with its units and providers' lines, as a file the user gives.
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
 - **Hydrolog → Szkarpawa**: Since Hydrolog 0.13.0 (ECO-106), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
@@ -381,7 +381,7 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `oceanolog-result/1` | document | Obserwator (planned), Hydraulik | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves. |
+| `oceanolog-result/1` | document | Obserwator, Hydraulik | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves. |
 
 ### Szkarpawa
 
