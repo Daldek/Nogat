@@ -131,8 +131,8 @@ build-constraint-dependencies = [
 # project once, with the extras of `dependencies` (as in release set v0.1.0),
 # so that its `rev` below decides the commit installed.
 override-dependencies = [
-    "kartograf[mcp,server] @ git+https://github.com/Daldek/Kartograf@41ea7df7b1c6113f4eda347bb14d80eee93f205c",
-    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@201fba993f2a686dbff42c8f4e64fee8fbb48a07",
+    "kartograf[mcp,server] @ git+https://github.com/Daldek/Kartograf@84f850d96b6e759dd19ced7af3b115b84a2504c2",
+    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@735ad336fa7265c1378cf37e3e09208d10c9b605",
     "statystyk[all] @ git+https://github.com/Daldek/Statystyk@0c07dcbe6783be5d1eabec8dfe28e23f2035f19d",
     "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog@16c80818d266556aea6b88ce7553edc36d94605e",
     "szkarpawa[all] @ git+https://github.com/Daldek/Szkarpawa@a337ce103c8f8646e68803cb2b5cca0c9ce4eb56",
@@ -140,10 +140,10 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
-kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "41ea7df7b1c6113f4eda347bb14d80eee93f205c" }
-obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "201fba993f2a686dbff42c8f4e64fee8fbb48a07" }
+kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "84f850d96b6e759dd19ced7af3b115b84a2504c2" }
+obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "735ad336fa7265c1378cf37e3e09208d10c9b605" }
 hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "e4fc77cc8c211c066b6aafb702a08da9471860f0" }
-archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "7c161ffa4af4ef9ef1c829ac20f7b68e58ea9377" }
+archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "6ed410471c7eca061d9b41e055fe98a4dd47d17e" }
 statystyk = { git = "https://github.com/Daldek/Statystyk", rev = "0c07dcbe6783be5d1eabec8dfe28e23f2035f19d" }
 meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "16c80818d266556aea6b88ce7553edc36d94605e" }
 szkarpawa = { git = "https://github.com/Daldek/Szkarpawa", rev = "a337ce103c8f8646e68803cb2b5cca0c9ce4eb56" }
