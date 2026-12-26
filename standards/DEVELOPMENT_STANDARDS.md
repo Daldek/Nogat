@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.12 · IDs `DEV-…`
+Part of standard 1.13 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -15,7 +15,7 @@ Requirements apply to all projects unless marked with a profile.
 
 | Profile | Meaning | Projects |
 |---|---|---|
-| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120), but Kartograf and Hydrolog still have `gui serve` | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Tuga (the servers' shared HTTP layer, a library), Koga (the model of a sea on Hydraulik's engines, the Baltic first, its interfaces not released yet) |
+| `tool` | Installable Python package; CLI, MCP and REST optional; it serves no GUI (ECO-120) | Kartograf, Obserwator, Hydrolog, Retman, Hydraulik (the hydrodynamic toolkit: the engines), Statystyk, Meteorolog, Oceanolog, Szkarpawa (the framework of the computation tools, a library), Tuga (the servers' shared HTTP layer, a library), Koga (the domain and the forcing of a sea model, the Baltic first; the model itself, on Hydraulik's engines, comes later) |
 | `app` | Deployed service: a server with a deployment of its own, an app with accounts, or the front of a public deployment | Obserwator (until its `4.0.0` removes its GUI), Hydrograf (a server with its database; its operator interface under `/api/admin/`, on its local network only, until a Latarnik there has an admin panel able to take Hydrograf's operator sections: resources, cleanup, data preparation and the sewer network, ECO-120), Archiwista (a GUI with accounts), Latarnik (the front; its repository private) |
 | `hub` | Registry, standard and user package | Nogat |
 | `plugin` | QGIS plugin, a client of the tools' servers; distributed through plugins.qgis.org | Goniec |
@@ -328,9 +328,31 @@ Linux is the priority platform (ECO-097).
 **DEV-8.1** Python naming: `snake_case` functions and variables, `PascalCase`
 classes, `UPPER_SNAKE_CASE` constants, `_prefix` for internal names.
 
-**DEV-8.2** Physical quantities MUST carry the unit in the name: `area_km2`,
-`elevation_m`, `discharge_m3s`, `precipitation_mm`, `intensity_mm_h`,
-`duration_min`, `timeout_s`, `slope_percent`, `slope_m_per_m`, `size_bytes`.
+**DEV-8.2** The name of a physical quantity in code, an option, a field, a
+column or a document MUST end in the suffix of its unit from the units table
+(CMP-4.3): `area_km2`, `elevation_m`, `discharge_m3_per_s`, `precipitation_mm`,
+`intensity_mm_per_h`, `velocity_m_per_s`, `temperature_degc`, `duration_min`,
+`timeout_s`, `max_gap_days`, `slope_percent`, `slope_m_per_m`, `size_bytes`;
+`_ms` is milliseconds. A count (`n_days`, `min_hours`) has no unit. Only these
+names carry no suffix:
+
+<!-- generated: names-without-suffix from standards/vocabulary.json by `uv run scripts/ecosystem.py standard --write`; do not edit -->
+| Name | Its unit | What it is |
+|---|---|---|
+| `latitude` | `deg` | geographic latitude |
+| `longitude` | `deg` | geographic longitude |
+| `x` | `m` | coordinate in a stated CRS |
+| `y` | `m` | coordinate in a stated CRS |
+| `bbox` | `deg` | bounding box; `deg` where the box is always in EPSG:4326, else the CRS option gives the unit |
+| `manning_n` | `s/m^(1/3)` | Manning's roughness coefficient |
+| `lutz_manning_n` | `s/m^(1/3)` | Manning's roughness coefficient in Lutz's method |
+| `percentiles` | `%` | percentiles to compute |
+| `values` | none declared | values of a series, in the unit the series declares |
+| `threshold` | none declared | threshold of a series, in its unit |
+| `calm` | none declared | value of a series under which it is calm, in its unit |
+| `bin_width` | none declared | width of a histogram's class, in the unit of its series |
+<!-- end generated -->
+
 *Why:* removes unit ambiguity for people and agents.
 
 **DEV-8.3** Function name prefixes carry meaning and MUST be used
@@ -352,7 +374,8 @@ consistently across projects:
 | `export_` | write a derived file for users |
 <!-- end generated -->
 
-*Why:* an agent infers effects (network, writes) from the name.
+*Why:* an agent infers effects (network, writes) from the name. The verbs of
+commands are AGI-3.9's.
 
 ---
 
@@ -363,7 +386,8 @@ docstring in English with `Parameters`, `Returns` and `Raises`; public API
 adds an `Examples` section.
 *Why:* examples are what agents extract.
 
-**DEV-9.2** Units MUST be stated in docstrings in square brackets (`[km2]`).
+**DEV-9.2** Units MUST be stated in docstrings in square brackets, as the text
+of the units table (`[km2]`, `[m3/s]`, CMP-4.3).
 
 **DEV-9.3** Comments explain why, not what; open questions belong in the
 progress note (DOC §6) or an ADR, not in code.
@@ -433,8 +457,8 @@ enforces freshness (ECO-123).
 **DEV-12.1** Modules use `logging.getLogger(__name__)`; libraries MUST NOT
 configure handlers or call `print`.
 
-**DEV-12.2** CLI logs and progress go to stderr; the level is set by
-`--verbose`/`--quiet` and `<TOOL>_LOG_LEVEL`.
+**DEV-12.2** CLI logs and progress go to stderr; AGI-3.18 says what sets the
+level and how progress looks.
 *Why:* stdout is reserved for results (AGI §3).
 
 **DEV-12.3** Use `%`-style arguments in log calls; never log secrets, tokens
@@ -627,7 +651,7 @@ operator's mark names who runs an instance, the project's names the software
 
 **DEV-15.6** Files of Nogat's kit (the API page, AGI-6.12), tokens, marks and
 social images (DEV-15.3), schemas and reference modules (DEV-12.9, CMP-8.1,
-AGI-4.6) are copied byte for byte and never edited in the project (a token copy
+AGI-3.21, AGI-4.6) are copied byte for byte and never edited in the project (a token copy
 adds only the leading comment of DEV-15.3); a change is made in Nogat and
 copied again. `drift` reports each copy as current, behind or modified
 (HUB-4.1). The GUI components and the regulamin that were the kit's until
@@ -833,11 +857,20 @@ export.
 the size of a store.
 
 **DEV-18.6** Every `tool` has `<tool> config show --json`: each key with its
-value and source, each credential under `credentials` by its name,
-`{state, files, source, hidden}`: `present` or `missing`, the two places it is
-read from in order (`["keys/<tool>-<name>.key", "<TOOL>_<NAME>_FILE"]`), the
-one it came from and whether the fixed file hides another, the store root with
-its source (DEV-19.2) and its size. `nogat doctor` uses only this command.
+value and source, each credential with its state, `present` or `missing`, the
+two places it is read from in order (`["keys/<tool>-<name>.key",
+"<TOOL>_<NAME>_FILE"]`), the one it came from and whether the fixed file hides
+another, the store root with its source (DEV-19.2) and its size. The document is `<tool>-config/1`:
+
+| Field | Value |
+|---|---|
+| `config_file` | `{path, exists}` of `nogat.toml` |
+| `settings` | a list of `{key, value, source, name}`: `source` is `option`, `env`, `file` or `default`, `name` the variable or the table that gives the value, or `null` |
+| `credentials` | a list of `{name, state, files, source, hidden}` |
+| `store` | `{root, source, name, exists, size_bytes}`, or `null` for a tool without a store |
+
+A tool adds fields of its own beside these. `nogat doctor` uses only this
+command.
 *Why:* `nogat` learns a tool's settings from the tool, not from a copy of its
 rules; a forgotten file at the fixed path would silently replace the credential
 a unit was given (ECO-125).
@@ -925,7 +958,8 @@ ECO-051); a tool without a store writes with `--output` and `--output-dir` as
 AGI-3.4 says.
 
 **DEV-19.1** The location of the data files a command writes comes from these
-options and from no other (not `--store`, not `--path`):
+options and from no other (not `--store`, not `--path`), except a second file
+beside the result, `--<what>-output`, and `--inject` (AGI-3.16):
 
 | CLI | API (keyword-only) | `path_role` | Meaning |
 |---|---|---|---|
@@ -999,7 +1033,8 @@ nothing is overwritten. In store mode `--force` fetches again and gives a new
 version or `unchanged`, and never overwrites.
 
 **DEV-19.10** `--check` is the only way to plan without effects, in both
-modes, and `check_command` returns the same plan (AGI-2.1). In plain mode the
+modes, and `check_command` returns the same plan (AGI-2.1). It writes nothing,
+not the plan either (AGI-3.17); a plan without a target is a success. In plain mode the
 plan lists each target with its action: `write`, `replace` (only with
 `--force`) or `conflict`; a plan that lists `conflict` is a successful result
 (status `ok`, exit 0), and only the real run fails with `conflict`. In store
@@ -1067,7 +1102,7 @@ meaning; a tool brings its sidecar in line by adding optional fields within
 (ECO-051).
 
 **DEV-19.17** Options that act on versions are valid only in store mode:
-`--upgrade`, `--plan` (saved update plans), the selection of several
+`--upgrade`, `--plan` (an update plan kept from `--check --json`), the selection of several
 campaigns (`--all-campaigns`) and any update mode other than the default;
 with `output_dir` each is a `validation_error` that names `--root`.
 

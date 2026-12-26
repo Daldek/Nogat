@@ -178,6 +178,7 @@ COMPLETE = {
     "schemas/nogat/result-1.schema.json": "{}",
     "schemas/nogat/error-1.schema.json": "{}",
     "schemas/nogat/error_registry.json": "{}",
+    "scripts/nogat_cli.py": "",
 }
 
 
@@ -832,7 +833,8 @@ def _gamma(
     directory.mkdir(parents=True)
     _git(directory, "init", "-q", "-b", "develop")
     files = {f"interface/{k}": json.dumps(v) for k, v in members.items()}
-    _commit(directory, {**files, "interface/README.md": readme}, "snapshot")
+    files |= {"interface/README.md": readme, "scripts/nogat_cli.py": ""}
+    _commit(directory, files, "snapshot")
     return conformance.Tree(directory, "HEAD")
 
 
@@ -1637,7 +1639,14 @@ def test_clean_names_and_units_pass(tmp_path: Path) -> None:
     members = _with_options(
         _option("--output-dir"),
         _option("--area-km2", "km2"),
-        _option("--depth", "mm"),
+        _option("--depth-mm", "mm"),
+        _option("--latitude", "deg"),
+        _option("--manning-n", "s/m^(1/3)"),
+        _option("--flow-m3-per-s", "m3/s"),
+        _option("--exceedance-percent", "%"),
+        _option("--max-gap-days", "d"),
+        _option("--last-years"),  # a count
+        _option("--threshold"),  # in the unit of its series
         _option("--year"),  # beside the shared `--years`: another meaning
         _option("--series/--no-series"),
     )
@@ -1679,9 +1688,21 @@ def test_nc_names_flags_a_deprecated_name(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("option", "code"),
     [
-        (_option("--depth", "furlong"), "unknown_unit"),
+        (_option("--depth-furlong", "furlong"), "unknown_unit"),
         (_option("--area-km2"), "undeclared_unit"),
-        (_option("--flow-m3-per-s", "l_per_s"), "suffix_mismatch"),
+        (_option("--latitude", "°"), "unknown_unit"),
+        (_option("--exceedance-percent", "percent"), "unknown_unit"),
+        (_option("--direction-deg"), "undeclared_unit"),
+        (_option("--storage-m3"), "undeclared_unit"),
+        (_option("--exceedance-percent"), "undeclared_unit"),
+        (_option("--flow-m3-per-s", "l/s"), "suffix_mismatch"),
+        (_option("--gust-ms", "m/s"), "suffix_mismatch"),
+        (_option("--flow-m3-per-s", "s"), "suffix_mismatch"),
+        (_option("--slope-m-per-m", "m"), "suffix_mismatch"),
+        (_option("--depth", "mm"), "missing_suffix"),
+        (_option("--flow-m3s", "m3/s"), "missing_suffix"),
+        (_option("--threshold", "m/s"), "missing_suffix"),
+        (_option("--manning", "s/m^(1/3)"), "missing_suffix"),
     ],
 )
 def test_nc_units_fails_alone(
@@ -1690,24 +1711,214 @@ def test_nc_units_fails_alone(
     assert _rules_hit(_gamma(tmp_path, _with_options(option))) == {"NC-UNITS": {code}}
 
 
-def test_nc_units_one_name_one_unit_across_projects(tmp_path: Path) -> None:
-    gamma = _gamma(tmp_path / "g", _with_options(_option("--depth", "mm")))
-    delta = _gamma(tmp_path / "d", _with_options(_option("--depth", "cm")))
-    delta_entry = {**CLEAN_ENTRY, "name": "Delta"}
-    rules = {**conformance.RULES, "NC-PINS": conformance.Pins(lambda: [])}
-    findings = conformance.check(
-        [
-            conformance.Target(CLEAN_ENTRY, gamma),
-            conformance.Target(delta_entry, delta),
-        ],
-        {"projects": [CLEAN_ENTRY, delta_entry]},
-        rules=rules,
-    )
-    # Delta reuses Gamma's MCP tool names, which NC-PARITY reports apart.
-    assert {(f.project, f.rule, f.code) for f in findings if f.rule != "NC-PARITY"} == {
-        ("Gamma", "NC-UNITS", "unit_conflict"),
-        ("Delta", "NC-UNITS", "unit_conflict"),
+# --- NC-CLI: the convention of the command line --------------------------------------
+
+
+def _cli(*commands: dict[str, Any], program: str = "gamma") -> dict[str, Any]:
+    return {
+        "schema": "gamma-cli/1",
+        "programs": [{"name": program, "commands": list(commands)}],
     }
+
+
+def _command(name: str, *options: dict[str, Any], **more: Any) -> dict[str, Any]:
+    return {"name": name, "options": list(options), **more}
+
+
+def _switch(name: str, negative: str | None) -> dict[str, Any]:
+    return {"name": name, "type": "boolean", "required": False, "negative": negative}
+
+
+OLD = {"deprecated": True, "removed_in": "9.0.0"}
+READ = _command("data read")
+
+
+def test_nc_cli_passes_the_convention_and_names_in_their_time(tmp_path: Path) -> None:
+    cli = _cli(
+        _command("gamma"),
+        _command("data"),
+        _command(
+            "data read",
+            {**_option("--output-dir"), "short": "-o"},
+            _switch("--hierarchy", "--no-hierarchy"),
+            _switch("--force", None),
+            {**_option("-r"), **OLD, "replaced_by": "--resolution"},
+            {**_option("--first-year"), **OLD, "replaced_by": "--years"},
+            {**_option("--flow-m3s"), **OLD, "replaced_by": "--flow-m3-per-s"},
+        ),
+        _command("data-read", _option("area"), **OLD, replaced_by="data read"),
+        _command("server"),
+        _command("mcp"),
+    )
+    assert _rules_hit(_gamma(tmp_path, {**CLEAN_MEMBERS, "cli.json": cli})) == {}
+
+
+@pytest.mark.parametrize(
+    ("commands", "code"),
+    [
+        ([_command("data read", _option("area"))], "positional"),
+        (
+            [_command("data read", {**_option("--resolution"), "short": "-r"})],
+            "short_flag",
+        ),
+        ([_command("data read", {**_option("--output"), "short": "-o"})], "short_flag"),
+        ([_command("data read", _option("--version"))], "wrong_type"),
+        ([_command("data read", _switch("--hierarchy", None))], "no_pair"),
+        ([_command("data read", _switch("--no-plots", None))], "no_pair"),
+        ([READ, _command("data check")], "check_command"),
+        ([READ, _command("reindex")], "no_group"),
+        ([_command("data read", _option("--bbox"))], "no_crs"),
+        ([_command("data read", _option("--x"), _option("--y"))], "no_crs"),
+    ],
+)
+def test_nc_cli_fails_alone(
+    tmp_path: Path, commands: list[dict[str, Any]], code: str
+) -> None:
+    members = {**CLEAN_MEMBERS, "cli.json": _cli(*commands)}
+    assert _rules_hit(_gamma(tmp_path, members)) == {"NC-CLI": {code}}
+
+
+@pytest.mark.parametrize(
+    ("version", "removed_in", "codes"),
+    [
+        ("0.19.4", "0.20.0", set()),
+        ("0.20.0", "0.20.0", {"window_ended"}),
+        ("0.20.0.dev0", "0.20.0", {"window_ended"}),
+        ("1.0", "0.20.0", {"window_ended"}),
+        ("0.19.4", None, {"no_removed_in"}),
+    ],
+)
+def test_nc_cli_reports_an_old_name_past_its_release_or_without_one(
+    tmp_path: Path, version: str, removed_in: str | None, codes: set[str]
+) -> None:
+    old = {"deprecated": True, "replaced_by": "--years"}
+    if removed_in is not None:
+        old["removed_in"] = removed_in
+    cli = _cli(_command("data read", {**_option("--first-year"), **old}))
+    catalog = {
+        "schema": "gamma-commands/1",
+        "tool": "gamma",
+        "version": version,
+        "commands": [_operation()],
+    }
+    tree = _gamma(tmp_path, {"cli.json": cli, "catalog.json": catalog})
+    findings = conformance.CommandLine().check(
+        conformance.Target(CLEAN_ENTRY, tree), conformance.Context({})
+    )
+    assert {finding.code for finding in findings} == codes
+
+
+@pytest.mark.parametrize(
+    ("group", "profile", "code"),
+    [
+        ("jobs", "tool", {"reserved_group"}),
+        ("jobs", "app", set()),
+        ("docs", "app", {"reserved_group"}),
+        ("server", "app", {"reserved_group"}),
+    ],
+)
+def test_nc_cli_gives_the_group_jobs_to_an_app_alone(
+    tmp_path: Path, group: str, profile: str, code: set[str]
+) -> None:
+    entry = {**CLEAN_ENTRY, "profiles": [profile]}
+    in_cli = {"cli.json": _cli(READ, _command(f"{group} list"))}
+    in_catalog = {
+        "cli.json": _cli(READ, _command(f"{group} list")),
+        "catalog.json": {
+            "schema": "gamma-commands/1",
+            "tool": "gamma",
+            "commands": [_operation(), {**_operation(), "name": f"{group} list"}],
+        },
+    }
+    for number, members in enumerate((in_cli, in_catalog)):
+        tree = _gamma(tmp_path / str(number), members)
+        findings = conformance.CommandLine().check(
+            conformance.Target(entry, tree), conformance.Context({})
+        )
+        assert {finding.code for finding in findings} == code
+
+
+def test_a_program_without_groups_and_a_module_need_none(tmp_path: Path) -> None:
+    for number, cli in enumerate(
+        (
+            _cli(_command("gamma"), _command("backup"), _command("restore")),
+            _cli(_command("scripts.clean"), program="scripts.clean"),
+        )
+    ):
+        tree = _gamma(tmp_path / str(number), {**CLEAN_MEMBERS, "cli.json": cli})
+        assert "NC-CLI" not in _rules_hit(tree)
+
+
+def _operation(
+    *options: dict[str, Any], writes: str = "none", **more: Any
+) -> dict[str, Any]:
+    return {
+        "name": "data read",
+        "options": [{"type": "string", **option} for option in options],
+        "effects": {"writes": writes},
+        **more,
+    }
+
+
+def _catalog_codes(tmp_path: Path, *operations: dict[str, Any]) -> set[str]:
+    catalog = {
+        "schema": "gamma-commands/1",
+        "tool": "gamma",
+        "commands": list(operations),
+    }
+    tree = _gamma(tmp_path, {"cli.json": _cli(READ), "catalog.json": catalog})
+    findings = conformance.CommandLine().check(
+        conformance.Target(CLEAN_ENTRY, tree), conformance.Context({})
+    )
+    return {finding.code for finding in findings}
+
+
+def test_nc_cli_passes_a_catalog_that_keeps_the_convention(tmp_path: Path) -> None:
+    operation = _operation(
+        {"name": "input_file", "path_role": "input"},
+        {"name": "geometry", "path_role": "input"},
+        {"name": "run_dir", "path_role": "input"},
+        {"name": "start", "format": "date"},
+        {"name": "bbox", "unit": "deg"},
+        {"name": "root", "one_of": "target"},
+        {"name": "output_dir", "one_of": "target"},
+        {"name": "check", "type": "boolean"},
+        writes="add",
+    )
+    assert _catalog_codes(tmp_path / "a", operation) == set()
+    # A computation needs no --check.
+    assert _catalog_codes(tmp_path / "b", _operation()) == set()
+
+
+@pytest.mark.parametrize(
+    ("operation", "code"),
+    [
+        (_operation({"name": "version"}), "wrong_option_type"),
+        (_operation({"name": "layer", "type": "boolean"}), "wrong_option_type"),
+        (_operation({"name": "start"}), "no_format"),
+        (_operation({"name": "bbox"}), "no_crs"),
+        (
+            _operation(
+                {"name": "x", "type": "number"}, {"name": "y", "type": "number"}
+            ),
+            "no_crs",
+        ),
+        (_operation({"name": "dem", "path_role": "input"}), "path_name"),
+        (_operation(writes="add"), "no_check"),
+        (_operation({"name": "root"}, {"name": "output_dir"}), "outputs_together"),
+    ],
+)
+def test_nc_cli_fails_alone_on_a_catalog(
+    tmp_path: Path, operation: dict[str, Any], code: str
+) -> None:
+    assert _catalog_codes(tmp_path, operation) == {code}
+
+
+def test_nc_cli_compares_the_operations_of_the_cli_and_the_catalog(
+    tmp_path: Path,
+) -> None:
+    other = {**_operation(), "name": "data export"}
+    assert _catalog_codes(tmp_path, other) == {"not_in_cli", "not_in_catalog"}
 
 
 # --- NC-LIB and NC-CALLS: consumers against producers at their pins -----------------

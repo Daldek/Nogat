@@ -3,6 +3,18 @@
   "project": "Obserwator",
   "entries": [
     {
+      "rule": "NC-CLI",
+      "id": "not_in_catalog:config show",
+      "code": "not_in_catalog",
+      "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
+    },
+    {
+      "rule": "NC-CLI",
+      "id": "not_in_catalog:gui serve",
+      "code": "not_in_catalog",
+      "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
+    },
+    {
       "rule": "NC-COPIES",
       "id": "FORMULAS.md",
       "code": "missing_copy",
@@ -55,12 +67,6 @@
       "id": "port:server",
       "code": "port_differs",
       "remove_with": "6.96-p1"
-    },
-    {
-      "rule": "NC-HTTP",
-      "id": "paths",
-      "code": "repeated_prefix",
-      "remove_with": "4.157-p1"
     }
   ]
 }

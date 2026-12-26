@@ -19,24 +19,6 @@
       "id": "nogat_formulas.py",
       "code": "missing_copy",
       "remove_with": "6.72"
-    },
-    {
-      "rule": "NC-PINS",
-      "id": "copy:src/kartograf/gui/web/nogat/tokens.css",
-      "code": "stale_copy",
-      "remove_with": "4.153"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:bbox",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
-    },
-    {
-      "rule": "NC-UNITS",
-      "id": "catalog:option:min_density",
-      "code": "unknown_unit",
-      "remove_with": "the option declares a unit of the UNITS table (CMP-4.3)"
     }
   ]
 }

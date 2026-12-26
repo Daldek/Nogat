@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.12 · in preparation on `develop`; the published version is 1.11, tagged `std-1.11` (HUB-6.1)
+Standard 1.13 · in preparation on `develop`; the published version is 1.11, tagged `std-1.11` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -52,7 +52,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
   - `<Project>`: the project name as in the registry (Kartograf, Obserwator, …);
   - `<tool>`: the CLI name, `interfaces.cli` in `ecosystem.yaml`: kartograf,
     obserwator, hydrolog, retman, archiwista, hydraulik, latarnik,
-    statystyk, meteorolog, oceanolog; `<TOOL>` is its upper case;
+    statystyk, meteorolog, oceanolog, koga; `<TOOL>` is its upper case;
   - `<package>`: the Python import name (`distribution.import_name`);
   - `<folder>`: a plugin's folder in QGIS (`distribution.qgis`).
 
@@ -72,6 +72,7 @@ must be easy to discover, judge and call correctly, and safe to develop.
 | [ci/](ci/README.md) | Templates for `scripts/gate.sh`, the commit-message check, GitHub Actions workflows and Dependabot (DEV-7.6, DEV-7.7, DEV-13.6) |
 | [reference/](reference/nogat_logging.py) | The reference module of server logs, `nogat_logging.py`, that every Python server copies byte for byte (DEV-12.9) |
 | [reference/nogat_formulas.py](reference/nogat_formulas.py) | The reference module of formula specs, checks and generated tests, copied byte for byte by every project that computes (CMP-8.1) |
+| [reference/nogat_cli.py](reference/nogat_cli.py) | The reference module that runs a project's program against the convention of the command line, copied byte for byte by every project that has one (AGI-3.21) |
 
 ## Open decisions
 
@@ -88,6 +89,27 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.13 (in preparation, unpublished):
+  - The units table gives each unit its text in documents, its suffix in names,
+    its UCUM code and its CF name, and has 20 more units; a name ends in the
+    suffix of its unit, the names without one are a closed list, and an option's
+    `unit` is the table's text: `%`, not `percent` (CMP-4.3, DEV-8.2, DEV-9.2
+    and AGI-2.3 amended, ECO-133).
+  - AGI §3 is the convention of the command line, one table of rules with an
+    example each, and binds every project that has one: flags alone and in full,
+    a verb or a computation's method as the second word, six flags that work
+    everywhere, one form of yes and no, lists, dates, years, areas, inputs,
+    outputs and plans, progress on stderr, shared reasons of a wrong call, and
+    one time an old name stays accepted (AGI-3.1 to AGI-3.8, AGI-2.2, AGI-2.4,
+    AGI-9.2, DEV-12.2, DEV-19.1, DEV-19.10, DEV-19.17 and ERR-1 amended,
+    AGI-3.9 to AGI-3.21 new, ECO-134).
+  - `config show --json` has one form in every tool, `settings` and
+    `credentials` as lists (DEV-18.6 amended, ECO-134).
+  - An `app` whose own jobs are its product may have the group `jobs`;
+    `commands-1` allows it and refuses the reserved group `docs`, and `NC-CLI`
+    refuses all three reserved groups to a `tool` (AGI-6.1 amended, ECO-134).
+  - The checker's rule `NC-CLI` holds the committed snapshots to AGI §3, and
+    `cli.json` marks an old name in its time (AGI-4.6 amended).
 - 1.12 (on `develop`, unpublished):
   - Latarnik is the required front of a public deployment, in a private
     repository, and a tool serves no GUI: DEV §1 gives `private` a meaning and
@@ -278,6 +300,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     that defines it; both tables are generated from it. Provider ids stay in
     the registry's `data_sources`, and the unit suffix map is derived from
     `UNITS` of the formulas reference module, never kept apart (CMP-4.3).
+  - The units table has `m3` (volume), `deg` (angle) and `percent` (fraction),
+    and an option's `unit` is spelled as in the table (CMP-4.3 amended).
 - 1.10 (published with Nogat `v0.10.0` on 2026-12-14, tag `std-1.10`):
   - README is short and written for its reader: the title line,
     `## What it is` in 2–4 sentences, `## Installation`, `## First use` and

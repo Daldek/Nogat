@@ -1,6 +1,6 @@
 # Computations: formulas, their limits and their verification
 
-Part of standard 1.12 · IDs `CMP-…`
+Part of standard 1.13 · IDs `CMP-…`
 
 The tools compute hydrological, meteorological and geographical quantities
 that engineers and researchers rely on, and academics audit the formulas. A
@@ -140,10 +140,12 @@ on.
 *Why:* after a defect, the affected stored results must be found by query.
 
 **CMP-2.9** Each command of the catalog (AGI §2) has `computation_version`,
-an integer from 1, raised whenever the command's result or error for the
-same input and options can change (a formula, a default, input handling, a
-dependency's numerics, a new output field; not a new option whose default
-keeps the result), kept when the command moves to another tool and
+an integer from 1, raised whenever the command's result for the same input
+and options can change (a formula, a default, input handling, a dependency's
+numerics, a new output field; not a new option whose default keeps the
+result). A refusal is not a result: its code, words and `details` change
+without a raise, but a call that is refused where it gave a result, or the
+other way round, is a changed result. The version is kept when the command moves to another tool and
 published in `commands list`, `commands schema` and every result envelope
 beside `formula_versions` (`command-list-1`, `commands-1`, `result-1`). Its
 reference corpus, `tests/reference/`, holds recorded inputs and options
@@ -151,7 +153,8 @@ that reach each of the command's branches (CMP §6), each with the canonical
 `result`, or the error's code and `details`, stored beside its SHA-256,
 notices' text and the lines of DEV §20 left out: the gate fails, naming the
 command, when a result differs under an unchanged version; a raised version
-re-records the command in the same commit; and only a dependency update
+re-records the command in the same commit; a changed refusal is recorded
+again without a raise; and only a dependency update
 whose differences are all floating values within a relative 1e-12
 re-records it without a raise, in a commit that names the dependency and
 the largest difference, which the gate prints.
@@ -213,9 +216,63 @@ refuses a wrong dimension, length or dtype, an empty array where the spec
 needs values, and a non-finite element where the spec forbids gaps.
 
 **CMP-4.3** Units are part of a variable's public name (`area_km2`,
-`slope_m_per_m`, `duration_min`). Every conversion is an entry of the units
-table of the reference module, an exact rational or published constant with
-its source; no formula module contains a conversion literal.
+`slope_m_per_m`, `duration_min`). The units table of the reference module names
+each unit once: its text in documents (`m3/s`), its suffix in names
+(`_m3_per_s`), its UCUM code and its CF name; a unit without a row is added
+there before a name uses it. The suffix is the text in lower case with `/` read
+as `_per_`; `percent`, `days`, `months`, `years` and `bytes` are words. Every
+conversion is an entry of the table, an exact rational or published constant
+with its source; no formula module contains a conversion literal. A calendar
+month and a year convert into nothing.
+
+<!-- generated: units from standards/reference/nogat_formulas.py by `uv run scripts/ecosystem.py standard --write`; do not edit -->
+| Unit | Suffix of a name | UCUM | CF |
+|---|---|---|---|
+| `m2` | `_m2` | `m2` | `m2` |
+| `km2` | `_km2` | `km2` | `km2` |
+| `ha` | `_ha` | `har` | `ha` |
+| `acre` | `_acre` | `43560.[ft_i]2` | `43560 ft2` |
+| `m` | `_m` | `m` | `m` |
+| `mm` | `_mm` | `mm` | `mm` |
+| `cm` | `_cm` | `cm` | `cm` |
+| `km` | `_km` | `km` | `km` |
+| `in` | – | `[in_i]` | `in` |
+| `ft` | `_ft` | `[ft_i]` | `ft` |
+| `mi` | `_mi` | `[mi_i]` | `mi` |
+| `m3` | `_m3` | `m3` | `m3` |
+| `m3/s` | `_m3_per_s` | `m3/s` | `m3 s-1` |
+| `l/s` | `_l_per_s` | `l/s` | `l s-1` |
+| `ft3/s` | `_ft3_per_s` | `[ft_i]3/s` | `ft3 s-1` |
+| `m3/s/mm` | `_m3_per_s_per_mm` | `m3/s/mm` | `m3 s-1 mm-1` |
+| `m/s` | `_m_per_s` | `m/s` | `m s-1` |
+| `mm/h` | `_mm_per_h` | `mm/h` | `mm h-1` |
+| `m/m` | `_m_per_m` | `m/m` | `1` |
+| `m/km` | `_m_per_km` | `m/km` | `m km-1` |
+| `%` | `_percent` | `%` | `percent` |
+| `1/m` | `_per_m` | `/m` | `m-1` |
+| `1/m2` | `_per_m2` | `/m2` | `m-2` |
+| `1/km2` | `_per_km2` | `/km2` | `km-2` |
+| `deg` | `_deg` | `deg` | `degree` |
+| `K` | `_k` | `K` | `K` |
+| `degC` | `_degc` | `Cel` | `degree_Celsius` |
+| `degF` | `_degf` | `[degF]` | `degF` |
+| `degC/m` | `_degc_per_m` | `K/m` | `K m-1` |
+| `kg/m3` | `_kg_per_m3` | `kg/m3` | `kg m-3` |
+| `g/kg` | `_g_per_kg` | `g/kg` | `g kg-1` |
+| `dbar` | `_dbar` | `dbar` | `dbar` |
+| `ms` | `_ms` | `ms` | `ms` |
+| `s` | `_s` | `s` | `s` |
+| `min` | `_min` | `min` | `min` |
+| `h` | `_h` | `h` | `h` |
+| `d` | `_days` | `d` | `d` |
+| `mo` | `_months` | `mo` | `month` |
+| `a` | `_years` | `a` | `year` |
+| `B` | `_bytes` | `By` | `byte` |
+| `s/m^(1/3)` | – | – | – |
+<!-- end generated -->
+
+*Why:* a person reads the text, a name needs letters and digits, UDUNITS reads
+the CF name; one row keeps the three together (ECO-133).
 
 ---
 

@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Daldek/Nogat/main/schemas/vocabulary/vocabulary-1.schema.json",
   "title": "nogat-vocabulary/1",
-  "description": "The shared names of the standard: AGI-3.4's option names and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of AGI-3.4 and DEV-8.3 are generated from it; provider ids are the registry's data_sources, never copied here.",
+  "description": "The shared names of the standard: AGI-3.4's option names, DEV-8.2's names without a unit suffix, AGI-3.9's verbs of commands and DEV-8.3's function prefixes, each with its meaning and the requirement that defines it. The tables of the four rules are generated from it; provider ids are the registry's data_sources, never copied here.",
   "type": "object",
-  "required": ["schema", "providers", "options", "verbs"],
+  "required": ["schema", "providers", "options", "unsuffixed", "command_verbs", "verbs"],
   "additionalProperties": false,
   "properties": {
     "schema": {"const": "nogat-vocabulary/1"},
@@ -31,7 +31,7 @@
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
-            "items": {"type": "string", "pattern": "^(--[a-z][a-z0-9-]*|-[a-z])$"}
+            "items": {"type": "string", "pattern": "^(--[a-z][a-z0-9-]*|-[a-zA-Z])$"}
           },
           "meaning": {"type": "string", "minLength": 1},
           "type": {
@@ -40,7 +40,7 @@
             "additionalProperties": {"enum": ["boolean", "integer", "number", "string"]}
           },
           "unit": {
-            "description": "The unit of each name that carries a quantity; a name of the units table of nogat_formulas.py.",
+            "description": "The unit of each name that carries a quantity; a text of the units table of nogat_formulas.py (CMP-4.3).",
             "type": "object",
             "additionalProperties": {"type": "string", "minLength": 1}
           },
@@ -49,8 +49,28 @@
         }
       }
     },
+    "unsuffixed": {
+      "description": "The names of physical quantities that carry no unit suffix (DEV-8.2), a closed list. NC-UNITS asks every other name that declares a unit for its suffix; it cannot tell that a name without unit and suffix is a physical quantity.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "units", "meaning", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "units": {
+            "description": "The units the name may declare, texts of the units table; empty when its unit is stated elsewhere.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "meaning": {"type": "string", "minLength": 1},
+          "rule": {"$ref": "#/$defs/rule"}
+        }
+      }
+    },
     "deprecated": {
-      "description": "Names whose release has passed: no project may use them any more (NC-NAMES).",
+      "description": "Names that a shared one replaced: a project uses them only as old names in their time (AGI-3.20, NC-NAMES).",
       "type": "array",
       "items": {
         "type": "object",
@@ -59,6 +79,20 @@
         "properties": {
           "name": {"type": "string", "pattern": "^(--[a-z][a-z0-9-]*|[a-z][a-z0-9_]*)$"},
           "replaced_by": {"type": "string", "minLength": 1},
+          "rule": {"$ref": "#/$defs/rule"}
+        }
+      }
+    },
+    "command_verbs": {
+      "description": "The verbs of commands with one meaning in every tool (AGI-3.9).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["verb", "meaning", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "verb": {"type": "string", "pattern": "^[a-z]+$"},
+          "meaning": {"type": "string", "minLength": 1},
           "rule": {"$ref": "#/$defs/rule"}
         }
       }

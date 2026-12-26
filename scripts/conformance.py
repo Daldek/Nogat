@@ -514,6 +514,7 @@ SOURCES = {
     "error-1.schema.json": "schemas/agent/error-1.schema.json",
     "error_registry.json": "standards/error_registry.json",
     "card-1.schema.json": "schemas/formula/card-1.schema.json",
+    "nogat_cli.py": "standards/reference/nogat_cli.py",
     "nogat_formulas.py": "standards/reference/nogat_formulas.py",
     "tokens.css": "design/tokens.css",
 }
@@ -541,7 +542,8 @@ def required_copies(project: Mapping[str, Any]) -> list[Required]:
     A `tool` with a CLI, an MCP server or REST (a library has none, DEV §1)
     that is not built on Szkarpawa holds the agent schemas `commands-1`,
     `result-1` and `error-1` with `error_registry.json`, and
-    `command-list-1` when it emits `<tool>-command-list/1`; a GUI (an `app`, or
+    `command-list-1` when it emits `<tool>-command-list/1`; a project with a CLI
+    that is not built on Szkarpawa holds `nogat_cli.py` (AGI-3.21); a GUI (an `app`, or
     a `gui` interface) holds `tokens.css` (DEV-15.3). With `computes: true` a
     project holds the generated `docs/FORMULAS.md` (CMP-2.6), never copied,
     and, unless built on Szkarpawa, `nogat_formulas.py` and `card-1.schema.json`
@@ -561,6 +563,8 @@ def required_copies(project: Mapping[str, Any]) -> list[Required]:
         ]
         if _emits(project, "command-list"):
             names.append(("command-list-1.schema.json", False))
+    if interfaces.get("cli") and not szkarpawa:
+        names.append(("nogat_cli.py", False))
     if "app" in profiles or "gui" in interfaces:
         names.append(("tokens.css", False))
     required = [Required(n, SOURCES[n], computes_only=c) for n, c in names]
@@ -636,19 +640,27 @@ class Name:
     place: str
 
 
+def _current(entries: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the commands or options of `cli.json` that are no old names."""
+    return [entry for entry in entries if not entry.get("deprecated")]
+
+
 def public_names(tree: Tree) -> list[Name]:
-    """Return the names of the CLI, the catalog and the MCP tools at the ref."""
+    """Return the names of the CLI, the catalog and the MCP tools at the ref.
+
+    A name kept for a time after a renaming (`deprecated`, AGI-3.20) is left out.
+    """
     ref, names = tree.ref, []
     cli = tree.member("cli.json") or {}
     for program in cli.get("programs", []):
-        for command in program.get("commands", []):
+        for command in _current(program.get("commands", [])):
             place = f"{ref}:{INTERFACE}/cli.json"
             # A program run as a Python module (`python -m scripts.clean`) is
             # named by its module path, not cased as a command.
             module = "." in command["name"] and command["name"] == program["name"]
             kind = "program" if module else "command"
             names.append(Name("cli", kind, command["name"], None, place))
-            for option in command.get("options", []):
+            for option in _current(command.get("options", [])):
                 names.append(
                     Name("cli", "option", option["name"], option.get("unit"), place)
                 )
@@ -788,109 +800,420 @@ class Names:
         return findings
 
 
-def _units(path: Path | None = None) -> dict[str, str]:
-    import standard
-
-    return standard.unit_suffixes(path or SCHEMAS.parent)
+_COUNTED = frozenset({"days", "months", "years"})
+"""Suffixes that also name a count (`min_year_days`, `last_years`), without a unit."""
 
 
 class Units:
-    """NC-UNITS: known units, suffixes that agree, one unit per name (CMP-4.3).
+    """NC-UNITS: units of the table, and names that end in them (CMP-4.3, DEV-8.2).
 
-    An option's declared `unit` must be a unit of `UNITS` (`unknown_unit`); a
-    name ending in a unit suffix (`area_km2`, `--area-km2`) declares that unit
-    (`undeclared_unit`, `suffix_mismatch`); a name has one unit across the
-    projects checked (`unit_conflict`).
+    An option's `unit` must be a text of `UNITS` (`unknown_unit`), and its name
+    ends in that unit's suffix: another unit's is `suffix_mismatch`, none is
+    `missing_suffix`. A name that ends in a suffix declares the unit
+    (`undeclared_unit`). A name `vocabulary.json` lists under `unsuffixed` needs
+    no suffix, and declares only a unit listed there. So a name has one unit in
+    every project.
     """
 
     id = "NC-UNITS"
 
-    def __init__(self, suffixes: Mapping[str, str] | None = None) -> None:
-        suffixes = suffixes if suffixes is not None else _units()
-        self.units = {suffix[1:] for suffix in suffixes}
+    def __init__(
+        self,
+        suffixes: Mapping[str, str | None] | None = None,
+        unsuffixed: Mapping[str, Sequence[str]] | None = None,
+    ) -> None:
+        if suffixes is None:
+            import standard
+
+            units = standard.load_units(SCHEMAS.parent)
+            suffixes = {unit.text: unit.suffix for unit in units.values()}
+        if unsuffixed is None:
+            unsuffixed = {
+                entry["name"]: entry["units"] for entry in _vocabulary()["unsuffixed"]
+            }
+        self.suffixes = suffixes
+        self.unsuffixed = unsuffixed
+        self.longest_first = sorted(filter(None, suffixes.values()), key=len)[::-1]
 
     def _suffix(self, name: str) -> str | None:
-        parts = re.split(r"[-_]", name.lstrip("-"))
-        if len(parts) < 2:
-            return None
-        for size in (3, 2, 1):  # m3_per_s before s
-            unit = "_".join(parts[-size:])
-            if len(parts) > size and unit in self.units and unit != "in":
-                return unit
-        return None
+        """Return the longest suffix the name ends in: `m3_per_s`, not `s`."""
+        return next((s for s in self.longest_first if name.endswith(f"_{s}")), None)
 
-    def _declared(self, context: Context) -> dict[str, set[tuple[str, str]]]:
-        seen: dict[str, set[tuple[str, str]]] = {}
-        for other in context.targets:
-            if not other.tree.has_snapshot():
-                continue
-            for item in public_names(other.tree):
-                if item.kind == "option" and item.unit:
-                    seen.setdefault(_words(item.name), set()).add(
-                        (other.name, item.unit)
-                    )
-        return seen
+    def _problem(self, name: str, unit: str | None) -> tuple[str, str] | None:
+        """Return the code of what is wrong with a name and its unit, and why."""
+        if unit is not None and unit not in self.suffixes:
+            return "unknown_unit", f"has unit {unit!r}, not a text of UNITS"
+        if name in self.unsuffixed:
+            allowed = self.unsuffixed[name]
+            if unit is None or unit in allowed:
+                return None
+            return (
+                "missing_suffix",
+                f"declares {unit}; without a suffix it may declare "
+                f"{' or '.join(allowed) or 'no unit'}",
+            )
+        found = self._suffix(name)
+        # A name may be the suffix alone (`percent`); else its longest one counts:
+        # `discharge_m3_per_s` ends in `_s` too.
+        whole = name if name in self.suffixes.values() else found
+        if unit is None:
+            if found is None or found in _COUNTED:
+                return None
+            return "undeclared_unit", f"ends in {found} but declares no unit"
+        suffix = self.suffixes[unit]
+        if suffix is not None and whole == suffix:
+            return None
+        if whole is not None:
+            return "suffix_mismatch", f"ends in {whole} but declares {unit}"
+        ending = f"does not end in {suffix}" if suffix else "is no listed name"
+        return "missing_suffix", f"declares {unit} but {ending}"
 
     def check(self, target: Target, context: Context) -> list[Finding]:
         """Return the unit findings of the snapshot's options."""
         findings = []
-        declared = self._declared(context)
         for item in public_names(target.tree):
             if item.kind != "option":
                 continue
-            stable = f"{item.interface}:option:{item.name}"
-            suffix = self._suffix(item.name)
-            if item.unit is not None and item.unit not in self.units:
+            problem = self._problem(_words(item.name).replace("-", "_"), item.unit)
+            if problem is not None:
+                code, message = problem
                 findings.append(
                     _finding(
                         target,
                         self.id,
-                        stable,
-                        "unknown_unit",
+                        f"{item.interface}:option:{item.name}",
+                        code,
                         item.place,
-                        "CMP-4.3",
-                        f"{item.name} has unit {item.unit!r}, not in UNITS",
-                    )
-                )
-            elif suffix is not None and item.unit is None:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        stable,
-                        "undeclared_unit",
-                        item.place,
-                        "CMP-4.3",
-                        f"{item.name} ends in {suffix} but declares no unit",
-                    )
-                )
-            elif suffix is not None and item.unit != suffix:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        stable,
-                        "suffix_mismatch",
-                        item.place,
-                        "CMP-4.3",
-                        f"{item.name} ends in {suffix} but declares {item.unit}",
-                    )
-                )
-            units = {unit for _, unit in declared.get(_words(item.name), set())}
-            if item.unit and len(units) > 1:
-                findings.append(
-                    _finding(
-                        target,
-                        self.id,
-                        stable,
-                        "unit_conflict",
-                        item.place,
-                        "DEV-8.2",
-                        f"{_words(item.name)} has units "
-                        f"{', '.join(sorted(units))} across the projects",
+                        "DEV-8.2" if code == "missing_suffix" else "CMP-4.3",
+                        f"{item.name} {message}",
                     )
                 )
         return findings
+
+
+# --- the command line (NC-CLI) ------------------------------------------------------
+
+_LIFECYCLE = frozenset({"server", "mcp", "serve", "doctor", "status"})
+"""Commands without a group, outside the catalog (AGI-3.19)."""
+_RESERVED = frozenset({"server", "jobs", "docs"})
+"""Words of a server's own routes, never a group of commands (AGI-6.1)."""
+_TYPES = {
+    "string": {"string", "array", "object"},  # a list or an inline geometry
+    "number": {"number"},
+    "integer": {"integer"},
+    "boolean": {"boolean"},
+}
+
+
+class CommandLine:
+    """NC-CLI: the convention of the command line (AGI §3) in the snapshot.
+
+    It reads `cli.json`, and `catalog.json` where the project has one. One finding
+    per check and name says in how many commands the name stands. A name marked
+    `deprecated` is in its time (AGI-3.20) until the project's version reaches its
+    `removed_in`, and fails no other check. How a program behaves is the matter of the
+    reference test module, not of this rule.
+    """
+
+    id = "NC-CLI"
+
+    def __init__(self, vocabulary: Mapping[str, Any] | None = None) -> None:
+        vocabulary = vocabulary if vocabulary is not None else _vocabulary()
+        self.types = {
+            _words(name): entry["type"][name]
+            for entry in vocabulary["options"]
+            for name in entry["names"]
+            if name.startswith("--")
+        }
+        self.short = {
+            name: _words(entry["names"][k - 1])
+            for entry in vocabulary["options"]
+            for k, name in enumerate(entry["names"])
+            if not name.startswith("--")
+        }
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return a finding for each check a name of the command line fails."""
+        found: dict[tuple[str, str], tuple[str, str, str, list[str]]] = {}
+        ref = target.tree.ref
+
+        def add(code: str, name: str, command: str, rule: str, why: str) -> None:
+            in_cli = name.startswith("--") or code not in _CATALOG_CODES
+            member = "cli.json" if in_cli else "catalog.json"
+            place = f"{ref}:{INTERFACE}/{member}"
+            found.setdefault((code, name), (place, rule, why, []))[3].append(command)
+
+        cli = target.tree.member("cli.json") or {}
+        catalog = target.tree.member("catalog.json")
+        operations = {c["name"] for c in (catalog or {}).get("commands", [])}
+        for program in cli.get("programs", []):
+            self._program(program, add, operations, typed=catalog is None)
+        self._windows(cli, _project_version(target.tree, catalog), add)
+        if catalog is not None:
+            self._catalog(catalog, cli, add)
+        self._reserved(target, cli, catalog, add)
+        return [
+            _finding(
+                target,
+                self.id,
+                f"{code}:{name}",
+                code,
+                place,
+                rule,
+                f"{name} {why}"
+                + (f" ({_places(commands)})" if commands != [name] else ""),
+            )
+            for (code, name), (place, rule, why, commands) in found.items()
+        ]
+
+    @staticmethod
+    def _reserved(
+        target: Target,
+        cli: Mapping[str, Any],
+        catalog: Mapping[str, Any] | None,
+        add: Callable[..., None],
+    ) -> None:
+        """Check that no group has a reserved word; an `app` may have `jobs`."""
+        app = "app" in (target.project.get("profiles") or [])
+        reserved = _RESERVED - {"jobs"} if app else _RESERVED
+        commands = [c for p in cli.get("programs", []) for c in p["commands"]]
+        commands += (catalog or {}).get("commands", [])
+        names = dict.fromkeys(command["name"] for command in _current(commands))
+        for name in names:
+            group, _, verb = name.partition(" ")
+            if verb and group in reserved:
+                add("reserved_group", group, name, "AGI-6.1", "is a reserved group")
+
+    @staticmethod
+    def _windows(
+        cli: Mapping[str, Any], version: str | None, add: Callable[..., None]
+    ) -> None:
+        """Check that each old name says when it goes, and is gone by then."""
+        for program in cli.get("programs", []):
+            for command in program["commands"]:
+                old = [e for e in (command, *command["options"]) if e.get("deprecated")]
+                if any("removed_in" not in entry for entry in old):
+                    why = "has an old name without the release that removes it"
+                    add("no_removed_in", "cli.json", command["name"], "AGI-3.20", why)
+                for entry in old:
+                    end = entry.get("removed_in")
+                    if end and version and _release(version) >= _release(end):
+                        why = f"is an old name that {end} removes; this is {version}"
+                        add(
+                            "window_ended",
+                            entry["name"],
+                            command["name"],
+                            "AGI-3.20",
+                            why,
+                        )
+
+    def _wrong_type(self, name: str, kind: str, *, exact: bool) -> str | None:
+        """Return why an option's type is not its shared name's (AGI-3.4).
+
+        A CLI snapshot cannot tell every type (`exact` false): there only a value
+        in place of an on-or-off flag counts, or the other way round.
+        """
+        shared = self.types.get(_words(name))
+        if shared is None or kind in _TYPES[shared]:
+            return None
+        if not exact and "boolean" not in (shared, kind):
+            return None
+        return f"is {kind}, the shared name is {shared}"
+
+    def _program(
+        self,
+        program: Mapping[str, Any],
+        add: Callable[..., None],
+        operations: set[str],
+        *,
+        typed: bool,
+    ) -> None:
+        """Check one program; `typed`: no catalog tells the types of its options.
+
+        `operations` are the commands of the catalog, whose area is checked there.
+        """
+        commands = _current(program["commands"])
+        names = {command["name"] for command in commands}
+        module = "." in program["name"]
+        groups = {name.rsplit(" ", 1)[0] for name in names if " " in name}
+        for command in commands:
+            name = command["name"]
+            if (
+                groups
+                and " " not in name
+                and name not in groups | _LIFECYCLE | {program["name"]}
+            ):
+                add("no_group", name, name, "AGI-3.1", "is a command without a group")
+            if name.split(" ")[-1] == "check" and name not in groups:
+                add(
+                    "check_command",
+                    name,
+                    name,
+                    "AGI-3.9",
+                    "is named check, which is a flag alone",
+                )
+            options = _current(command["options"])
+            flags = {option["name"] for option in options}
+            if name not in operations:
+                self._place({o["name"]: o for o in options}, name, add, "--")
+            for option in options:
+                self._option(
+                    option, flags, name if not module else program["name"], add, typed
+                )
+
+    def _option(
+        self,
+        option: Mapping[str, Any],
+        flags: set[str],
+        command: str,
+        add: Callable[..., None],
+        typed: bool,
+    ) -> None:
+        name, kind = option["name"], option.get("type", "string")
+        if not name.startswith("-"):
+            add("positional", name, command, "AGI-3.1", "has no flag")
+            return
+        short = name if not name.startswith("--") else option.get("short")
+        if short and self.short.get(short) != _words(name):
+            add("short_flag", short, command, "AGI-3.10", f"is a short flag of {name}")
+        if not name.startswith("--"):
+            return
+        if typed and (why := self._wrong_type(name, kind, exact=False)):
+            add("wrong_type", name, command, "AGI-3.4", why)
+        if kind != "boolean" or "/" in name or _words(name) in self.types:
+            return
+        if name.startswith("--no-"):
+            if f"--{name[5:]}" not in flags:
+                add("no_pair", name, command, "AGI-3.11", f"has no --{name[5:]}")
+        elif option.get("negative", "") is None and f"--no-{name[2:]}" not in flags:
+            add("no_pair", name, command, "AGI-3.11", f"has no --no-{name[2:]}")
+
+    def _catalog(
+        self,
+        catalog: Mapping[str, Any],
+        cli: Mapping[str, Any],
+        add: Callable[..., None],
+    ) -> None:
+        own = next(
+            (p for p in cli.get("programs", []) if p["name"] == catalog.get("tool")),
+            None,
+        )
+        flags = {
+            command["name"]: {option["name"] for option in command["options"]}
+            for command in (own or {}).get("commands", [])
+        }
+        operations = {command["name"] for command in catalog["commands"]}
+        if own is not None:
+            self._parity(_current(own["commands"]), operations, add)
+        for command in catalog["commands"]:
+            name = command["name"]
+            options = {option["name"]: option for option in command["options"]}
+            for option in options.values():
+                self._catalog_option(option, name, add)
+            if (
+                command["effects"]["writes"] != "none"
+                and "check" not in options
+                and "--check" not in flags.get(name, set())
+            ):
+                add("no_check", name, name, "AGI-3.17", "writes and has no --check")
+            self._place(options, name, add)
+            if {"root", "output_dir"} <= options.keys() and not _together(
+                command, "root", "output_dir"
+            ):
+                why = "may be given with root: they are no one_of group"
+                add("outputs_together", "output_dir", name, "DEV-19.1", why)
+
+    @staticmethod
+    def _place(
+        options: Mapping[str, Mapping[str, Any]],
+        command: str,
+        add: Callable[..., None],
+        dashes: str = "",
+    ) -> None:
+        """Check that a box and a point have their CRS (AGI-3.14)."""
+        box, x, y = (f"{dashes}{name}" for name in ("bbox", "x", "y"))
+        if options.keys() & {f"{dashes}crs", "bbox_crs", "--bbox-crs"}:
+            return
+        if box in options and options[box].get("unit") != "deg":
+            why = f"has no {dashes}crs, nor the unit deg of EPSG:4326"
+            add("no_crs", box, command, "AGI-3.14", why)
+        if {x, y} <= options.keys():
+            add("no_crs", x, command, "AGI-3.14", f"with {y} has no {dashes}crs")
+
+    def _catalog_option(
+        self, option: Mapping[str, Any], command: str, add: Callable[..., None]
+    ) -> None:
+        name = option["name"]
+        if why := self._wrong_type(name, option["type"], exact=True):
+            add("wrong_option_type", name, command, "AGI-3.4", why)
+        if name in ("start", "end") and "format" not in option:
+            add("no_format", name, command, "AGI-3.13", "declares no format")
+        if (
+            option.get("path_role") == "input"
+            and name not in ("geometry", "plan")
+            and not name.endswith(("_file", "_dir", "_path", "_root"))
+        ):
+            why = "names a file and ends in none of _file, _dir, _path"
+            add("path_name", name, command, "AGI-3.15", why)
+
+    def _parity(
+        self,
+        commands: Sequence[Mapping[str, Any]],
+        operations: set[str],
+        add: Callable[..., None],
+    ) -> None:
+        """Compare the business operations of the CLI with the catalog's."""
+        names = {command["name"] for command in commands}
+        groups = {name.rsplit(" ", 1)[0] for name in names if " " in name}
+        for name in sorted(operations - names):
+            add("not_in_cli", name, name, "AGI-3.19", "is in the catalog alone")
+        for name in sorted(names - operations - groups):
+            if " " in name and not name.startswith("admin "):
+                add("not_in_catalog", name, name, "AGI-3.19", "is in the CLI alone")
+
+
+_CATALOG_CODES = frozenset(
+    {
+        "no_check",
+        "no_crs",
+        "no_format",
+        "not_in_cli",
+        "outputs_together",
+        "path_name",
+        "wrong_option_type",
+    }
+)
+
+
+def _project_version(tree: Tree, catalog: Mapping[str, Any] | None) -> str | None:
+    """Return the project's version: the catalog's, else that of `pyproject.toml`."""
+    if catalog is not None and catalog.get("version"):
+        return str(catalog["version"])
+    text = tree.read("pyproject.toml")
+    project = tomllib.loads(text.decode("utf-8")).get("project", {}) if text else {}
+    return project.get("version")
+
+
+def _release(version: str) -> tuple[int, ...]:
+    """Return the release of a version, `0.20.0` of `0.20.0.dev0`."""
+    numbers = re.match(r"\d+(?:\.\d+)*", version)
+    parts = [int(part) for part in numbers[0].split(".")] if numbers else []
+    return (*parts, *[0] * (3 - len(parts)))
+
+
+def _places(commands: Sequence[str]) -> str:
+    """Return the first command of a finding and how many more there are."""
+    more = f" and {len(commands) - 1} more" if len(commands) > 1 else ""
+    return f"{commands[0]}{more}"
+
+
+def _together(command: Mapping[str, Any], *names: str) -> bool:
+    """Whether the catalog says that at most one of the options is given."""
+    groups = {o.get("one_of") for o in command["options"] if o["name"] in names}
+    if len(groups) == 1 and None not in groups:
+        return True
+    alternatives = command.get("one_of") or []
+    return all([name] in alternatives for name in names)
 
 
 # --- consumers against producers at their pins (NC-LIB, NC-CALLS) -------------------
@@ -1794,6 +2117,7 @@ RULES: dict[str, Rule] = {
         Parity(),
         Names(),
         Units(),
+        CommandLine(),
         Copies(),
         Http(),
         Deploy(),
@@ -2242,6 +2566,8 @@ def default_place(project: Mapping[str, Any], required: Required) -> str:
     """Where a copy goes when the project holds none yet."""
     if required.name == "nogat_formulas.py":
         return f"src/{str(project['name']).lower()}/nogat_formulas.py"
+    if required.name == "nogat_cli.py":
+        return "scripts/nogat_cli.py"
     if required.name == "tokens.css":
         return f"src/{str(project['name']).lower()}/gui/web/nogat/tokens.css"
     return f"schemas/nogat/{required.name}"
