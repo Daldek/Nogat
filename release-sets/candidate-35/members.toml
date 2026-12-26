@@ -7,7 +7,7 @@
 commit = "84f850d96b6e759dd19ced7af3b115b84a2504c2"
 
 [Obserwator]
-commit = "735ad336fa7265c1378cf37e3e09208d10c9b605"
+commit = "371527d9464e2ffff184901cff9e31a56cdcade5"
 
 [Hydrolog]
 commit = "e4fc77cc8c211c066b6aafb702a08da9471860f0"
@@ -16,7 +16,7 @@ commit = "e4fc77cc8c211c066b6aafb702a08da9471860f0"
 commit = "4a631ca7c31ad15f860ad8c5c9bc39009e5fbdb1"
 
 [Archiwista]
-commit = "6ed410471c7eca061d9b41e055fe98a4dd47d17e"
+commit = "684d56ce267cb231c3516849b90dea6430c21a77"
 
 [Statystyk]
 commit = "0c07dcbe6783be5d1eabec8dfe28e23f2035f19d"
