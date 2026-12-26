@@ -1924,6 +1924,18 @@ def test_nc_cli_compares_the_operations_of_the_cli_and_the_catalog(
     assert _catalog_codes(tmp_path, other) == {"not_in_cli", "not_in_catalog"}
 
 
+def test_nc_cli_lets_store_prune_alone_stay_out_of_the_catalog() -> None:
+    found: list[str] = []
+    cli = [{"name": name} for name in ("store prune", "store scan", "admin keys add")]
+
+    def add(code: str, name: str, *_: str) -> None:
+        found.append(f"{code}:{name}")
+
+    conformance.CommandLine()._parity(cli, set(), add)
+
+    assert found == ["not_in_catalog:store scan"]
+
+
 # --- NC-DATA: the names of the data ---------------------------------------------------
 
 RIVER = "gamma-river/1"

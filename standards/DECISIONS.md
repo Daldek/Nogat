@@ -145,6 +145,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-133](#eco-133-one-table-of-units-a-text-a-suffix-a-ucum-code-and-a-cf-name) | One table of units: a text, a suffix, a UCUM code and a CF name | accepted | 2026-12-24 |
 | [ECO-134](#eco-134-one-convention-of-the-command-line-for-every-project-that-has-one) | One convention of the command line, for every project that has one | accepted | 2026-12-24 |
 | [ECO-136](#eco-136-the-camels-family-one-rule-for-its-data-sets-camels-cz-of-čhmú-under-the-stricter-licence) | The CAMELS family: one rule for its data sets; CAMELS-CZ of ČHMÚ under the stricter licence | accepted | 2026-12-25 |
+| [ECO-137](#eco-137-store-prune-is-the-operators-and-stays-out-of-the-catalog) | `store prune` is the operator's and stays out of the catalog | accepted | 2026-12-26 |
 
 ---
 
@@ -5272,3 +5273,21 @@ Kartograf's product `kartograf-camels-cz` and Obserwator's datasets. The regulam
 deployment that turns the data on names CC BY-NC 4.0 and ERA5-Land; its template is
 Latarnik's (ECO-120). Order: Nogat, Kartograf, Obserwator, and Archiwista before either of
 them writes the data into a shared store (ECO-085).
+
+## ECO-137 `store prune` is the operator's and stays out of the catalog
+
+**Decision.** AGI-3.19 gains one exception: `store prune`, the command by which a
+source store loses a version (DAT-8.3), is in `cli.json` and not in the catalog.
+
+**Why.** What is in the catalog is in every server, in `commands batch` and before
+every agent. Nothing replaces a version deleted from a source store, and DAT-8.3 lets
+the operator alone delete it. Obserwator, the first tool with the command, left it out
+for this reason (its ADR-072), against the letter of AGI-3.19.
+
+**Rejected.** The command in the catalog, marked as deleting: each server and each
+client would have to honour the mark. The group `admin`: it is an application's, for its
+accounts and settings, and DAT-8.3 names the command. An exception for whatever deletes:
+a run directory or a cache is made again.
+
+**Consequence.** AGI-3.19 is amended; the checker's `not_in_catalog` passes `store
+prune` and nothing else of its kind.

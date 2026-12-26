@@ -115,6 +115,8 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     data set between Kartograf and Obserwator a rule for all of them.
   - An option of the catalog MAY have a `label`, its name for a person, in English and
     in `i18n.pl`; a form shows it (AGI-2.3 amended).
+  - `store prune`, the one command that deletes a version for good, is the operator's:
+    it is in `cli.json` and not in the catalog (AGI-3.19 amended, ECO-137).
 - 1.13 (published with Nogat `v0.12.0` on 2026-12-26, tag `std-1.13`):
   - The units table gives each unit its text in documents, its suffix in names,
     its UCUM code and its CF name, and has 20 more units; a name ends in the

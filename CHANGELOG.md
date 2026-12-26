@@ -82,8 +82,10 @@ the standard are listed in [standards/README.md](standards/README.md).
 - 44 known findings leave the baselines of Hydrograf, Obserwator, Kartograf and
   Tuga, whose round of readers met them.
 - 30 more leave the baselines of Kartograf (18), Hydrograf (6), Statystyk (4) and
-  Obserwator (2), whose documents are written under the present names. One enters: `store
-  prune` of Obserwator, which deletes versions, is kept out of its catalog.
+  Obserwator (2), whose documents are written under the present names. `store prune`, the
+  operator's command that deletes versions, stays out of a catalog without an entry
+  (AGI-3.19 amended, ECO-137).
+- `hydraulik-waves/1`, a document that nothing writes, leaves the registry.
 - Oceanolog is a program Obserwator runs for the analyses of the Copernicus Marine
   platforms, no longer a planned one.
 

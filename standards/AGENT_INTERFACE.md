@@ -348,8 +348,9 @@ unit: `[i/n]` and the unit's name; `--quiet` turns it off.
 **AGI-3.19** Commands that run or look after the program have fixed names:
 `server` (REST), `mcp`, an app's `serve`, `doctor` and `status`, without a
 group, and the privileged group `admin`. They are in `cli.json` (AGI-4.6) and not
-in the catalog. Every other command of a `tool` is in both; none is missing from
-one of them. A server listens on 127.0.0.1 at its registered port unless told
+in the catalog. Neither is `store prune` (DAT-8.3): it deletes for good, so the
+operator alone runs it, and no server and no batch has it. Every other command of a
+`tool` is in both; none is missing from one of them. A server listens on 127.0.0.1 at its registered port unless told
 otherwise (AGI-6.9, HUB-2.10).
 
 **AGI-3.20** A renamed command, option or value stays accepted: in `0.y` through
