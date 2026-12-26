@@ -144,7 +144,7 @@ override-dependencies = [
 kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "ae4bc707268e7862ac70f5577101b991c9a02367" }
 obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "7c44fca56e074766081d04ceac73a15fc0729a1b" }
 hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "8da12d9b27df25d1fc46ecb6b78aa7a1a39445bc" }
-archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "569cde12cd4d33873551341f528d13768886dcb8" }
+archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "4724808cfc5c73c4ad6b8dfc53c7300999770177" }
 statystyk = { git = "https://github.com/Daldek/Statystyk", rev = "8ae95fc46ae883aa16eea352344699c5bd6200e3" }
 meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "819cd894b3c534e8da522c787283c34d969aef87" }
 szkarpawa = { git = "https://github.com/Daldek/Szkarpawa", rev = "f51760df81902b0b04323cb828467aa0f0a1c38a" }

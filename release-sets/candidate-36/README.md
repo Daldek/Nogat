@@ -14,7 +14,7 @@ consumer and `set bump <P>` moves a member.
 | Obserwator | [`7c44fca56e074766081d04ceac73a15fc0729a1b`](https://github.com/Daldek/Obserwator/commit/7c44fca56e074766081d04ceac73a15fc0729a1b) |
 | Hydrolog | [`8da12d9b27df25d1fc46ecb6b78aa7a1a39445bc`](https://github.com/Daldek/Hydrolog/commit/8da12d9b27df25d1fc46ecb6b78aa7a1a39445bc) |
 | Hydrograf | [`52fe4b169459243267d4316e12edd49547bb4cdf`](https://github.com/Daldek/Hydrograf/commit/52fe4b169459243267d4316e12edd49547bb4cdf) |
-| Archiwista | [`569cde12cd4d33873551341f528d13768886dcb8`](https://github.com/Daldek/Archiwista/commit/569cde12cd4d33873551341f528d13768886dcb8) |
+| Archiwista | [`4724808cfc5c73c4ad6b8dfc53c7300999770177`](https://github.com/Daldek/Archiwista/commit/4724808cfc5c73c4ad6b8dfc53c7300999770177) |
 | Statystyk | [`8ae95fc46ae883aa16eea352344699c5bd6200e3`](https://github.com/Daldek/Statystyk/commit/8ae95fc46ae883aa16eea352344699c5bd6200e3) |
 | Meteorolog | [`819cd894b3c534e8da522c787283c34d969aef87`](https://github.com/Daldek/Meteorolog/commit/819cd894b3c534e8da522c787283c34d969aef87) |
 | Szkarpawa | [`f51760df81902b0b04323cb828467aa0f0a1c38a`](https://github.com/Daldek/Szkarpawa/commit/f51760df81902b0b04323cb828467aa0f0a1c38a) |
