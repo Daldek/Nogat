@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.13 · IDs `DEV-…`
+Part of standard 1.14 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -566,7 +566,7 @@ credentials: DEV-18.4; a production host: DEV-18.8).
 *Why:* ECO-121, ECO-125.
 
 **DEV-13.2** Every HTTP request MUST have a timeout; retries use bounded
-exponential backoff.
+exponential backoff, and follow only a network error, `408`, `429` or `5xx`.
 
 **DEV-13.3** Inputs that become paths MUST be resolved and checked against
 allowed roots; reject `..`, control characters and URL metacharacters in
@@ -883,8 +883,8 @@ the servers and timers an operator runs, keeps four parts:
    the data (a NAS or a server's disk), and nowhere else. One exception: a
    store built from others (Obserwator's data root) lives on the disk of the
    host that builds and serves it, under `[obserwator] root`, and its one
-   copy under `data_dir` (DEV-18.2) is both its backup and Archiwista's view
-   of it. On a host only what can be rebuilt lies outside `data_dir`, under
+   copy under `data_dir` (DEV-18.2), a replica (DAT-8.1), is both its backup and
+   Archiwista's view of it. On a host only what can be rebuilt lies outside `data_dir`, under
    `cache_dir` and `state_dir` on a local disk: caches, indexes, databases
    (PostGIS, Archiwista's index), scratch (`TMPDIR`), container images; and
    the spool of the captures of current data that ECO-113 leaves on the
@@ -1074,9 +1074,8 @@ existing descendants, and a nested store is a `conflict`.
 **DEV-19.15** Store mode keeps the layout of the tool:
 `…/versions/…/<label>_<sha8>/<file>` with `<file>.meta.json` beside it,
 published by `os.link` from `.incoming/` with the sidecar linked last, so it
-needs hard links. The current version is the one the tool's read API returns;
-a link to it at a standard path is the tool's own addition, not part of this
-convention.
+needs hard links. The current version is the one the tool names (DAT-8.2); a link
+to it at a standard path is the tool's own addition, not part of this convention.
 
 **DEV-19.16** Every sidecar `<tool>-meta/N` has these fields with the same
 meaning; a tool brings its sidecar in line by adding optional fields within
@@ -1087,16 +1086,19 @@ meaning; a tool brings its sidecar in line by adding optional fields within
 | `schema` | `<tool>-meta/N` |
 | `producer` | name of the package that wrote the file (`distribution.import_name` in the registry) |
 | `producer_version` | version of that package |
-| `dataset` | dataset key `<scope>.<provider>.<name>` as written, never rewritten; scope is a country code, `eu` or `global` |
-| `dataset_key` | current key of `dataset` (a renamed key resolved), null when the tool does not know it; the read API returns it |
+| `dataset` | dataset key `<scope>.<provider>.<name>` (DAT-2.2) as written, never rewritten |
+| `dataset_key` | current key of `dataset` (a renamed key resolved), null when the tool does not know it; the read API returns it, and a sidecar MAY hold it |
 | `country` | country of the data in capitals: ISO 3166-1 alpha-2 code, `EU` or `GLOBAL` |
-| `provider` | short name of the organisation that publishes the data |
+| `provider` | id of the organisation that publishes the data (DAT-2.3); a display name in an older sidecar is read as its id |
 | `size_bytes` | size of the main file in bytes |
 | `sha256` | SHA-256 of the main file, 64 lower-case hexadecimal digits |
-| `downloaded_at` | UTC time the file was downloaded or built, ISO 8601 with offset |
-| `license` | object `{id, attribution, url}`: licence identifier, attribution text, link to the terms |
+| `downloaded_at` | the moment the file was downloaded or built (DAT-3.1) |
+| `license` | object `{id, attribution, url}`: licence identifier, a summary for people, link to the terms; the lines a program reads are `attribution` (DAT-7.2) |
 | `request` | object: the request that produced the file, in the tool's own keys |
 | `extra` | object: tool-specific details; a reader ignores keys it does not know |
+| `attribution`, `terms_notice` | optional: the lines, arrays (DAT-7.2) |
+| `tier`, `publication` | optional: how far the provider has verified the data, `verified` when absent (DEV-20.8), and its own word for it |
+| `horizontal_crs`, `vertical_crs`, `vertical_epoch` | optional: the systems of the data (DAT §5); null for data without that dimension |
 
 *Why:* a consumer reads the stores of every tool through the same fields
 (ECO-051).
@@ -1185,6 +1187,8 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | CS | Contains modified Copernicus Climate Change Service information `<year>`. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains | — | 22 |
 | CD | Źródło danych: `<citation>` (Accessed on `<accessed>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | — | 23 |
 | EH, EP | Źródło danych: `<citation>`, Sveriges meteorologiska och hydrologiska institut (SMHI), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane E-HYPE zostały przetworzone | 24 |
+| LC, LCP | Źródło danych: Krejči, J. & Nearing, G. (2025). CAMELS-CZ: A catchment attributes and meteorology dataset for large-sample studies in Czechia [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.17769325, licencja CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) | Dane CAMELS-CZ zostały przetworzone | 25 |
+| EL | Generated using or contains modified Copernicus Climate Change Service information 2019. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. Muñoz Sabater, J. (2019): ERA5-Land hourly data from 1950 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). DOI: 10.24381/cds.e2161bac, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | — | 26 |
 
 In G, Z, MM, RC, VZ and GU, `<products>` names the products used, joined by
 „, ” (e.g. „NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK, „INSPIRE
@@ -1277,11 +1281,21 @@ nutrient, sediment flows and water temperature at Europe's coastal outlets
 (4.3.2). Zenodo, DOI: 10.5281/zenodo.21874531”, each one line, each break
 here a space. None of them has a short form.
 
+LC is the citation that the Zenodo record of ČHMÚ's CAMELS-CZ asks for, with
+the DOI of the record the data come from, 10.5281/zenodo.17769325; the
+record's own text names an older one. It names no version, since the record
+has none, and CC BY-NC 4.0, the stricter of the two licences the publisher
+gives. EL credits ERA5-Land in what CAMELS-CZ derived from it, with the
+sentence and the citation of its catalogue entry; CS and CD serve data a
+project downloads from the Climate Data Store itself, whose year and day it
+knows, and CAMELS-CZ tells neither.
+
 The short forms are for the strip of a GUI view only (DEV-20.5) and are
 never written into a product: CK with „ČHMÚ” linked to
 https://opendata.chmi.cz and „CC BY 4.0” to the licence, LK with
 „CAMELS-PL `<version>`” linked to https://doi.org/`<doi>` and „CC BY 4.0” to
-the licence, `<version>` and `<doi>` those of its L, WK with „PIG-PIB”
+the licence, `<version>` and `<doi>` those of its L, LCK with „CAMELS-CZ (ČHMÚ)” linked to
+the DOI of LC and „CC BY-NC 4.0” to the licence, WK with „PIG-PIB”
 linked to https://www.pgi.gov.pl/psh and „CC BY 4.0” to the licence, SK and
 ZK with „CC BY 4.0” linked to the licence, and one GK naming the products
 of every G of the view, each once.
@@ -1290,6 +1304,7 @@ of every G of the view, each once.
 |---|---|---|
 | CK | Źródło: ČHMÚ, CC BY 4.0 | C |
 | LK | Źródło: CAMELS-PL `<version>`, CC BY 4.0 | L |
+| LCK | Źródło: CAMELS-CZ (ČHMÚ), CC BY-NC 4.0 | LC |
 | WK | Źródło: PIG-PIB, CC BY 4.0 | W |
 | GK | Źródło: GUGiK (`<products>`) | G |
 | SK | Źródło: ISRIC SoilGrids, CC BY 4.0 | SG |
@@ -1385,7 +1400,7 @@ lines start on it, cut with an ellipsis, and „więcej” unfolds them in place
 those the view's data need, each once in the order of DEV-20.4, a short form in
 the place of its full line; then the lines the GUI declares for it, each once
 in the order declared: another line of the view's data in full or in its short
-form of the table (L as LK, CM and OM in full), or the line of a provider the
+form of the table (L as LK, LC as LCK, CM and OM in full), or the line of a provider the
 table does not hold that the deployment declares (an operator's own network),
 in full or in the short form the deployment gives it. It ends with „Źródła i
 warunki”, which opens a dialog with every line of the view's data and the terms
@@ -1410,7 +1425,7 @@ table takes values only, so the lines of a copy stay beside its button
 `attribution`, an array of the lines as strings. A consumer shows the lines it
 receives with the data and carries them into its own products and further
 hand-offs, merged without duplicates; a field a project already has for them
-outside a CSV (`license.attribution` of a sidecar, DEV-19.16) stays.
+outside a CSV (`license.attribution` of a sidecar, DEV-19.16) stays (DAT-7.2).
 *Why:* the obligation follows the data through every tool (ECO-060).
 
 **DEV-20.7** Every GUI view and every exported product with IMGW-PIB,
@@ -1422,9 +1437,9 @@ dialog behind its strip; a JSON document, result or hand-off has them in
 `terms_notice`, an array of strings carried on like `attribution`. No
 product restates, summarises or paraphrases a provider's terms: it carries
 the lines of the table and links the rest. ČHMÚ, G2DC-PL+, ISRIC, ČÚZK,
-SMHI, Syke, FMI, the border registers', the Climate Data Store's and
-E-HYPE's data take no terms line, since C, D, SG, Z, H, Y, F, MM, MR, RC,
-VZ, GU, CD and EH name the licence or terms
+SMHI, Syke, FMI, the border registers', the Climate Data Store's,
+E-HYPE's and CAMELS-CZ's data take no terms line, since C, D, SG, Z, H, Y, F,
+MM, MR, RC, VZ, GU, CD, EH, LC and EL name the licence or terms
 with their link, nor does the rest of CAMELS-PL's data, whose licence L
 names (what it
 took from IMGW-PIB carries RD and what is derived from E-OBS RE,
@@ -1555,3 +1570,15 @@ creator, the licence with its link and an indication of changes: EH names
 SMHI with the record's citation and the licence, EP the changes. E-HYPE is
 taken from them only, never from HypeWeb, whose CC BY-SA 4.0 would bind
 every product adapted from it to share alike (ECO-112).
+
+**DEV-20.17** A product with data of ČHMÚ's CAMELS-CZ carries LC, and LCP once
+they were processed (DEV-20.1). What CAMELS-CZ took from ČHMÚ (discharge,
+precipitation and temperatures, what is computed from them, the catchment
+boundaries) and what is derived from it carry C and CP as well; what it derived
+from ERA5-Land (its forcing, the climate indices) carries EL. The data are under
+CC BY-NC 4.0 until their authors say otherwise in writing: a GUI, a REST API or an
+MCP server gives them out only where its deployment turns them on, and nothing made
+for payment uses them.
+*Why:* the licence file in the release says CC BY-NC 4.0 of all its data and the
+record CC BY 4.0; the stricter binds (ECO-136). ČHMÚ's own open data, which hold the
+same discharge, are under CC BY 4.0 and take C alone (DEV-20.3).

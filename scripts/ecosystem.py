@@ -39,6 +39,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -87,10 +88,13 @@ COPIED_PATHS = (
     "schemas/formula",
     "schemas/log",
     "standards/error_registry.json",
+    "standards/vocabulary.json",
     "standards/reference/nogat_formulas.py",
     "standards/reference/nogat_logging.py",
     "standards/reference/nogat_interface.py",
     "standards/reference/nogat_cli.py",
+    "standards/reference/nogat_http.py",
+    "standards/reference/hydrological_year.json",
     "design/tokens.css",
     "design/marks",
     "design/kit",
@@ -227,6 +231,20 @@ def validate(registry: dict[str, Any]) -> list[str]:
     if problems:
         return problems
 
+    for kind in ("providers", "data_sources"):
+        ids = Counter(entry["id"] for entry in registry[kind])
+        problems += [f"{kind}: {i!r} is listed twice" for i, n in ids.items() if n > 1]
+    providers = {p["id"] for p in registry["providers"]}
+    problems += [
+        f"data source {s['id']!r}: unknown provider {s['provider']!r} (HUB-2.7)"
+        for s in registry["data_sources"]
+        if s["provider"] not in providers
+    ]
+    sourced = {s["provider"] for s in registry["data_sources"]}
+    problems += [
+        f"provider {p!r} has no data source (HUB-2.7)"
+        for p in sorted(providers - sourced)
+    ]
     sources = {s["id"] for s in registry["data_sources"]}
     projects = {p["name"]: p for p in registry["projects"]}
     if len(projects) != len(registry["projects"]):
@@ -442,13 +460,13 @@ def render(registry: dict[str, Any]) -> str:
         "Direct access only; data obtained through another project is shown in the",
         "data-flow diagram.",
         "",
-        "| Source | Country | Licence | Accessed directly by |",
-        "|---|---|---|---|",
+        "| Source | Provider | Area | Licence | Accessed directly by |",
+        "|---|---|---|---|---|",
     ]
     for sid, s in sources.items():
         users = [p["name"] for p in projects if sid in p["data_sources"]]
         out.append(
-            f"| [{s['name']}]({s['url']}) | {s['country']} "
+            f"| [{s['name']}]({s['url']}) | `{s['provider']}` | {s['country']} "
             f"| {guide.cell(s['licence'])} | {', '.join(users) or '—'} |"
         )
     out.append("")
@@ -2051,8 +2069,8 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
 
     Generated outputs: the error tables of ERROR_REGISTRY.md and
     schemas/agent/error-1.schema.json, both from error_registry.json; the tables
-    of AGI-3.4, AGI-3.9, DEV-8.2 and DEV-8.3 from vocabulary.json; and the table of
-    CMP-4.3 from `UNITS` of nogat_formulas.py.
+    of AGI-3.4, AGI-3.9, DEV-8.2, DEV-8.3, DAT-5.2 and DAT-10.1 from
+    vocabulary.json; and the table of CMP-4.3 from `UNITS` of nogat_formulas.py.
     """
     errors = _read_json(STANDARDS / "error_registry.json")
     vocabulary = _read_json(VOCABULARY)
@@ -2071,6 +2089,9 @@ def check_standard(registry: dict[str, Any], write: bool) -> int:
         }
         documents[STANDARDS / "DEVELOPMENT_STANDARDS.md"] = {
             name: tables[name] for name in ("names-without-suffix", "function-prefixes")
+        }
+        documents[STANDARDS / "DATA_MODEL.md"] = {
+            name: tables[name] for name in ("data-fields", "height-systems")
         }
     schema = standard.error_schema(errors)
     if write:

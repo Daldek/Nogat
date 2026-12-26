@@ -6,6 +6,82 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Added
+
+- The routing table tells how to get the outline of a catchment without Hydrograf's
+  server, and its CN: both stood in no route.
+- Standard 1.14 in preparation: the data model (`standards/DATA_MODEL.md`, rules
+  `DAT-…`, ECO-135), one table of rules with an example each: stations as
+  provider and code, dataset keys by the area of the data, moments in UTC, the
+  interval of a daily value, the hydrological year, units, places and heights,
+  forms of CSV and JSON, provenance, copies of stores, the current version,
+  deletion by the operator alone, downloads. A project that reads a provider's
+  files declares its conventions with control cases (CMP-1.8).
+- `interval` has `periods` where the meaning of a daily value changed, each with `from`
+  and `to`, beside `known: false` for a reader that does not know them; a reading of one
+  moment has the length `PT0H` (DAT-3.3).
+- `series_vertical_crs`, the system of the levels a program was given (DAT-10.1), and the
+  units `W/m2`, `degC/d` and `1/h`, with the four fields of Meteorolog and Oceanolog that
+  take their suffixes. `bottom_salinity_threshold` of Oceanolog keeps its name: a
+  practical salinity has no unit.
+- The height systems of the vocabulary know the names the providers' files have:
+  `Kronsztad86` of IMGW-PIB's station pages (`EPSG:9650`) and the four further forms of
+  `BSCD2000(…)` in Copernicus Marine's sea levels (DAT-5.2).
+- `vertical_epoch` is a number where it is a decimal year (`2000.0`) and a text only for a
+  span of years (`"1986-2005"`, DAT-5.2). A new field name that holds `null` counts as
+  absent beside the old one (DAT-1.1).
+- The registry names Obserwator's documents by the ids they carry: `obserwator-series-csv/1`,
+  `obserwator-hec/1`, `obserwator-pmaxtp-result/1`, and new `obserwator-series-export/1` and
+  `obserwator-profile/1`. Oceanolog's reading of its series and profiles has an edge.
+- CAMELS-CZ of ČHMÚ is a data source (`camels-cz-chmu`, the provider `camelschmu`), under CC
+  BY-NC 4.0, with the lines LC, LCP and EL in DEV §20 and the rule DEV-20.17. One rule holds for
+  every data set of the CAMELS family: geometry by Kartograf, the rest by Obserwator (ECO-136).
+- `commands-1` knows the optional `label` of an option, its name for a person, and its
+  Polish one in `i18n.pl` (AGI-2.3). A project with a copy of the schema copies it again.
+- The units table has `degC d`, the excess of a temperature summed over days, with the
+  suffix `_degc_days`; Oceanolog's `intensity_cumulative_c_days` is
+  `intensity_cumulative_degc_days` (CMP-4.3, DAT-10.2).
+- The units table has `km/h` and `kn` (the knot, 1852 m in an hour), in which many wind
+  files are written (CMP-4.3).
+- The units table has `dam3` and `hm3`, the volumes of a storage table (CMP-4.3).
+- The units table has `hPa`, `J/cm2` and `mm/cm`, and three texts that convert into
+  nothing: `okta`, `PSU` (practical salinity) and `0/1` (a flag). Obserwator's variables
+  declare them (CMP-4.3).
+- `schemas/exchange/provenance-1.schema.json`, `nogat-provenance/1`: the file
+  `PROVENANCE.json` beside a CSV or in a plain directory, a block for each file: its
+  producer, its computation, its inputs and the providers' lines (DAT-7.1).
+- `nogat_http.py`, a reference module without a connection of its own: the
+  `User-Agent` of a program, which failures are tried again and after how long, and
+  the one second try of a scheduled download (DAT-9.3, DEV-13.2). `drift` and `sync`
+  know it.
+- `conformance` has the rule `NC-DATA`, the names of the data model in a project's
+  published schemas, its `openapi.json` and its catalog: an old field name without
+  the present one beside it, a closed schema of an exchanged document, a document
+  without a schema, a dataset key outside DAT-2.2, a height without its system. The
+  baselines hold what each project changes in its own step.
+- `drift` and `sync` know copies of `standards/vocabulary.json`.
+- `ecosystem.yaml` lists `providers`, one id per organisation, and each data
+  source names its own (HUB-2.7); `validate` refuses a source without a provider
+  and a provider without a source. New sources: `pgw`, `dlr` and `gdanskiewody`.
+- `vocabulary.json` has the names of the data model with the names they replace
+  (`data_fields`), the systems of heights with their spellings (`height_systems`)
+  and the fields of each project's documents that take a new unit suffix
+  (`renamed_fields`). `standards/reference/hydrological_year.json` holds the
+  reference cases of the hydrological year.
+- `nogat-handoff/1` accepts `peak_discharge_m3_per_s` beside
+  `peak_discharge_m3s`, `station_code` beside `station` in an origin, a dataset
+  key as `source`, and the optional `provider`, `dataset`, `series_version`,
+  `sha256`, `computation_version` and `formula_versions`;
+  a field may be renamed so in this one wave (AGI-4.1). Projects copy the schema
+  before they write a new name.
+### Changed
+
+- Obserwator is described by what it covers, hydrological, meteorological, hydrogeological
+  and oceanographic stations of several countries, in the registry, the map, `AGENTS.md` and
+  its social image; they named IMGW-PIB and ČHMÚ alone.
+- 44 known findings leave the baselines of Hydrograf, Obserwator, Kartograf and
+  Tuga, whose round of readers met them.
+
 ## [0.12.0] - 2026-12-26
 
 - Release set `v0.12.0` (`release-sets/v0.12.0/`, REL-6.6, HUB-7.2): candidate-34, verified by the

@@ -4,117 +4,188 @@
 # Validate and regenerate docs/ECOSYSTEM_MAP.md: `uv run scripts/ecosystem.py map`.
 
 schema: nogat-ecosystem/1
-standard_version: "1.13"
+standard_version: "1.14"
 
 outside_consumers: [Hydraulik, Retman]
 
+providers:
+  - {id: gugik, name: GUGiK, country: PL}
+  - {id: pgw, name: Państwowe Gospodarstwo Wodne Wody Polskie, country: PL}
+  - {id: cuzk, name: ČÚZK, country: CZ}
+  - {id: clms, name: Copernicus Land Monitoring Service, country: EU}
+  - {id: isric, name: ISRIC – World Soil Information, country: NL}
+  - {id: imgw, name: IMGW-PIB, country: PL}
+  - {id: chmu, name: ČHMÚ, country: CZ}
+  - {id: camels, name: CAMELS-PL, country: PL}
+  - {id: camelschmu, name: CAMELS-CZ (ČHMÚ), country: CZ}
+  - {id: pig, name: PIG-PIB, country: PL}
+  - {id: gdanskiewody, name: Gdańskie Wody, country: PL}
+  - {id: cmems, name: Copernicus Marine Service, country: EU}
+  - {id: smhi, name: SMHI, country: SE}
+  - {id: syke, name: Syke, country: FI}
+  - {id: fmi, name: FMI (Ilmatieteen laitos), country: FI}
+  - {id: mml, name: Maanmittauslaitos, country: FI}
+  - {id: maru, name: Maa- ja Ruumiamet, country: EE}
+  - {id: rc, name: VĮ Registrų centras, country: LT}
+  - {id: vzd, name: Valsts zemes dienests, country: LV}
+  - {id: gku, name: GKÚ Bratislava, country: SK}
+  - {id: osm, name: OpenStreetMap, country: GLOBAL}
+  - {id: c3s, name: Copernicus Climate Change Service, country: EU}
+  - {id: emodnet, name: EMODnet, country: EU}
+
 data_sources:
   - id: gugik
+    provider: gugik
     name: GUGiK (Główny Urząd Geodezji i Kartografii)
     country: PL
     url: https://www.geoportal.gov.pl
     licence: free reuse with attribution (Prawo geodezyjne i kartograficzne)
+  - id: pgw
+    provider: pgw
+    name: PGW Wody Polskie (materials of the third planning cycle, IIaPGW)
+    country: PL
+    url: https://apgw.gov.pl/pl/III-cykl-materialy-do-pobrania
+    licence: none named on the page of the data
   - id: cuzk
+    provider: cuzk
     name: ČÚZK (Český úřad zeměměřický a katastrální)
     country: CZ
     url: https://geoportal.cuzk.cz
     licence: CC BY 4.0
   - id: clms
+    provider: clms
     name: Copernicus Land Monitoring Service (CORINE Land Cover)
     country: EU
     url: https://land.copernicus.eu
     licence: Copernicus data policy, attribution required
+  - id: dlr
+    provider: clms
+    name: DLR Geoservice (preview of CORINE Land Cover 1990)
+    country: EU
+    url: https://geoservice.dlr.de/eoc/land/wms
+    licence: Copernicus data policy, attribution required
   - id: soilgrids
+    provider: isric
     name: ISRIC SoilGrids
-    country: global
+    country: GLOBAL
     url: https://soilgrids.org
     licence: CC BY 4.0
   - id: imgw
+    provider: imgw
     name: IMGW-PIB (archives, live API and telemetry, hydro.imgw.pl operational data, PMAXTP atlas)
     country: PL
     url: https://danepubliczne.imgw.pl
     licence: IMGW-PIB terms of reuse, attribution required
   - id: chmu
+    provider: chmu
     name: ČHMÚ open data (historical, recent and now sets)
     country: CZ
     url: https://opendata.chmi.cz
     licence: CC BY 4.0
   - id: camels-pl
+    provider: camels
     name: CAMELS-PL (catchments, gauges, attributes, signatures, forcing and simulations of 869 IMGW-PIB gauges; Zenodo)
     country: PL
     url: https://doi.org/10.5281/zenodo.20133182
     licence: CC BY 4.0, except the catchment series derived from E-OBS (ECA&D/E-OBS data policy, non-commercial research and education); its discharge, water levels and catchment boundaries come from IMGW-PIB, whose terms apply beside it
+  - id: camels-cz-chmu
+    provider: camelschmu
+    name: CAMELS-CZ of ČHMÚ (catchments, attributes and daily forcing of 249 ČHMÚ gauges; Zenodo)
+    country: CZ
+    url: https://doi.org/10.5281/zenodo.17338510
+    licence: CC BY-NC 4.0, the stricter of the two its publisher names, until its authors say otherwise (ECO-136); its forcing derived from ERA5-Land takes the credit EL
   - id: pig
+    provider: pig
     name: "PIG-PIB (Monitoring Wód Podziemnych of the state geological service: points, groundwater readings, automatic measurements, logger temperature and pressures)"
     country: PL
     url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/mwp/MapServer
     licence: CC BY 4.0 (dane.gov.pl dataset 170); PIG-PIB's terms of reuse
+  - id: gdanskiewody
+    provider: gdanskiewody
+    name: Gdańskie Wody (rain, water levels and weather of the Gdańsk area, hourly)
+    country: PL
+    url: https://pomiary.gdanskiewody.pl
+    licence: terms not known yet; the data are off by default and no server gives them out
   - id: cmems
+    provider: cmems
     name: Copernicus Marine Service (in situ observations of the Baltic Sea, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032)
     country: EU
     url: https://doi.org/10.48670/moi-00032
     licence: Copernicus Marine Service licence, credit 2.4(a) and records of use (2.6) required
   - id: smhi
+    provider: smhi
     name: SMHI (Sveriges meteorologiska och hydrologiska institut, meteorological and hydrological observations)
     country: SE
     url: https://opendata.smhi.se
     licence: CC BY 4.0
   - id: syke
+    provider: syke
     name: Syke (Suomen ympäristökeskus, Hydrologiarajapinta)
     country: FI
     url: https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata
     licence: CC BY 4.0
   - id: fmi
+    provider: fmi
     name: FMI (Ilmatieteen laitos, open data observations)
     country: FI
     url: https://opendata.fmi.fi
     licence: CC BY 4.0
   - id: mml
+    provider: mml
     name: Maanmittauslaitos (INSPIRE Administrative Units, the state of Finland)
     country: FI
     url: https://inspire-wfs.maanmittauslaitos.fi/inspire-wfs/au/wfs
     licence: CC BY 4.0
   - id: maru
+    provider: maru
     name: Maa- ja Ruumiamet (Haldus- ja asustusjaotus, municipalities with the maritime border)
     country: EE
     url: https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html
     licence: Maa- ja Ruumiamet open data, source and validity date required
   - id: rc-lt
+    provider: rc
     name: VĮ Registrų centras (Adresų registras, counties)
     country: LT
     url: https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data
     licence: CC BY 4.0
   - id: vzd
+    provider: vzd
     name: Valsts zemes dienests (Valsts adrešu reģistra atvērtie dati)
     country: LV
     url: https://data.gov.lv/dati/lv/dataset/varis-atvertie-dati
     licence: CC BY 4.0
   - id: gku
+    provider: gku
     name: GKÚ Bratislava (INSPIRE Správne jednotky from ZBGIS)
     country: SK
     url: https://www.gku.sk/geoportal-en/inspire/download-services/
     licence: CC BY 4.0
   - id: osm
+    provider: osm
     name: OpenStreetMap
-    country: global
+    country: GLOBAL
     url: https://www.openstreetmap.org
     licence: ODbL
   - id: c3s
+    provider: c3s
     name: Copernicus Climate Change Service, Climate Data Store (ERA5, CERRA, GTSM-ERA5 water levels)
     country: EU
     url: https://cds.climate.copernicus.eu
     licence: CC BY 4.0 (since 2025-07-02); the Copernicus programme's attribution and each data set's citation required
   - id: cmems-models
+    provider: cmems
     name: Copernicus Marine Service (Baltic Sea models, BALTICSEA_MULTIYEAR_PHY_003_011, BALTICSEA_ANALYSISFORECAST_PHY_003_006, BALTICSEA_MULTIYEAR_WAV_003_015)
     country: EU
     url: https://doi.org/10.48670/moi-00013
     licence: Copernicus Marine Service licence, credit 2.4(a) with the products' DOIs and records of use (2.6) required
   - id: ehype
+    provider: smhi
     name: SMHI E-HYPE on Zenodo (modelled river discharge; v3.1.8 1961–2019, FLOWS2C-EH 2000–2024)
     country: SE
     url: https://doi.org/10.5281/zenodo.10185658
     licence: CC BY 4.0 (the records 10.5281/zenodo.10185658 and 10.5281/zenodo.21874531, the latter under embargo until 2026-12-31); never HypeWeb (CC BY-SA 4.0)
   - id: emodnet
+    provider: emodnet
     name: EMODnet (European Marine Observation and Data Network, Bathymetry DTM and coastline)
     country: EU
     url: https://emodnet.ec.europa.eu/en/bathymetry
@@ -165,7 +236,7 @@ projects:
         command: kartograf store overview
       - task: Write a bash or PowerShell script that downloads an area's data on another machine
         command: kartograf script generate
-    data_sources: [gugik, cuzk, clms, soilgrids, camels-pl, mml, maru, rc-lt, vzd, gku, emodnet]
+    data_sources: [gugik, pgw, cuzk, clms, dlr, soilgrids, camels-pl, camels-cz-chmu, mml, maru, rc-lt, vzd, gku, emodnet]
     provides:
       - id: kartograf-files
         kind: dataset
@@ -203,6 +274,9 @@ projects:
       - id: kartograf-camels-pl
         kind: dataset
         summary: Since v0.9.0 (ECO-086), the catchment boundaries and the gauges of CAMELS-PL, a product of the group hydro (`hydro download --product camels`); the two GeoPackages of a release as published (EPSG:2180), read from its ZIP, a store version only when their bytes change, the sidecar naming every release with these bytes, the lines L, S and P and the terms line RD (DEV-20.12, ECO-088).
+      - id: kartograf-camels-cz
+        kind: dataset
+        summary: From the release after 0.17 (ECO-136, Kartograf ADR-076), the catchment boundaries of ČHMÚ's CAMELS-CZ (`hydro download --product camels --country cz`), the shapefile of the release as published (EPSG:4326), five files that are one store version, the other four named in the sidecar of the .shp (extra.companions); CC BY-NC 4.0, the lines C, CP and LC (DEV-20.17).
       - id: kartograf-server
         kind: service
         summary: "Since v0.10.0 (ECO-093, Kartograf ADR-063): kartograf server (extra server), 127.0.0.1:8065 by default, read only — the catalog, the queries without paths, the plans of the data commands (POST /api/v1/<group>/download?check=true, the detached plan) and script generate, each route its catalog entry's rest, a run or a path from a client refused as forbidden — with nogat-server/1 at GET /api/v1/server (capabilities catalog, plan and script), OpenAPI 3.1 at /api/v1/openapi.json, plans limited per client, the client's address from a trusted proxy's X-Forwarded-For, no key taken and no data byte passing through it; behind Latarnik its /api/v1/… is /kartograf/v1/…."
@@ -215,7 +289,7 @@ projects:
         note: From the release after 0.14.0 (ECO-120); kartograf server stands behind Tuga's layer, which also reads its key files, and its tests run Tuga's conformance suite.
 
   - name: Obserwator
-    summary: IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series.
+    summary: River, weather, groundwater and sea station data of several countries, PMAXTP; files or a store.
     profiles: [tool, app]
     status: active
     computes: true
@@ -235,6 +309,7 @@ projects:
         - stations-gdanskiewody
         - stations-pig
         - stations-camels
+        - stations-camelschmu
         - stations-cmems
         - stations-smhi
         - stations-syke
@@ -245,7 +320,7 @@ projects:
         - latest-pig-groundwater
       ports: {server: 8001, gui: 8060}  # obserwator server: 8000 by default until 4.0.0
     routes:
-      - task: Find IMGW-PIB or ČHMÚ stations by name, river or code
+      - task: Find measuring stations by name, river or code
         command: obserwator stations find
       - task: Download archive data of stations into a versioned store
         command: obserwator store sync
@@ -259,7 +334,7 @@ projects:
         command: obserwator current hydro
       - task: Get PMAXTP design precipitation of a point in Poland
         command: obserwator pmaxtp fetch
-    data_sources: [imgw, chmu, camels-pl, pig, cmems, smhi, syke, fmi]
+    data_sources: [imgw, chmu, camels-pl, camels-cz-chmu, pig, gdanskiewody, cmems, smhi, syke, fmi]
     provides:
       - id: obserwator-store/1
         kind: store
@@ -294,10 +369,16 @@ projects:
       - id: obserwator-archives
         kind: dataset
         summary: IMGW-PIB and ČHMÚ archive files as published (ZIP, CSV, JSON), as plain files under their server path (datasets download --output-dir) or as store versions; since v3.3.0 (ECO-092), PIG-PIB's pages of its Monitoring Wód Podziemnych as published.
-      - id: obserwator-series-csv
+      - id: obserwator-series-csv/1
         kind: dataset
-        summary: CSV export of series with units and IMGW-PIB attribution (series export --output FILE).
-      - id: obserwator-pmaxtp
+        summary: CSV export of a station's series with its units and its providers' lines (series export --output FILE); from the release after 3.13.0 its columns have a published schema, obserwator.testing builds one, and PROVENANCE.json stands beside the file.
+      - id: obserwator-series-export/1
+        kind: document
+        summary: The same series as JSON (series export --format json), each variable with its unit, with its published schema.
+      - id: obserwator-profile/1
+        kind: document
+        summary: The records of a platform that measures at several depths (profiles read --json), with its published schema.
+      - id: obserwator-pmaxtp-result/1
         kind: document
         summary: PMAXTP design precipitation quantiles per grid cell (fetch_pmaxtp, PMaXTPResult). No other project fetches PMAXTP; a depth reaches one by the user's hand, typed in, or in hydraulik rainfall build as the document that obserwator pmaxtp fetch --json prints, read offline (Hydraulik ADR-0024).
       - id: obserwator-testing
@@ -305,7 +386,7 @@ projects:
         summary: obserwator.testing builds an offline store (archives, series, catalog) with the real writers and the marker, for the contract tests and probes of consumers (DEV-10.6).
       - id: obserwator-data/1
         kind: store
-        summary: Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root <data_dir>/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI.
+        summary: Data root (ADR-017, ECO-059) of the Parquet series, the station catalogs and Hydrolog's stored analyses under the marker obserwator-data.json, default root <data_dir>/obserwator (OBSERWATOR_ROOT), built by series build, store catalog and analyses build from a raw root they only read; Obserwator holds the production copy. Since v3.3.0 (ECO-092), the provider PIG — PIG-PIB's station catalog pig_stations, its groundwater readings as a weekly series and the automatic points' hourly series of the tier operational. Since v3.4.0 (ECO-086), the provider CAMELS — the pl.camels.* datasets of CAMELS-PL (its E-OBS and G2DC-PL+ forcing, simulations and attributes) built from its ZIP in the raw root, and each gauge's catchment with the gauges upstream of it, read from Kartograf's store. From its next minor (ECO-136, ADR-073), the provider CAMELSCHMU — the cz.camelschmu.* datasets of ČHMÚ's CAMELS-CZ (its ERA5-Land and ČHMÚ forcing and attributes), which no server gives out until the instance turns them on. Since v3.5.0 (ADR-041), pl.pig.groundwater_logger_subdaily, the loggers' hourly water temperature T [degC] as stored, of the tier operational, served by the CLI, the library and REST and not yet by the GUI.
       - id: obserwator-analyses/1
         kind: dataset
         summary: Results of the station analyses computed by Hydrolog (ADR-016), one version per provider under analyses/versions/ of the data root, each result Hydrolog's answer with the series and Hydrolog versions it came from (analyses build, list, read, export).
@@ -315,7 +396,7 @@ projects:
       - id: obserwator-ogcapi
         kind: service
         summary: Since v3.6.0 (ECO-094), OGC API – Features at /ogcapi/ of obserwator server, Part 1 Core in CRS84 — the collections stations-<provider> and latest-<provider>-<kind> of the providers the instance serves, each collection's description with its providers' lines and its terms linked, each items answer with attribution and terms_notice; flat properties and stable ids, ready for WFS.
-      - id: obserwator-hec
+      - id: obserwator-hec/1
         kind: document
         summary: Since v3.6.0 (ECO-094), series hec — a station's series in a form HEC-RAS or HEC-HMS takes, a tab-separated table with its envelope (start, interval, units, HEC type, tiers, stage form, time zone) or one DSS 7 file in a ZIP with ATTRIBUTION.txt (extra hec); every daily series PER-AVER 1DAY at 2400.
     depends_on:
@@ -408,7 +489,7 @@ projects:
         summary: HSG raster (uint8 GeoTIFF, groups A–D) and HSG statistics from clay, sand and silt rasters.
       - id: hydrolog-hydrograph-csv
         kind: dataset
-        summary: Hydrograph table, a CSV with time_min and discharge_m3s at a regular step; every route command reads it and writes it with --output, route network writes one <id>.csv per node with --output-dir; the hand-off to hydraulic models.
+        summary: Hydrograph table, a CSV with time_min and discharge_m3_per_s (discharge_m3s before the data model, DAT-4.1; read for good) at a regular step; every route command reads it and writes it with --output, route network writes one <id>.csv per node with --output-dir; the hand-off to hydraulic models.
       - id: hydrolog-network/1
         kind: document
         summary: River-network document of route network (nodes subcatchment, reach, reservoir, junction and outlet, with the options of their method), with its JSON Schema shipped in the package.
@@ -447,7 +528,7 @@ projects:
         kind: data
         status: active
         via: [file]
-        exchange: [obserwator-series-csv]
+        exchange: [obserwator-series-csv/1]
         note: No package dependency in any extra and no call of Obserwator (Hydrolog ADR-0083); the stats and hydrometrics commands read the series CSV that `obserwator series export --output FILE` writes, with its units and providers' lines, as a file the user gives.
       - project: Kartograf
         kind: data
@@ -498,7 +579,7 @@ projects:
         - hydrograf-terrain
       ports: {server: 8080}
     routes:
-      - task: Delineate the watershed of a point in Poland and read its parameters
+      - task: Delineate a point's watershed in Poland, read its parameters (no server? `scripts.delineate_dem`)
         command: GET /api/v1/watershed/delineate
       - task: Generate a design hydrograph for a point in Poland from a rain depth you give
         command: 'POST /api/v1/jobs {"command": "hydrograph generate", "options": …}'
@@ -540,7 +621,7 @@ projects:
         kind: data
         status: active
         via: [file]
-        exchange: [obserwator-series-csv]
+        exchange: [obserwator-series-csv/1]
         note: No package dependency and no call of Obserwator (Hydrograf ADR-099); the panel's own rain series imports the CSV of a daily precipitation series that `obserwator series export` writes, with its providers' lines, as a file the user gives.
       - project: Archiwista
         kind: data
@@ -577,6 +658,8 @@ projects:
         command: hydraulik boundary build
       - task: Build a SFINCS flood model directory from terrain and rain
         command: hydraulik model build
+      - task: Compute the mean curve number (CN) of a catchment outline from BDOT10k and a soil group raster
+        command: hydraulik model build
       - task: Run a SFINCS flood model and read its maxima and water balance
         command: hydraulik model run
       - task: Couple a SFINCS model with an EPA SWMM sewer network
@@ -609,7 +692,7 @@ projects:
         kind: data
         status: active
         via: [file]
-        exchange: [obserwator-result/1, obserwator-series-csv]
+        exchange: [obserwator-result/1, obserwator-series-csv/1, obserwator-series-export/1]
         note: No package dependency and no call of Obserwator (Hydraulik ADR-0024). Since v0.1.0 (ECO-111), boundary build reads a sea-level or discharge series of Obserwator (CSV or JSON), with the datum the export names or the caller gives, into hydraulik-boundary/1.
       - project: Hydrolog
         kind: optional
@@ -646,7 +729,7 @@ projects:
         kind: optional
         status: active
         via: [library]
-        exchange: [obserwator-command-list/1, obserwator-commands/1, obserwator-result/1, obserwator-plan/1, obserwator-store/1, obserwator-archives, obserwator-series-csv, obserwator-testing]
+        exchange: [obserwator-command-list/1, obserwator-commands/1, obserwator-result/1, obserwator-plan/1, obserwator-store/1, obserwator-archives, obserwator-series-csv/1, obserwator-testing]
       - project: Hydrolog
         kind: optional
         status: active
@@ -734,7 +817,7 @@ projects:
         kind: runtime
         status: planned
         via: [rest]
-        exchange: [obserwator-ogcapi, obserwator-result/1, obserwator-series-csv, obserwator-hec]
+        exchange: [obserwator-ogcapi, obserwator-result/1, obserwator-series-csv/1, obserwator-hec/1]
         note: Planned for Goniec 0.1 (ECO-094, ECO-120); no package dependency. Connects by default to a front's own address, where it reads nogat-server/1 (AGI-6.7) and the one OGC API point over the tools' collections (AGI-6.9), any server's address still possible; adds the collections as QGIS's own OAPIF layers, reads stations, current data and series through /api/v1 of the host nogat-server/1 names and copies or saves the server's CSV, HEC tables and DSS files as served; computes nothing.
 
   - name: Latarnik
@@ -902,6 +985,12 @@ projects:
         via: [library]
         exchange: [statystyk-python-api]
         note: Since Oceanolog 0.1.0 (ECO-105), after Statystyk's tag.
+      - project: Obserwator
+        kind: data
+        status: active
+        via: [file]
+        exchange: [obserwator-series-csv/1, obserwator-series-export/1, obserwator-profile/1]
+        note: No package dependency and no call of Obserwator; the commands read the hourly series and the profiles that Obserwator exports, as files the user gives.
 
   - name: Szkarpawa
     summary: "Framework of the computation tools: catalog, envelope, errors, formula specs, CLI, REST and MCP."

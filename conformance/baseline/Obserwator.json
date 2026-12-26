@@ -15,22 +15,58 @@
       "remove_with": "the command is in the catalog, or is an old name (AGI-3.19)"
     },
     {
-      "rule": "NC-COPIES",
-      "id": "FORMULAS.md",
-      "code": "missing_copy",
-      "remove_with": "6.72"
+      "rule": "NC-DATA",
+      "id": "dataset_key:xx.cmems",
+      "code": "dataset_key",
+      "remove_with": "the key begins with the area of its data, the old one an alias (DAT-2.2)"
     },
     {
-      "rule": "NC-COPIES",
-      "id": "card-1.schema.json",
-      "code": "missing_copy",
-      "remove_with": "6.72"
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-analyses/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
     },
     {
-      "rule": "NC-COPIES",
-      "id": "nogat_formulas.py",
-      "code": "missing_copy",
-      "remove_with": "6.72"
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-data/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-meta/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-observation/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-plan/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-series-csv/1",
+      "code": "no_schema",
+      "remove_with": "6.65-p1"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-series/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
+    },
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:obserwator-store/1",
+      "code": "no_schema",
+      "remove_with": "the package publishes the schema (AGI-4.1)"
     },
     {
       "rule": "NC-DEPLOY",

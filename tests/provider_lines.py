@@ -15,7 +15,7 @@ from typing import NamedTuple
 STANDARD = (
     Path(__file__).resolve().parents[1] / "standards" / "DEVELOPMENT_STANDARDS.md"
 ).read_text(encoding="utf-8")
-CODE = r"[A-Z]{1,2}"
+CODE = r"[A-Z]{1,3}"
 NONE = "—"
 
 

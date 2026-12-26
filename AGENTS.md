@@ -24,7 +24,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Download boundaries, cadastre, 3D models, names, maps or geodetic data (find the group first) | [Kartograf][kartograf] | `kartograf commands list` |
 | Read what a Kartograf store already holds | [Kartograf][kartograf] | `kartograf store overview` |
 | Write a bash or PowerShell script that downloads an area's data on another machine | [Kartograf][kartograf] | `kartograf script generate` |
-| Find IMGW-PIB or ČHMÚ stations by name, river or code | [Obserwator][obserwator] | `obserwator stations find` |
+| Find measuring stations by name, river or code | [Obserwator][obserwator] | `obserwator stations find` |
 | Download archive data of stations into a versioned store | [Obserwator][obserwator] | `obserwator store sync` |
 | Download archive files as published, as plain files | [Obserwator][obserwator] | `obserwator datasets download` |
 | Read the series of a station from the store | [Obserwator][obserwator] | `obserwator series read` |
@@ -38,7 +38,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Route a hydrograph through a reach, a reservoir or a river network | [Hydrolog][hydrolog] | `hydrolog route network` |
 | Compute morphometry indicators of a watershed | [Hydrolog][hydrolog] | `hydrolog morphometry watershed` |
 | Classify hydrologic soil groups (HSG) from clay, sand and silt rasters you already have | [Hydrolog][hydrolog] | `hydrolog soil hsg` |
-| Delineate the watershed of a point in Poland and read its parameters | [Hydrograf][hydrograf] | `GET /api/v1/watershed/delineate` |
+| Delineate a point's watershed in Poland, read its parameters (no server? `scripts.delineate_dem`) | [Hydrograf][hydrograf] | `GET /api/v1/watershed/delineate` |
 | Generate a design hydrograph for a point in Poland from a rain depth you give | [Hydrograf][hydrograf] | `POST /api/v1/jobs {"command": "hydrograph generate", "options": …}` |
 | Delineate a network of subcatchments at control points (closing section, tributaries, gauges) | [Hydrograf][hydrograf] | `POST /api/v1/jobs {"command": "network delineate", "options": …}` |
 | Preview a network of subcatchments while placing control points (areas, reach lengths, outlines) | [Hydrograf][hydrograf] | `POST /api/v1/network/preview` |
@@ -48,6 +48,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Write a design rain table from a Hydrolog shape and a rain depth you give | [Hydraulik][hydraulik] (research) | `hydraulik rainfall build` |
 | Write a sea level, tide or river discharge series as a model's boundary file | [Hydraulik][hydraulik] (research) | `hydraulik boundary build` |
 | Build a SFINCS flood model directory from terrain and rain | [Hydraulik][hydraulik] (research) | `hydraulik model build` |
+| Compute the mean curve number (CN) of a catchment outline from BDOT10k and a soil group raster | [Hydraulik][hydraulik] (research) | `hydraulik model build` |
 | Run a SFINCS flood model and read its maxima and water balance | [Hydraulik][hydraulik] (research) | `hydraulik model run` |
 | Couple a SFINCS model with an EPA SWMM sewer network | [Hydraulik][hydraulik] (research) | `hydraulik model couple` |
 | Run a SWMM sewer network alone with an inflow hydrograph | [Hydraulik][hydraulik] (research) | `hydraulik swmm run` |
@@ -78,7 +79,7 @@ One row per task. A tool that is not `active` is marked in its row; an app has n
 | Tool | Status | Interfaces | What it is |
 |---|---|---|---|
 | Kartograf | active | CLI `kartograf`, MCP `kartograf-mcp`, REST `kartograf server (/api/v1)`, Python `kartograf` | Downloads Polish and Czech geodata (DEM, imagery, land cover, soil) as plain files or a store. |
-| Obserwator | active | CLI `obserwator`, MCP `obserwator mcp`, REST `obserwator server (/api/v1)`, Python `obserwator`, GUI `obserwator gui serve` | IMGW-PIB and ČHMÚ hydro-meteo data, PMAXTP; plain files or a versioned store with Parquet series. |
+| Obserwator | active | CLI `obserwator`, MCP `obserwator mcp`, REST `obserwator server (/api/v1)`, Python `obserwator`, GUI `obserwator gui serve` | River, weather, groundwater and sea station data of several countries, PMAXTP; files or a store. |
 | Hydrolog | active | CLI `hydrolog`, MCP `hydrolog mcp`, REST `hydrolog server (/api/v1)`, Python `hydrolog` | Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); Python, CLI, MCP, REST. |
 | Hydrograf | active | REST `/api/v1` | Web app (FastAPI + PostGIS) for watershed delineation and design hydrographs. |
 | Hydraulik | research | CLI `hydraulik`, Python `hydraulik` | Hydrodynamic toolkit: finds, feeds, runs and reads SFINCS, SWMM and D-Flow FM. |

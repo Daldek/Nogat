@@ -1,5 +1,12 @@
 {
   "schema": "nogat-conformance-baseline/1",
   "project": "Hydraulik",
-  "entries": []
+  "entries": [
+    {
+      "rule": "NC-DATA",
+      "id": "no_schema:hydraulik-waves/1",
+      "code": "no_schema",
+      "remove_with": "the document is specified with its schema, or leaves the registry (AGI-4.1)"
+    }
+  ]
 }
