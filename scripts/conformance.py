@@ -21,7 +21,7 @@ import re
 import shlex
 import subprocess
 import tomllib
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
@@ -1150,7 +1150,7 @@ class CommandLine:
             add("no_format", name, command, "AGI-3.13", "declares no format")
         if (
             option.get("path_role") == "input"
-            and name not in ("geometry", "plan")
+            and name not in ("geometry", "plan", "root")
             and not name.endswith(("_file", "_dir", "_path", "_root"))
         ):
             why = "names a file and ends in none of _file, _dir, _path"
@@ -1214,6 +1214,234 @@ def _together(command: Mapping[str, Any], *names: str) -> bool:
         return True
     alternatives = command.get("one_of") or []
     return all([name] in alternatives for name in names)
+
+
+# --- the names of the data (NC-DATA) ------------------------------------------------
+
+_NOGATS_KINDS = frozenset({"command-list", "commands", "error", "result"})
+"""Documents whose schema is Nogat's, in `schemas/agent/` (AGI-4.1)."""
+_SZKARPAWAS_KINDS = frozenset({"commands-batch", "config", "guide"})
+"""Documents that Szkarpawa makes for each tool built on it."""
+_OLD_ENDINGS = ("_m3s", "_m3s_per_mm", "_mm_h", "_kgm3", "_pct")
+"""Endings that no unit of the table has and no other word ends in (DAT-4.1)."""
+_HEIGHT = re.compile(r"^(elevations?(_[a-z]+)?|gauge_zero)_m$")
+_DOCUMENT = re.compile(r"^(?P<tool>[a-z][a-z0-9]*)-(?P<kind>[a-z0-9-]+)/(?P<n>\d+)$")
+_KEY = re.compile(r"^([a-z]+)\.([a-z][a-z0-9]*)\.[a-z][a-z0-9_]*$")
+_NO_COUNTRY = re.compile(r"^(aa|q[m-z]|x[a-z]|zz)$")  # ISO 3166-1: never assigned
+
+
+class Data:
+    """NC-DATA: the names of the data model (DAT) in a project's documents.
+
+    It reads the schemas the project publishes for its own documents, the
+    components of `openapi.json` and the dataset keys of `catalog.json`:
+
+    - `old_name`: a field has a name the vocabulary replaced, without the present
+      one beside it. Both together pass: the readers learn before the writers.
+    - `closed_schema`: a document named in the registry closes its objects.
+    - `no_schema`: the registry or the catalog names a document without a schema.
+    - `dataset_key`: a key's scope is no country, `eu` or `global`, or its provider
+      is not in the registry.
+    - `no_vertical_crs`: a document has a height and no field for its system.
+
+    What the values mean it cannot see: that is for the tests of each tool.
+    """
+
+    id = "NC-DATA"
+
+    def __init__(self, vocabulary: Mapping[str, Any] | None = None) -> None:
+        vocabulary = vocabulary if vocabulary is not None else _vocabulary()
+        self.shared = {
+            old: field["name"]
+            for field in vocabulary["data_fields"]
+            for old in field["old"]
+        }
+        self.renamed = {
+            entry["project"]: entry["fields"]
+            for entry in vocabulary.get("renamed_fields", [])
+        }
+
+    def check(self, target: Target, context: Context) -> list[Finding]:
+        """Return a finding for each check a name of the project's data fails."""
+        found: dict[tuple[str, str], tuple[str, str, list[str]]] = {}
+
+        def add(code: str, name: str, where: str, rule: str, why: str) -> None:
+            places = found.setdefault((code, name), (rule, why, []))[2]
+            if where not in places:
+                places.append(where)
+
+        schemas = self._schemas(target)
+        for document, (path, schema) in schemas.items():
+            objects = list(_objects(schema))
+            system = any(_names_system(properties) for properties in objects)
+            for properties in objects:
+                self._fields(target.name, properties, path, add, system=system)
+            if document in _provided(target.project) and _closes(schema):
+                why = "closes its objects, so an added field breaks its readers"
+                add("closed_schema", document, path, "DAT-6.1", why)
+        openapi = target.tree.member("openapi.json") or {}
+        components = openapi.get("components", {}).get("schemas", {})
+        for name, component in components.items():
+            for properties in _objects(component):
+                where = f"{INTERFACE}/openapi.json: {name}"
+                system = _names_system(properties)
+                self._fields(target.name, properties, where, add, system=system)
+        catalog = target.tree.member("catalog.json") or {}
+        self._published(target, catalog, set(schemas), add)
+        self._keys(catalog, context.registry.get("providers"), add)
+        return [
+            _finding(
+                target,
+                self.id,
+                f"{code}:{name}",
+                code,
+                f"{target.tree.ref}:{places[0].partition(': ')[0]}",
+                rule,
+                f"{name} {why} ({_places([p.rpartition('/')[2] for p in places])})",
+            )
+            for (code, name), (rule, why, places) in found.items()
+        ]
+
+    @staticmethod
+    def _schemas(target: Target) -> dict[str, tuple[str, Any]]:
+        """Return the project's own schemas by document id, copies left out."""
+        own = re.compile(
+            rf"^({re.escape(target.name.lower())}-[a-z0-9-]+)-(\d+)\.schema\.json$"
+        )
+        schemas = {}
+        for path in target.tree.paths():
+            match = own.match(PurePosixPath(path).name)
+            if match is None or _ignored(path):
+                continue
+            data = target.tree.read(path)
+            schemas[f"{match[1]}/{match[2]}"] = (path, json.loads(data or b"{}"))
+        return schemas
+
+    def _fields(
+        self,
+        project: str,
+        properties: Mapping[str, Any],
+        where: str,
+        add: Callable[..., None],
+        *,
+        system: bool,
+    ) -> None:
+        renamed = self.renamed.get(project, {})
+        for name, schema in properties.items():
+            if name in renamed:
+                if renamed[name] not in properties:
+                    why = f"is the old name of {renamed[name]}"
+                    add("old_name", name, where, "DAT-10.2", why)
+            elif name in self.shared:
+                # A station may be a whole object; its code is a text.
+                whole = name == "station" and _is_object(schema)
+                if self.shared[name] not in properties and not whole:
+                    why = f"is the old name of {self.shared[name]}"
+                    add("old_name", name, where, "DAT-10.1", why)
+            elif name.endswith(_OLD_ENDINGS):
+                why = "ends in no unit of the units table"
+                add("old_name", name, where, "DAT-4.1", why)
+            if _HEIGHT.match(name) and not system:
+                why = "is a height, and no field names its system"
+                add("no_vertical_crs", name, where, "DAT-5.2", why)
+
+    @staticmethod
+    def _published(
+        target: Target,
+        catalog: Mapping[str, Any],
+        schemas: set[str],
+        add: Callable[..., None],
+    ) -> None:
+        tool = target.name.lower()
+        elsewhere = _NOGATS_KINDS
+        if _on_szkarpawa(target.project):
+            elsewhere |= _SZKARPAWAS_KINDS
+        places = dict.fromkeys(_provided(target.project), "ecosystem.yaml")
+        for command in catalog.get("commands", []):
+            document = (command.get("result") or {}).get("schema")
+            if isinstance(document, str):
+                places.setdefault(document, f"{INTERFACE}/catalog.json")
+        for document, where in sorted(places.items()):
+            match = _DOCUMENT.match(document)
+            if (
+                match is not None
+                and match["tool"] == tool
+                and match["kind"] not in elsewhere
+                and document not in schemas
+            ):
+                add("no_schema", document, where, "AGI-4.1", "has no published schema")
+
+    @staticmethod
+    def _keys(
+        catalog: Mapping[str, Any],
+        providers: Sequence[Mapping[str, Any]] | None,
+        add: Callable[..., None],
+    ) -> None:
+        known = {provider["id"] for provider in providers or []}
+        for command in catalog.get("commands", []):
+            for option in command["options"]:
+                if option["name"] not in ("dataset", "datasets"):
+                    continue
+                values = option.get("enum") or option.get("items", {}).get("enum") or []
+                for value in values:
+                    text = value["value"] if isinstance(value, Mapping) else value
+                    if (match := _KEY.match(str(text))) is None:
+                        continue
+                    scope, provider = match.groups()
+                    if scope not in ("eu", "global") and (
+                        len(scope) != 2 or _NO_COUNTRY.match(scope)
+                    ):
+                        why = f"begins with {scope}, no area of data"
+                    elif known and provider not in known:
+                        why = f"names {provider}, no provider of the registry"
+                    else:
+                        continue
+                    name = f"{scope}.{provider}"
+                    where = f"{INTERFACE}/catalog.json: {command['name']}"
+                    add("dataset_key", name, where, "DAT-2.2", why)
+
+
+def _provided(project: Mapping[str, Any]) -> list[str]:
+    """Return the ids of the documents a project gives to others (HUB-2.5)."""
+    return [
+        entry["id"]
+        for entry in project.get("provides") or []
+        if _DOCUMENT.match(entry["id"])
+    ]
+
+
+def _objects(schema: Any) -> Iterator[Mapping[str, Any]]:
+    """Yield the `properties` of every object of a JSON Schema."""
+    if isinstance(schema, Mapping):
+        properties = schema.get("properties")
+        if isinstance(properties, Mapping):
+            yield properties
+        for value in schema.values():
+            yield from _objects(value)
+    elif isinstance(schema, list):
+        for value in schema:
+            yield from _objects(value)
+
+
+def _closes(schema: Any) -> bool:
+    """Whether a JSON Schema refuses an unknown field in any object."""
+    if isinstance(schema, Mapping):
+        return schema.get("additionalProperties") is False or any(
+            _closes(value) for value in schema.values()
+        )
+    return isinstance(schema, list) and any(_closes(value) for value in schema)
+
+
+def _is_object(schema: Any) -> bool:
+    """Whether a property's value is an object, by its type or by a reference."""
+    return isinstance(schema, Mapping) and (
+        "$ref" in schema or schema.get("type") == "object"
+    )
+
+
+def _names_system(properties: Mapping[str, Any]) -> bool:
+    """Whether an object has a field for the system of its heights (DAT-5.2)."""
+    return any("vertical_crs" in name or "datum" in name for name in properties)
 
 
 # --- consumers against producers at their pins (NC-LIB, NC-CALLS) -------------------
@@ -2118,6 +2346,7 @@ RULES: dict[str, Rule] = {
         Names(),
         Units(),
         CommandLine(),
+        Data(),
         Copies(),
         Http(),
         Deploy(),

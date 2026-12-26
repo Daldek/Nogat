@@ -81,6 +81,21 @@ def test_example_node_provenance_names_nodes(index: int) -> None:
         _with(node_provenance={"Dopływ_1.a-2": {"watershed": {"source": "user"}}}),
         _without("attribution"),
         _without("terms_notice"),
+        _with(result={"peak_discharge_m3_per_s": 58.9}),
+        _with(result={"peak_discharge_m3_per_s": 58.9, "peak_discharge_m3s": 58.9}),
+        _with(result={"computation_version": 3, "formula_versions": {"tc_faa": 1}}),
+        _with(provenance={"series": {"source": "imgw", "station": "149180010"}}),
+        _with(
+            provenance={
+                "series": {
+                    "source": "pl.imgw.hydro_daily",
+                    "provider": "IMGW",
+                    "station_code": "149180010",
+                    "series_version": "series/versions/x/2026-12-20_1a2b3c4d",
+                    "sha256": "0" * 64,
+                }
+            }
+        ),
     ],
     ids=[
         "no-result",
@@ -95,6 +110,11 @@ def test_example_node_provenance_names_nodes(index: int) -> None:
         "node-id-of-the-payload-owner",
         "no-attribution",
         "no-terms-notice",
+        "new-name-of-the-peak",
+        "both-names-of-the-peak",
+        "versions-of-the-computation",
+        "origin-in-the-old-names",
+        "origin-in-the-new-names",
     ],
 )
 def test_handoff_valid(document: dict[str, Any]) -> None:
@@ -126,6 +146,11 @@ def test_required_field(required: str) -> None:
         _with(payload={"schema": "hydrolog-network/0"}),
         _with(result={}),
         _with(result={"peak_discharge_m3s": -1.0}),
+        _with(result={"peak_discharge_m3_per_s": -1.0}),
+        _with(result={"formula_versions": {"tc_faa": "1"}}),
+        _with(
+            provenance={"series": {"source": "pl.imgw.x", "station_code": 149180010}}
+        ),
         _with(result={"peak_discharge_m3s": "60,2"}),
         _with(result={"computed_with": {"tool": "hydrolog"}}),
         _with(node_provenance={}),
@@ -160,6 +185,9 @@ def test_required_field(required: str) -> None:
         "payload-version-zero",
         "empty-result",
         "negative-peak",
+        "negative-peak-in-the-new-name",
+        "formula-version-as-text",
+        "station-code-as-a-number",
         "peak-as-text",
         "engine-without-version",
         "empty-node-provenance",
