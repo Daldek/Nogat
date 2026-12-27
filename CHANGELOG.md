@@ -21,6 +21,9 @@ the standard are listed in [standards/README.md](standards/README.md).
   operator's command that deletes versions, stays out of a catalog without an entry
   (AGI-3.19 amended, ECO-137).
 - `hydraulik-waves/1`, a document that nothing writes, leaves the registry.
+- `drift` and `conformance` take a copy of `error_registry.json` that differs in
+  `standard_version` alone as current; `drift` shows the version it names (DEV-15.6
+  amended). A new version of the standard made every copy stale.
 - Oceanolog is a program Obserwator runs for the analyses of the Copernicus Marine
   platforms, no longer a planned one.
 

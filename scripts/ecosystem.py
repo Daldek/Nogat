@@ -78,6 +78,7 @@ TOPIC_VERSION = re.compile(r"^Part of standard (\S+)", re.MULTILINE)
 VERSIONLESS = {"README.md", "DECISIONS.md"}
 INCLUDE = re.compile(r"^(-r|--requirement)(\s+|=)(?P<path>\S+)")
 OPTION = re.compile(r"\s+--?[A-Za-z]")
+ERROR_REGISTRY = "standards/error_registry.json"
 # What projects copy of Nogat (DEV-15.6): files, and directories filtered by
 # `nogat_sources`. Of design/kit/, each REST server copies the API page and not
 # the manifest (AGI-6.12); of design/social/, each GUI only its own project's
@@ -87,7 +88,7 @@ COPIED_PATHS = (
     "schemas/exchange",
     "schemas/formula",
     "schemas/log",
-    "standards/error_registry.json",
+    ERROR_REGISTRY,
     "standards/vocabulary.json",
     "standards/reference/nogat_formulas.py",
     "standards/reference/nogat_logging.py",
@@ -1086,6 +1087,21 @@ def _sha256(path: Path) -> str | None:
         return None
 
 
+def _other_standard(source: Path, data: bytes) -> str | None:
+    """Return the standard a copy of the error registry names, if all else is equal.
+
+    A version of the standard that changes no error leaves the copies valid
+    (DEV-15.6); any other difference, or a text that is no registry, is None.
+    """
+    try:
+        ours, copy = json.loads(source.read_bytes()), json.loads(data)
+        ours.pop("standard_version")
+        named = copy.pop("standard_version")
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return None
+    return str(named) if copy == ours else None
+
+
 def _reexports_formulas(path: str, data: bytes) -> bool:
     """Whether a `nogat_formulas.py` is Szkarpawa's module under another name.
 
@@ -1123,8 +1139,10 @@ def copy_rows(
     `og-image.png` only like its own project's in design/social/; its bytes in the
     working tree, or in the project's tree of `trees`, without a leading `Copied
     from Nogat` comment, are `current` when they equal Nogat's working tree, `behind
-    <commit>` when they equal an older version on Nogat's HEAD, else `modified`. A
-    re-export of Szkarpawa's `nogat_formulas` is no copy and has no row.
+    <commit>` when they equal an older version on Nogat's HEAD, else `modified`. An
+    `error_registry.json` that differs in `standard_version` alone is `current
+    (standard X.Y)`, with the version it names. A re-export of Szkarpawa's
+    `nogat_formulas` is no copy and has no row.
     """
     sources = nogat_sources(root)
     versions = source_versions(root, sources)
@@ -1157,6 +1175,11 @@ def copy_rows(
                     continue  # a GUI copies its own project's image only
                 if digest == current[source]:
                     state = "current"
+                elif (
+                    source == ERROR_REGISTRY
+                    and (named := _other_standard(root / source, data)) is not None
+                ):
+                    state = f"current (standard {named})"
                 elif digest in versions[source]:
                     state = f"behind {versions[source][digest][:7]}"
                 else:
