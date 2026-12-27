@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.14 · in preparation on `develop`; the published version is 1.13, tagged `std-1.13` (HUB-6.1)
+Standard 1.14 · published with Nogat `v0.13.0`, tagged `std-1.14` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -92,7 +92,7 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
-- 1.14 (in preparation, unpublished):
+- 1.14 (published with Nogat `v0.13.0` on 2026-12-27, tag `std-1.14`):
   - New topic document DATA_MODEL.md with the prefix `DAT`: one table of rules
     with an example each for what a station, a dataset, a provider, a moment, a
     daily value, a year, a height, an area, a file, a result's origin, a store's
