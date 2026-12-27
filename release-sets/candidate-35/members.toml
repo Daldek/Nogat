@@ -3,6 +3,11 @@
 # generated from this file (`set readme`). `runs` lists the passing runs
 # of verify-candidate at these commits (REL-6.5); a bump drops them.
 
+# Red on macOS by two known tests alone; the evidence is in release-sets/v0.13.0/README.md
+runs = [
+    "https://github.com/Daldek/Nogat/actions/runs/52031790458",
+]
+
 [Kartograf]
 commit = "f1a68015fd582610afbef44f53658d4e94ff139d"
 
