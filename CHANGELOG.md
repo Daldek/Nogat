@@ -6,6 +6,40 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-27
+
+- Release set `v0.14.0` (`release-sets/v0.14.0/`, REL-6.6, HUB-7.2): candidate-36, with its run of the
+  workflow `verify-candidate` (52155561157; its result in the set's README), and every
+  member at a release tag:
+  Kartograf `v0.18.0`, Obserwator `v3.16.0`, Hydrolog `v0.20.0`, Archiwista `v0.15.0`, Statystyk
+  `v0.6.0`, Meteorolog `v0.5.0`, Szkarpawa `v0.9.0`,
+  Tuga `v0.1.1` and Hydrograf `v0.16.0` (an app on its own lock, not installed by the set).
+  The set's README says what to do before an upgrade. As before, the set is installed as
+  an environment, not with `uv tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.15 is published: it reaches `main` with this release, and the merge
+  commit is tagged `std-1.15` (HUB-6.1). Its changes are listed in `standards/README.md`.
+
+### Added
+
+- Standard 1.15: its two larger changes are ECO-137 and ECO-138, below.
+- DEV §20 has the lines GO and ZO of a file of GUGiK or ČÚZK as published („… bez zmian”)
+  in the rows of G and Z, which stay for processed data, and the rule DEV-20.18: a program
+  that makes a product of such a file writes G or Z (ECO-138). The short forms GK and ZK
+  stand for both.
+
+### Changed
+
+- 30 more entries leave the conformance baselines, of Kartograf (18), Hydrograf (6), Statystyk (4)
+  and Obserwator (2), whose documents are written under the present names. `store prune`, the
+  operator's command that deletes versions, stays out of a catalog without an entry
+  (AGI-3.19 amended, ECO-137).
+- `hydraulik-waves/1`, a document that nothing writes, leaves the registry.
+- `drift` and `conformance` take a copy of `error_registry.json` that differs in
+  `standard_version` alone as current; `drift` shows the version it names (DEV-15.6
+  amended). A new version of the standard made every copy stale.
+- Oceanolog is a program Obserwator runs for the analyses of the Copernicus Marine
+  platforms, no longer a planned one.
+
 ## [0.13.0] - 2026-12-27
 
 - Release set `v0.13.0` (`release-sets/v0.13.0/`, REL-6.6, HUB-7.2): candidate-35, with its run of the
@@ -2375,7 +2409,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/Daldek/Nogat/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Daldek/Nogat/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Daldek/Nogat/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Daldek/Nogat/compare/v0.10.0...v0.11.0

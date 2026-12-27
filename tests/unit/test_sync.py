@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -317,3 +318,39 @@ def test_a_fresh_sync_leaves_every_kind_of_copy_current(
     rows = ecosystem.copy_rows({"projects": [entry]}, root)
     assert {source for _, _, source, _ in rows} == set(sources)
     assert {state for *_, state in rows} == {"current"}
+
+
+@pytest.mark.parametrize(
+    ("version", "exit_code", "state"),
+    [
+        ("1.0", 2, "current (standard 1.0)"),
+        ("1.0", 3, "behind"),
+        ("1.1", 4, "modified"),
+    ],
+)
+def test_a_registry_copy_of_another_standard_is_stale_only_when_an_error_changed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    version: str,
+    exit_code: int,
+    state: str,
+) -> None:
+    def text(version: str, exit_code: int) -> str:
+        errors = [{"code": "validation_error", "exit_code": exit_code}]
+        return json.dumps({"standard_version": version, "errors": errors})
+
+    source = "standards/error_registry.json"
+    root = _repo(tmp_path / "Nogat", {source: text("1.0", 3)})
+    for later in (text("1.0", 2), text("1.1", 2)):
+        (root / source).write_text(later)
+        _git(
+            root, "-c", "user.name=t", "-c", "user.email=t@e.org", "commit", "-qam", "n"
+        )
+    _repo(
+        tmp_path / "ws" / "Obserwator",
+        {"schemas/error_registry.json": text(version, exit_code)},
+    )
+    monkeypatch.setenv("NOGAT_WORKSPACE", str(tmp_path / "ws"))
+    entry = ecosystem._project(ecosystem.load(), "Obserwator")
+    ((*_, found),) = ecosystem.copy_rows({"projects": [entry]}, root)
+    assert found.startswith(state)

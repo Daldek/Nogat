@@ -1168,9 +1168,12 @@ class CommandLine:
         for name in sorted(operations - names):
             add("not_in_cli", name, name, "AGI-3.19", "is in the catalog alone")
         for name in sorted(names - operations - groups):
-            if " " in name and not name.startswith("admin "):
+            if " " in name and name != _PRUNE and not name.startswith("admin "):
                 add("not_in_catalog", name, name, "AGI-3.19", "is in the CLI alone")
 
+
+# The one command that deletes for good is the operator's alone (AGI-3.19, DAT-8.3).
+_PRUNE = "store prune"
 
 _CATALOG_CODES = frozenset(
     {

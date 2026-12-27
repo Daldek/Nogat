@@ -1,6 +1,6 @@
 # Development standards
 
-Part of standard 1.14 · IDs `DEV-…`
+Part of standard 1.15 · IDs `DEV-…`
 
 Related: [DOCUMENTATION_STANDARDS.md](DOCUMENTATION_STANDARDS.md),
 [AGENT_INTERFACE.md](AGENT_INTERFACE.md), [ERROR_REGISTRY.md](ERROR_REGISTRY.md),
@@ -654,9 +654,12 @@ social images (DEV-15.3), schemas and reference modules (DEV-12.9, CMP-8.1,
 AGI-3.21, AGI-4.6) are copied byte for byte and never edited in the project (a token copy
 adds only the leading comment of DEV-15.3); a change is made in Nogat and
 copied again. `drift` reports each copy as current, behind or modified
-(HUB-4.1). The GUI components and the regulamin that were the kit's until
-`2.0.0` are Latarnik's own; a copy of the components made before is its
-project's own, and a project that keeps one names its directory in the registry
+(HUB-4.1). A copy of `error_registry.json` that differs in `standard_version`
+alone is current, and `drift` shows the version it names: a version of the
+standard that changes no error asks no project for a new copy. The GUI
+components and the regulamin that were the kit's until `2.0.0` are Latarnik's
+own; a copy of the components made before is its project's own, and a project
+that keeps one names its directory in the registry
 (`own_components`, HUB-2.1; ECO-120). Szkarpawa, the framework of the
 computation tools, is no copy but a run-time dependency pinned by its tag
 (REL-5.1): it copies the schemas, `error_registry.json`, the reference modules
@@ -1159,7 +1162,9 @@ Each row of the table of provider lines is a line a provider requires with
 its data: the code of its text and, after it, that of its processed text;
 the text; the processed text, which a product adds once the data were
 processed („—” where the text says so itself or none is required); and its
-order (DEV-20.4). A new provider is a new row, not a new rule.
+order (DEV-20.4). In the rows of GO and ZO the processed text stands in place
+of the text, for the two say opposite things of a file (DEV-20.18). A new
+provider is a new row, not a new rule.
 
 | Code | Text | Processed text | Order |
 |---|---|---|---|
@@ -1175,9 +1180,9 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | H, HP | Źródło danych: Sveriges meteorologiska och hydrologiska institut (SMHI), https://opendata.smhi.se, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane SMHI zostały przetworzone | 10 |
 | Y, YP | Źródło danych: Suomen ympäristökeskus (Syke), Hydrologiarajapinta, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane Syke zostały przetworzone | 11 |
 | F, FP | Źródło danych: Ilmatieteen laitos (FMI), https://opendata.fmi.fi, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | Dane FMI zostały przetworzone | 12 |
-| G | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); dane przetworzone | — | 13 |
+| GO, G | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); pliki w postaci opublikowanej przez GUGiK, bez zmian | Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, `<products>` (wytworzono `<period>`, pozyskano `<date>`); dane przetworzone | 13 |
 | SG | Źródło: ISRIC – World Soil Information, SoilGrids, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 14 |
-| Z | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 15 |
+| ZO, Z | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); pliki w postaci opublikowanej przez ČÚZK, bez zmian | Źródło: Český úřad zeměměřický a katastrální (ČÚZK), `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | 15 |
 | MM | Źródło: Maanmittauslaitos, `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 16 |
 | MR | Źródło: Maa- ja Ruumiamet, Haldus- ja asustusjaotus (stan na `<validity>`, pozyskano `<date>`), dane otwarte (https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html); dane przetworzone | — | 17 |
 | RC | Źródło: VĮ Registrų centras, `<products>` (pozyskano `<date>`), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone | — | 18 |
@@ -1190,7 +1195,7 @@ order (DEV-20.4). A new provider is a new row, not a new rule.
 | LC, LCP | Źródło danych: Krejči, J. & Nearing, G. (2025). CAMELS-CZ: A catchment attributes and meteorology dataset for large-sample studies in Czechia [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.17769325, licencja CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) | Dane CAMELS-CZ zostały przetworzone | 25 |
 | EL | Generated using or contains modified Copernicus Climate Change Service information 2019. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. Muñoz Sabater, J. (2019): ERA5-Land hourly data from 1950 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). DOI: 10.24381/cds.e2161bac, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | — | 26 |
 
-In G, Z, MM, RC, VZ and GU, `<products>` names the products used, joined by
+In GO, G, ZO, Z, MM, RC, VZ and GU, `<products>` names the products used, joined by
 „, ” (e.g. „NMT, BDOT10k” of GUGiK, „RÚIAN” of ČÚZK, „INSPIRE
 Administrative Units” of Maanmittauslaitos, „Adresų registras” of Registrų
 centras); `<period>` the year in which the
@@ -1298,7 +1303,7 @@ the licence, `<version>` and `<doi>` those of its L, LCK with „CAMELS-CZ (ČHM
 the DOI of LC and „CC BY-NC 4.0” to the licence, WK with „PIG-PIB”
 linked to https://www.pgi.gov.pl/psh and „CC BY 4.0” to the licence, SK and
 ZK with „CC BY 4.0” linked to the licence, and one GK naming the products
-of every G of the view, each once.
+of every GO and G of the view, each once.
 
 | Code | Short form | Of |
 |---|---|---|
@@ -1306,9 +1311,9 @@ of every G of the view, each once.
 | LK | Źródło: CAMELS-PL `<version>`, CC BY 4.0 | L |
 | LCK | Źródło: CAMELS-CZ (ČHMÚ), CC BY-NC 4.0 | LC |
 | WK | Źródło: PIG-PIB, CC BY 4.0 | W |
-| GK | Źródło: GUGiK (`<products>`) | G |
+| GK | Źródło: GUGiK (`<products>`) | GO, G |
 | SK | Źródło: ISRIC SoilGrids, CC BY 4.0 | SG |
-| ZK | Źródło: ČÚZK, CC BY 4.0 | Z |
+| ZK | Źródło: ČÚZK, CC BY 4.0 | ZO, Z |
 
 The terms lines (DEV-20.7) each name the terms they link and have the form
 „Regulamin <whose terms>: <address>”, so a reader of `ATTRIBUTION.txt` or of
@@ -1424,7 +1429,8 @@ table takes values only, so the lines of a copy stay beside its button
 **DEV-20.6** A JSON document, result or hand-off (`nogat-handoff/1`) with such data has
 `attribution`, an array of the lines as strings. A consumer shows the lines it
 receives with the data and carries them into its own products and further
-hand-offs, merged without duplicates; a field a project already has for them
+hand-offs, merged without duplicates, GO and ZO as G and Z where it processed
+the data (DEV-20.18); a field a project already has for them
 outside a CSV (`license.attribution` of a sidecar, DEV-19.16) stays (DAT-7.2).
 *Why:* the obligation follows the data through every tool (ECO-060).
 
@@ -1438,7 +1444,7 @@ dialog behind its strip; a JSON document, result or hand-off has them in
 product restates, summarises or paraphrases a provider's terms: it carries
 the lines of the table and links the rest. ČHMÚ, G2DC-PL+, ISRIC, ČÚZK,
 SMHI, Syke, FMI, the border registers', the Climate Data Store's,
-E-HYPE's and CAMELS-CZ's data take no terms line, since C, D, SG, Z, H, Y, F,
+E-HYPE's and CAMELS-CZ's data take no terms line, since C, D, SG, ZO, Z, H, Y, F,
 MM, MR, RC, VZ, GU, CD, EH, LC and EL name the licence or terms
 with their link, nor does the rest of CAMELS-PL's data, whose licence L
 names (what it
@@ -1482,7 +1488,8 @@ are not the verified archive, so the tier stays visible on every surface
 readings of its MWP database before they enter it (ECO-092).
 
 **DEV-20.9** A product with GUGiK data (NMT, BDOT10k, PRG and the other data
-of geoportal.gov.pl) or results derived from them carries G; a basemap a GUI
+of geoportal.gov.pl) or results derived from them carries G, or GO where
+DEV-20.18 says; a basemap a GUI
 loads live from GUGiK's services is credited instead in the map's own
 attribution with the credit of its entry in the GUI's catalogue of base
 maps, the orthophoto as „Ortofotomapa © GUGiK”.
@@ -1495,7 +1502,7 @@ them carries SG.
 *Why:* SoilGrids is under CC BY 4.0, §3(a)(1) (ECO-068).
 
 **DEV-20.11** A product with ČÚZK data (RÚIAN and the other data of ČÚZK) or
-results derived from them carries Z.
+results derived from them carries Z, or ZO where DEV-20.18 says.
 *Why:* ČÚZK's open data are under CC BY 4.0, §3(a)(1) (ECO-068).
 
 **DEV-20.12** A product with CAMELS-PL data carries L for the release they come
@@ -1582,3 +1589,16 @@ for payment uses them.
 *Why:* the licence file in the release says CC BY-NC 4.0 of all its data and the
 record CC BY 4.0; the stricter binds (ECO-136). ČHMÚ's own open data, which hold the
 same discharge, are under CC BY 4.0 and take C alone (DEV-20.3).
+
+**DEV-20.18** A file of GUGiK or ČÚZK whose bytes are those its provider
+published, also one read unchanged out of the provider's archive, carries GO or
+ZO; every other product with their data (a cutout, a raster given its
+coordinate system, a merged GeoPackage, a chart, a result) carries G or Z. A
+program that reads a file with GO or ZO and makes a product of its own writes G
+or Z in their place, with the same values; one that copies the file whole keeps
+its line. A directory or a set with files of both kinds carries both lines, GO
+before G, and a line already in a file is never rewritten.
+*Why:* GUGiK's conditions ask for a note that the information was processed and
+CC BY 4.0, §3(a)(1)(B), for an indication of changes, both only where there are
+any; on an untouched file the note is false, and „bez zmian” on a computed
+product is too (ECO-138).

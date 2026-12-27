@@ -1,6 +1,6 @@
 # Ecosystem standard
 
-Standard 1.14 · published with Nogat `v0.13.0`, tagged `std-1.14` (HUB-6.1)
+Standard 1.15 · published with Nogat `v0.14.0`, tagged `std-1.15` (HUB-6.1)
 
 Shared rules for Kartograf, Obserwator, Hydrolog, Hydrograf, Hydraulik,
 Retman, Archiwista, Goniec, Latarnik, Statystyk, Meteorolog, Oceanolog,
@@ -92,6 +92,15 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
 
 ## Changelog
 
+- 1.15 (published with Nogat `v0.14.0` on 2026-12-27, tag `std-1.15`):
+  - `store prune`, the one command that deletes a version for good, is the operator's:
+    it is in `cli.json` and not in the catalog (AGI-3.19 amended, ECO-137).
+  - A file of GUGiK or ČÚZK as its provider publishes it carries GO or ZO, „bez
+    zmian”, and no longer says that its data were processed; a program that makes a
+    product of it writes G or Z (DEV §20, DEV-20.18 new; DEV-20.6, DEV-20.7,
+    DEV-20.9 and DEV-20.11 amended, ECO-138).
+  - A copy of `error_registry.json` that differs in the version of the standard alone
+    is current; `drift` shows the version (DEV-15.6 amended).
 - 1.14 (published with Nogat `v0.13.0` on 2026-12-27, tag `std-1.14`):
   - New topic document DATA_MODEL.md with the prefix `DAT`: one table of rules
     with an example each for what a station, a dataset, a provider, a moment, a
