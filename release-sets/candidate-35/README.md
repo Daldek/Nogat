@@ -10,18 +10,18 @@ consumer and `set bump <P>` moves a member.
 
 | Member | Commit |
 |---|---|
-| Kartograf | [`84f850d96b6e759dd19ced7af3b115b84a2504c2`](https://github.com/Daldek/Kartograf/commit/84f850d96b6e759dd19ced7af3b115b84a2504c2) |
-| Obserwator | [`371527d9464e2ffff184901cff9e31a56cdcade5`](https://github.com/Daldek/Obserwator/commit/371527d9464e2ffff184901cff9e31a56cdcade5) |
-| Hydrolog | [`e4fc77cc8c211c066b6aafb702a08da9471860f0`](https://github.com/Daldek/Hydrolog/commit/e4fc77cc8c211c066b6aafb702a08da9471860f0) |
-| Hydrograf | [`4a631ca7c31ad15f860ad8c5c9bc39009e5fbdb1`](https://github.com/Daldek/Hydrograf/commit/4a631ca7c31ad15f860ad8c5c9bc39009e5fbdb1) |
-| Archiwista | [`eb1d37b774ab8da3d88c9ee989a200e005fd4064`](https://github.com/Daldek/Archiwista/commit/eb1d37b774ab8da3d88c9ee989a200e005fd4064) |
-| Statystyk | [`0c07dcbe6783be5d1eabec8dfe28e23f2035f19d`](https://github.com/Daldek/Statystyk/commit/0c07dcbe6783be5d1eabec8dfe28e23f2035f19d) |
-| Meteorolog | [`16c80818d266556aea6b88ce7553edc36d94605e`](https://github.com/Daldek/Meteorolog/commit/16c80818d266556aea6b88ce7553edc36d94605e) |
-| Szkarpawa | [`a337ce103c8f8646e68803cb2b5cca0c9ce4eb56`](https://github.com/Daldek/Szkarpawa/commit/a337ce103c8f8646e68803cb2b5cca0c9ce4eb56) |
-| Tuga | [`f8d81baa920f53b2eea13e48db4d48c263012cc9`](https://github.com/Daldek/Tuga/commit/f8d81baa920f53b2eea13e48db4d48c263012cc9) |
+| Kartograf | [`f1a68015fd582610afbef44f53658d4e94ff139d`](https://github.com/Daldek/Kartograf/commit/f1a68015fd582610afbef44f53658d4e94ff139d) |
+| Obserwator | [`7c076c21ba93a1c6feab248d36c2ad5ec880dc3d`](https://github.com/Daldek/Obserwator/commit/7c076c21ba93a1c6feab248d36c2ad5ec880dc3d) |
+| Hydrolog | [`96b25514af6559fc1d086ac9389399d2bfe56813`](https://github.com/Daldek/Hydrolog/commit/96b25514af6559fc1d086ac9389399d2bfe56813) |
+| Hydrograf | [`d655911d53b51a440a114ee29eca1f81c62c5b83`](https://github.com/Daldek/Hydrograf/commit/d655911d53b51a440a114ee29eca1f81c62c5b83) |
+| Archiwista | [`9a2e5053cdb8032d7943d7b6e33f01b1ca53b56f`](https://github.com/Daldek/Archiwista/commit/9a2e5053cdb8032d7943d7b6e33f01b1ca53b56f) |
+| Statystyk | [`b905afbc3c5d644a251f701db0234d5cdb6013f6`](https://github.com/Daldek/Statystyk/commit/b905afbc3c5d644a251f701db0234d5cdb6013f6) |
+| Meteorolog | [`9cd9b076526b6a20b8d1ea1394164898ece58bf6`](https://github.com/Daldek/Meteorolog/commit/9cd9b076526b6a20b8d1ea1394164898ece58bf6) |
+| Szkarpawa | [`911a7395823f795e139da57fa258163a314b3cf6`](https://github.com/Daldek/Szkarpawa/commit/911a7395823f795e139da57fa258163a314b3cf6) |
+| Tuga | [`4700b11f5179b33f2e338448f2077a20f72fc1aa`](https://github.com/Daldek/Tuga/commit/4700b11f5179b33f2e338448f2077a20f72fc1aa) |
 
 ## Verification
 
 Passing runs of the workflow verify-candidate (REL-6.5):
 
-- <https://github.com/Daldek/Nogat/actions/runs/51939612175>
+- <https://github.com/Daldek/Nogat/actions/runs/52031790458>

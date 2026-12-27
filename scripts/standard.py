@@ -3,7 +3,8 @@
 `uv run scripts/ecosystem.py standard` runs every check and exits 1 on a
 problem; `--write` first regenerates the blocks this module owns (the error
 registry tables in standards/ERROR_REGISTRY.md, the tables of AGI-3.4, AGI-3.9,
-DEV-8.2 and DEV-8.3 from standards/vocabulary.json, and CMP-4.3's from `UNITS`).
+DEV-8.2, DEV-8.3, DAT-5.2 and DAT-10.1 from standards/vocabulary.json, and
+CMP-4.3's from `UNITS`).
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from typing import Any
 
 import jsonschema
 
-PREFIXES = ("DEV", "DOC", "AGI", "ERR", "REL", "HUB", "CMP")
+PREFIXES = ("DEV", "DOC", "AGI", "ERR", "REL", "HUB", "CMP", "DAT")
 _P = "|".join(PREFIXES)
 DEFINITION = re.compile(rf"^\*\*(?P<id>(?:{_P})-\d+(?:\.\d+)?)\*\*", re.MULTILINE)
 CITED_ID = re.compile(rf"(?<![\w-])(?P<id>(?:{_P})-\d+(?:\.\d+)?)(?!\w)")
@@ -287,7 +288,7 @@ def error_tables(registry: dict[str, Any]) -> dict[str, str]:
 def vocabulary_tables(vocabulary: dict[str, Any]) -> dict[str, str]:
     """Return the tables of vocabulary.json by block.
 
-    They are those of AGI-3.4, AGI-3.9, DEV-8.2 and DEV-8.3.
+    They are those of AGI-3.4, AGI-3.9, DEV-8.2, DEV-8.3, DAT-5.2 and DAT-10.1.
     """
     options = ["| Option | Meaning |", "|---|---|"]
     options += [f"| {o['label']} | {o['meaning']} |" for o in vocabulary["options"]]
@@ -301,12 +302,29 @@ def vocabulary_tables(vocabulary: dict[str, Any]) -> dict[str, str]:
     commands += [
         f"| `{c['verb']}` | {c['meaning']} |" for c in vocabulary["command_verbs"]
     ]
+    fields = ["| Name | What it holds | Replaces | Rule |", "|---|---|---|---|"]
+    fields += [
+        f"| `{f['name']}` | {f['meaning']} | {_codes(f['old'])} | {f['rule']} |"
+        for f in vocabulary["data_fields"]
+    ]
+    heights = ["| Key | System of heights | Replaces |", "|---|---|---|"]
+    heights += [
+        f"| `{h['key']}` | {h['meaning']} | {_codes(h['old'])} |"
+        for h in vocabulary["height_systems"]
+    ]
     return {
         "shared-options": "\n".join(options) + "\n",
         "command-verbs": "\n".join(commands) + "\n",
         "names-without-suffix": "\n".join(unsuffixed) + "\n",
         "function-prefixes": "\n".join(verbs) + "\n",
+        "data-fields": "\n".join(fields) + "\n",
+        "height-systems": "\n".join(heights) + "\n",
     }
+
+
+def _codes(names: list[str]) -> str:
+    """Return names as inline code in a cell of a table, a dash for none."""
+    return ", ".join(f"`{name}`" for name in names) or "–"
 
 
 def load_units(root: Path) -> dict[str, Any]:
@@ -345,8 +363,10 @@ def vocabulary_problems(
     """Check vocabulary.json: its schema, unique names, rules and units.
 
     An entry without a rule fails the schema; a name used twice, across the
-    options, across the prefixes or across the names without a suffix, and a unit
-    that is not a text of `UNITS` are problems of their own.
+    options, across the prefixes, across the names without a suffix or across the
+    present and the old names of the data model or of the systems of heights, a
+    unit that is not a text of `UNITS`, and a renamed field without a unit's suffix
+    are problems of their own.
     """
     shown = "standards/vocabulary.json"
     errors = sorted(
@@ -366,11 +386,27 @@ def vocabulary_problems(
             for name, count in sorted(names.items())
             if count > 1
         ]
-    counts = Counter(entry["name"] for entry in vocabulary["unsuffixed"])
+    single = {
+        "unsuffixed": [entry["name"] for entry in vocabulary["unsuffixed"]],
+        "data_fields": [
+            n for f in vocabulary["data_fields"] for n in (f["name"], *f["old"])
+        ],
+        "height_systems": [
+            n for h in vocabulary["height_systems"] for n in (h["key"], *h["old"])
+        ],
+    }
     problems += [
-        f"{shown}: unsuffixed: {name!r} is defined {count} times"
-        for name, count in sorted(counts.items())
+        f"{shown}: {kind}: {name!r} is defined {count} times"
+        for kind, found in single.items()
+        for name, count in sorted(Counter(found).items())
         if count > 1
+    ]
+    suffixes = tuple(f"_{unit.suffix}" for unit in units.values() if unit.suffix)
+    problems += [
+        f"{shown}: renamed_fields: {entry['project']}: {new!r} ends in no unit"
+        for entry in vocabulary.get("renamed_fields", [])
+        for new in entry["fields"].values()
+        if not new.endswith(suffixes)
     ]
     texts = {unit.text for unit in units.values()}
     problems += [
