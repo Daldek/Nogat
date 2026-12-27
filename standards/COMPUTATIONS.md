@@ -1,6 +1,6 @@
 # Computations: formulas, their limits and their verification
 
-Part of standard 1.13 · IDs `CMP-…`
+Part of standard 1.14 · IDs `CMP-…`
 
 The tools compute hydrological, meteorological and geographical quantities
 that engineers and researchers rely on, and academics audit the formulas. A
@@ -66,6 +66,15 @@ within a scheme's stability bound. A *constraint* is a relation between inputs
 publishes for them. An *oracle* is an independent way to get the output: an
 exact solution, a different algorithm, or an established implementation. A
 *frozen oracle* is an oracle's output stored as data (CMP-6.4).
+
+**CMP-1.8** A project that turns a provider's files into data declares what it
+decides there as Tier B: for each family of files a `TierBSpec` with the day and
+the zone of a value (DAT-3.3), the codes of missing values and flags, the way
+values are summed or averaged, and which of two sources wins. Each has a control
+case: a piece of a provider's file with the result expected from it. The units
+come from the units table (CMP-4.3).
+*Why:* every consumer of the data inherits these conventions, and none can see
+them in the numbers (ECO-135).
 
 ---
 
@@ -223,7 +232,8 @@ there before a name uses it. The suffix is the text in lower case with `/` read
 as `_per_`; `percent`, `days`, `months`, `years` and `bytes` are words. Every
 conversion is an entry of the table, an exact rational or published constant
 with its source; no formula module contains a conversion literal. A calendar
-month and a year convert into nothing.
+month and a year convert into nothing, nor do an okta (an estimated class), a
+practical salinity (`PSU`) and a flag (`0/1`): these texts say what a value is.
 
 <!-- generated: units from standards/reference/nogat_formulas.py by `uv run scripts/ecosystem.py standard --write`; do not edit -->
 | Unit | Suffix of a name | UCUM | CF |
@@ -240,14 +250,19 @@ month and a year convert into nothing.
 | `ft` | `_ft` | `[ft_i]` | `ft` |
 | `mi` | `_mi` | `[mi_i]` | `mi` |
 | `m3` | `_m3` | `m3` | `m3` |
+| `dam3` | `_dam3` | `dam3` | `dam3` |
+| `hm3` | `_hm3` | `hm3` | `hm3` |
 | `m3/s` | `_m3_per_s` | `m3/s` | `m3 s-1` |
 | `l/s` | `_l_per_s` | `l/s` | `l s-1` |
 | `ft3/s` | `_ft3_per_s` | `[ft_i]3/s` | `ft3 s-1` |
 | `m3/s/mm` | `_m3_per_s_per_mm` | `m3/s/mm` | `m3 s-1 mm-1` |
 | `m/s` | `_m_per_s` | `m/s` | `m s-1` |
 | `mm/h` | `_mm_per_h` | `mm/h` | `mm h-1` |
+| `km/h` | `_km_per_h` | `km/h` | `km h-1` |
+| `kn` | `_kn` | `[kn_i]` | `knot` |
 | `m/m` | `_m_per_m` | `m/m` | `1` |
 | `m/km` | `_m_per_km` | `m/km` | `m km-1` |
+| `mm/cm` | `_mm_per_cm` | `mm/cm` | `mm cm-1` |
 | `%` | `_percent` | `%` | `percent` |
 | `1/m` | `_per_m` | `/m` | `m-1` |
 | `1/m2` | `_per_m2` | `/m2` | `m-2` |
@@ -257,16 +272,25 @@ month and a year convert into nothing.
 | `degC` | `_degc` | `Cel` | `degree_Celsius` |
 | `degF` | `_degf` | `[degF]` | `degF` |
 | `degC/m` | `_degc_per_m` | `K/m` | `K m-1` |
+| `degC/d` | `_degc_per_d` | `K/d` | `K day-1` |
+| `degC d` | `_degc_days` | `K.d` | `K day` |
 | `kg/m3` | `_kg_per_m3` | `kg/m3` | `kg m-3` |
 | `g/kg` | `_g_per_kg` | `g/kg` | `g kg-1` |
+| `PSU` | – | – | `1` |
 | `dbar` | `_dbar` | `dbar` | `dbar` |
+| `hPa` | `_hpa` | `hPa` | `hPa` |
+| `W/m2` | `_w_per_m2` | `W/m2` | `W m-2` |
+| `J/cm2` | `_j_per_cm2` | `J/cm2` | `J cm-2` |
 | `ms` | `_ms` | `ms` | `ms` |
 | `s` | `_s` | `s` | `s` |
 | `min` | `_min` | `min` | `min` |
 | `h` | `_h` | `h` | `h` |
 | `d` | `_days` | `d` | `d` |
+| `1/h` | `_per_h` | `/h` | `h-1` |
 | `mo` | `_months` | `mo` | `month` |
 | `a` | `_years` | `a` | `year` |
+| `okta` | `_okta` | – | – |
+| `0/1` | – | – | – |
 | `B` | `_bytes` | `By` | `byte` |
 | `s/m^(1/3)` | – | – | – |
 <!-- end generated -->

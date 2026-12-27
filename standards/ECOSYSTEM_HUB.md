@@ -1,6 +1,6 @@
 # Ecosystem hub (Nogat)
 
-Part of standard 1.13 · IDs `HUB-…`
+Part of standard 1.14 · IDs `HUB-…`
 
 Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
 
@@ -13,7 +13,8 @@ Requirements for Nogat as the hub of the ecosystem (ECO-001, ECO-002).
    documents (`schemas/agent/`, AGI-4.1) and of the documents exchanged
    between GUIs or between a server and its clients (`schemas/exchange/`:
    the hand-off `nogat-handoff/1`, the description of a server
-   `nogat-server/1`, a server's job `nogat-job/1`), the visual identity
+   `nogat-server/1`, a server's job `nogat-job/1`) or left beside written files
+   (`nogat-provenance/1`), the visual identity
    (`design/`, DEV-15.3) and the API page of the REST servers (`design/kit/`,
    AGI-6.12); Nogat itself runs no GUI (ECO-058), and Latarnik, in a private
    repository, is the required front of a public deployment (ECO-120);
@@ -53,8 +54,10 @@ the decision that pauses it names the day by which it returns or is archived.
 schema: nogat-ecosystem/1
 standard_version: "1.0"       # HUB-6.1
 outside_consumers: [Hydraulik]   # HUB-4.9
+providers:                    # HUB-2.7
+  - {id: isric, name: ISRIC – World Soil Information, country: NL}
 data_sources:                 # HUB-2.7
-  - {id: gugik, name: GUGiK, country: PL, url: https://www.geoportal.gov.pl, licence: "…"}
+  - {id: soilgrids, provider: isric, name: ISRIC SoilGrids, country: GLOBAL, url: https://soilgrids.org, licence: "…"}
 projects:
   - name: Hydraulik
     summary: Hydrodynamic toolkit over SFINCS, SWMM and D-Flow FM.   # budget DOC-1.7
@@ -111,9 +114,14 @@ other in these ways, never by packages (`validate` checks it).
 must keep stable or which consumer breaks when a document kind changes; a
 program runs in an environment of its own, so a pin of it would say nothing.
 
-**HUB-2.7** External data sources are defined once in top-level
-`data_sources` (`id`, `name`, `country`, `url`, `licence`); projects list the
-ids they access directly.
+**HUB-2.7** The organisations that publish data are defined once in top-level
+`providers` (`id`, `name` for people, `country` of the organisation); the id is
+the one of DAT-2.3. Their services and data sets are `data_sources` (`id`,
+`provider`, `name`, `country` of the data, `url`, `licence`), and projects list
+the ids of those they access directly. `validate` refuses a source without a
+listed provider and a provider without a source.
+*Why:* one organisation gives several sets under several licences, and a product
+named as a provider was a second id for one organisation (ECO-135).
 
 **HUB-2.8** Projects with Python code list their committed dependency files
 in `python_manifests` (repository-relative, for example `pyproject.toml`,
