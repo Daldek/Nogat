@@ -3,6 +3,8 @@
 # generated from this file (`set readme`). `runs` lists the passing runs
 # of verify-candidate at these commits (REL-6.5); a bump drops them.
 
+runs = ["https://github.com/Daldek/Nogat/actions/runs/52075000764"]
+
 [Kartograf]
 commit = "d5914eb0dca3ab7b90f9e1318774f7e8af2d5cf9"
 
