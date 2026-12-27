@@ -2,7 +2,7 @@
 
 Nogat holds:
 
-- the shared standard for all projects, 1.14 (tag `std-1.14`):
+- the shared standard for all projects, 1.15 (tag `std-1.15`):
   [`standards/`](../standards/README.md);
 - the project registry: [`ecosystem.yaml`](../ecosystem.yaml), validated by
   [`schemas/ecosystem.schema.json`](../schemas/ecosystem.schema.json);
@@ -19,17 +19,17 @@ Nogat holds:
   [`standards/reference/nogat_formulas.py`](../standards/reference/nogat_formulas.py),
   [`schemas/formula/`](../schemas/formula/card-1.schema.json).
 
-The ecosystem's current release, `v0.13.0`, is the release set
-[`release-sets/v0.13.0/`](../release-sets/v0.13.0/README.md): Kartograf 0.17.0,
-Obserwator 3.15.0, Hydrolog 0.19.0, Archiwista 0.14.0, Statystyk 0.5.2,
-Meteorolog 0.4.2, Szkarpawa 0.8.1 and Tuga 0.1.0 at their release tags and every
-third-party package at one verified version; Hydrograf 0.15.0, an app, is
-released by its own tag at the same producers. It publishes standard 1.14.
+The ecosystem's current release, `v0.14.0`, is the release set
+[`release-sets/v0.14.0/`](../release-sets/v0.14.0/README.md): Kartograf 0.18.0,
+Obserwator 3.16.0, Hydrolog 0.20.0, Archiwista 0.15.0, Statystyk 0.6.0,
+Meteorolog 0.5.0, Szkarpawa 0.9.0 and Tuga 0.1.1 at their release tags and every
+third-party package at one verified version; Hydrograf 0.16.0, an app, is
+released by its own tag at the same producers. It publishes standard 1.15.
 [Install the set as an environment](../README.md#installation)
 (it needs Python 3.12 or newer, which `uv sync --python 3.12` fetches when the
 host lacks it); the installed members' commands are in
-`release-sets/v0.13.0/.venv/bin/`. [The set's
-README](../release-sets/v0.13.0/README.md#before-you-upgrade) says what to do before an upgrade.
+`release-sets/v0.14.0/.venv/bin/`. [The set's
+README](../release-sets/v0.14.0/README.md#before-you-upgrade) says what to do before an upgrade.
 
 Nogat will also be the `nogat` package that installs every tool with one
 command ([HUB §7](../standards/ECOSYSTEM_HUB.md)); it does not exist yet.

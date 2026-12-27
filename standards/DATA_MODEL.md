@@ -1,6 +1,6 @@
 # Data model: names, time, places and files of the data
 
-Part of standard 1.14 · IDs `DAT-…`
+Part of standard 1.15 · IDs `DAT-…`
 
 What a station, a day, a height or a version is called must not depend on the
 tool that wrote it. These rules bind every project that writes, stores or
