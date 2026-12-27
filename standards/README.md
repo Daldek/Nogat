@@ -117,6 +117,10 @@ and the author replaces them (ADOPTION_PLAN 0.1, DOC-11.1).
     in `i18n.pl`; a form shows it (AGI-2.3 amended).
   - `store prune`, the one command that deletes a version for good, is the operator's:
     it is in `cli.json` and not in the catalog (AGI-3.19 amended, ECO-137).
+  - A file of GUGiK or ČÚZK as its provider publishes it carries GO or ZO, „bez
+    zmian”, and no longer says that its data were processed; a program that makes a
+    product of it writes G or Z (DEV §20, DEV-20.18 new; DEV-20.6, DEV-20.7,
+    DEV-20.9 and DEV-20.11 amended, ECO-138).
 - 1.13 (published with Nogat `v0.12.0` on 2026-12-26, tag `std-1.13`):
   - The units table gives each unit its text in documents, its suffix in names,
     its UCUM code and its CF name, and has 20 more units; a name ends in the

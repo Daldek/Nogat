@@ -41,6 +41,10 @@ the standard are listed in [standards/README.md](standards/README.md).
 - The units table has `degC d`, the excess of a temperature summed over days, with the
   suffix `_degc_days`; Oceanolog's `intensity_cumulative_c_days` is
   `intensity_cumulative_degc_days` (CMP-4.3, DAT-10.2).
+- DEV §20 has the lines GO and ZO of a file of GUGiK or ČÚZK as published („… bez zmian”)
+  in the rows of G and Z, which stay for processed data, and the rule DEV-20.18: a program
+  that makes a product of such a file writes G or Z (ECO-138). The short forms GK and ZK
+  stand for both.
 - The units table has `km/h` and `kn` (the knot, 1852 m in an hour), in which many wind
   files are written (CMP-4.3).
 - The units table has `dam3` and `hm3`, the volumes of a storage table (CMP-4.3).

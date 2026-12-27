@@ -46,8 +46,20 @@ def test_a_row_has_a_processed_code_exactly_with_a_processed_text() -> None:
 
 
 def test_a_short_form_shortens_a_text_of_the_table() -> None:
+    rows = {row.codes for row in ROWS}
     texts = {row.codes[0] for row in ROWS}
-    assert {of for _, of in SHORT_FORMS.values()} <= texts
+    for _, of in SHORT_FORMS.values():
+        assert of in rows if len(of) == 2 else of[0] in texts
+
+
+def test_a_file_as_published_and_processed_data_differ_in_the_last_clause_only() -> (
+    None
+):
+    """DEV-20.18: one line replaces the other, so the values and the rest stay."""
+    for unchanged, processed, publisher in (("GO", "G", "GUGiK"), ("ZO", "Z", "ČÚZK")):
+        rest, clause = LINES[unchanged].rsplit("; ", 1)
+        assert clause == f"pliki w postaci opublikowanej przez {publisher}, bez zmian"
+        assert LINES[processed] == f"{rest}; dane przetworzone"
 
 
 def test_l_filled_for_a_release_is_its_requested_citation_as_dev_20_quotes() -> None:
