@@ -654,9 +654,12 @@ social images (DEV-15.3), schemas and reference modules (DEV-12.9, CMP-8.1,
 AGI-3.21, AGI-4.6) are copied byte for byte and never edited in the project (a token copy
 adds only the leading comment of DEV-15.3); a change is made in Nogat and
 copied again. `drift` reports each copy as current, behind or modified
-(HUB-4.1). The GUI components and the regulamin that were the kit's until
-`2.0.0` are Latarnik's own; a copy of the components made before is its
-project's own, and a project that keeps one names its directory in the registry
+(HUB-4.1). A copy of `error_registry.json` that differs in `standard_version`
+alone is current, and `drift` shows the version it names: a version of the
+standard that changes no error asks no project for a new copy. The GUI
+components and the regulamin that were the kit's until `2.0.0` are Latarnik's
+own; a copy of the components made before is its project's own, and a project
+that keeps one names its directory in the registry
 (`own_components`, HUB-2.1; ECO-120). Szkarpawa, the framework of the
 computation tools, is no copy but a run-time dependency pinned by its tag
 (REL-5.1): it copies the schemas, `error_registry.json`, the reference modules
