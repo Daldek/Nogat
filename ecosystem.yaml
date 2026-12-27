@@ -444,10 +444,10 @@ projects:
         note: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions of climate, and carries a stored result while the command's computation_version holds.
       - project: Oceanolog
         kind: optional
-        status: planned
+        status: active
         via: [cli, file]
         exchange: [oceanolog-result/1]
-        note: Planned (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
+        note: From the release after 3.15.0 (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 
   - name: Hydrolog
     summary: Hydrologic calculations (tc, SCS-CN, hydrographs, routing, statistics, HSG); Python, CLI, MCP, REST.
@@ -677,9 +677,6 @@ projects:
       - id: hydraulik-boundary/1
         kind: document
         summary: Since v0.1.0 (ECO-111; hydraulik boundary build and boundary read), the boundary of a model by role, not by its dimension — NetCDF CF boundary places (points, or lines as series of points, with their CRS) and quantities from a closed vocabulary (water_level above a named datum with its epoch, discharge, depth-averaged u and v, salinity, temperature), UTC, provenance and the providers' lines; three kinds, timeSeries (1D nodes, 2D depth-averaged points along a line), timeSeriesProfile (3D, with an explicit vertical axis, z above a datum, depth below the surface or sigma layers) and a Q(h) relation, and water level as harmonic constituents (amplitude and phase); v0.1.0 implements timeSeries and the harmonic level, the others as consumers need them. A reader refuses a kind it does not support with missing_dependency and never mixes datums without an explicit shift. Koga writes it natively; Hydraulik's adapters read Hydrolog's hydrolog-hydrograph-csv, Obserwator's obserwator-series-csv with the datum the export names or the caller gives, and Oceanolog's tide harmonics and sealevel datum into it.
-      - id: hydraulik-waves/1
-        kind: document
-        summary: Later, with XBeach or SnapWave (ECO-111), wave spectra or parameters in time at a model's boundary; specified when a consumer needs it, as are results (hydraulik-results/1) and initial conditions (hydraulik-initial/1).
     depends_on:
       - project: Kartograf
         kind: optional

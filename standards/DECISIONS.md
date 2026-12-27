@@ -69,7 +69,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-057](#eco-057-imgwtools-becomes-obserwator) | IMGWTools becomes Obserwator | accepted | 2026-11-03 |
 | [ECO-058](#eco-058-guis-link-to-each-other-and-hand-off-one-way) | GUIs link to each other and hand off one way | amended by ECO-095, ECO-120 | 2026-11-12 |
 | [ECO-059](#eco-059-station-data-raw-in-archiwista-harmonized-in-obserwator-computed-by-hydrolog) | Station data: raw in Archiwista, harmonized in Obserwator, computed by Hydrolog | amended by ECO-084, ECO-095, ECO-113 | 2026-11-13 |
-| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100, ECO-104, ECO-136 | 2026-11-13 |
+| [ECO-060](#eco-060-every-product-carries-the-providers-attribution) | Every product carries the providers' attribution | amended by ECO-064, ECO-065, ECO-068, ECO-082, ECO-084, ECO-086, ECO-087, ECO-092, ECO-094, ECO-100, ECO-104, ECO-136, ECO-138 | 2026-11-13 |
 | [ECO-061](#eco-061-every-gui-serves-one-regulamin-from-nogats-template) | Every GUI serves one regulamin from Nogat's template | amended by ECO-062, ECO-070, ECO-079, ECO-101 | 2026-11-13 |
 | [ECO-062](#eco-062-public-guis-no-sign-in-no-stored-ip-addresses-regulamin-10) | Public GUIs: no sign-in, no stored IP addresses, regulamin 1.0 | amended by ECO-063, ECO-066, ECO-070, ECO-079 | 2026-11-13 |
 | [ECO-063](#eco-063-regulamin-10-after-its-review-no-ip-address-in-any-log) | Regulamin 1.0 after its review: no IP address in any log | amended by ECO-066 | 2026-11-13 |
@@ -77,7 +77,7 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-065](#eco-065-products-link-the-providers-terms-and-never-restate-them) | Products link the providers' terms and never restate them | amended by ECO-104 | 2026-11-13 |
 | [ECO-066](#eco-066-one-logging-convention-for-every-server-without-root) | One logging convention for every server, without root | amended by ECO-106, ECO-125 | 2026-11-13 |
 | [ECO-067](#eco-067-one-admin-panel-for-every-gui) | One admin panel for every GUI | amended by ECO-098, ECO-117, ECO-121 | 2026-11-13 |
-| [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | accepted | 2026-11-13 |
+| [ECO-068](#eco-068-regulamin-10-corrected-in-place-gugik-isric-and-čúzk-lines) | Regulamin 1.0 corrected in place; GUGiK, ISRIC and ČÚZK lines | amended by ECO-138 | 2026-11-13 |
 | [ECO-069](#eco-069-info-texts-of-a-gui) | Info texts of a GUI | accepted | 2026-11-14 |
 | [ECO-070](#eco-070-the-regulamin-link-in-the-menu-the-rail-and-the-welcome-window) | The regulamin link in the menu, the rail and the welcome window | accepted | 2026-11-14 |
 | [ECO-071](#eco-071-processing-lines-never-name-the-processing) | Processing lines never name the processing | accepted | 2026-11-14 |
@@ -145,6 +145,8 @@ Status values: `accepted`, `amended` (still valid, changed by a later entry),
 | [ECO-133](#eco-133-one-table-of-units-a-text-a-suffix-a-ucum-code-and-a-cf-name) | One table of units: a text, a suffix, a UCUM code and a CF name | accepted | 2026-12-24 |
 | [ECO-134](#eco-134-one-convention-of-the-command-line-for-every-project-that-has-one) | One convention of the command line, for every project that has one | accepted | 2026-12-24 |
 | [ECO-136](#eco-136-the-camels-family-one-rule-for-its-data-sets-camels-cz-of-čhmú-under-the-stricter-licence) | The CAMELS family: one rule for its data sets; CAMELS-CZ of ČHMÚ under the stricter licence | accepted | 2026-12-25 |
+| [ECO-137](#eco-137-store-prune-is-the-operators-and-stays-out-of-the-catalog) | `store prune` is the operator's and stays out of the catalog | accepted | 2026-12-26 |
+| [ECO-138](#eco-138-a-file-as-published-does-not-say-that-its-data-were-processed) | A file as published does not say that its data were processed | accepted | 2026-12-27 |
 
 ---
 
@@ -1411,6 +1413,9 @@ itself). One English wording (the terms prescribe the Polish sentences).
 the new `handoff-1.schema.json` byte for byte (DEV-15.6); until then a copy
 of today accepts both fields as unknown.
 
+**Amended by ECO-138 (2026-12-27):** products with GUGiK's or ČÚZK's data carry G or Z once the data
+were processed, and GO or ZO on a file as published.
+
 ## ECO-061 Every GUI serves one regulamin from Nogat's template
 
 **Amended by ECO-062 (2026-11-13):** the public GUIs are Hydrograf, Hydrolog
@@ -1851,6 +1856,9 @@ forms. Hydrograf takes GUGiK's orthophoto instead of Esri's imagery, drops
 Obserwator builds its borders from PRG and RÚIAN and keeps `gugik` and
 `cuzk`; Hydrolog copies kit 0.6.2; Hydrograf and Hydrolog publish the
 corrected text on one day, Obserwator at its switch.
+
+**Amended by ECO-138 (2026-12-27):** G and Z are for processed data; a file as published carries GO
+or ZO, whose short forms are GK and ZK too.
 
 ## ECO-069 Info texts of a GUI
 
@@ -5272,3 +5280,50 @@ Kartograf's product `kartograf-camels-cz` and Obserwator's datasets. The regulam
 deployment that turns the data on names CC BY-NC 4.0 and ERA5-Land; its template is
 Latarnik's (ECO-120). Order: Nogat, Kartograf, Obserwator, and Archiwista before either of
 them writes the data into a shared store (ECO-085).
+
+## ECO-137 `store prune` is the operator's and stays out of the catalog
+
+**Decision.** AGI-3.19 gains one exception: `store prune`, the command by which a
+source store loses a version (DAT-8.3), is in `cli.json` and not in the catalog.
+
+**Why.** What is in the catalog is in every server, in `commands batch` and before
+every agent. Nothing replaces a version deleted from a source store, and DAT-8.3 lets
+the operator alone delete it. Obserwator, the first tool with the command, left it out
+for this reason (its ADR-072), against the letter of AGI-3.19.
+
+**Rejected.** The command in the catalog, marked as deleting: each server and each
+client would have to honour the mark. The group `admin`: it is an application's, for its
+accounts and settings, and DAT-8.3 names the command. An exception for whatever deletes:
+a run directory or a cache is made again.
+
+**Consequence.** AGI-3.19 is amended; the checker's `not_in_catalog` passes `store
+prune` and nothing else of its kind.
+
+## ECO-138 A file as published does not say that its data were processed
+
+**Decision.** The rows of GUGiK and ČÚZK have two texts: GO and ZO, „pliki w postaci
+opublikowanej przez GUGiK, bez zmian” (ČÚZK alike), for a file whose bytes the provider
+published, and G and Z, „dane przetworzone”, for everything else. The second stands in
+place of the first. A program that makes a product of its own from a file with GO or ZO
+writes G or Z (DEV-20.18).
+
+**Why.** G and Z had one text for every product, so a sheet that a script had only
+downloaded said that its data were processed (the author's question on 2026-12-27). The
+providers ask for the note where the data were changed: GUGiK's conditions
+(https://www.gov.pl/web/gugik/ponowne-wykorzystanie-informacji-sektora-publicznego) for
+„informację o przetworzeniu informacji”, CC BY 4.0, §3(a)(1)(B), for an indication of
+modifications. DEV-20.1 has made this difference for IMGW-PIB from the start.
+
+**Rejected.** To drop the clause on an untouched file (a reader cannot tell „without
+changes” from a line that leaves them out). GO and ZO as rows of their own at the end of
+the table (they would stand far from G and Z, and a program would have to know that the
+pairs exclude each other); in one row the orders of all later lines stay. A second text
+for SG and for the border registers (Kartograf only cuts out of SoilGrids; a register's
+whole file has the text of its source). To rewrite the lines of files that exist: a sidecar
+is never rewritten, and nothing tells afterwards whether a file was changed.
+
+**Consequence.** DEV §20 has GO and ZO in the rows of G and Z and DEV-20.18 more; DEV-20.6,
+DEV-20.7, DEV-20.9 and DEV-20.11 are amended, ECO-060 and ECO-068 too. GK and ZK are the
+short forms of both. A reader of the lines knows GO and ZO before Kartograf writes them:
+the strips of Latarnik and Archiwista, Hydrolog and Hydraulik with that release at the
+latest.

@@ -6,6 +6,27 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+### Added
+
+- Standard 1.15 in preparation; its two changes are ECO-137 and ECO-138, below.
+- DEV §20 has the lines GO and ZO of a file of GUGiK or ČÚZK as published („… bez zmian”)
+  in the rows of G and Z, which stay for processed data, and the rule DEV-20.18: a program
+  that makes a product of such a file writes G or Z (ECO-138). The short forms GK and ZK
+  stand for both.
+
+### Changed
+
+- 30 more leave the baselines of Kartograf (18), Hydrograf (6), Statystyk (4) and
+  Obserwator (2), whose documents are written under the present names. `store prune`, the
+  operator's command that deletes versions, stays out of a catalog without an entry
+  (AGI-3.19 amended, ECO-137).
+- `hydraulik-waves/1`, a document that nothing writes, leaves the registry.
+- `drift` and `conformance` take a copy of `error_registry.json` that differs in
+  `standard_version` alone as current; `drift` shows the version it names (DEV-15.6
+  amended). A new version of the standard made every copy stale.
+- Oceanolog is a program Obserwator runs for the analyses of the Copernicus Marine
+  platforms, no longer a planned one.
+
 ## [0.13.0] - 2026-12-27
 
 - Release set `v0.13.0` (`release-sets/v0.13.0/`, REL-6.6, HUB-7.2): candidate-35, with its run of the

@@ -97,7 +97,7 @@ flowchart LR
   Hydrolog -- cli/file --> Obserwator
   Statystyk -- cli/file --> Obserwator
   Meteorolog -- cli/file --> Obserwator
-  Oceanolog -. planned: cli/file .-> Obserwator
+  Oceanolog -- cli/file --> Obserwator
   Obserwator -. file, no package .-> Hydrolog
   Kartograf -. file, no package .-> Hydrolog
   Szkarpawa -- library --> Hydrolog
@@ -173,7 +173,7 @@ flowchart LR
 | Obserwator | Hydrolog | optional | active | cli, file | `hydrolog-result/1`, `hydrolog-series/1` |
 | Obserwator | Statystyk | optional | active | cli, file | `statystyk-result/1` |
 | Obserwator | Meteorolog | optional | active | cli, file | `meteorolog-result/1` |
-| Obserwator | Oceanolog | optional | planned | cli, file | `oceanolog-result/1` |
+| Obserwator | Oceanolog | optional | active | cli, file | `oceanolog-result/1` |
 | Hydrolog | Obserwator | data | active | file | `obserwator-series-csv/1` |
 | Hydrolog | Kartograf | data | active | file | `kartograf-files` |
 | Hydrolog | Szkarpawa | runtime | active | library | `szkarpawa` |
@@ -225,7 +225,7 @@ flowchart LR
 - **Obserwator → Hydrolog**: No package dependency (ECO-059); analyses build runs a configured hydrolog program's batch over series export files and stores one hydrolog-result/1 per call; a person's subset is one CLI call computed on the fly and never stored; the GUI hands a series to Hydrolog as nogat-handoff/1 around hydrolog-series/1.
 - **Obserwator → Statystyk**: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured statystyk program (OBSERWATOR_STATYSTYK_COMMAND) for the 71 general definitions, and carries a stored result while the command's computation_version holds.
 - **Obserwator → Meteorolog**: From the release after 3.12.1 (ECO-105, ECO-107, Obserwator ADR-064); no package dependency (ECO-059). analyses build runs a configured meteorolog program (OBSERWATOR_METEOROLOG_COMMAND) for the 15 definitions of climate, and carries a stored result while the command's computation_version holds.
-- **Obserwator → Oceanolog**: Planned (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
+- **Obserwator → Oceanolog**: From the release after 3.15.0 (ECO-104, ECO-105); no package dependency (ECO-059). analyses build runs a configured oceanolog program (OBSERWATOR_OCEANOLOG_COMMAND) over the series of the Copernicus Marine stations.
 - **Hydrolog → Obserwator**: No package dependency in any extra and no call of Obserwator (Hydrolog ADR-0083); the stats and hydrometrics commands read the series CSV that `obserwator series export --output FILE` writes, with its units and providers' lines, as a file the user gives.
 - **Hydrolog → Kartograf**: No package dependency; `soil hsg` reads SoilGrids clay, sand and silt GeoTIFFs, plain files of `kartograf soil download --output-dir` (`files[].path`). HSG rules ported from Kartograf (Kartograf ADR-025).
 - **Hydrolog → Szkarpawa**: Since Hydrolog 0.13.0 (ECO-106), its own framework removed; hydrolog.exceptions, operations, nogat_formulas and every module Hydrograf and Hydraulik import stay importable under their names.
@@ -346,7 +346,6 @@ flowchart LR
 | `hydraulik-job` | contract | Hydrograf (planned) | Planned hydraulik.spec contracts (JobSpec, InputBundle, RunStatus, ResultManifest) and web products. |
 | `hydraulik-python-api` | library | Koga (planned) | Since v0.1.0 (ECO-111), the package hydraulik as the library a model built on its engines calls, pinned by tag (REL-5.1) — SFINCS currently uses an executable built from GPL sources with Hydraulik's recipe, found by its setting then PATH, with its library from the same build (ADR-0019); no downloaded ready-made binary or image. ADR-0019 Erratum 1 permits a container image built by a recipe from GPL sources at the first rented computation, not in advance; any image given to others must be accompanied by an offer of the corresponding GPL sources. Container execution is not yet implemented. No engine is bundled, installed or pulled (ADR-0003); D-Flow FM is found by its setting, then PATH, then a local image the user built with Hydraulik's recipe (ADR-0015). hydraulik engines check [--require &lt;command&gt;] names what a command still needs and a missing engine a missing_dependency; model writers, runs and result readers of SFINCS, SWMM and D-Flow FM 2D (mesh from bathymetry samples, .mdu, .ext, .pli, .bc, wind and pressure fields) with the MIT libraries hydrolib-core, meshkernel and xugrid and no GPL import; D-Flow FM's build recipe (a Dockerfile and a script, its own MIT code, no binaries), which the user runs, with the pinned version engines check compares. |
 | `hydraulik-boundary/1` | document | Koga (planned) | Since v0.1.0 (ECO-111; hydraulik boundary build and boundary read), the boundary of a model by role, not by its dimension — NetCDF CF boundary places (points, or lines as series of points, with their CRS) and quantities from a closed vocabulary (water_level above a named datum with its epoch, discharge, depth-averaged u and v, salinity, temperature), UTC, provenance and the providers' lines; three kinds, timeSeries (1D nodes, 2D depth-averaged points along a line), timeSeriesProfile (3D, with an explicit vertical axis, z above a datum, depth below the surface or sigma layers) and a Q(h) relation, and water level as harmonic constituents (amplitude and phase); v0.1.0 implements timeSeries and the harmonic level, the others as consumers need them. A reader refuses a kind it does not support with missing_dependency and never mixes datums without an explicit shift. Koga writes it natively; Hydraulik's adapters read Hydrolog's hydrolog-hydrograph-csv, Obserwator's obserwator-series-csv with the datum the export names or the caller gives, and Oceanolog's tide harmonics and sealevel datum into it. |
-| `hydraulik-waves/1` | document | — | Later, with XBeach or SnapWave (ECO-111), wave spectra or parameters in time at a model's boundary; specified when a consumer needs it, as are results (hydraulik-results/1) and initial conditions (hydraulik-initial/1). |
 
 ### Archiwista
 
@@ -381,7 +380,7 @@ flowchart LR
 
 | Id | Kind | Consumers | Description |
 |---|---|---|---|
-| `oceanolog-result/1` | document | Obserwator (planned), Hydraulik | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves. |
+| `oceanolog-result/1` | document | Obserwator, Hydraulik | Since 0.1.0 (ECO-105), the result envelope of every command with the command's computation_version (CMP-2.9) — TEOS-10 (absolute salinity, density, potential temperature), stratification and the halocline of a profile, the vector statistics of currents (mean vector, rose, persistence, inflow and outflow periods), Major Baltic Inflows at the Darss Sill and Drogden, sea level on one datum and surges, tide separation, marine heatwaves. |
 
 ### Szkarpawa
 
