@@ -132,20 +132,20 @@ build-constraint-dependencies = [
 # project once, with the extras of `dependencies` (as in release set v0.1.0),
 # so that its `rev` below decides the commit installed.
 override-dependencies = [
-    "kartograf[mcp,server] @ git+https://github.com/Daldek/Kartograf@d5914eb0dca3ab7b90f9e1318774f7e8af2d5cf9",
-    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@eb203c486827d091cdb78e3d26b6e2bdda337095",
-    "statystyk[all] @ git+https://github.com/Daldek/Statystyk@7620d189d710dcd753f64276c7d59441485a8390",
-    "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog@388a483aad491e01278fc619476fa45a70eb8fcc",
-    "szkarpawa[all] @ git+https://github.com/Daldek/Szkarpawa@5e2164657c1ac20a89b63f6492fb549c8d39eee2",
+    "kartograf[mcp,server] @ git+https://github.com/Daldek/Kartograf@22178d0a83f2966b72df0cdc1a2baac130e62853",
+    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@1f467c00741959a02a372cbe2223f5324a1a21ad",
+    "statystyk[all] @ git+https://github.com/Daldek/Statystyk@3b4f5b220fe7feee4fd8da0c44d7e4dcf844051f",
+    "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog@b3a0fc18c762f45f6bf42d399fa7ddd77fd54034",
+    "szkarpawa[all] @ git+https://github.com/Daldek/Szkarpawa@4e5a1aefe572145afd8430852faceef558b0201f",
     "tuga[client,testing] @ git+https://github.com/Daldek/Tuga@4d2c2495a1162ca9a6f872e3e32ad033b0ac9b35",
 ]
 
 [tool.uv.sources]
-kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "d5914eb0dca3ab7b90f9e1318774f7e8af2d5cf9" }
-obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "eb203c486827d091cdb78e3d26b6e2bdda337095" }
-hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "e0078694e6521f7f2c633438b5e026bfd0f609fa" }
-archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "7f12d6cd10ff31bd435a1d5899137052f308e3ce" }
-statystyk = { git = "https://github.com/Daldek/Statystyk", rev = "7620d189d710dcd753f64276c7d59441485a8390" }
-meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "388a483aad491e01278fc619476fa45a70eb8fcc" }
-szkarpawa = { git = "https://github.com/Daldek/Szkarpawa", rev = "5e2164657c1ac20a89b63f6492fb549c8d39eee2" }
+kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "22178d0a83f2966b72df0cdc1a2baac130e62853" }
+obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "1f467c00741959a02a372cbe2223f5324a1a21ad" }
+hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "c2c463d035ff08e09a0d54d0966ac12594ffef2d" }
+archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "38abb44f3c713a5548e7bc788527d4e2bea8848f" }
+statystyk = { git = "https://github.com/Daldek/Statystyk", rev = "3b4f5b220fe7feee4fd8da0c44d7e4dcf844051f" }
+meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "b3a0fc18c762f45f6bf42d399fa7ddd77fd54034" }
+szkarpawa = { git = "https://github.com/Daldek/Szkarpawa", rev = "4e5a1aefe572145afd8430852faceef558b0201f" }
 tuga = { git = "https://github.com/Daldek/Tuga", rev = "4d2c2495a1162ca9a6f872e3e32ad033b0ac9b35" }
