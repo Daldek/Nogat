@@ -6,11 +6,24 @@ the standard are listed in [standards/README.md](standards/README.md).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-27
+
+- Release set `v0.13.0` (`release-sets/v0.13.0/`, REL-6.6, HUB-7.2): candidate-35, with its run of the
+  workflow `verify-candidate` (52031790458; its result and two known faults in the set's README), and every
+  member at a release tag:
+  Kartograf `v0.17.0`, Obserwator `v3.15.0`, Hydrolog `v0.19.0`, Archiwista `v0.14.0`, Statystyk
+  `v0.5.2`, Meteorolog `v0.4.2`, Szkarpawa `v0.8.1`,
+  Tuga `v0.1.0` and Hydrograf `v0.15.0` (an app on its own lock, not installed by the set).
+  The set's README says what to do before an upgrade. As before, the set is installed as
+  an environment, not with `uv tool install` (a deviation from HUB-7.1, HUB-7.2 and REL-6.1).
+- Standard 1.14 is published, the data model: it reaches `main` with this release, and the merge
+  commit is tagged `std-1.14` (HUB-6.1). Its changes are listed in `standards/README.md`.
+
 ### Added
 
 - The routing table tells how to get the outline of a catchment without Hydrograf's
   server, and its CN: both stood in no route.
-- Standard 1.14 in preparation: the data model (`standards/DATA_MODEL.md`, rules
+- Standard 1.14: the data model (`standards/DATA_MODEL.md`, rules
   `DAT-…`, ECO-135), one table of rules with an example each: stations as
   provider and code, dataset keys by the area of the data, moments in UTC, the
   interval of a daily value, the hydrological year, units, places and heights,
@@ -2362,7 +2375,8 @@ the standard are listed in [standards/README.md](standards/README.md).
   included) and no longer rejects people or prose that only mention a tool;
   only git's own `Revert "…"` subjects are exempt (DEV-4.1, DEV-4.3).
 
-[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/Daldek/Nogat/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/Daldek/Nogat/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Daldek/Nogat/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Daldek/Nogat/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Daldek/Nogat/compare/v0.9.0...v0.10.0
