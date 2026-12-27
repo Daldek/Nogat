@@ -37,10 +37,12 @@ ROWS = [
         re.MULTILINE,
     )
 ]
-_SHORT = re.findall(rf"^\| ({CODE}) \| ([^|]+) \| ({CODE}) \|$", STANDARD, re.MULTILINE)
+_SHORT = re.findall(
+    rf"^\| ({CODE}) \| ([^|]+) \| ({CODE}(?:, {CODE})?) \|$", STANDARD, re.MULTILINE
+)
 _TERMS = re.findall(r"^\| (R[A-Z]) \| (Regulamin [^|]+) \|$", STANDARD, re.MULTILINE)
 
-SHORT_FORMS = {code: (line, of) for code, line, of in _SHORT}
+SHORT_FORMS = {code: (line, tuple(of.split(", "))) for code, line, of in _SHORT}
 TERMS = dict(_TERMS)
 CODES = [
     *(code for row in ROWS for code in row.codes),
