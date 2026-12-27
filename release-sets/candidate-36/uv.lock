@@ -25,7 +25,7 @@ supported-markers = [
 overrides = [
     { name = "kartograf", extras = ["mcp", "server"], git = "https://github.com/Daldek/Kartograf?rev=d5914eb0dca3ab7b90f9e1318774f7e8af2d5cf9" },
     { name = "meteorolog", extras = ["all"], git = "https://github.com/Daldek/Meteorolog?rev=388a483aad491e01278fc619476fa45a70eb8fcc" },
-    { name = "obserwator", extras = ["full"], git = "https://github.com/Daldek/Obserwator?rev=05cb80ac424b52a7667afb0e46357a81edcba47a" },
+    { name = "obserwator", extras = ["full"], git = "https://github.com/Daldek/Obserwator?rev=eb203c486827d091cdb78e3d26b6e2bdda337095" },
     { name = "statystyk", extras = ["all"], git = "https://github.com/Daldek/Statystyk?rev=7620d189d710dcd753f64276c7d59441485a8390" },
     { name = "szkarpawa", extras = ["all"], git = "https://github.com/Daldek/Szkarpawa?rev=5e2164657c1ac20a89b63f6492fb549c8d39eee2" },
     { name = "tuga", extras = ["client", "testing"], git = "https://github.com/Daldek/Tuga?rev=4d2c2495a1162ca9a6f872e3e32ad033b0ac9b35" },
@@ -81,7 +81,7 @@ wheels = [
 [[package]]
 name = "archiwista"
 version = "0.15.0.dev0"
-source = { git = "https://github.com/Daldek/Archiwista?rev=0b4e02090bc8b1c419210bf0ab099590d9fd8f78#0b4e02090bc8b1c419210bf0ab099590d9fd8f78" }
+source = { git = "https://github.com/Daldek/Archiwista?rev=7f12d6cd10ff31bd435a1d5899137052f308e3ce#7f12d6cd10ff31bd435a1d5899137052f308e3ce" }
 dependencies = [
     { name = "affine" },
     { name = "argon2-cffi" },
@@ -1064,7 +1064,7 @@ wheels = [
 [[package]]
 name = "hydrolog"
 version = "0.20.0.dev0"
-source = { git = "https://github.com/Daldek/Hydrolog?rev=6d3d0453c2ed33e14ddc7211e8fadc293941e3e5#6d3d0453c2ed33e14ddc7211e8fadc293941e3e5" }
+source = { git = "https://github.com/Daldek/Hydrolog?rev=e0078694e6521f7f2c633438b5e026bfd0f609fa#e0078694e6521f7f2c633438b5e026bfd0f609fa" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
@@ -1953,11 +1953,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "archiwista", extras = ["obserwator"], git = "https://github.com/Daldek/Archiwista?rev=0b4e02090bc8b1c419210bf0ab099590d9fd8f78" },
-    { name = "hydrolog", extras = ["all"], git = "https://github.com/Daldek/Hydrolog?rev=6d3d0453c2ed33e14ddc7211e8fadc293941e3e5" },
+    { name = "archiwista", extras = ["obserwator"], git = "https://github.com/Daldek/Archiwista?rev=7f12d6cd10ff31bd435a1d5899137052f308e3ce" },
+    { name = "hydrolog", extras = ["all"], git = "https://github.com/Daldek/Hydrolog?rev=e0078694e6521f7f2c633438b5e026bfd0f609fa" },
     { name = "kartograf", extras = ["mcp", "server"], git = "https://github.com/Daldek/Kartograf?rev=d5914eb0dca3ab7b90f9e1318774f7e8af2d5cf9" },
     { name = "meteorolog", extras = ["all"], git = "https://github.com/Daldek/Meteorolog?rev=388a483aad491e01278fc619476fa45a70eb8fcc" },
-    { name = "obserwator", extras = ["full"], git = "https://github.com/Daldek/Obserwator?rev=05cb80ac424b52a7667afb0e46357a81edcba47a" },
+    { name = "obserwator", extras = ["full"], git = "https://github.com/Daldek/Obserwator?rev=eb203c486827d091cdb78e3d26b6e2bdda337095" },
     { name = "statystyk", extras = ["all"], git = "https://github.com/Daldek/Statystyk?rev=7620d189d710dcd753f64276c7d59441485a8390" },
     { name = "szkarpawa", extras = ["all"], git = "https://github.com/Daldek/Szkarpawa?rev=5e2164657c1ac20a89b63f6492fb549c8d39eee2" },
     { name = "tuga", extras = ["client", "testing"], git = "https://github.com/Daldek/Tuga?rev=4d2c2495a1162ca9a6f872e3e32ad033b0ac9b35" },
@@ -2119,7 +2119,7 @@ wheels = [
 [[package]]
 name = "obserwator"
 version = "3.16.0.dev0"
-source = { git = "https://github.com/Daldek/Obserwator?rev=05cb80ac424b52a7667afb0e46357a81edcba47a#05cb80ac424b52a7667afb0e46357a81edcba47a" }
+source = { git = "https://github.com/Daldek/Obserwator?rev=eb203c486827d091cdb78e3d26b6e2bdda337095#eb203c486827d091cdb78e3d26b6e2bdda337095" }
 dependencies = [
     { name = "httpx" },
     { name = "platformdirs" },

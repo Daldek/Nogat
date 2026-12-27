@@ -133,7 +133,7 @@ build-constraint-dependencies = [
 # so that its `rev` below decides the commit installed.
 override-dependencies = [
     "kartograf[mcp,server] @ git+https://github.com/Daldek/Kartograf@d5914eb0dca3ab7b90f9e1318774f7e8af2d5cf9",
-    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@05cb80ac424b52a7667afb0e46357a81edcba47a",
+    "obserwator[full] @ git+https://github.com/Daldek/Obserwator@eb203c486827d091cdb78e3d26b6e2bdda337095",
     "statystyk[all] @ git+https://github.com/Daldek/Statystyk@7620d189d710dcd753f64276c7d59441485a8390",
     "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog@388a483aad491e01278fc619476fa45a70eb8fcc",
     "szkarpawa[all] @ git+https://github.com/Daldek/Szkarpawa@5e2164657c1ac20a89b63f6492fb549c8d39eee2",
@@ -142,9 +142,9 @@ override-dependencies = [
 
 [tool.uv.sources]
 kartograf = { git = "https://github.com/Daldek/Kartograf", rev = "d5914eb0dca3ab7b90f9e1318774f7e8af2d5cf9" }
-obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "05cb80ac424b52a7667afb0e46357a81edcba47a" }
-hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "6d3d0453c2ed33e14ddc7211e8fadc293941e3e5" }
-archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "0b4e02090bc8b1c419210bf0ab099590d9fd8f78" }
+obserwator = { git = "https://github.com/Daldek/Obserwator", rev = "eb203c486827d091cdb78e3d26b6e2bdda337095" }
+hydrolog = { git = "https://github.com/Daldek/Hydrolog", rev = "e0078694e6521f7f2c633438b5e026bfd0f609fa" }
+archiwista = { git = "https://github.com/Daldek/Archiwista", rev = "7f12d6cd10ff31bd435a1d5899137052f308e3ce" }
 statystyk = { git = "https://github.com/Daldek/Statystyk", rev = "7620d189d710dcd753f64276c7d59441485a8390" }
 meteorolog = { git = "https://github.com/Daldek/Meteorolog", rev = "388a483aad491e01278fc619476fa45a70eb8fcc" }
 szkarpawa = { git = "https://github.com/Daldek/Szkarpawa", rev = "5e2164657c1ac20a89b63f6492fb549c8d39eee2" }
